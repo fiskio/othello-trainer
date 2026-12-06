@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { BLACK, WHITE, type Position } from '../core/board.ts';
+
+// Classic tournament board: green felt in a light wood frame, coordinates on the frame,
+// star points at the corners of the central 4x4, evaluations written on the legal squares.
+const SQ = 64;
+const PAD = { left: 30, top: 30, right: 16, bottom: 34 };
+const BOARD = SQ * 8;
+const WIDTH = PAD.left + BOARD + PAD.right;
+const HEIGHT = PAD.top + BOARD + PAD.bottom;
+const FILES = 'ABCDEFGH';
+
+export interface SquareMark {
+  sq: number;
+  text: string;
+  best: boolean;
+  provisional: boolean;
+}
+
+interface BoardProps {
+  position: Position;
+  legal: number[];
+  marks: SquareMark[]; // evaluation labels; empty when evaluations are hidden
+  showLegalDots: boolean;
+  lastMove: number | null;
+  footerLeft: string;
+  footerRight: string;
+  onPlay: (sq: number) => void;
+}
+
+export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay }: BoardProps) {
+  const [hover, setHover] = useState<number | null>(null);
+  const legalSet = new Set(legal);
+  const markBySq = new Map(marks.map((m) => [m.sq, m]));
+  const x = (sq: number) => PAD.left + (sq & 7) * SQ;
+  const y = (sq: number) => PAD.top + (sq >> 3) * SQ;
+
+  return (
+    <svg className="board" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Othello board">
+      <defs>
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6e2b8" />
+          <stop offset="1" stopColor="#e6c68e" />
+        </linearGradient>
+        <radialGradient id="disc-black" cx="0.35" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#5a5a5a" />
+          <stop offset="0.45" stopColor="#1c1c1c" />
+          <stop offset="1" stopColor="#050505" />
+        </radialGradient>
+        <radialGradient id="disc-white" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#f1f1f1" />
+          <stop offset="1" stopColor="#cfcfcf" />
+        </radialGradient>
+        <filter id="disc-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="1.6" stdDeviation="1.4" floodColor="#000" floodOpacity="0.35" />
+        </filter>
+      </defs>
+
+      <rect x="1" y="1" width={WIDTH - 2} height={HEIGHT - 2} rx="6" fill="url(#wood)" stroke="#c9a467" strokeWidth="2" />
+      {FILES.split('').map((f, i) => (
+        <text key={f} className="coord" x={PAD.left + i * SQ + SQ / 2} y={PAD.top - 9} textAnchor="middle">{f}</text>
+      ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <text key={i} className="coord" x={PAD.left / 2} y={PAD.top + i * SQ + SQ / 2 + 6} textAnchor="middle">{i + 1}</text>
+      ))}
+
+      <rect x={PAD.left} y={PAD.top} width={BOARD} height={BOARD} fill="#138a5c" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i} stroke="#10261b" strokeWidth={i === 0 || i === 8 ? 3 : 1.4}>
+          <line x1={PAD.left + i * SQ} y1={PAD.top} x2={PAD.left + i * SQ} y2={PAD.top + BOARD} />
+          <line x1={PAD.left} y1={PAD.top + i * SQ} x2={PAD.left + BOARD} y2={PAD.top + i * SQ} />
+        </g>
+      ))}
+      {[[2, 2], [6, 2], [2, 6], [6, 6]].map(([c, r]) => (
+        <circle key={`${c}${r}`} cx={PAD.left + c! * SQ} cy={PAD.top + r! * SQ} r="4.5" fill="#10261b" />
+      ))}
+
+      {Array.from(position.cells, (disc, sq) => {
+        if (disc === BLACK || disc === WHITE) {
+          const black = disc === BLACK;
+          return (
+            <g key={sq}>
+              <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.42}
+                fill={`url(#disc-${black ? 'black' : 'white'})`} filter="url(#disc-shadow)" />
+              {sq === lastMove && (
+                <rect x={x(sq) + SQ / 2 - 5} y={y(sq) + SQ / 2 - 5} width="10" height="10" rx="1.5"
+                  fill={black ? '#f5f5f5' : '#1a1a1a'} />
+              )}
+            </g>
+          );
+        }
+        if (!legalSet.has(sq)) return null;
+        const mark = markBySq.get(sq);
+        return (
+          <g key={sq}>
+            {hover === sq && (
+              <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.42}
+                fill={`url(#disc-${position.toMove === BLACK ? 'black' : 'white'})`} opacity="0.4" />
+            )}
+            {mark ? (
+              <text className={`eval${mark.best ? ' best' : ''}${mark.provisional ? ' provisional' : ''}`}
+                x={x(sq) + SQ / 2} y={y(sq) + SQ / 2 + 9} textAnchor="middle">{mark.text}</text>
+            ) : showLegalDots && hover !== sq ? (
+              <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r="5" fill="#0b3d27" opacity="0.55" />
+            ) : null}
+          </g>
+        );
+      })}
+
+      {/* Hit targets for legal squares, drawn last so labels don't swallow clicks. */}
+      {legal.map((sq) => (
+        <rect key={sq} x={x(sq)} y={y(sq)} width={SQ} height={SQ} fill="transparent" className="hit"
+          onMouseEnter={() => setHover(sq)} onMouseLeave={() => setHover(null)} onClick={() => onPlay(sq)} />
+      ))}
+
+      <text className="footer" x={PAD.left} y={HEIGHT - 11}>{footerLeft}</text>
+      <text className="footer" x={PAD.left + BOARD} y={HEIGHT - 11} textAnchor="end">{footerRight}</text>
+    </svg>
+  );
+}

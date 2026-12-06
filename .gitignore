@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Copyrighted book material and anything extracted from it: personal use only.
+books/
+data/private/
+
+# Third-party screenshots used as design reference.
+docs/ref/
+
+# Engine source and build output; rebuild with engine/build.sh.
+engine/egaroucid/
