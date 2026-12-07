@@ -23,6 +23,12 @@ the ideas already taught were commented on.
    explained, with the idea named and placed on your path ("you'll learn this in unit 7"). Mistakes about
    an idea you've been taught become review cards. The average loss per move is stored and compared with
    the last game.
+4. **Game days**: about three sessions a week are a coached game. Warm-up, at most 6 reviews, then the
+   game and its review, with no new material and no endgame block. A day is a game day once some idea is
+   active in games, if no coached game was finished today or yesterday and fewer than three in the last
+   seven days. It's decided at the day's first plan and kept for the day. In the session the game has
+   no time limit, resumes an unfinished game, counts one finished earlier today, and the summary shows
+   the result, ideas spotted and missed, and the average loss.
 
 ## Status (2026-12-07): built
 - Tests: 85 (explainer on lesson positions and a generated threat-check item; placement pass, fail and
@@ -31,5 +37,8 @@ the ideas already taught were commented on.
   must skip those questions rather than count them wrong); `npm run smoke:coach` checks the review appears.
 - If the engine can't solve an endgame question, it's skipped: it doesn't count towards the endgame
   level, and a session where all of them are skipped leaves the level and streak as they were.
-- Not yet: reviews of the same idea on fresh positions, games inside the 20 minutes, optional "what does
-  this move give" overlays, and a trend view of average loss over games.
+- Game days (2026-12-07): a test of the schedule (kept for the day, not after a game yesterday, at most
+  three in seven days, never while nothing is active or the placement check is pending).
+  `SESSION=1 npm run smoke:coach` plays a game day from the Train tab through to the summary.
+- Not yet: reviews of the same idea on fresh positions, optional "what does this move give" overlays,
+  and a trend view of average loss over games.

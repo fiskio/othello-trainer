@@ -27,7 +27,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 - **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
   review, the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right), and
   exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
-  units, and every wrong move answer is explained in words. Practice comes from `data/practice/items.json` (generated
+  units, and every wrong move answer is explained in words. About three days a week the session is a
+  game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
   if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Progress
   lives in `data/private/progress.db`.
@@ -45,7 +46,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 `npm test` runs the tests, `npm run typecheck` the type checker, and `npm run smoke` clicks through
 a game against the engine in headless Chrome (with `npm run dev` running). `npm run build && npm run
 smoke:train` clicks through a whole training session on a throwaway progress database, and `npm run
-smoke:coach` plays a whole coached game the same way.
+smoke:coach` plays a whole coached game the same way (`SESSION=1` plays it as a game day inside the
+session).
 
 ## Licenses
 The engine is [Egaroucid](https://github.com/Nyanyan/Egaroucid) (GPL-3.0-or-later), and so is this app.

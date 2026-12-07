@@ -95,7 +95,7 @@ describe('progress', () => {
     expect(plan.unit?.id).toBe('passing');
     expect(plan.lesson).toBeNull(); // already read
     expect(plan.review).toEqual([]);
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, endgame: 4 });
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, endgame: 4, game: 0 });
     const current = plan.fresh.filter((x) => x.unit === 'passing').length;
     const earlier = plan.fresh.filter((x) => x.unit === 'flips').length;
     expect(plan.fresh.length).toBe(11); // no reviews due: the New block gets the spare time

@@ -184,7 +184,7 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
 export interface SessionPlan {
   date: string;
   bankAvailable: boolean;
-  minutes: { warmup: number; review: number; new: number; endgame: number };
+  minutes: { warmup: number; review: number; new: number; endgame: number; game: number };
   warmup: VisionDrill[];
   review: Puzzle[];
   /** The unit being learned (null past the last one). */
@@ -194,6 +194,27 @@ export interface SessionPlan {
   endgame: { empties: number; boards: string[]; firstTime: boolean };
   /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
   placement: Puzzle[] | null;
+  /** A game day: warm-up, a short review, then a coached game and its review (no new material or endgame). */
+  game: boolean;
+}
+
+/** Reviews on a game day: the most urgent few, about 4 minutes. */
+const GAME_DAY_REVIEWS = 6;
+
+/**
+ * About three days a week the session is a coached game: once some idea is active in games, on a day
+ * with no coached game finished today or yesterday and fewer than three in the last seven days. Decided
+ * at the day's first plan and kept for the day, so finishing the game doesn't change it.
+ */
+export function gameDay(progress: Progress, states: UnitState[], date: string): boolean {
+  const kept = JSON.parse(progress.getSetting('game-day') ?? 'null') as { date: string; game: boolean } | null;
+  if (kept?.date === date) return kept.game;
+  const day = Date.parse(date);
+  const game = states.some((s) => s.games?.active)
+    && progress.gamesSince(new Date(day - DAY)) === 0
+    && progress.gamesSince(new Date(day - 6 * DAY)) < 3;
+  progress.setSetting('game-day', JSON.stringify({ date, game }));
+  return game;
 }
 
 /** Units a beginner who knows the rules can test out of, and how many questions each. */
@@ -317,18 +338,24 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
   // No limit before the filter: cards for items no longer in the bank stay due forever and would
   // otherwise crowd out the real reviews.
   const due = progress.due(now, -1).filter((id) => byId.has(id));
-  const review = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))].slice(0, 12).map((id) => byId.get(id)!);
+  const states = unitStates(bank, progress);
+  // Not while the first-visit placement check is pending: it decides which units are known.
+  const placement = placementItems(bank, progress, seeded(`${date}|placement`));
+  const game = placement === null && gameDay(progress, states, date);
+  const review = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
+    .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
   // Spare review minutes go to new material.
   const reviewMinutes = review.length === 0 ? 0 : Math.min(8, Math.max(2, Math.round(review.length * 0.67)));
-  const newCount = Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5));
+  const newCount = game ? 0 : Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5));
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
-  const states = unitStates(bank, progress);
   const current = states.find((s) => s.status === 'current') ?? null;
   const seen = progress.seen();
   const unseen = (pred: (p: Puzzle) => boolean) => shuffle(bank.puzzles.filter((p) => !seen.has(p.id) && pred(p)), rnd);
   let fresh: Puzzle[];
-  if (current) {
+  if (game) {
+    fresh = [];
+  } else if (current) {
     // Units passed in the placement check don't come back as new items: you showed you know them.
     const placed = new Set(JSON.parse(progress.getSetting('placed') ?? '[]') as string[]);
     const earlierIds = new Set(states.slice(0, states.indexOf(current)).map((s) => s.id).filter((id) => !placed.has(id)));
@@ -364,18 +391,21 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
 
   // Endgame: positions with the current number of empties (exactly solvable by the engine).
   const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
-  const endgameBoards = shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd).slice(0, 3);
+  // A game day has no endgame block: the game ends in one.
+  const endgameBoards = game ? [] : shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd).slice(0, 3);
 
   return {
     date,
     bankAvailable: bank.available,
-    minutes: { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes, endgame: 4 },
+    minutes: game ? { warmup: 2, review: reviewMinutes, new: 0, endgame: 0, game: 18 - reviewMinutes }
+      : { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes, endgame: 4, game: 0 },
     warmup,
     review,
     unit: current ? { id: current.id, title: current.title, stage: current.stage } : null,
-    lesson: current && !current.lessonRead ? { id: current.id, title: current.title } : null,
+    lesson: current && !current.lessonRead && !game ? { id: current.id, title: current.title } : null,
     fresh,
     endgame: { empties: target, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
-    placement: placementItems(bank, progress, seeded(`${date}|placement`)),
+    placement,
+    game,
   };
 }

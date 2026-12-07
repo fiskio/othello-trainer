@@ -118,6 +118,45 @@ describe('coach', () => {
     expect((await reviewGame(moves, BLACK, [], flat)).mistakes).toEqual([]);
   });
 
+  it('makes about three sessions a week a coached game, once an idea is active', () => {
+    const p = open();
+    const items = (unit: string) => Array.from({ length: 6 }, (_, i): Puzzle => ({
+      id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
+      concepts: ['corners'], level: 'L1', input: 'one', unit,
+    }));
+    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners', 'x-squares'].flatMap(items) };
+    const day = (d: number, hour = 10) => new Date(Date.UTC(2026, 11, d, hour));
+    const plan = (d: number) => planSession(bank, p, day(d));
+    const played = (d: number) => p.recordGame({ id: `g${d}`, color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, day(d, 11));
+
+    expect(plan(1).placement).not.toBeNull(); // first visit: the placement check comes first
+    expect(plan(1).game).toBe(false);
+    p.setSetting('placement', 'done');
+    for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
+    expect(plan(2).game).toBe(false); // nothing active in games yet
+    p.completeLesson('corners');
+    for (let i = 0; i < 4; i++) p.recordAttempt({ itemId: `gen:corners:${i}`, correct: true, ms: 3000, answer: 'a1' }, day(2));
+
+    const today = plan(7);
+    expect(today.game).toBe(true);
+    expect(today).toMatchObject({ fresh: [], lesson: null, endgame: { boards: [] } });
+    expect(today.minutes).toMatchObject({ warmup: 2, new: 0, endgame: 0, game: 18 - today.minutes.review });
+    played(7);
+    expect(plan(7).game).toBe(true); // kept for the day once decided
+    expect(plan(8).game).toBe(false); // a game yesterday
+    expect(plan(9).game).toBe(true);
+    played(9);
+    expect(plan(11).game).toBe(true);
+    played(11);
+    expect(plan(13).game).toBe(false); // three in the last seven days
+    expect(plan(14).game).toBe(true); // the one on the 7th has dropped out
+    played(14);
+    const normal = plan(15);
+    expect(normal.game).toBe(false);
+    expect(normal.fresh.length).toBeGreaterThan(0);
+    expect(normal.minutes).toMatchObject({ new: 14 - normal.minutes.review, endgame: 4, game: 0 });
+  });
+
   it('adapts the bot after each game', () => {
     const p = open();
     expect(updateStrength(p, 40, 24)).toEqual({ strength: 3, previous: 2 }); // won by 16

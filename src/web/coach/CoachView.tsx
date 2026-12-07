@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BLACK, WHITE, count, finalScore, isGameOver, legalMoves, mustPass, pass, type Player, type Position } from '../../core/board.ts';
 import { parseSquare, parseTranscript, squareName, toEngineBoard } from '../../core/notation.ts';
 import { coachBot, coachCheck, coachGame, coachReview, getCoachState, type CoachState, type GameReview, type Judgement } from '../api.ts';
@@ -22,7 +22,7 @@ interface Saved {
   lastSetupPly: number;
   setups: string[]; // units the bot set up a test for
   notes: Note[];
-  result?: { mine: number; theirs: number; strength: number; previous: number };
+  result?: { mine: number; theirs: number; strength: number; previous: number; date?: string }; // date: UTC day finished
   review?: GameReview;
 }
 
@@ -55,15 +55,35 @@ function store(g: Saved | null) {
 const effective = (pos: Position) => (mustPass(pos) ? pass(pos) : pos);
 const STRENGTH = ['gentle', 'relaxed', 'steady', 'firm', 'sharp'];
 const moveNo = (ply: number) => ply + 1;
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Capitalised, except a leading square name: squares are always written lowercase. */
+const cap = (t: string) => (/^[a-h][1-8]\b/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1));
 
 /**
  * A game against the coach bot. It steers towards positions where what you've learned decides the
  * move, and stops you before a move that misses it. See docs/plans/04-coached-games.md.
  */
-export function CoachView({ onTrain }: { onTrain?: () => void }) {
+/** How today's game went, for the session summary. */
+export interface GameOutcome {
+  mine: number;
+  theirs: number;
+  spotted: number;
+  missed: number;
+  avgLoss: number | null;
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * A coached game. On its own tab it keeps the last game on screen and offers new ones; inside the
+ * daily session (`session`) it plays one game (resuming an unfinished one, or counting one finished
+ * today), shows the session's header, and hands back the outcome with Continue.
+ */
+export function CoachView({ onTrain, session }: { onTrain?: () => void; session?: { header: ReactNode; onDone: (o: GameOutcome) => void } }) {
   const [info, setInfo] = useState<CoachState | null>(null);
-  const [g, setG] = useState<Saved | null>(load);
+  const [g, setG] = useState<Saved | null>(() => {
+    const saved = load();
+    return session && saved?.result && saved.result.date !== today() ? null : saved;
+  });
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState<'bot' | 'check' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +141,7 @@ export function CoachView({ onTrain }: { onTrain?: () => void }) {
     const mine = color === BLACK ? s.black : s.white;
     const theirs = color === BLACK ? s.white : s.black;
     coachGame({ gameId: g.id, color: g.color, moves: g.moves, mine, theirs })
-      .then((r) => update({ ...g, result: { mine, theirs, ...r } }))
+      .then((r) => update({ ...g, result: { mine, theirs, ...r, date: today() } }))
       .catch((e) => setError(`Couldn’t save the game: ${e instanceof Error ? e.message : e}`));
   }, [over, g?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -175,6 +195,23 @@ export function CoachView({ onTrain }: { onTrain?: () => void }) {
     if (pending) playMine(sq, missNote(pending, 'found'));
     else playMine(sq, j.verdict === 'hit' ? { ply, verdict: 'hit', title: j.title ?? '', text: j.praise ?? squareName(sq) } : undefined);
   };
+
+  if (!g && session) {
+    return (
+      <main className="train-message">
+        {session.header}
+        <h2>Today’s coached game</h2>
+        <p>Play a full game against the coach bot. It steers towards positions where what you’ve learned decides the move, and stops you with a hint if you miss one. Afterwards it explains your biggest mistakes.</p>
+        {info && info.active.length > 0 && <p>Testing: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>}
+        <p className="hint">No time limit: take the time to look before each move.</p>
+        <div className="row">
+          <button className="primary big" onClick={() => start('black')}>Play Black</button>
+          <button className="big" onClick={() => start('white')}>Play White</button>
+        </div>
+        {error && <p className="error">{error}</p>}
+      </main>
+    );
+  }
 
   if (!g) {
     return (
@@ -233,6 +270,7 @@ export function CoachView({ onTrain }: { onTrain?: () => void }) {
       </section>
 
       <aside className="side">
+        {session?.header}
         <div className="mode-card play">
           <p className="status" aria-live="polite">{status}</p>
           {!over && <p className="hint">Testing: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.</p>}
@@ -306,10 +344,19 @@ export function CoachView({ onTrain }: { onTrain?: () => void }) {
                 : `The bot stays ${STRENGTH[g.result.strength - 1]}.`}
               {g.setups.length > 0 && ` It set up ${g.setups.length} test${g.setups.length === 1 ? '' : 's'} for you this game.`}
             </p>
-            <div className="row">
-              <button onClick={() => { window.location.href = `/?mode=analysis&moves=${g.moves}`; }}>Review in Analyse</button>
-              {onTrain && <button onClick={onTrain}>Back to training</button>}
-            </div>
+            {session ? (
+              <div className="row">
+                <button className="primary" disabled={!g.review && !error}
+                  onClick={() => session.onDone({ mine: g.result!.mine, theirs: g.result!.theirs, spotted, missed, avgLoss: g.review?.avgLoss ?? null })}>
+                  Continue
+                </button>
+              </div>
+            ) : (
+              <div className="row">
+                <button onClick={() => { window.location.href = `/?mode=analysis&moves=${g.moves}`; }}>Review in Analyse</button>
+                {onTrain && <button onClick={onTrain}>Back to training</button>}
+              </div>
+            )}
           </div>
         )}
 
@@ -330,10 +377,21 @@ export function CoachView({ onTrain }: { onTrain?: () => void }) {
           </ol>
         )}
 
-        <div className="row">
-          <button onClick={() => start('black')}>New game as Black</button>
-          <button onClick={() => start('white')}>New game as White</button>
-        </div>
+        {session && over && !g.result && error && last && (
+          <div className="row">
+            <button className="primary" onClick={() => {
+              const f = finalScore(last.cells);
+              const [mine, theirs] = color === BLACK ? [f.black, f.white] : [f.white, f.black];
+              session.onDone({ mine, theirs, spotted, missed, avgLoss: null });
+            }}>Continue</button>
+          </div>
+        )}
+        {!session && (
+          <div className="row">
+            <button onClick={() => start('black')}>New game as Black</button>
+            <button onClick={() => start('white')}>New game as White</button>
+          </div>
+        )}
         {error && <p className="error">{error}</p>}
       </aside>
     </main>

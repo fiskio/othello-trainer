@@ -30,8 +30,8 @@ if not, gives a hint and lets you redo the move.
 - **What's recorded**: every check result (first try only), every finished game, and each miss as a
   review card (the position, the good moves, the explanation), due at once. Game cards don't count
   towards unit mastery. The path shows each active unit's record in games.
-- **Where**: a "Coached game" tab. The training summary suggests a game when you've played fewer than 3
-  this week. An unfinished game survives a reload.
+- **Where**: a "Coached game" tab, and about three sessions a week (game days, see
+  [`05`](05-teaching-loop.md)). An unfinished game survives a reload.
 
 ## Not yet
 - Reopening a mastered unit when it keeps slipping in games (the record is there to decide it).

@@ -1,5 +1,6 @@
 // Plays a whole coached game in headless Chrome, making random moves, and reports what the coach did.
 // Usage: npm run build && node scripts/smoke-coach.mjs
+// SESSION=1 plays it inside the daily session instead (a game day): warm-up, reviews, the game, the summary.
 // It starts its own server on port 8796 with a throwaway progress database in which the S1 units up
 // to mobility are mastered and evaporation is being practised, so the coach has units to test.
 import { spawn, spawnSync } from 'node:child_process';
@@ -38,14 +39,37 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(`${URL}?mode=coach`, { waitUntil: 'networkidle0' });
-const shots = (process.env.SHOT ?? path.join(tmpdir(), 'smoke-coach')).replace(/\.png$/, '');
+const SESSION = !!process.env.SESSION;
+await page.goto(`${URL}?mode=${SESSION ? 'train' : 'coach'}`, { waitUntil: 'networkidle0' });
+const shots = (process.env.SHOT ?? path.join(tmpdir(), SESSION ? 'smoke-coach-session' : 'smoke-coach')).replace(/\.png$/, '');
 const button = async (label) => (await page.$$(`xpath/.//button[normalize-space()="${label}"]`))[0];
+const text = () => page.evaluate(() => document.body.innerText);
+
+if (SESSION) {
+  // A game day: the blocks before the game, answered with whatever is clickable.
+  const intro = await text();
+  console.log(intro.split('\n').filter((l) => /min ·|game day/.test(l)).join('\n'));
+  if (!intro.includes('game day')) errors.push('not a game day');
+  await (await button('Start')).click();
+  for (let i = 0; i < 150 && !(await text()).includes('Today’s coached game'); i++) {
+    await sleep(250);
+    const next = (await button('Next')) ?? (await button('Continue'));
+    if (next) { await next.click(); continue; }
+    if (await button('Check')) {
+      await (await page.$('.board .hit'))?.click();
+      await (await button('Check')).click();
+      continue;
+    }
+    const choice = await page.$('.choices button');
+    if (choice) { await choice.click(); continue; }
+    await (await page.$('.board .hit'))?.click();
+  }
+}
 /** "Play e3 anyway" / "Play e3" on the coach's card (not the "Play vs engine" tab). */
 const playOnCard = async () => (await page.$$('xpath/.//div[contains(@class, "coach-card")]//button[starts-with(normalize-space(), "Play ")]'))[0];
 const status = () => page.evaluate(() => document.querySelector('.mode-card .status')?.textContent ?? '');
 
-console.log((await page.evaluate(() => document.body.innerText)).split('\n').find((l) => l.startsWith('Testing now')) ?? 'no units listed');
+console.log((await page.evaluate(() => document.body.innerText)).split('\n').find((l) => l.startsWith('Testing')) ?? 'no units listed');
 await page.screenshot({ path: `${shots}-start.png` });
 await (await button('Play Black')).click();
 
@@ -56,6 +80,7 @@ while (Date.now() - t0 < 240000) {
   await sleep(250);
   const s = await status();
   if (/^(You won|You lost|Draw)/.test(s)) break;
+  if (SESSION && shot === 0 && (await page.$('.board-column .board'))) { await page.screenshot({ path: `${shots}-playing.png` }); shot = -1; }
   const showMe = await button('Show me');
   if (showMe) {
     misses++;
@@ -102,6 +127,16 @@ const state = await fetch(`${URL}api/coach/state`).then((r) => r.json());
 const plan = await fetch(`${URL}api/train/session`).then((r) => r.json());
 console.log(`games this week: ${state.gamesThisWeek}; strength ${state.strength}; review cards from the game: ${plan.review.filter((p) => p.id.startsWith('game:')).length}`);
 if (!review.includes('Move ') && !review.includes('No move of yours')) errors.push('no game review shown');
+if (SESSION) {
+  for (let i = 0; i < 40 && !(await button('Continue')); i++) await sleep(250);
+  await (await button('Continue')).click();
+  for (let i = 0; i < 40 && !(await text()).includes('Done for today'); i++) await sleep(250);
+  await sleep(500);
+  const summary = await text();
+  console.log(summary.slice(summary.indexOf('Done for today'), summary.indexOf('Your path')).trim());
+  if (!/Coached game\s+You (won|lost|drew)/.test(summary)) errors.push('no game row in the summary');
+  await page.screenshot({ path: `${shots}-summary.png` });
+}
 console.log(errors.length ? `page errors:\n${errors.join('\n')}` : 'no page errors');
 console.log(`screenshots: ${shots}-start.png, -hint.png, -shown.png, -end.png`);
 await browser.close();

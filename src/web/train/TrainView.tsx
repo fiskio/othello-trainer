@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { unitById } from '../../core/curriculum.ts';
 import { getProgress, getSession, postDrill, postPlacement, type ProgressReport, type Puzzle, type SessionPlan, type VisionDrill } from '../api.ts';
+import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
 import { PlacementOffer, PlacementRun } from './Placement.tsx';
 import { EndgameItem, PuzzleItem, VisionDrillItem } from './items.tsx';
 import { LessonItem } from './LessonItem.tsx';
@@ -9,10 +10,11 @@ type Item =
   | { type: 'vision'; drill: VisionDrill }
   | { type: 'puzzle'; puzzle: Puzzle }
   | { type: 'lesson'; id: string; title: string }
-  | { type: 'endgame'; board: string };
+  | { type: 'endgame'; board: string }
+  | { type: 'game' };
 
 interface Block {
-  key: 'warmup' | 'review' | 'new' | 'endgame';
+  key: 'warmup' | 'review' | 'new' | 'endgame' | 'game';
   title: string;
   minutes: number;
   items: Item[];
@@ -23,6 +25,7 @@ interface BlockResult {
   done: number;
   correct: number;
   skipped: number; // the engine failed, so they don't count
+  text?: string; // instead of a score: how the game went
 }
 
 function blocksFrom(plan: SessionPlan): Block[] {
@@ -34,12 +37,13 @@ function blocksFrom(plan: SessionPlan): Block[] {
       items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
     },
     { key: 'endgame', title: 'Endgame', minutes: plan.minutes.endgame, items: plan.endgame.boards.map((board) => ({ type: 'endgame', board })) },
+    { key: 'game', title: 'Coached game', minutes: plan.minutes.game, items: plan.game ? [{ type: 'game' }] : [] },
   ] as Block[]).filter((b) => b.items.length > 0);
 }
 
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 
-/** Today's 20 minutes: warm-up, review, new material, endgame, then a summary. */
+/** Today's 20 minutes: warm-up, review, new material, endgame (or, on a game day, a coached game), then a summary. */
 export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   const [plan, setPlan] = useState<SessionPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +134,16 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     void finishBlock(block, done, right, skipped);
   };
 
+  /** The game block is over: no score, a line on how it went. */
+  const onGameDone = (o: GameOutcome) => {
+    const res = o.mine > o.theirs ? 'won' : o.mine < o.theirs ? 'lost' : 'drew';
+    const parts = [`You ${res} ${o.mine}–${o.theirs}`];
+    if (o.spotted + o.missed > 0) parts.push(`${o.spotted} spotted, ${o.missed} missed`);
+    if (o.avgLoss !== null) parts.push(`${o.avgLoss} discs lost per move`);
+    setResults((r) => [...r, { title: 'Coached game', done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }]);
+    startBlock(blockIdx + 1);
+  };
+
   if (error) return <main className="train-message"><p className="error">Couldn’t load today’s session: {error}</p></main>;
   if (!plan) return <main className="train-message"><p>Preparing today’s session…</p></main>;
   if (!plan.bankAvailable) {
@@ -155,10 +169,12 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
         {plan.unit && <p className="unit-line">{plan.lesson ? 'New unit' : 'Working on'}: <strong>{plan.unit.title}</strong> <span className="hint">({plan.unit.stage})</span></p>}
         <ol className="plan">
           {blocks.map((b) => (
-            <li key={b.key}><strong>{b.title}</strong> · {b.minutes} min · {b.items.length} item{b.items.length === 1 ? '' : 's'}</li>
+            <li key={b.key}><strong>{b.title}</strong> · {b.key === 'game' ? `about ${b.minutes} min · a full game, then its review`
+              : `${b.minutes} min · ${b.items.length} item${b.items.length === 1 ? '' : 's'}`}</li>
           ))}
         </ol>
-        <p className="hint">Each block has a time budget; when it runs out, you finish the item you’re on and move on.</p>
+        {plan.game && <p>Today is a game day: put what you’ve learned into a real game, then see your biggest mistakes explained.</p>}
+        <p className="hint">Each block has a time budget; when it runs out, you finish the item you’re on and move on.{plan.game && ' The game has no time limit.'}</p>
         <button className="primary big" onClick={() => startBlock(0)}>Start</button>
         {report && <Standing report={report} />}
       </main>
@@ -174,7 +190,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
         <table className="summary">
           <tbody>
             {results.map((r) => (
-              <tr key={r.title}><td>{r.title}</td><td>{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
+              <tr key={r.title}><td>{r.title}</td><td>{r.text}{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
             ))}
             <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>
           </tbody>
@@ -188,10 +204,10 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
               {report.dueTomorrow === 0 ? 'No reviews due tomorrow.' : `${report.dueTomorrow} review${report.dueTomorrow === 1 ? '' : 's'} due by tomorrow.`}
             </p>
             <Path report={report} />
-            {onPlayGame && report.units.some((u) => u.games?.active) && report.coach.gamesThisWeek < 3 && (
+            {onPlayGame && !plan.game && report.units.some((u) => u.games?.active) && (
               <div className="next-game">
-                <p>Next: a coached game (10 to 15 minutes) puts what you’ve learned into a real game. {report.coach.gamesThisWeek === 0 ? 'None yet this week' : `${report.coach.gamesThisWeek} this week`}; two or three a week is the aim.</p>
-                <button className="primary" onClick={onPlayGame}>Play a coached game</button>
+                <p>Want more? A coached game (10 to 15 minutes) puts what you’ve learned into a real game. Your sessions include one about three days a week.</p>
+                <button onClick={onPlayGame}>Play a coached game</button>
               </div>
             )}
           </>
@@ -206,7 +222,12 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   // say which idea it's about. Spotting that is part of the exercise.
   const named = item.type === 'puzzle' && block.key === 'new' && item.puzzle.unit === plan.unit?.id;
   const unitTitle = named ? unitById(item.puzzle.unit!)?.title : null;
-  const header = (
+  const header = block.key === 'game' ? (
+    <div className="block-header">
+      <span className="block-title">{block.title}</span>
+      <span className="hint">no time limit</span>
+    </div>
+  ) : (
     <div className="block-header">
       <span className="block-title">{block.title}{unitTitle && <span className="unit-sub"> · {unitTitle}</span>}</span>
       <span>{itemIdx + 1} / {block.items.length}</span>
@@ -220,6 +241,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
       onMastered={(t) => setMasteredToday((m) => (m.includes(t) ? m : [...m, t]))} />;
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
+    case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
   }
 }
 

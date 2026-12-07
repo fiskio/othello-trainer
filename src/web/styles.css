@@ -184,6 +184,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .train-message { display: block; max-width: 640px; margin: 40px auto; padding: 0 24px; }
 .train-message h2 { margin: 0 0 16px; font-size: 24px; }
 .train-message .plan { padding-left: 20px; line-height: 2; font-size: 16px; }
+.train-message > .block-header { margin-bottom: 20px; }
 
 .block-header {
   display: flex; align-items: baseline; gap: 14px;
