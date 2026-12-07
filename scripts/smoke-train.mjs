@@ -34,6 +34,13 @@ const browser = await puppeteer.launch({
   defaultViewport: { width: 1320, height: 1000 },
 });
 const page = await browser.newPage();
+// ENDGAME_FAIL=1: the engine fails on every endgame solve, which should skip those items, not count them.
+if (process.env.ENDGAME_FAIL) {
+  await page.setRequestInterception(true);
+  page.on('request', (r) => (r.url().endsWith('/api/analyze') && (r.postData() ?? '').includes('"channel":"endgame"')
+    ? r.respond({ status: 500, contentType: 'application/json', body: '{"error":"engine down (smoke test)"}' })
+    : r.continue()));
+}
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(URL, { waitUntil: 'networkidle0' });

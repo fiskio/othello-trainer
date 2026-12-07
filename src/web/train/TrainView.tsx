@@ -22,6 +22,7 @@ interface BlockResult {
   title: string;
   done: number;
   correct: number;
+  skipped: number; // the engine failed, so they don't count
 }
 
 function blocksFrom(plan: SessionPlan): Block[] {
@@ -85,8 +86,8 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     setItemIdx(0);
   };
 
-  const finishBlock = async (b: Block, done: number, correct: number) => {
-    setResults((r) => [...r, { title: b.title, done, correct }]);
+  const finishBlock = async (b: Block, done: number, correct: number, skipped: number) => {
+    setResults((r) => [...r, { title: b.title, done, correct, skipped }]);
     if (b.key === 'warmup') {
       const ms = Date.now() - blockStart.current;
       const kinds = Object.entries(drillTally.current);
@@ -94,7 +95,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
         await postDrill(kind as 'legal-moves' | 'flips', t.correct, t.total, ms / kinds.length).catch(() => {});
       }
     }
-    if (b.key === 'endgame') {
+    if (b.key === 'endgame' && done > 0) { // all skipped: the ladder stays where it is
       const r = await postDrill('endgame', correct, done, Date.now() - blockStart.current).catch(() => null);
       if (r?.empties !== undefined && plan) {
         setEndgameNote(r.empties > plan.endgame.empties ? `Endgame level up: ${r.empties} empty squares from next time.`
@@ -105,11 +106,12 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     startBlock(blockIdx + 1);
   };
 
-  const tally = useRef({ done: 0, correct: 0 });
-  const onItemDone = (correct: boolean) => {
+  const tally = useRef({ done: 0, correct: 0, skipped: 0 });
+  const onItemDone = (correct: boolean | null) => {
     if (!block) return;
     const item = block.items[itemIdx]!;
-    if (item.type !== 'lesson') {
+    if (correct === null) tally.current.skipped++;
+    else if (item.type !== 'lesson') {
       tally.current.done++;
       if (correct) tally.current.correct++;
     }
@@ -123,9 +125,9 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
       setItemIdx(itemIdx + 1);
       return;
     }
-    const { done, correct: right } = tally.current;
-    tally.current = { done: 0, correct: 0 };
-    void finishBlock(block, done, right);
+    const { done, correct: right, skipped } = tally.current;
+    tally.current = { done: 0, correct: 0, skipped: 0 };
+    void finishBlock(block, done, right, skipped);
   };
 
   if (error) return <main className="train-message"><p className="error">Couldn’t load today’s session: {error}</p></main>;
@@ -172,7 +174,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
         <table className="summary">
           <tbody>
             {results.map((r) => (
-              <tr key={r.title}><td>{r.title}</td><td>{r.correct} / {r.done} right</td></tr>
+              <tr key={r.title}><td>{r.title}</td><td>{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
             ))}
             <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>
           </tbody>

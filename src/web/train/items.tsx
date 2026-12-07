@@ -55,7 +55,8 @@ export function outcome(picked: number[], expected: number[]): Selection {
 
 interface ItemProps {
   header: ReactNode;
-  onDone: (correct: boolean) => void;
+  /** null: skipped (the engine failed), so it doesn't count either way. */
+  onDone: (correct: boolean | null) => void;
 }
 
 /** "Click every legal move" or "click every disc this move flips". */
@@ -270,8 +271,8 @@ export function EndgameItem({ board, header, onDone, intro }: ItemProps & { boar
       )}
       {chosen !== null && !solve && (failed ? (
         <>
-          <p className="bad">The engine couldn’t solve this position.</p>
-          <div className="row"><button className="primary" onClick={() => onDone(false)}>Next</button></div>
+          <p className="bad">The engine couldn’t solve this position, so it won’t count.</p>
+          <div className="row"><button className="primary" onClick={() => onDone(null)}>Next</button></div>
         </>
       ) : <p>Solving…</p>)}
       {chosen !== null && solve && (

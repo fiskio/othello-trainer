@@ -27,6 +27,9 @@ the ideas already taught were commented on.
 ## Status (2026-12-07): built
 - Tests: 85 (explainer on lesson positions and a generated threat-check item; placement pass, fail and
   skip; game review with a stand-in engine). `npm run smoke:train` now takes the quick check
-  (`SKIP_PLACEMENT=1` starts from the beginning); `npm run smoke:coach` checks the review appears.
+  (`SKIP_PLACEMENT=1` starts from the beginning; `ENDGAME_FAIL=1` makes every endgame solve fail, which
+  must skip those questions rather than count them wrong); `npm run smoke:coach` checks the review appears.
+- If the engine can't solve an endgame question, it's skipped: it doesn't count towards the endgame
+  level, and a session where all of them are skipped leaves the level and streak as they were.
 - Not yet: reviews of the same idea on fresh positions, games inside the 20 minutes, optional "what does
   this move give" overlays, and a trend view of average loss over games.
