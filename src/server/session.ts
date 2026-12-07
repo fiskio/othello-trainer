@@ -1,0 +1,381 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { count, isGameOver, legalMoves } from '../core/board.ts';
+import type { Concept } from '../core/concepts.ts';
+import { hasGameCheck } from '../core/coach.ts';
+import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
+import type { Targets } from '../core/practice.ts';
+import { fromEngineBoard, squareName } from '../core/notation.ts';
+import type { Progress } from './progress.ts';
+
+/**
+ * A practice item: a book puzzle (scripts/books/export.ts) or a generated one (scripts/practice/build.ts).
+ * `input` says how it's answered: one click, a set of squares, or a choice.
+ */
+export interface Puzzle {
+  id: string;
+  ref: string;
+  board: string;
+  task: string;
+  prompt: string;
+  answer: string[]; // moves or squares, 'pass', or the right choice
+  bookAnswer?: string;
+  verdict?: string;
+  note?: string;
+  concepts: Concept[];
+  level: string;
+  depth?: number;
+  unit?: string; // the curriculum unit it practises
+  input: 'one' | 'set' | 'choice';
+  targets?: Targets; // clickable squares for 'one' and 'set' (default: legal moves)
+  ghost?: string; // a move shown as a translucent disc
+  choices?: string[];
+  allowPass?: boolean;
+}
+
+export interface Diagram {
+  id: string;
+  ref: string;
+  board: string;
+  caption: string;
+  concepts: string[];
+}
+
+export interface Bank {
+  available: boolean;
+  hasBooks: boolean;
+  puzzles: Puzzle[];
+  diagrams: Diagram[];
+  /** Plain positions for the warm-up and endgame blocks: book diagrams plus generated ones. */
+  boards: string[];
+}
+
+/** Book puzzles keep their own task names; this says how each is answered. */
+function bookInput(p: Puzzle): Puzzle {
+  if (p.task === 'legal-moves') return { ...p, input: 'set', targets: 'empty' };
+  if (p.task === 'worst-moves') return { ...p, input: 'set', targets: 'legal' };
+  if (p.task === 'stoner-check') {
+    return { ...p, input: 'choice', choices: ['It works', 'It fails'], answer: [p.answer[0] === 'succeeds' ? 'It works' : 'It fails'] };
+  }
+  return { ...p, input: 'one', targets: 'legal' };
+}
+
+export function loadBank(bookDir: string, practiceFile: string): Bank {
+  const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
+  const p = path.join(bookDir, 'puzzles.json');
+  const d = path.join(bookDir, 'diagrams.json');
+  const hasBooks = existsSync(p) && existsSync(d);
+  const book: Puzzle[] = hasBooks ? (read(p) as Puzzle[]).map((x) => ({ ...bookInput(x), unit: unitForBook(x) })) : [];
+  const diagrams: Diagram[] = hasBooks ? read(d) : [];
+  const practice = existsSync(practiceFile) ? (read(practiceFile) as { items: Puzzle[]; boards: string[] }) : { items: [], boards: [] };
+  const puzzles = [...practice.items, ...book];
+  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards] };
+}
+
+/** Positions missed in coached games are review items too (ids start with "game:"). */
+export const isGameItem = (p: { id: string }) => p.id.startsWith('game:');
+
+export function withGameItems(bank: Bank, progress: Progress): Bank {
+  return { ...bank, puzzles: [...bank.puzzles, ...progress.gameItems<Puzzle>()] };
+}
+
+export interface VisionDrill {
+  kind: 'legal-moves' | 'flips';
+  board: string;
+  move?: string; // for 'flips': the move whose flipped discs must be found
+}
+
+export interface UnitState {
+  id: string;
+  stage: string;
+  title: string;
+  /** mastered; done (ran out of positions before mastery); current; locked. */
+  status: 'mastered' | 'done' | 'current' | 'locked';
+  lessonRead: boolean;
+  supply: number; // practice items in the bank
+  tried: number; // items answered at least once
+  right: number; // of those, right the first time
+  recent: { right: number; of: number; window: number; pass: number }; // the mastery check
+  /** In coached games (null if the unit has no game check): active once taught and practised. */
+  games: { active: boolean; hits: number; misses: number; recent: { right: number; of: number } } | null;
+}
+
+export const GAME_WINDOW = 10;
+
+export interface ProgressReport {
+  streak: number; // consecutive days trained, counting today or, if not yet, yesterday
+  dueTomorrow: number; // reviews due by the end of tomorrow
+  endgameEmpties: number;
+  units: UnitState[];
+  coach: { strength: number; gamesThisWeek: number };
+}
+
+/** Mastery: `pass` of the last `window` first tries, with a smaller window for units with few items. */
+function masteryCheck(supply: number) {
+  const window = Math.max(1, Math.min(MASTERY.window, supply));
+  return { window, pass: Math.ceil((window * MASTERY.pass) / MASTERY.window) };
+}
+
+export function unitStates(bank: Bank, progress: Progress): UnitState[] {
+  const mastered = progress.mastered();
+  const read = progress.lessonsDone();
+  const firsts = progress.firstAttempts();
+  // Game items don't count towards mastery: they are reviews of your own games.
+  const practice = bank.puzzles.filter((p) => p.unit && !isGameItem(p));
+  const unitOfItem = new Map(practice.map((p) => [p.id, p.unit!]));
+  const checks = progress.checksByUnit();
+  let current = false;
+  return UNITS.map((u) => {
+    const supply = practice.filter((p) => p.unit === u.id).length;
+    const tries = firsts.filter((a) => unitOfItem.get(a.itemId) === u.id);
+    const { window, pass } = masteryCheck(supply);
+    const last = tries.slice(-window);
+    const status: UnitState['status'] = mastered.has(u.id) ? 'mastered' : current ? 'locked'
+      : supply > 0 && tries.length >= supply ? 'done' : 'current';
+    if (status === 'current') current = true;
+    const lessonRead = read.has(u.id);
+    const g = checks.get(u.id) ?? [];
+    const recentGames = g.slice(-GAME_WINDOW);
+    return {
+      id: u.id, stage: u.stage, title: u.title, status, lessonRead, supply, tried: tries.length,
+      right: tries.filter((a) => a.correct).length, recent: { right: last.filter((a) => a.correct).length, of: last.length, window, pass },
+      games: hasGameCheck(u.id) ? {
+        // Taught and practised: mastered or done, or the current unit after its lesson and a few tries.
+        active: status === 'mastered' || status === 'done' || (status === 'current' && lessonRead && tries.length >= 4),
+        hits: g.filter((x) => x === 'hit').length,
+        misses: g.filter((x) => x === 'miss').length,
+        recent: { right: recentGames.filter((x) => x === 'hit').length, of: recentGames.length },
+      } : null,
+    };
+  });
+}
+
+/** After an answer: records the unit as mastered when its check passes. Returns the unit's title if so. */
+export function checkMastery(bank: Bank, progress: Progress, itemId: string): string | null {
+  const unit = bank.puzzles.find((p) => p.id === itemId)?.unit;
+  if (!unit) return null;
+  const state = unitStates(bank, progress).find((s) => s.id === unit)!;
+  if (state.status !== 'current' || state.recent.of < state.recent.window || state.recent.right < state.recent.pass) return null;
+  progress.markMastered(unit);
+  return state.title;
+}
+
+const DAY = 864e5;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+export function progressReport(bank: Bank, progress: Progress, now = new Date()): ProgressReport {
+  const days = progress.activeDays();
+  let d = days.has(isoDay(now)) ? now : new Date(now.getTime() - DAY);
+  let streak = 0;
+  while (days.has(isoDay(d))) {
+    streak++;
+    d = new Date(d.getTime() - DAY);
+  }
+  const endOfTomorrow = new Date(`${isoDay(new Date(now.getTime() + DAY))}T23:59:59.999Z`);
+  return {
+    streak,
+    dueTomorrow: progress.dueCount(endOfTomorrow),
+    endgameEmpties: Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES),
+    units: unitStates(bank, progress),
+    coach: { strength: coachStrength(progress), gamesThisWeek: progress.gamesSince(new Date(now.getTime() - 7 * DAY)) },
+  };
+}
+
+export interface SessionPlan {
+  date: string;
+  bankAvailable: boolean;
+  minutes: { warmup: number; review: number; new: number; endgame: number };
+  warmup: VisionDrill[];
+  review: Puzzle[];
+  /** The unit being learned (null past the last one). */
+  unit: { id: string; title: string; stage: string } | null;
+  lesson: { id: string; title: string } | null;
+  fresh: Puzzle[];
+  endgame: { empties: number; boards: string[]; firstTime: boolean };
+  /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
+  placement: Puzzle[] | null;
+}
+
+/** Units a beginner who knows the rules can test out of, and how many questions each. */
+export const PLACEMENT_UNITS = ['flips', 'passing', 'legal-moves'];
+const PLACEMENT_PER_UNIT = 3;
+
+function placementItems(bank: Bank, progress: Progress, rnd: () => number): Puzzle[] | null {
+  if (progress.getSetting('placement') !== null || progress.lessonsDone().size > 0) return null;
+  // Answers to the check's own units don't count: a check left half-way (a reload) is offered again.
+  const checkable = new Set(bank.puzzles.filter((p) => p.unit && PLACEMENT_UNITS.includes(p.unit)).map((p) => p.id));
+  if (progress.firstAttempts().some((a) => !checkable.has(a.itemId))) return null;
+  const out: Puzzle[] = [];
+  for (const unit of PLACEMENT_UNITS) {
+    // A mix of kinds: for passing, a pass, a move and a final score rather than three of one.
+    const kinds = new Map<string, Puzzle[]>();
+    for (const p of shuffle(bank.puzzles.filter((x) => x.unit === unit && !isGameItem(x)), rnd)) {
+      const k = `${p.task}|${p.answer.includes('pass')}`;
+      kinds.set(k, [...(kinds.get(k) ?? []), p]);
+    }
+    const queues = [...kinds.values()];
+    for (let i = 0; out.filter((p) => p.unit === unit).length < PLACEMENT_PER_UNIT && queues.some((q) => q.length); i++) {
+      const next = queues[i % queues.length]!.shift();
+      if (next) out.push(next);
+    }
+  }
+  return out.length ? out : null;
+}
+
+export interface PlacementResult {
+  id: string;
+  title: string;
+  right: number;
+  of: number;
+  placed: boolean;
+}
+
+/**
+ * After the quick check: each unit with at most one wrong answer counts as mastered, and stays out of
+ * the New block's mix of earlier units. Without item ids, the learner chose to start from the beginning.
+ */
+export function finishPlacement(bank: Bank, progress: Progress, itemIds: string[] | null): PlacementResult[] {
+  if (!itemIds) {
+    progress.setSetting('placement', 'skipped');
+    return [];
+  }
+  const firsts = new Map(progress.firstAttempts().map((a) => [a.itemId, a.correct]));
+  const unitOf = new Map(bank.puzzles.map((p) => [p.id, p.unit]));
+  const results = PLACEMENT_UNITS.map((id) => {
+    const ids = itemIds.filter((x) => unitOf.get(x) === id && firsts.has(x));
+    const right = ids.filter((x) => firsts.get(x)).length;
+    return { id, title: UNITS.find((u) => u.id === id)!.title, right, of: ids.length, placed: ids.length >= 2 && right >= ids.length - 1 };
+  });
+  for (const r of results) if (r.placed) progress.markMastered(r.id);
+  progress.setSetting('placed', JSON.stringify(results.filter((r) => r.placed).map((r) => r.id)));
+  progress.setSetting('placement', 'done');
+  return results;
+}
+
+/** Deterministic per-day shuffling, so the plan doesn't change when the page reloads. */
+function seeded(seed: string) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle<T>(xs: T[], rnd: () => number): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+
+const empties = (board: string) => count(fromEngineBoard(board).cells).empty;
+const playable = (board: string) => {
+  const pos = fromEngineBoard(board);
+  return !isGameOver(pos) && legalMoves(pos).length > 0;
+};
+
+export const DEFAULT_ENDGAME_EMPTIES = 4;
+export const coachStrength = (progress: Progress) => Number(progress.getSetting('coach-strength') ?? 2);
+const MAX_ENDGAME_EMPTIES = 14;
+
+/**
+ * The endgame ladder: after three sessions in a row with every position solved, add two empty squares;
+ * after a session with most of them wrong, step back two.
+ */
+export function recordEndgame(progress: Progress, correct: number, total: number, ms: number): number {
+  progress.recordDrill('endgame', correct, total, ms);
+  const current = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
+  const streak = Number(progress.getSetting('endgame-streak') ?? 0);
+  let next = current;
+  if (total > 0 && correct === total) {
+    const s = streak + 1;
+    if (s >= 3) {
+      next = Math.min(MAX_ENDGAME_EMPTIES, current + 2);
+      progress.setSetting('endgame-streak', '0');
+    } else {
+      progress.setSetting('endgame-streak', String(s));
+    }
+  } else {
+    progress.setSetting('endgame-streak', '0');
+    if (total > 0 && correct * 3 < total * 2) next = Math.max(DEFAULT_ENDGAME_EMPTIES, current - 2);
+  }
+  progress.setSetting('endgame-empties', String(next));
+  return next;
+}
+
+export function planSession(bank: Bank, progress: Progress, now = new Date()): SessionPlan {
+  const date = now.toISOString().slice(0, 10);
+  const rnd = seeded(date);
+  const byId = new Map(bank.puzzles.map((p) => [p.id, p]));
+
+  // Review: due items, the ones last answered wrongly first. About 40 s each.
+  const wrong = progress.lastWrong();
+  // No limit before the filter: cards for items no longer in the bank stay due forever and would
+  // otherwise crowd out the real reviews.
+  const due = progress.due(now, -1).filter((id) => byId.has(id));
+  const review = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))].slice(0, 12).map((id) => byId.get(id)!);
+  // Spare review minutes go to new material.
+  const reviewMinutes = review.length === 0 ? 0 : Math.min(8, Math.max(2, Math.round(review.length * 0.67)));
+  const newCount = Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5));
+
+  // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
+  const states = unitStates(bank, progress);
+  const current = states.find((s) => s.status === 'current') ?? null;
+  const seen = progress.seen();
+  const unseen = (pred: (p: Puzzle) => boolean) => shuffle(bank.puzzles.filter((p) => !seen.has(p.id) && pred(p)), rnd);
+  let fresh: Puzzle[];
+  if (current) {
+    // Units passed in the placement check don't come back as new items: you showed you know them.
+    const placed = new Set(JSON.parse(progress.getSetting('placed') ?? '[]') as string[]);
+    const earlierIds = new Set(states.slice(0, states.indexOf(current)).map((s) => s.id).filter((id) => !placed.has(id)));
+    const earlierAll = unseen((p) => p.unit !== undefined && earlierIds.has(p.unit));
+    // ~40% from earlier units when there are enough; the current unit fills the rest.
+    const mine = unseen((p) => p.unit === current.id).slice(0, newCount - Math.min(earlierAll.length, Math.floor(newCount * 0.4)));
+    const earlier = earlierAll.slice(0, newCount - mine.length);
+    // Two from the current unit first (right after its lesson), then alternate.
+    const total = mine.length + earlier.length;
+    fresh = [...mine.slice(0, 2)];
+    const rest = [mine.slice(2), [...earlier]];
+    for (let i = 0; fresh.length < total; i++) {
+      const next = rest[i % 2]!.shift() ?? rest[(i + 1) % 2]!.shift();
+      if (next) fresh.push(next);
+    }
+  } else {
+    // Past the last unit: anything unseen, units first, then the remaining book puzzles by level.
+    fresh = [...unseen((p) => p.unit !== undefined), ...unseen((p) => p.unit === undefined).sort((a, b) => a.level.localeCompare(b.level))].slice(0, newCount);
+  }
+
+  // Warm-up: real midgame positions. Busier boards once accuracy is high.
+  const accuracy = Math.min(progress.drillAccuracy('legal-moves') ?? 0, progress.drillAccuracy('flips') ?? 0);
+  const [lo, hi] = accuracy >= 0.9 ? [24, 44] : accuracy >= 0.7 ? [16, 32] : [10, 22];
+  const midgame = shuffle(bank.boards.filter((b) => {
+    const discs = 64 - empties(b);
+    return discs >= lo && discs <= hi && playable(b);
+  }), rnd);
+  const warmup: VisionDrill[] = midgame.slice(0, 6).map((board, i) => {
+    if (i % 2 === 0) return { kind: 'legal-moves', board };
+    const moves = legalMoves(fromEngineBoard(board));
+    return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };
+  });
+
+  // Endgame: positions with the current number of empties (exactly solvable by the engine).
+  const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
+  const endgameBoards = shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd).slice(0, 3);
+
+  return {
+    date,
+    bankAvailable: bank.available,
+    minutes: { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes, endgame: 4 },
+    warmup,
+    review,
+    unit: current ? { id: current.id, title: current.title, stage: current.stage } : null,
+    lesson: current && !current.lessonRead ? { id: current.id, title: current.title } : null,
+    fresh,
+    endgame: { empties: target, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
+    placement: placementItems(bank, progress, seeded(`${date}|placement`)),
+  };
+}

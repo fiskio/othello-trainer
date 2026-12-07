@@ -17,6 +17,14 @@ export interface SquareMark {
   provisional: boolean;
 }
 
+/** Training overlays: squares picked by the player, and how a submitted answer turned out. */
+export interface Selection {
+  picked: number[];
+  correct?: number[]; // right picks (green)
+  missed?: number[]; // should have been picked (amber)
+  wrong?: number[]; // picked but wrong (red)
+}
+
 interface BoardProps {
   position: Position;
   legal: number[];
@@ -26,11 +34,23 @@ interface BoardProps {
   footerLeft: string;
   footerRight: string;
   onPlay: (sq: number) => void;
+  /** Squares that respond to clicks; defaults to `legal`. Drills make every square clickable. */
+  clickable?: number[];
+  selection?: Selection;
+  /** A move shown as a translucent disc (e.g. "which discs does this move flip?"). */
+  ghost?: { sq: number; player: typeof BLACK | typeof WHITE };
 }
 
-export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay }: BoardProps) {
+export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost }: BoardProps) {
   const [hover, setHover] = useState<number | null>(null);
   const legalSet = new Set(legal);
+  const ring = (sq: number): string | null => {
+    if (!selection) return null;
+    if (selection.wrong?.includes(sq)) return 'ring-wrong';
+    if (selection.missed?.includes(sq)) return 'ring-missed';
+    if (selection.correct?.includes(sq)) return 'ring-correct';
+    return selection.picked.includes(sq) ? 'ring-picked' : null;
+  };
   const markBySq = new Map(marks.map((m) => [m.sq, m]));
   const x = (sq: number) => PAD.left + (sq & 7) * SQ;
   const y = (sq: number) => PAD.top + (sq >> 3) * SQ;
@@ -108,8 +128,17 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
         );
       })}
 
-      {/* Hit targets for legal squares, drawn last so labels don't swallow clicks. */}
-      {legal.map((sq) => (
+      {ghost && (
+        <circle cx={x(ghost.sq) + SQ / 2} cy={y(ghost.sq) + SQ / 2} r={SQ * 0.42}
+          fill={`url(#disc-${ghost.player === BLACK ? 'black' : 'white'})`} opacity="0.55" />
+      )}
+      {Array.from({ length: 64 }, (_, sq) => {
+        const cls = ring(sq);
+        return cls ? <circle key={`ring-${sq}`} className={`sel ${cls}`} cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.46} /> : null;
+      })}
+
+      {/* Hit targets, drawn last so labels don't swallow clicks. */}
+      {(clickable ?? legal).map((sq) => (
         <rect key={sq} x={x(sq)} y={y(sq)} width={SQ} height={SQ} fill="transparent" className="hit"
           onMouseEnter={() => setHover(sq)} onMouseLeave={() => setHover(null)} onClick={() => onPlay(sq)} />
       ))}

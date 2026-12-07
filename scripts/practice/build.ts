@@ -1,0 +1,410 @@
+// Turns self-play positions into practice items for each curriculum unit.
+// Usage: npx tsx scripts/practice/build.ts [perUnit=50] [--only unit,unit]  (after selfplay.ts) → data/practice/items.json
+// With --only, the other units' items are kept from the existing file.
+//
+// Questions about seeing the board have computed answers. Judgment questions ("a good move") are kept
+// only where the engine is clear: level 18 in the midgame, exact with ≤14 empty squares.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { BLACK, count, finalScore, flipsFor, initialPosition, isGameOver, legalMoves, legalMovesFor, mustPass, opponent, pass, play, type Position } from '../../src/core/board.ts';
+import { isPerfectlyQuiet, levelOf } from '../../src/core/concepts.ts';
+import { unitById } from '../../src/core/curriculum.ts';
+import { flipLines, newFrontier, regions } from '../../src/core/features.ts';
+import { answerFor, type Rule, type Targets } from '../../src/core/practice.ts';
+import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../../src/core/notation.ts';
+import { CORNERS } from '../../src/core/tactics.ts';
+import { Engine } from '../../src/server/engine.ts';
+
+const args = process.argv.slice(2);
+const onlyAt = args.indexOf('--only');
+const ONLY = onlyAt >= 0 ? new Set(args[onlyAt + 1]!.split(',')) : null;
+const want = (unit: string) => !ONLY || ONLY.has(unit);
+const PER_UNIT = Number(args.find((a, i) => /^\d+$/.test(a) && args[i - 1] !== '--only') ?? 50);
+const IN = path.resolve('data/practice/positions.json');
+const OUT = path.resolve('data/practice/items.json');
+
+export interface Item {
+  id: string;
+  ref: string;
+  board: string;
+  task: string;
+  prompt: string;
+  answer: string[];
+  note?: string;
+  concepts: string[];
+  level: string;
+  unit: string;
+  input: 'one' | 'set' | 'choice';
+  targets?: Targets;
+  ghost?: string;
+  choices?: string[];
+  allowPass?: boolean;
+  rule?: Rule; // computed items: tests recompute the answer from this
+}
+
+const data = JSON.parse(readFileSync(IN, 'utf8')) as { positions: string[]; passes: string[]; finals: string[] };
+let seed = 7;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const shuffle = <T>(a: T[]) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [b[i], b[j]] = [b[j]!, b[i]!];
+  }
+  return b;
+};
+
+const engine = new Engine({ binDir: path.resolve('engine/egaroucid/bin'), threads: 8 });
+const evalCache = new Map<string, Map<string, number>>();
+/** Every legal move's value for the side to move: exact with ≤14 empties, else level 18. */
+async function values(board: string): Promise<Map<string, number>> {
+  let v = evalCache.get(board);
+  if (!v) {
+    const empty = [...board.slice(0, 64)].filter((c) => c === '-').length;
+    const a = await engine.analyze(board, empty <= 14 ? 60 : 18);
+    v = new Map(a.moves.map((m) => [m.move, m.value]));
+    evalCache.set(board, v);
+  }
+  return v;
+}
+const bestOf = (v: Map<string, number>) => Math.max(...v.values());
+const withinOf = (v: Map<string, number>, tol: number) => [...v].filter(([, x]) => x >= bestOf(v) - tol).map(([m]) => m);
+const fmt = (x: number) => (x > 0 ? `+${x}` : `${x}`);
+const evalNote = (v: Map<string, number>, show = 5) =>
+  `Engine: ${[...v].sort((a, b) => b[1] - a[1]).slice(0, show).map(([m, x]) => `${m} ${fmt(x)}`).join(', ')}${v.size > show ? ', …' : ''}.`;
+
+const side = (p: Position) => (p.toMove === BLACK ? 'Black' : 'White');
+const other = (p: Position) => (p.toMove === BLACK ? 'White' : 'Black');
+const discs = (p: Position) => 64 - count(p.cells).empty;
+const names = (sqs: number[]) => sqs.map(squareName);
+const X_CORNER: Record<number, number> = { 9: 0, 14: 7, 49: 56, 54: 63 };
+const C_CORNER: Record<number, number> = { 1: 0, 8: 0, 6: 7, 15: 7, 48: 56, 57: 56, 55: 63, 62: 63 };
+const isEdge = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
+const scoreLabel = (b: number, w: number) => (b === w ? `Draw ${b}–${w}` : b > w ? `Black wins ${b}–${w}` : `White wins ${w}–${b}`);
+
+const items: Item[] = [];
+const ids = new Set<string>();
+function add(unitId: string, board: string, fields: Omit<Item, 'id' | 'ref' | 'board' | 'concepts' | 'level' | 'unit'>, key = '') {
+  const unit = unitById(unitId)!;
+  const id = `gen:${unitId}:${createHash('sha1').update(board + '|' + key).digest('hex').slice(0, 10)}`;
+  if (ids.has(id)) return false;
+  ids.add(id);
+  items.push({ id, ref: 'Practice', board, concepts: unit.concepts, level: levelOf(unit.concepts[0]!), unit: unitId, ...fields });
+  return true;
+}
+/** An item whose answer comes straight from a rule. */
+function addRule(unitId: string, pos: Position, rule: Rule, prompt: string, note?: string) {
+  const a = answerFor(pos, rule);
+  if (a.squares.length === 0 && !a.pass) return false;
+  return add(unitId, toEngineBoard(pos), {
+    task: rule.rule, prompt, answer: a.pass ? ['pass'] : names(a.squares), note,
+    input: a.all ? 'set' : 'one', targets: a.targets, ghost: a.ghost === undefined ? undefined : squareName(a.ghost),
+    allowPass: rule.rule === 'pass-or-move' ? true : undefined, rule,
+  }, JSON.stringify(rule));
+}
+
+const all = shuffle(data.positions).map((b) => ({ board: b, pos: fromEngineBoard(b) }));
+const have = (unit: string) => items.filter((i) => i.unit === unit).length;
+async function fill(unit: string, make: (c: { board: string; pos: Position }) => boolean | Promise<boolean>, max = PER_UNIT, tries = 4000) {
+  if (!want(unit)) return;
+  let n = 0;
+  for (const c of all) {
+    if (have(unit) >= max || n++ >= tries) break;
+    await make(c);
+  }
+  console.log(`${unit}: ${have(unit)}`);
+}
+
+// --- Units (stage order lives in curriculum.ts) ---
+await fill('flips', ({ pos }) => {
+  if (discs(pos) < 10 || discs(pos) > 44) return false;
+  const m = shuffle(legalMoves(pos)).find((sq) => flipLines(pos.cells, pos.toMove, sq).length >= 2);
+  if (m === undefined) return false;
+  return addRule('flips', pos, { rule: 'flips', move: squareName(m) }, `${side(pos)} plays ${squareName(m)}. Click every disc that flips.`);
+});
+
+if (want('passing')) {
+  const passes = shuffle(data.passes).map(fromEngineBoard).slice(0, PER_UNIT / 2 - 5);
+  for (const pos of passes) addRule('passing', pos, { rule: 'pass-or-move' }, `${side(pos)} to move: play a legal move, or pass if there is none.`, `${side(pos)} has no legal move, so ${side(pos)} must pass and ${other(pos)} moves again.`);
+  const playable = all.filter(({ pos }) => discs(pos) >= 50 && legalMoves(pos).length <= 2).slice(0, passes.length);
+  for (const { pos } of playable) addRule('passing', pos, { rule: 'pass-or-move' }, `${side(pos)} to move: play a legal move, or pass if there is none.`, `${side(pos)} has a move (${names(legalMoves(pos)).join(', ')}), so passing isn't allowed.`);
+  const finals = shuffle(data.finals).map(fromEngineBoard);
+  const withEmpty = finals.filter((p) => count(p.cells).empty > 0);
+  for (const pos of [...withEmpty, ...finals.filter((p) => count(p.cells).empty === 0)].slice(0, 10)) {
+    const c = count(pos.cells);
+    const s = finalScore(pos.cells);
+    const right = scoreLabel(s.black, s.white);
+    const options = new Set([right, scoreLabel(c.black, c.white), scoreLabel(s.white, s.black), scoreLabel(s.black + 2, s.white - 2), scoreLabel(s.black - 2, s.white + 2)]);
+    const choices = shuffle([right, ...shuffle([...options].filter((o) => o !== right)).slice(0, 3)]);
+    add('passing', toEngineBoard(pos), {
+      task: 'final-score', prompt: 'Neither side can move: the game is over. What is the result?', answer: [right], choices, input: 'choice',
+      note: c.empty ? `Black has ${c.black} discs and White ${c.white}; the ${c.empty} empty square${c.empty === 1 ? '' : 's'} go to the winner.` : `Count the discs: Black ${c.black}, White ${c.white}.`,
+    }, 'final');
+  }
+  console.log(`passing: ${have('passing')}`);
+}
+
+await fill('legal-moves', ({ pos }) => discs(pos) >= 12 && discs(pos) <= 40 && legalMoves(pos).length >= 4 && legalMoves(pos).length <= 14
+  && addRule('legal-moves', pos, { rule: 'all-legal' }, `${side(pos)} to move: click every legal move.`));
+
+await fill('corners', async ({ board, pos }) => {
+  const legal = legalMoves(pos);
+  const corners = legal.filter((m) => CORNERS.includes(m));
+  if (corners.length === 0 || legal.length - corners.length < 3) return false;
+  const v = await values(board);
+  const good = withinOf(v, 2);
+  if (!good.every((m) => CORNERS.includes(parseSquare(m)))) return false;
+  return add('corners', board, { task: 'best-move', prompt: `${side(pos)} to move: find the best move.`, answer: good, input: 'one', targets: 'legal', note: evalNote(v) });
+}, PER_UNIT, 2500);
+
+await fill('stability', ({ pos }) => {
+  if (discs(pos) > 54 || !CORNERS.some((c) => pos.cells[c] === pos.toMove)) return false;
+  const n = answerFor(pos, { rule: 'stable' }).squares.length;
+  return n >= 2 && n <= 14 && addRule('stability', pos, { rule: 'stable' }, `Click every ${side(pos).toLowerCase()} disc that can never be flipped.`);
+});
+
+{
+  // "After this X-square, can the opponent take the corner next to it?" Usually yes; the no cases teach
+  // when an X-square is (for now) safe. Half and half.
+  const tally = { Yes: 0, No: 0 };
+  await fill('x-squares', ({ board, pos }) => {
+    if (discs(pos) > 44 || legalMoves(pos).some((m) => CORNERS.includes(m))) return false;
+    const xs = legalMoves(pos).filter((m) => m in X_CORNER && pos.cells[X_CORNER[m]!] === 0);
+    if (xs.length === 0) return false;
+    const x = xs[Math.floor(rnd() * xs.length)]!;
+    const corner = X_CORNER[x]!;
+    const verdict = legalMovesFor(play(pos, x).cells, opponent(pos.toMove)).includes(corner) ? 'Yes' : 'No';
+    if (tally[verdict] >= PER_UNIT / 2) return false;
+    tally[verdict]++;
+    return add('x-squares', board, {
+      task: 'x-square', prompt: `${side(pos)} is thinking about ${squareName(x)}, an X-square. After it, could ${other(pos)} take ${squareName(corner)}?`,
+      answer: [verdict], choices: ['Yes', 'No'], input: 'choice', ghost: squareName(x),
+      note: verdict === 'Yes'
+        ? `After ${squareName(x)}, ${other(pos)} can play ${squareName(corner)}: a line from the corner runs through ${side(pos).toLowerCase()} discs to a ${other(pos).toLowerCase()} one.`
+        : `Not yet: no line from ${squareName(corner)} runs through ${side(pos).toLowerCase()} discs to a ${other(pos).toLowerCase()} disc. That can change in a move or two, which is why X-squares stay risky.`,
+    }, squareName(x));
+  });
+}
+
+{
+  let good = 0, bad = 0;
+  await fill('c-squares', async ({ board, pos }) => {
+    if (discs(pos) > 48) return false;
+    const cs = legalMoves(pos).filter((m) => m in C_CORNER && pos.cells[C_CORNER[m]!] === 0);
+    if (cs.length === 0 || legalMoves(pos).length < 4) return false;
+    const v = await values(board);
+    const c = cs[Math.floor(rnd() * cs.length)]!;
+    const x = v.get(squareName(c))!;
+    const verdict = x >= bestOf(v) - 1 ? 'good' : x <= bestOf(v) - 6 ? 'bad' : null;
+    if (!verdict || (verdict === 'good' ? good : bad) >= PER_UNIT / 2) return false;
+    verdict === 'good' ? good++ : bad++;
+    return add('c-squares', board, {
+      task: 'c-square', prompt: `${side(pos)} is thinking about ${squareName(c)}, a C-square. Is it a good move here?`,
+      answer: [verdict === 'good' ? 'Good move' : 'Bad move'], choices: ['Good move', 'Bad move'], input: 'choice', ghost: squareName(c),
+      note: `${squareName(c)} ${fmt(x)}; the best move is ${fmt(bestOf(v))}. ${evalNote(v)}`,
+    }, squareName(c));
+  }, PER_UNIT, 4000);
+}
+
+await fill('threat-check', ({ pos }) => {
+  const legal = legalMoves(pos);
+  if (legal.length < 6 || legal.some((m) => CORNERS.includes(m))) return false;
+  const n = answerFor(pos, { rule: 'gives-corner' }).squares.length;
+  return n >= 1 && n <= 3 && addRule('threat-check', pos, { rule: 'gives-corner' }, `${side(pos)} to move: click every move that would let ${other(pos)} take a corner next turn.`);
+});
+
+for (const [unit, n] of [['corner-in-2', 2], ['corner-in-3', 3]] as const) {
+  await fill(unit, ({ pos }) => {
+    const legal = legalMoves(pos);
+    if (discs(pos) < 20 || legal.length < 5 || legal.some((m) => CORNERS.includes(m))) return false;
+    if (n === 3 && answerFor(pos, { rule: 'corner-in', n: 2 }).squares.length > 0) return false;
+    const k = answerFor(pos, { rule: 'corner-in', n }).squares.length;
+    return k >= 1 && k <= 2 && addRule(unit, pos, { rule: 'corner-in', n }, `${side(pos)} to move: force a corner within ${n} moves. First move?`);
+  }, PER_UNIT, n === 3 ? 1500 : 4000);
+}
+
+// Opening tree in f5 orientation, plus White's reply to each first move; good = within 1 disc of best.
+if (want('opening-f5')) {
+  const start = initialPosition();
+  add('opening-f5', toEngineBoard(start), {
+    task: 'opening', prompt: 'Black to move: play your opening move.', answer: ['f5'], input: 'one', targets: 'legal',
+    note: 'All four first moves are the same move rotated. Playing f5 every time means the same positions keep coming back.',
+  });
+  const queue: { pos: Position; line: string[] }[] = legalMoves(start).map((m) => ({ pos: play(start, m), line: [squareName(m)] }));
+  while (queue.length && have('opening-f5') < 40) {
+    const { pos, line } = queue.shift()!;
+    const board = toEngineBoard(pos);
+    const v = await values(board);
+    const good = withinOf(v, 1);
+    const n = line.length + 1;
+    add('opening-f5', board, {
+      task: 'opening', prompt: `After ${line.join(' ')}: play a good move for ${side(pos)} (move ${n}).`, answer: good, input: 'one', targets: 'legal', note: evalNote(v),
+    });
+    // Go deeper only along f5, and only through good moves (but keep the parallel reply as a line to answer).
+    if (line[0] !== 'f5' || line.length >= 5) continue;
+    for (const m of legalMoves(pos)) {
+      const name = squareName(m);
+      if (good.includes(name) || (line.length === 1 && name === 'f4')) queue.push({ pos: play(pos, m), line: [...line, name] });
+    }
+  }
+  console.log(`opening-f5: ${have('opening-f5')}`);
+}
+
+await fill('mobility', async ({ board, pos }) => {
+  const legal = legalMoves(pos);
+  if (discs(pos) < 14 || discs(pos) > 44 || legal.length < 6) return false;
+  const a = answerFor(pos, { rule: 'fewest-replies' }).squares;
+  if (a.length > 2) return false;
+  const v = await values(board);
+  if (!a.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
+  return addRule('mobility', pos, { rule: 'fewest-replies' }, `${side(pos)} to move: which move leaves ${other(pos)} the fewest replies?`,
+    `${names(a).join(' or ')} leaves ${legalMovesFor(play(pos, a[0]!).cells, opponent(pos.toMove)).length}. The engine agrees it's a good move. ${evalNote(v)}`);
+}, PER_UNIT, 2500);
+
+await fill('frontier', ({ pos }) => {
+  if (discs(pos) < 10 || discs(pos) > 30 || [...pos.cells.keys()].some((sq) => isEdge(sq) && pos.cells[sq] !== 0)) return false;
+  const n = answerFor(pos, { rule: 'frontier' }).squares.length;
+  return n >= 4 && n <= 14 && addRule('frontier', pos, { rule: 'frontier' }, `Click every ${side(pos).toLowerCase()} frontier disc (a disc next to an empty square).`);
+});
+
+await fill('evaporation', async ({ board, pos }) => {
+  if (discs(pos) < 12 || discs(pos) > 26) return false;
+  const legal = legalMoves(pos);
+  const flips = (m: number) => flipsFor(pos.cells, pos.toMove, m).length;
+  const greedy = legal.reduce((a, b) => (flips(b) > flips(a) ? b : a));
+  if (flips(greedy) < 3) return false;
+  const v = await values(board);
+  const g = v.get(squareName(greedy))!;
+  if (g > bestOf(v) - 6) return false;
+  const good = withinOf(v, 2);
+  if (!good.every((m) => flips(parseSquare(m)) < flips(greedy))) return false;
+  return add('evaporation', board, {
+    task: 'best-move', prompt: `${side(pos)} to move, early in the game: find a good move.`, answer: good, input: 'one', targets: 'legal',
+    note: `The greedy ${squareName(greedy)} flips ${flips(greedy)} discs and rates ${fmt(g)}, against ${fmt(bestOf(v))} for the best move. ${evalNote(v)}`,
+  });
+}, PER_UNIT, 3000);
+
+await fill('quiet', async ({ board, pos }) => {
+  const legal = legalMoves(pos);
+  if (discs(pos) < 14 || discs(pos) > 44 || legal.length < 5) return false;
+  const a = answerFor(pos, { rule: 'quietest' }).squares;
+  if (a.length > 2) return false;
+  const q = newFrontier(pos, a[0]!);
+  if (!legal.some((m) => newFrontier(pos, m) >= q + 3)) return false;
+  const v = await values(board);
+  if (!a.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
+  return addRule('quiet', pos, { rule: 'quietest' }, `${side(pos)} to move: find the quietest move (the fewest new frontier discs).`,
+    `${names(a).join(' or ')} makes ${q} new frontier disc${q === 1 ? '' : 's'}; the loudest makes ${Math.max(...legal.map((m) => newFrontier(pos, m)))}. ${evalNote(v)}`);
+}, PER_UNIT, 2500);
+
+await fill('pqm', async ({ board, pos }) => {
+  const legal = legalMoves(pos);
+  const q = legal.filter((m) => isPerfectlyQuiet(pos, m));
+  if (q.length !== 1 || legal.length < 5) return false;
+  const v = await values(board);
+  if (v.get(squareName(q[0]!))! < bestOf(v) - 2) return false;
+  return addRule('pqm', pos, { rule: 'pqm' }, `${side(pos)} to move: find the perfectly quiet move.`, `${squareName(q[0]!)} flips one disc and gives ${other(pos)} no new move. ${evalNote(v)}`);
+}, PER_UNIT, 3000);
+
+await fill('poison', ({ pos }) => {
+  if (discs(pos) < 12 || discs(pos) > 44) return false;
+  const m = shuffle(legalMoves(pos)).find((sq) => answerFor(pos, { rule: 'poison', move: squareName(sq) }).squares.length === 1);
+  if (m === undefined) return false;
+  return addRule('poison', pos, { rule: 'poison', move: squareName(m) },
+    `${side(pos)}'s ${squareName(m)} (shown faded) would be quiet, but one ${side(pos).toLowerCase()} disc makes it also flip discs next to empty squares. Click that disc.`);
+});
+
+await fill('wipeouts', ({ pos }) => {
+  const mine = pos.toMove === BLACK ? count(pos.cells).black : count(pos.cells).white;
+  if (mine > 5) return false;
+  const legal = legalMoves(pos);
+  const ok = answerFor(pos, { rule: 'survive' }).squares;
+  if (ok.length === 0 || ok.length === legal.length) return false;
+  return addRule('wipeouts', pos, { rule: 'survive' }, `${side(pos)} has ${mine} disc${mine === 1 ? '' : 's'}. Find a move ${other(pos)} can't answer with a wipeout.`,
+    `${names(legal.filter((m) => !ok.includes(m))).join(', ')} would let ${other(pos)} take every ${side(pos).toLowerCase()} disc at once.`);
+}, PER_UNIT, data.positions.length);
+
+// Self-play rarely gets a side down to a few discs, so play extra rules-only games where one side
+// evaporates (fewest flips) against a greedy opponent (most flips), with some random moves.
+if (want('wipeouts')) {
+  for (let g = 0; g < 200000 && have('wipeouts') < PER_UNIT; g++) {
+    let pos = initialPosition();
+    const target = rnd() < 0.5 ? 1 : 2;
+    for (let ply = 0; ply < 24 && !isGameOver(pos); ply++) {
+      if (mustPass(pos)) {
+        pos = pass(pos);
+        continue;
+      }
+      const ms = legalMoves(pos);
+      const mine = pos.toMove === BLACK ? count(pos.cells).black : count(pos.cells).white;
+      if (pos.toMove === target && mine <= 5 && ms.length >= 2) {
+        const ok = answerFor(pos, { rule: 'survive' }).squares;
+        if (ok.length > 0 && ok.length < ms.length) {
+          addRule('wipeouts', pos, { rule: 'survive' }, `${side(pos)} has ${mine} disc${mine === 1 ? '' : 's'}. Find a move ${other(pos)} can't answer with a wipeout.`,
+            `${names(ms.filter((m) => !ok.includes(m))).join(', ')} would let ${other(pos)} take every ${side(pos).toLowerCase()} disc at once.`);
+        }
+      }
+      const f = (m: number) => flipsFor(pos.cells, pos.toMove, m).length;
+      const pick = rnd() < 0.3 ? ms[Math.floor(rnd() * ms.length)]!
+        : pos.toMove === target ? ms.reduce((a, b) => (f(b) < f(a) ? b : a)) : ms.reduce((a, b) => (f(b) > f(a) ? b : a));
+      pos = play(pos, pick);
+    }
+  }
+  console.log(`wipeouts: ${have('wipeouts')} (with rules-only games)`);
+}
+
+await fill('opening-principles', async ({ board, pos }) => {
+  const legal = legalMoves(pos);
+  if (discs(pos) < 9 || discs(pos) > 20 || legal.length < 5) return false;
+  const v = await values(board);
+  const good = withinOf(v, 2);
+  if (good.length > Math.max(1, Math.floor(legal.length / 3)) || [...v.values()].filter((x) => x <= bestOf(v) - 5).length < legal.length / 2) return false;
+  return add('opening-principles', board, { task: 'best-move', prompt: `${side(pos)} to move in the opening: find a good move.`, answer: good, input: 'one', targets: 'legal', note: evalNote(v) });
+}, PER_UNIT, 2500);
+
+await fill('regions', async ({ board, pos }) => {
+  const empty = count(pos.cells).empty;
+  if (empty < 6 || empty > 10) return false;
+  const rs = regions(pos.cells);
+  if (rs.length < 2 || !rs.some((r) => r.length % 2 === 1) || !rs.some((r) => r.length % 2 === 0)) return false;
+  const regionOf = (m: number) => rs.find((r) => r.includes(m))!;
+  const v = await values(board);
+  const best = [...v].filter(([, x]) => x === bestOf(v)).map(([m]) => m);
+  if (!best.every((m) => regionOf(parseSquare(m)).length % 2 === 1)) return false;
+  if (![...v].some(([m, x]) => regionOf(parseSquare(m)).length % 2 === 0 && x <= bestOf(v) - 4)) return false;
+  const desc = rs.map((r) => `${names(r).join(' ')} (${r.length})`).join('; ');
+  return add('regions', board, { task: 'best-move', prompt: `${side(pos)} to move: find the best move.`, answer: best, input: 'one', targets: 'legal', note: `Regions: ${desc}. Perfect play: ${evalNote(v, 8).slice(8)}` });
+}, PER_UNIT, data.positions.length);
+
+await fill('counting', async ({ board, pos }) => {
+  const empty = count(pos.cells).empty;
+  if (empty < 2 || empty > 4 || legalMoves(pos).length < 2) return false;
+  const v = await values(board);
+  const best = bestOf(v);
+  if (best % 2 !== 0) throw new Error(`odd final margin ${best} for ${board}`);
+  const label = (diff: number) => {
+    const mover = (64 + diff) / 2;
+    return pos.toMove === BLACK ? scoreLabel(mover, 64 - mover) : scoreLabel(64 - mover, mover);
+  };
+  const right = label(best);
+  const choices = shuffle([right, ...shuffle([best + 2, best - 2, best + 4, best - 4, -best].filter((d) => d !== best && Math.abs(d) <= 64).map(label).filter((l, i, a) => l !== right && a.indexOf(l) === i)).slice(0, 3)]);
+  return add('counting', board, {
+    task: 'count', prompt: `${side(pos)} to move with ${empty} empty squares. With perfect play from both sides, what's the result?`,
+    answer: [right], choices, input: 'choice', note: `Best is ${[...v].filter(([, x]) => x === best).map(([m]) => m).join(' or ')}. ${evalNote(v)}`,
+  });
+}, PER_UNIT, data.positions.length);
+
+engine.stop();
+
+// Plain positions for the warm-up and endgame blocks when the book bank isn't there.
+const byDiscs = (lo: number, hi: number, n: number) => all.filter(({ pos }) => discs(pos) >= lo && discs(pos) <= hi).slice(0, n).map((c) => c.board);
+let boards = [...byDiscs(10, 44, 300), ...byDiscs(50, 60, 200)];
+if (ONLY) {
+  const old = JSON.parse(readFileSync(OUT, 'utf8')) as { items: Item[]; boards: string[] };
+  items.unshift(...old.items.filter((i) => !want(i.unit)));
+  boards = old.boards;
+}
+
+writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), positions: data.positions.length, items, boards }, null, 0));
+console.log(`wrote ${OUT}: ${items.length} items, ${boards.length} boards`);

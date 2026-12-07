@@ -5,16 +5,19 @@
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "dev": "concurrently -k -n server,web -c blue,green \"tsx watch src/server/main.ts\" \"vite\"",
+    "dev": "concurrently -k -n server,web -c blue,green \"tsx watch --disable-warning=ExperimentalWarning src/server/main.ts\" \"vite\"",
     "build": "vite build",
-    "start": "tsx src/server/main.ts",
+    "start": "tsx --disable-warning=ExperimentalWarning src/server/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke-play.mjs"
+    "smoke": "node scripts/smoke-play.mjs",
+    "smoke:train": "node scripts/smoke-train.mjs",
+    "smoke:coach": "node scripts/smoke-coach.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

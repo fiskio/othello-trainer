@@ -59,19 +59,19 @@ That style is the traditional Othello board, not FlipSight's branding. We don't 
 | 6 | New | The next lesson step, or new puzzles on the concept you're working on |
 | 4 | Endgame | One counting or perfect-finish exercise at your current number of empties |
 
-Plus **2–3 games a week**, on game days or outside the 20 minutes. Rose is clear that you only get better by playing. Every game gets imported and reviewed, and its mistakes feed the Review block.
+Plus **2–3 games a week**, on game days or outside the 20 minutes. Rose is clear that you only get better by playing. Every game gets imported and reviewed, and its mistakes feed the Review block. **Coached games** ([plan](plans/04-coached-games.md)) do this inside the app: the bot steers towards what you've learned, stops you when you miss it, and your misses become review cards.
 
 ## 4. Mastery ladder
 Each stage has gates the app measures. The numbers are **placeholders, to be calibrated** once we have real data (bot scale = FlipSight's).
 
 | Stage | Covers (knowledge base levels) | Gates |
 |---|---|---|
-| S1 Foundations | L0–L1: rules, board vision, corners, X/C-squares | No unforced corner give-aways in 10 straight games · beats ~1100 bots · flip drill ≥95% |
-| S2 Mobility | L2 + basic L3: quiet moves, frontier, openings | Finds the PQM ≥80% · counts 4 empties · beats ~1300 |
-| S3 Edges & tempo | L4–L5: edges, tempo, defense | Tempo/edge puzzles ≥70% · counts 6 · repertoire 8 moves deep for both colors · beats ~1500 |
+| S1 Foundations | L0–L1 plus mobility and evaporation: rules, board vision, corners, X-squares, threat check, reading in 2, the f5 opening (10 units, [plan](plans/03-curriculum-s1-s2.md)) | All S1 units mastered · no unforced corner give-aways in 10 straight games · beats ~1100 bots · flip drill ≥95% |
+| S2 Mobility | Stable discs, frontier, quiet moves, poison, wipeouts, opening principles, regions, counting, reading in 3 (10 units) | All S2 units mastered · finds the PQM ≥80% · counts 4 empties · beats ~1300 |
+| S3 Edges & tempo | C-squares, then L4–L5: edges, tempo, defense | Tempo/edge puzzles ≥70% · counts 6 · repertoire 8 moves deep for both colors · beats ~1500 |
 | S4 Endgame & parity | L6–L7: endgame technique, parity, counting | Counts 8–10 · parity puzzles ≥75% · **first tournament** (online, then over the board) |
 | S5 Tesuji & judgment | L8–L9: tactics catalog, advanced midgame | Counts 12 · repertoire 15 deep · beats ~1900 · lower average disc loss in the midgame |
-| S6 Expert | All of it | Counts 14–16 · repertoire 20 deep · plays your national championship |
+| S6 Expert | All of it, plus L10 practical play (time, tournaments, game review) | Counts 14–16 · repertoire 20 deep · plays your national championship |
 | S7 WOC | | Qualifies through your federation |
 
 Metrics behind the gates:
@@ -141,7 +141,11 @@ Metrics behind the gates:
   - The engine's `advise` command already outputs per-move features (interior-only flips, corner offers, X/C-squares, opponent mobility, stable discs). It's the starting point for the concept detectors, but it always searches at level 21, so it runs on the background engine.
   - `hint` uses Egaroucid's opening book, so opening verdicts reflect book theory (e.g. the parallel opening is −6).
 
-**Phase 1: Coach MVP** (daily sessions start)
+**Phase 1: Coach MVP** (daily sessions start; built 2026-12-07, see [`plans/02-coach-mvp.md`](plans/02-coach-mvp.md))
+- Step 1: book positions, extracted and engine-verified. See [`plans/01-book-positions.md`](plans/01-book-positions.md).
+- Curriculum S1–S2 as 21 mastery units with generated practice. See [`plans/03-curriculum-s1-s2.md`](plans/03-curriculum-s1-s2.md).
+- Coached games: a bot that sets up tests of your active units and checks your moves. See [`plans/04-coached-games.md`](plans/04-coached-games.md).
+- Explanations in words, a placement check, and a review of each game's biggest mistakes. See [`plans/05-teaching-loop.md`](plans/05-teaching-loop.md).
 - Lessons for S1–S2.
 - Book puzzles from Rose ch2–5 and Fang.
 - Vision drills.

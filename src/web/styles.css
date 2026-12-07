@@ -167,3 +167,101 @@ main {
 .mode-card.play { border-color: var(--gold); }
 .mode-card .status { font-size: 16px; font-weight: 600; color: var(--ink); }
 .mode-card .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+
+/* Training overlays on the board */
+.board .sel { fill: none; stroke-width: 5; }
+.board .ring-picked { stroke: #4ab3ff; }
+.board .ring-correct { stroke: #3ccf6e; }
+.board .ring-missed { stroke: #f2b233; stroke-dasharray: 7 5; }
+.board .ring-wrong { stroke: #ef4f43; }
+
+/* Training */
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: #0f7a51; }
+button.big { font-size: 18px; padding: 10px 28px; }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.train-message { display: block; max-width: 640px; margin: 40px auto; padding: 0 24px; }
+.train-message h2 { margin: 0 0 16px; font-size: 24px; }
+.train-message .plan { padding-left: 20px; line-height: 2; font-size: 16px; }
+
+.block-header {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+}
+.block-header .block-title { font-weight: 700; font-size: 17px; flex: 1; }
+.block-header .time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-2); }
+.block-header .time.low { color: var(--q-mistake); }
+
+.train-card .status { font-size: 17px; }
+.train-card .good { color: #1d7a45; font-weight: 600; }
+.train-card .bad { color: var(--q-blunder); font-weight: 600; }
+.note-box { padding: 10px 12px; border-radius: 10px; background: #f6efe0; color: var(--ink-2); font-size: 14px; }
+.hint { color: var(--ink-3); font-size: 13px; }
+
+.summary { border-collapse: collapse; margin: 8px 0 16px; min-width: 280px; }
+.summary td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--line); }
+
+.lesson-title { font-size: 13px !important; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent) !important; }
+.lesson-text { display: flex; flex-direction: column; gap: 8px; }
+.lesson-text p { font-size: 15px; color: var(--ink); line-height: 1.5; }
+.mode-card .bad, .mode-card .good { font-size: 14px; }
+
+.train-message h3 { margin: 24px 0 8px; font-size: 16px; }
+.train-message .standing { margin-top: 16px; }
+.concepts { border-collapse: collapse; width: 100%; font-size: 14px; }
+.concepts td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.concepts .level { color: var(--ink-3); font-size: 12px; }
+.concepts .bar-cell { width: 40%; }
+.concepts .bar { display: flex; height: 8px; border-radius: 4px; background: #ece7dc; overflow: hidden; }
+.concepts .bar .right { background: var(--accent); }
+.concepts .bar .wrong { background: #e0a29b; }
+.concepts .nums { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.mastered { padding: 10px 12px; border-radius: 10px; background: #e2efe7; color: #1d5c3d !important; font-weight: 600; }
+.choices button { min-width: 120px; }
+
+.unit-line { font-size: 16px; margin: 0 0 8px; }
+.block-header .unit-sub { font-weight: 500; color: var(--ink-2); font-size: 15px; }
+.stage { margin-bottom: 10px; }
+.stage-title { font-weight: 700; margin: 12px 0 4px; }
+.units { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.units li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.units .mark { width: 16px; text-align: center; color: var(--ink-3); }
+.units .title { flex: 1; }
+.units .nums { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.units .mastered .mark, .units .done .mark { color: var(--accent); }
+.units .current { font-weight: 600; }
+.units .current .mark { color: var(--gold); }
+.units .locked { color: var(--ink-3); }
+
+/* Coached games */
+.coach-card { border-color: var(--accent); background: #f3f8f4; }
+.coach-card .coach-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); text-transform: uppercase; }
+.coach-card p { color: var(--ink); }
+.coach-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.coach-notes li { display: flex; gap: 8px; }
+.coach-notes .mark { font-weight: 700; flex: none; width: 14px; }
+.coach-notes .note-text { display: block; }
+.coach-notes .hit .mark { color: var(--accent); }
+.coach-notes .miss .mark { color: var(--q-mistake); }
+.next-game { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--accent); background: #f3f8f4; }
+.next-game p { margin: 0; }
+.side > .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.train-message .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Why the right answer is right */
+.why { padding: 10px 12px; border-radius: 10px; background: #eef5f0; border-left: 3px solid var(--accent); }
+.why p { margin: 0 0 6px; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.why p:last-child { margin-bottom: 0; }
+.why .why-title { font-weight: 700; color: var(--accent); }
+
+.placement { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.placement li { display: flex; gap: 8px; }
+.placement .mark { width: 14px; flex: none; color: var(--ink-3); font-weight: 700; }
+.placement .placed .mark { color: var(--accent); }
+
+.mode-card.review .coach-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); text-transform: uppercase; }
+.mistakes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mistakes .mistake-head { width: 100%; text-align: left; font-size: 14px; background: var(--surface); }
+.mistakes .open .mistake-head { border-color: var(--accent); }
+.mistakes .why { margin-top: 6px; }

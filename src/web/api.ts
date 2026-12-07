@@ -1,4 +1,6 @@
 import type { Analysis } from '../server/engine.ts';
+import type { Judgement, Mistake } from '../server/coach.ts';
+import type { ProgressReport, SessionPlan } from '../server/session.ts';
 
 export type { Analysis };
 
@@ -23,3 +25,65 @@ export async function analyzeLine(boards: string[], level: number): Promise<Anal
   const r = await post<{ results: Analysis[] } | { stale: true }>('/api/analyze-line', { boards, level, channel: 'line' });
   return 'stale' in r ? null : r.results;
 }
+
+// --- Training ---
+
+export type { ProgressReport, SessionPlan };
+export type { Puzzle, VisionDrill } from '../server/session.ts';
+
+export async function getSession(): Promise<SessionPlan> {
+  const res = await fetch('/api/train/session');
+  if (!res.ok) throw new Error(`session: ${res.status}`);
+  return res.json();
+}
+
+export async function getProgress(): Promise<ProgressReport> {
+  const res = await fetch('/api/train/progress');
+  if (!res.ok) throw new Error(`progress: ${res.status}`);
+  return res.json();
+}
+
+export const postAttempt = (itemId: string, correct: boolean, ms: number, answer: string) =>
+  post<{ due: string; mastered: string | null }>('/api/train/attempt', { itemId, correct, ms, answer });
+
+export const postDrill = (kind: 'legal-moves' | 'flips' | 'endgame', correct: number, total: number, ms: number) =>
+  post<{ ok?: boolean; empties?: number }>('/api/train/drill', { kind, correct, total, ms });
+
+export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/train/lesson', { lessonId });
+
+export type { PlacementResult } from '../server/session.ts';
+export const postPlacement = (itemIds: string[] | null) =>
+  post<{ results: import('../server/session.ts').PlacementResult[] }>('/api/train/placement', itemIds ? { itemIds } : { skip: true });
+
+// --- Coached games ---
+
+export type { Judgement, Mistake };
+
+export interface GameReview {
+  avgLoss: number | null;
+  previous: number | null; // the last reviewed game's average loss
+  mistakes: Mistake[];
+}
+
+export const coachReview = (b: { gameId: string; color: 'black' | 'white'; moves: string }) => post<GameReview>('/api/coach/review', b);
+
+export interface CoachState {
+  active: { id: string; title: string }[];
+  strength: number; // 1-5
+  gamesThisWeek: number;
+}
+
+export async function getCoachState(): Promise<CoachState> {
+  const res = await fetch('/api/coach/state');
+  if (!res.ok) throw new Error(`coach: ${res.status}`);
+  return res.json();
+}
+
+export const coachBot = (board: string, ply: number, lastSetupPly: number, setups: string[]) =>
+  post<{ move: string; setup: string | null }>('/api/coach/bot', { board, ply, lastSetupPly, setups });
+
+export const coachCheck = (b: { board: string; move: string; ply: number; gameId: string; attempt: 1 | 2 }) =>
+  post<Judgement>('/api/coach/check', b);
+
+export const coachGame = (b: { gameId: string; color: 'black' | 'white'; moves: string; mine: number; theirs: number }) =>
+  post<{ strength: number; previous: number }>('/api/coach/game', b);

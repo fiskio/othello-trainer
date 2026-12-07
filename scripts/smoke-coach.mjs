@@ -1,0 +1,109 @@
+// Plays a whole coached game in headless Chrome, making random moves, and reports what the coach did.
+// Usage: npm run build && node scripts/smoke-coach.mjs
+// It starts its own server on port 8796 with a throwaway progress database in which the S1 units up
+// to mobility are mastered and evaporation is being practised, so the coach has units to test.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const scratch = mkdtempSync(path.join(tmpdir(), 'smoke-coach-'));
+const db = path.join(scratch, 'progress.db');
+const evaporation = JSON.parse(readFileSync('data/practice/items.json', 'utf8')).items.filter((i) => i.unit === 'evaporation').slice(0, 4).map((i) => i.id);
+spawnSync('npx', ['tsx', '--disable-warning=ExperimentalWarning', '-e', `
+  import { Progress } from './src/server/progress.ts';
+  const p = new Progress(${JSON.stringify(db)});
+  for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility']) { p.markMastered(u); p.completeLesson(u); }
+  p.completeLesson('evaporation');
+  for (const id of ${JSON.stringify(evaporation)}) p.recordAttempt({ itemId: id, correct: true, ms: 5000, answer: '' });
+  p.close();`], { stdio: 'inherit' });
+
+const server = spawn('npx', ['tsx', '--disable-warning=ExperimentalWarning', 'src/server/main.ts'], {
+  env: { ...process.env, PORT: '8796', PROGRESS_DB: db }, stdio: 'ignore',
+});
+const URL = 'http://127.0.0.1:8796/';
+for (let i = 0; i < 60 && !(await fetch(`${URL}api/health`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
+const stop = () => {
+  server.kill();
+  rmSync(scratch, { recursive: true, force: true });
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({
+  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  headless: true,
+  defaultViewport: { width: 1320, height: 1000 },
+});
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(`${URL}?mode=coach`, { waitUntil: 'networkidle0' });
+const shots = (process.env.SHOT ?? path.join(tmpdir(), 'smoke-coach')).replace(/\.png$/, '');
+const button = async (label) => (await page.$$(`xpath/.//button[normalize-space()="${label}"]`))[0];
+/** "Play e3 anyway" / "Play e3" on the coach's card (not the "Play vs engine" tab). */
+const playOnCard = async () => (await page.$$('xpath/.//div[contains(@class, "coach-card")]//button[starts-with(normalize-space(), "Play ")]'))[0];
+const status = () => page.evaluate(() => document.querySelector('.mode-card .status')?.textContent ?? '');
+
+console.log((await page.evaluate(() => document.body.innerText)).split('\n').find((l) => l.startsWith('Testing now')) ?? 'no units listed');
+await page.screenshot({ path: `${shots}-start.png` });
+await (await button('Play Black')).click();
+
+let misses = 0;
+let shot = 0;
+const t0 = Date.now();
+while (Date.now() - t0 < 240000) {
+  await sleep(250);
+  const s = await status();
+  if (/^(You won|You lost|Draw)/.test(s)) break;
+  const showMe = await button('Show me');
+  if (showMe) {
+    misses++;
+    if (shot++ === 0) await page.screenshot({ path: `${shots}-hint.png` });
+    // Alternate: try another move, ask to be shown, or play it anyway.
+    if (misses % 3 === 1) {
+      const hits = await page.$$('.board .hit');
+      await hits[Math.floor(Math.random() * hits.length)]?.click();
+    } else if (misses % 3 === 2) {
+      await showMe.click();
+      await sleep(200);
+      if (shot === 1) await page.screenshot({ path: `${shots}-shown.png` });
+      const hits = await page.$$('.board .hit');
+      await hits[0]?.click();
+    } else {
+      await (await playOnCard())?.click();
+    }
+    continue;
+  }
+  const keep = await playOnCard();
+  if (keep) {
+    await keep.click(); // a second miss: the answer is showing
+    continue;
+  }
+  if (s === 'Your move.' || s.endsWith('Your move.')) {
+    const hits = await page.$$('.board .hit');
+    await hits[Math.floor(Math.random() * hits.length)]?.click();
+  }
+}
+// The review: wait for it, then open the first mistake.
+for (let i = 0; i < 120 && (await page.evaluate(() => document.body.innerText.includes('Looking over your game'))); i++) await sleep(250);
+const head = await page.$('.mistake-head');
+if (head) {
+  await head.click();
+  await sleep(300);
+}
+await page.screenshot({ path: `${shots}-end.png` });
+const review = await page.evaluate(() => document.querySelector('.mode-card.review')?.innerText ?? '');
+console.log(review);
+const end = await page.evaluate(() => document.querySelector('aside')?.innerText ?? '');
+console.log(`status: ${await status()}`);
+console.log(end.split('\n').filter((l) => /spotted|steps|stays|set up/.test(l)).join('\n'));
+const state = await fetch(`${URL}api/coach/state`).then((r) => r.json());
+const plan = await fetch(`${URL}api/train/session`).then((r) => r.json());
+console.log(`games this week: ${state.gamesThisWeek}; strength ${state.strength}; review cards from the game: ${plan.review.filter((p) => p.id.startsWith('game:')).length}`);
+if (!review.includes('Move ') && !review.includes('No move of yours')) errors.push('no game review shown');
+console.log(errors.length ? `page errors:\n${errors.join('\n')}` : 'no page errors');
+console.log(`screenshots: ${shots}-start.png, -hint.png, -shown.png, -end.png`);
+await browser.close();
+stop();
+process.exit(errors.length ? 1 : 0);

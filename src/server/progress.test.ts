@@ -1,0 +1,152 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Rating } from 'ts-fsrs';
+import { Progress, grade } from './progress.ts';
+import { checkMastery, finishPlacement, planSession, progressReport, unitStates, type Bank, type Puzzle } from './session.ts';
+
+describe('progress', () => {
+  const dirs: string[] = [];
+  const open = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'progress-'));
+    dirs.push(dir);
+    return new Progress(path.join(dir, 'progress.db'));
+  };
+  afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+  it('grades by correctness and speed', () => {
+    expect(grade(false, 1000, 8000)).toBe(Rating.Again);
+    expect(grade(true, 5000, 8000)).toBe(Rating.Easy);
+    expect(grade(true, 20000, 8000)).toBe(Rating.Good);
+    expect(grade(true, 60000, 8000)).toBe(Rating.Hard);
+  });
+
+  it('schedules a wrong answer sooner than a right one', () => {
+    const p = open();
+    const now = new Date('2026-12-07T10:00:00Z');
+    const wrong = p.recordAttempt({ itemId: 'a', correct: false, ms: 9000, answer: 'c4' }, now);
+    const right = p.recordAttempt({ itemId: 'b', correct: true, ms: 9000, answer: 'c4' }, now);
+    expect(new Date(wrong.due) < new Date(right.due)).toBe(true);
+    expect(p.seen()).toEqual(new Set(['a', 'b']));
+    expect(p.lastWrong()).toEqual(new Set(['a']));
+    expect(p.due(new Date('2026-12-08T10:00:00Z'))).toContain('a');
+  });
+
+  it('remembers lessons, drills and settings', () => {
+    const p = open();
+    p.completeLesson('l1-corners');
+    expect(p.lessonsDone().has('l1-corners')).toBe(true);
+    expect(p.drillAccuracy('legal-moves')).toBeNull();
+    p.recordDrill('legal-moves', 8, 10, 30000);
+    expect(p.drillAccuracy('legal-moves')).toBe(0.8);
+    p.setSetting('endgame-empties', '6');
+    expect(p.getSetting('endgame-empties')).toBe('6');
+  });
+
+  const puzzle = (id: string, unit?: string): Puzzle => ({
+    id, ref: id, board: '---------------------------OX------XO--------------------------- X', task: 'best-move', prompt: '',
+    answer: ['f5'], concepts: ['rules'], level: 'L0', input: 'one', unit,
+  });
+  const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles });
+  const day = (d: string) => new Date(`2026-12-${d}T10:00:00Z`);
+
+  it('reports the streak and reviews due', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips'), puzzle('b', 'flips')]);
+    p.recordAttempt({ itemId: 'a', correct: true, ms: 3000, answer: 'f5' }, day('05'));
+    p.recordAttempt({ itemId: 'b', correct: false, ms: 3000, answer: 'd3' }, day('06'));
+    const r = progressReport(bank, p, day('07'));
+    expect(r.streak).toBe(2); // not trained yet today: yesterday's streak still counts
+    expect(r.dueTomorrow).toBeGreaterThanOrEqual(1); // the wrong answer comes back soon
+    expect(progressReport(bank, p, day('09')).streak).toBe(0); // a gap breaks it
+  });
+
+  it('masters a unit at 8 of the last 10 first tries, and opens the next', () => {
+    const p = open();
+    const items = Array.from({ length: 14 }, (_, i) => puzzle(`f${i}`, 'flips'));
+    const bank = bankOf([...items, puzzle('p0', 'passing')]);
+    expect(unitStates(bank, p).map((u) => u.status).slice(0, 3)).toEqual(['current', 'locked', 'locked']);
+    // Two wrong, then right: the check passes on the 10th first try (8 of the last 10).
+    const results = [false, false, true, true, true, true, true, true, true, true];
+    let mastered: string | null = null;
+    results.forEach((ok, i) => {
+      p.recordAttempt({ itemId: `f${i}`, correct: ok, ms: 3000, answer: '' });
+      // Second tries don't count towards mastery.
+      p.recordAttempt({ itemId: `f${i}`, correct: true, ms: 3000, answer: '' });
+      mastered = checkMastery(bank, p, `f${i}`) ?? mastered;
+      if (i < 9) expect(mastered).toBeNull();
+    });
+    expect(mastered).toBe('How discs flip');
+    const states = unitStates(bank, p);
+    expect(states[0]!.status).toBe('mastered');
+    expect(states[1]!.status).toBe('current');
+    expect(states[1]!.recent).toEqual({ right: 0, of: 0, window: 1, pass: 1 }); // one item: a window of one
+  });
+
+  it('plans new items mostly from the current unit, mixed with earlier ones', () => {
+    const p = open();
+    const flips = Array.from({ length: 20 }, (_, i) => puzzle(`f${i}`, 'flips'));
+    const passing = Array.from({ length: 20 }, (_, i) => puzzle(`p${i}`, 'passing'));
+    const bank = bankOf([...flips, ...passing]);
+    p.markMastered('flips');
+    p.completeLesson('passing');
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.unit?.id).toBe('passing');
+    expect(plan.lesson).toBeNull(); // already read
+    expect(plan.review).toEqual([]);
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, endgame: 4 });
+    const current = plan.fresh.filter((x) => x.unit === 'passing').length;
+    const earlier = plan.fresh.filter((x) => x.unit === 'flips').length;
+    expect(plan.fresh.length).toBe(11); // no reviews due: the New block gets the spare time
+    expect(current).toBe(7);
+    expect(earlier).toBe(4);
+    expect(plan.fresh.slice(0, 2).every((x) => x.unit === 'passing')).toBe(true);
+  });
+
+  it('offers a quick check on the first visit and skips the rules units you pass', () => {
+    const p = open();
+    const kinds = (unit: string, specs: [string, string][]) => specs.map(([task, answer], i): Puzzle => ({ ...puzzle(`${unit}${i}`, unit), task, answer: [answer] }));
+    const bank = bankOf([
+      ...kinds('flips', [['flips', 'e4'], ['flips', 'd5'], ['flips', 'e5'], ['flips', 'd4']]),
+      ...kinds('passing', [['pass-or-move', 'pass'], ['pass-or-move', 'pass'], ['pass-or-move', 'c4'], ['final-score', 'Black wins 40–24']]),
+      ...kinds('legal-moves', [['all-legal', 'c4'], ['all-legal', 'd3'], ['all-legal', 'e6']]),
+      ...Array.from({ length: 12 }, (_, i) => puzzle(`c${i}`, 'corners')),
+    ]);
+    const plan = planSession(bank, p, day('07'));
+    const asked = plan.placement!;
+    expect(asked.map((x) => x.unit)).toEqual(['flips', 'flips', 'flips', 'passing', 'passing', 'passing', 'legal-moves', 'legal-moves', 'legal-moves']);
+    // Passing asks one of each kind: a pass, a move and a final score.
+    expect(new Set(asked.filter((x) => x.unit === 'passing').map((x) => `${x.task}|${x.answer[0] === 'pass'}`)).size).toBe(3);
+    // Flips all right, passing one of three, legal moves two of three.
+    const right: Record<string, boolean[]> = { flips: [true, true, true], passing: [true, false, false], 'legal-moves': [true, false, true] };
+    for (const unit of Object.keys(right)) {
+      asked.filter((x) => x.unit === unit).forEach((x, i) => p.recordAttempt({ itemId: x.id, correct: right[unit]![i]!, ms: 5000, answer: '' }, day('07')));
+    }
+    const results = finishPlacement(bank, p, asked.map((x) => x.id));
+    expect(results.map((r) => [r.id, r.right, r.placed])).toEqual([['flips', 3, true], ['passing', 1, false], ['legal-moves', 2, true]]);
+    expect(unitStates(bank, p).slice(0, 4).map((u) => u.status)).toEqual(['mastered', 'current', 'mastered', 'locked']);
+    const after = planSession(bank, p, day('07'));
+    expect(after.placement).toBeNull();
+    expect(after.unit?.id).toBe('passing');
+    // Flips was passed, so it isn't mixed into New: only passing items (the one left unseen).
+    expect(after.fresh.map((x) => x.unit)).toEqual(['passing']);
+  });
+
+  it('starts from the beginning when the check is skipped, and offers it only once', () => {
+    const p = open();
+    const bank = bankOf(Array.from({ length: 6 }, (_, i) => puzzle(`f${i}`, 'flips')));
+    expect(planSession(bank, p, day('07')).placement).not.toBeNull();
+    expect(finishPlacement(bank, p, null)).toEqual([]);
+    expect(planSession(bank, p, day('07')).placement).toBeNull();
+    expect(unitStates(bank, p)[0]!.status).toBe('current');
+  });
+
+  it('fills the New block from the current unit when there is nothing earlier to mix in', () => {
+    const p = open();
+    const bank = bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`f${i}`, 'flips')));
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.lesson?.id).toBe('flips');
+    expect(plan.fresh.length).toBe(11);
+  });
+});

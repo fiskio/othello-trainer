@@ -1,0 +1,262 @@
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
+
+/** How an answer maps to an FSRS grade: wrong is Again; right is Easy, Good or Hard by speed. */
+export function grade(correct: boolean, ms: number, fastMs: number): Grade {
+  if (!correct) return Rating.Again;
+  if (ms <= fastMs) return Rating.Easy;
+  if (ms <= fastMs * 4) return Rating.Good;
+  return Rating.Hard;
+}
+
+export interface Attempt {
+  itemId: string;
+  correct: boolean;
+  ms: number;
+  answer: string;
+  fastMs?: number; // what counts as instant for this task; default 8 s
+}
+
+const scheduler = fsrs({ enable_fuzz: true });
+
+/** Your training history, in one SQLite file. */
+export class Progress {
+  private db: DatabaseSync;
+
+  constructor(file: string) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    this.db = new DatabaseSync(file);
+    this.db.exec(`
+      create table if not exists cards (
+        item_id text primary key,
+        card text not null,          -- ts-fsrs Card as JSON
+        due text not null,           -- ISO time, copied out of the card for querying
+        created text not null
+      );
+      create table if not exists attempts (
+        id integer primary key,
+        item_id text not null,
+        at text not null,
+        correct integer not null,
+        ms integer not null,
+        answer text not null
+      );
+      create index if not exists attempts_item on attempts (item_id, id);
+      create table if not exists lessons (
+        lesson_id text primary key,
+        completed text not null
+      );
+      create table if not exists drills (
+        id integer primary key,
+        kind text not null,
+        at text not null,
+        correct integer not null,
+        total integer not null,
+        ms integer not null
+      );
+      create table if not exists settings (
+        key text primary key,
+        value text not null
+      );
+      create table if not exists mastered (
+        unit_id text primary key,
+        at text not null
+      );
+      create table if not exists games (
+        id text primary key,
+        finished text not null,
+        color text not null,        -- the learner's colour: 'black' or 'white'
+        strength integer not null,  -- the coach bot's strength (1-5)
+        moves text not null,
+        mine integer not null,
+        theirs integer not null
+      );
+      create table if not exists game_checks (
+        id integer primary key,
+        game_id text not null,
+        ply integer not null,
+        at text not null,
+        unit_id text not null,
+        verdict text not null,      -- 'hit' or 'miss', on the first try
+        board text not null,
+        move text not null,
+        unique (game_id, ply)
+      );
+      create table if not exists game_reviews (
+        game_id text primary key,
+        avg_loss real,              -- discs lost per move, by the engine
+        review text not null        -- the mistakes found, as JSON
+      );
+      create table if not exists game_items (
+        item_id text primary key,
+        at text not null,
+        item text not null          -- a Puzzle as JSON: a position you missed in a game
+      );
+    `);
+  }
+
+  /** Records an answer to a scheduled item and reschedules it. Returns when it's due next. */
+  recordAttempt(a: Attempt, now = new Date()): { due: string; grade: Grade } {
+    const row = this.db.prepare('select card from cards where item_id = ?').get(a.itemId) as { card: string } | undefined;
+    const card: Card = row ? reviveCard(JSON.parse(row.card)) : createEmptyCard(now);
+    const g = grade(a.correct, a.ms, a.fastMs ?? 8000);
+    const next = scheduler.next(card, now, g).card;
+    this.db.prepare(`insert into cards (item_id, card, due, created) values (?, ?, ?, ?)
+      on conflict(item_id) do update set card = excluded.card, due = excluded.due`)
+      .run(a.itemId, JSON.stringify(next), next.due.toISOString(), now.toISOString());
+    this.db.prepare('insert into attempts (item_id, at, correct, ms, answer) values (?, ?, ?, ?, ?)')
+      .run(a.itemId, now.toISOString(), a.correct ? 1 : 0, Math.round(a.ms), a.answer);
+    return { due: next.due.toISOString(), grade: g };
+  }
+
+  /** Items due for review, most overdue first (a negative limit means all). */
+  due(now = new Date(), limit = 50): string[] {
+    return (this.db.prepare('select item_id from cards where due <= ? order by due limit ?').all(now.toISOString(), limit) as { item_id: string }[])
+      .map((r) => r.item_id);
+  }
+
+  /** Every item ever scheduled. */
+  seen(): Set<string> {
+    return new Set((this.db.prepare('select item_id from cards').all() as { item_id: string }[]).map((r) => r.item_id));
+  }
+
+  /** Whether each item's most recent answer was right. */
+  latest(): Map<string, boolean> {
+    const rows = this.db.prepare(`select item_id, correct from attempts a
+      where id = (select max(id) from attempts b where b.item_id = a.item_id)`).all() as { item_id: string; correct: number }[];
+    return new Map(rows.map((r) => [r.item_id, r.correct === 1]));
+  }
+
+  /** Items whose most recent answer was wrong. */
+  lastWrong(): Set<string> {
+    return new Set([...this.latest()].filter(([, ok]) => !ok).map(([id]) => id));
+  }
+
+  /** How many items are due by `when`. */
+  dueCount(when: Date): number {
+    return (this.db.prepare('select count(*) as n from cards where due <= ?').get(when.toISOString()) as { n: number }).n;
+  }
+
+  /** Days (YYYY-MM-DD, UTC) with any training: answers, drills, lessons or games. */
+  activeDays(): Set<string> {
+    const rows = this.db.prepare(`select substr(at, 1, 10) as day from attempts
+      union select substr(at, 1, 10) from drills
+      union select substr(completed, 1, 10) from lessons
+      union select substr(finished, 1, 10) from games`).all() as { day: string }[];
+    return new Set(rows.map((r) => r.day));
+  }
+
+  /** The first answer to every item, oldest first (mastery counts only first tries). */
+  firstAttempts(): { itemId: string; correct: boolean }[] {
+    const rows = this.db.prepare(`select item_id, correct from attempts a
+      where id = (select min(id) from attempts b where b.item_id = a.item_id) order by id`).all() as { item_id: string; correct: number }[];
+    return rows.map((r) => ({ itemId: r.item_id, correct: r.correct === 1 }));
+  }
+
+  markMastered(unitId: string, now = new Date()) {
+    this.db.prepare('insert or ignore into mastered (unit_id, at) values (?, ?)').run(unitId, now.toISOString());
+  }
+
+  mastered(): Set<string> {
+    return new Set((this.db.prepare('select unit_id from mastered').all() as { unit_id: string }[]).map((r) => r.unit_id));
+  }
+
+  /** A coached game's check on your move, first try only (a repeat for the same ply is ignored). */
+  recordCheck(c: { gameId: string; ply: number; unit: string; verdict: 'hit' | 'miss'; board: string; move: string }, now = new Date()) {
+    this.db.prepare('insert or ignore into game_checks (game_id, ply, at, unit_id, verdict, board, move) values (?, ?, ?, ?, ?, ?, ?)')
+      .run(c.gameId, c.ply, now.toISOString(), c.unit, c.verdict, c.board, c.move);
+  }
+
+  /** Each unit's game checks, oldest first. */
+  checksByUnit(): Map<string, ('hit' | 'miss')[]> {
+    const rows = this.db.prepare('select unit_id, verdict from game_checks order by id').all() as { unit_id: string; verdict: 'hit' | 'miss' }[];
+    const out = new Map<string, ('hit' | 'miss')[]>();
+    for (const r of rows) out.set(r.unit_id, [...(out.get(r.unit_id) ?? []), r.verdict]);
+    return out;
+  }
+
+  /** A position missed in a game, kept as a review card that is due at once. */
+  addGameItem(item: { id: string }, now = new Date()) {
+    const fresh = this.db.prepare('insert or ignore into game_items (item_id, at, item) values (?, ?, ?)').run(item.id, now.toISOString(), JSON.stringify(item));
+    if (fresh.changes === 0) return;
+    const card = createEmptyCard(now);
+    this.db.prepare('insert or ignore into cards (item_id, card, due, created) values (?, ?, ?, ?)')
+      .run(item.id, JSON.stringify(card), card.due.toISOString(), now.toISOString());
+  }
+
+  gameItems<T>(): T[] {
+    return (this.db.prepare('select item from game_items order by at').all() as { item: string }[]).map((r) => JSON.parse(r.item) as T);
+  }
+
+  /** Records a finished game; false if it was already recorded. */
+  recordGame(g: { id: string; color: 'black' | 'white'; strength: number; moves: string; mine: number; theirs: number }, now = new Date()): boolean {
+    return this.db.prepare('insert or ignore into games (id, finished, color, strength, moves, mine, theirs) values (?, ?, ?, ?, ?, ?, ?)')
+      .run(g.id, now.toISOString(), g.color, g.strength, g.moves, g.mine, g.theirs).changes > 0;
+  }
+
+  saveReview(gameId: string, avgLoss: number | null, review: unknown) {
+    this.db.prepare('insert into game_reviews (game_id, avg_loss, review) values (?, ?, ?) on conflict(game_id) do update set avg_loss = excluded.avg_loss, review = excluded.review')
+      .run(gameId, avgLoss, JSON.stringify(review));
+  }
+
+  review<T>(gameId: string): T | null {
+    const row = this.db.prepare('select review from game_reviews where game_id = ?').get(gameId) as { review: string } | undefined;
+    return row ? (JSON.parse(row.review) as T) : null;
+  }
+
+  /** Average loss per move in reviewed games, oldest first. */
+  losses(): { gameId: string; avgLoss: number }[] {
+    return (this.db.prepare(`select r.game_id, r.avg_loss from game_reviews r join games g on g.id = r.game_id
+      where r.avg_loss is not null order by g.finished`).all() as { game_id: string; avg_loss: number }[])
+      .map((r) => ({ gameId: r.game_id, avgLoss: r.avg_loss }));
+  }
+
+  gamesSince(when: Date): number {
+    return (this.db.prepare('select count(*) as n from games where finished >= ?').get(when.toISOString()) as { n: number }).n;
+  }
+
+  completeLesson(id: string, now = new Date()) {
+    this.db.prepare('insert or ignore into lessons (lesson_id, completed) values (?, ?)').run(id, now.toISOString());
+  }
+
+  lessonsDone(): Set<string> {
+    return new Set((this.db.prepare('select lesson_id from lessons').all() as { lesson_id: string }[]).map((r) => r.lesson_id));
+  }
+
+  recordDrill(kind: string, correct: number, total: number, ms: number, now = new Date()) {
+    this.db.prepare('insert into drills (kind, at, correct, total, ms) values (?, ?, ?, ?, ?)')
+      .run(kind, now.toISOString(), correct, total, Math.round(ms));
+  }
+
+  /** Accuracy of the last `n` drills of a kind, or null if there are none yet. */
+  drillAccuracy(kind: string, n = 10): number | null {
+    const rows = this.db.prepare('select correct, total from drills where kind = ? order by id desc limit ?').all(kind, n) as { correct: number; total: number }[];
+    const total = rows.reduce((s, r) => s + r.total, 0);
+    return total ? rows.reduce((s, r) => s + r.correct, 0) / total : null;
+  }
+
+  getSetting(key: string): string | null {
+    return (this.db.prepare('select value from settings where key = ?').get(key) as { value: string } | undefined)?.value ?? null;
+  }
+
+  setSetting(key: string, value: string) {
+    this.db.prepare('insert into settings (key, value) values (?, ?) on conflict(key) do update set value = excluded.value').run(key, value);
+  }
+
+  /** Answers per day for the last `days` days, for the streak and summary. */
+  activity(days = 30): { day: string; attempts: number; correct: number }[] {
+    return this.db.prepare(`select substr(at, 1, 10) as day, count(*) as attempts, sum(correct) as correct
+      from attempts where at >= ? group by day order by day`).all(new Date(Date.now() - days * 864e5).toISOString()) as { day: string; attempts: number; correct: number }[];
+  }
+
+  close() {
+    this.db.close();
+  }
+}
+
+/** JSON turns the card's dates into strings; ts-fsrs needs Date objects back. */
+function reviveCard(raw: Card): Card {
+  return { ...raw, due: new Date(raw.due), last_review: raw.last_review ? new Date(raw.last_review) : undefined };
+}

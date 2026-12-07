@@ -58,7 +58,9 @@ exceptions the books stress, sources, and drills the app can generate.
 - An X-square early almost always gives up the corner (R 2-4/2-5). How dangerous a C-square is depends on the rest of the edge: worst when isolated or when the next A-square is empty (R 2-6…2-10, L #6 isolated C-square traps D12–14). C-squares are fine next to your own edge discs (R 2-11…2-13).
 - **Exceptions**: a static "square value" table is wrong (L #2); corners lose value late in the game (F p.59, where a1 loses and a2 wins); corner sacrifices are routine for experts.
 - Technique: consolidate the area around your corner; when your opponent is helpless, keep them helpless ("simple is best", F p.55, R 6-1…6-3).
-- *Drills*: build stable discs (R Ex 2-3/2-4), wipeout sequences (F pp.20, 57), "is this C-square safe?".
+- **Threat check** (added 2026-12-07, implied throughout R and L): before every move, ask what it gives the opponent, starting with "can they take a corner?". It's the habit that stops most beginners' losses, and the first step towards defense (L5).
+- **Reading** (added 2026-12-07): playing moves in your head, trained with Rose's take-a-corner puzzles (R ch15). "In 2" belongs here, "in 3" in L2; they're filed under L8 only for the tactics they use.
+- *Drills*: build stable discs (R Ex 2-3/2-4), wipeout sequences (F pp.20, 57), "is this C-square safe?", "which moves give a corner?".
 
 ### L2 · Mobility, frontier, quiet moves (the "secret")
 - Win by forcing the opponent into bad moves: leave them few options, all bad (R ch3, L #3–4, F "Greed").
@@ -156,6 +158,14 @@ Other:
 - Landau's patterns (L #16): **sandwich** (the inside player is ahead), **X pattern** (even), **double wall** (a waiting contest), **edge double wall / edge creeping** (Heath opening; all-or-nothing), **checkerboard** (usually loses in the midgame).
 - **Prioritization and decisive moves** (L #21): find the single most important issue (e.g. "stop them taking the diagonal") and act on it, sacrifices included. Don't wait for a better moment that never comes (L D87, D90).
 - "Everything I've written here is wrong, at least some of the time" (L conclusion). **Principles are a vocabulary for judgment, not an algorithm.**
+
+### L10 · Practical play (added 2026-12-07; not in the books)
+What S5–S7 need beyond the books:
+- **Time management**: tournament games run on a clock. Bank time in the opening with a known repertoire; spend it at the midgame turning points; keep enough to count the endgame.
+- **Tournament practice**: recording your games, handling the clock, playing several rounds in a day. Disc margins matter for tiebreaks, so keep counting when the game is won. When losing, play for the opponent's mistakes (swindles, traps); when winning, simplify (L6).
+- **Game review**: engine-review every serious game and turn its mistakes into study (R ch11, ch14).
+- **Opening depth**: the ideas behind each opening family, then lines deep enough for your level (S6: 20 moves).
+- **Endgame speed**: perfect play from 16–20 empty squares under time pressure.
 
 ---
 

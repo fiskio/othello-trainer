@@ -3,11 +3,33 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine, type Analysis } from './engine.ts';
+import { Progress } from './progress.ts';
+import { checkMastery, coachStrength, finishPlacement, loadBank, planSession, progressReport, recordEndgame, unitStates, withGameItems } from './session.ts';
+import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
+import { BLACK, WHITE, legalMoves } from '../core/board.ts';
+import { UNITS } from '../core/curriculum.ts';
+import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN_DIR = path.join(ROOT, 'engine/egaroucid/bin');
 const DIST = path.join(ROOT, 'dist');
 const PORT = Number(process.env.PORT ?? 8787);
+const PRIVATE = path.join(ROOT, 'data/private');
+
+// Your training history, and the puzzle bank made from the books (both private, both optional:
+// without the bank the trainer says how to build it).
+const progress = new Progress(process.env.PROGRESS_DB ?? path.join(PRIVATE, 'progress.db'));
+const BANK_DIR = path.join(PRIVATE, 'bank');
+const PRACTICE_FILE = path.join(ROOT, 'data/practice/items.json');
+const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE);
+let books = loadAll();
+/** The bank plus positions you missed in coached games (they change as you play). */
+const bankNow = () => {
+  // Pick up a bank built while the server runs, without re-reading the files on every request.
+  const booksBuilt = !books.hasBooks && existsSync(path.join(BANK_DIR, 'puzzles.json')) && existsSync(path.join(BANK_DIR, 'diagrams.json'));
+  if (booksBuilt || (!books.available && existsSync(PRACTICE_FILE))) books = loadAll();
+  return withGameItems(books, progress);
+};
 
 // Interactive requests get most of the CPU; whole-game analysis runs on a second process.
 const interactive = new Engine({ binDir: BIN_DIR, threads: 8 });
@@ -53,6 +75,20 @@ async function analyze(engine: Engine, board: string, level: number, channel: st
     return a;
   });
 }
+
+/** For the coach: no "latest wins" dropping, since each answer is needed. */
+const coachValues: ValuesFn = async (board, level) => {
+  const a = cache.get(`${level}|${board}`) ?? await exclusive(interactive, async () => {
+    const hit = cache.get(`${level}|${board}`);
+    if (hit) return hit;
+    const fresh = await interactive.analyze(board, level);
+    remember(fresh);
+    return fresh;
+  });
+  return new Map(a.moves.map((m) => [parseSquare(m.move), m.value]));
+};
+
+const activeUnits = () => unitStates(bankNow(), progress).filter((s) => s.games?.active);
 
 const BOARD_RE = /^[XO-]{64} [XO]$/;
 
@@ -102,6 +138,123 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     const channel = typeof body.channel === 'string' ? body.channel : 'default';
     const result = await analyze(interactive, board, level, channel, nextTicket(channel));
     return result ?? { stale: true };
+  },
+
+  // Today's training session (stable for the day).
+  'GET /api/train/session': async () => planSession(bankNow(), progress),
+
+  // Streak, reviews due, lessons and per-concept puzzle progress.
+  'GET /api/train/progress': async () => progressReport(bankNow(), progress),
+
+  // An answer to a puzzle. Body: { itemId, correct, ms, answer }
+  'POST /api/train/attempt': async (req) => {
+    const body = await readJson(req);
+    if (typeof body.itemId !== 'string' || typeof body.correct !== 'boolean' || typeof body.ms !== 'number') {
+      throw new HttpError(400, 'need itemId, correct, ms');
+    }
+    const r = progress.recordAttempt({ itemId: body.itemId, correct: body.correct, ms: body.ms, answer: String(body.answer ?? '') });
+    return { ...r, mastered: checkMastery(bankNow(), progress, body.itemId) };
+  },
+
+  // A finished drill set. Body: { kind: 'legal-moves' | 'flips' | 'endgame', correct, total, ms }
+  'POST /api/train/drill': async (req) => {
+    const body = await readJson(req);
+    const correct = Number(body.correct);
+    const total = Number(body.total);
+    const ms = Number(body.ms);
+    if (![correct, total, ms].every(Number.isFinite) || total < 0 || correct < 0 || correct > total) throw new HttpError(400, 'bad counts');
+    if (body.kind === 'endgame') return { empties: recordEndgame(progress, correct, total, ms) };
+    if (body.kind !== 'legal-moves' && body.kind !== 'flips') throw new HttpError(400, 'unknown drill');
+    progress.recordDrill(body.kind, correct, total, ms);
+    return { ok: true };
+  },
+
+  // The first-visit check is over. Body: { itemIds } (the questions asked), or { skip: true }.
+  'POST /api/train/placement': async (req) => {
+    const body = await readJson(req);
+    if (body.skip === true) return { results: finishPlacement(bankNow(), progress, null) };
+    if (!Array.isArray(body.itemIds) || body.itemIds.length > 30) throw new HttpError(400, 'need itemIds');
+    return { results: finishPlacement(bankNow(), progress, body.itemIds.map(String)) };
+  },
+
+  // A lesson finished. Body: { lessonId }
+  'POST /api/train/lesson': async (req) => {
+    const body = await readJson(req);
+    if (!UNITS.some((u) => u.id === body.lessonId)) throw new HttpError(400, 'unknown lesson');
+    progress.completeLesson(String(body.lessonId));
+    return { ok: true };
+  },
+
+  // --- Coached games (docs/plans/04-coached-games.md) ---
+
+  // Which units the coach is testing, and the bot's strength.
+  'GET /api/coach/state': async () => ({
+    active: activeUnits().map((s) => ({ id: s.id, title: s.title })),
+    strength: coachStrength(progress),
+    gamesThisWeek: progress.gamesSince(new Date(Date.now() - 7 * 864e5)),
+  }),
+
+  // The bot's move. Body: { board, ply, lastSetupPly, setups }
+  'POST /api/coach/bot': async (req) => {
+    const body = await readJson(req);
+    const pos = fromEngineBoard(validBoard(body.board));
+    if (legalMoves(pos).length === 0) throw new HttpError(400, 'no legal move');
+    const setups = Array.isArray(body.setups) ? body.setups.map(String) : [];
+    const r = await botMove(pos, {
+      ply: Number(body.ply) || 0, strength: coachStrength(progress), lastSetupPly: Number(body.lastSetupPly ?? -99), setups,
+    }, targets(activeUnits()), coachValues);
+    return { move: squareName(r.move), setup: r.setup };
+  },
+
+  // Your move, before it's played. Body: { board, move, ply, gameId, attempt }
+  'POST /api/coach/check': async (req) => {
+    const body = await readJson(req);
+    const board = validBoard(body.board);
+    const pos = fromEngineBoard(board);
+    const move = parseSquare(String(body.move));
+    if (!legalMoves(pos).includes(move)) throw new HttpError(400, 'illegal move');
+    const ply = Number(body.ply) || 0;
+    const { judgement, opp } = await checkMove(pos, move, activeUnits().map((s) => s.id), ply, coachValues);
+    if (body.attempt === 1 && opp && judgement.verdict !== 'none') {
+      progress.recordCheck({ gameId: String(body.gameId), ply, unit: opp.unit, verdict: judgement.verdict, board, move: squareName(move) });
+      if (judgement.verdict === 'miss') progress.addGameItem(gameItem(pos, opp, move));
+    }
+    return judgement;
+  },
+
+  // A finished game. Body: { gameId, color, moves, mine, theirs }
+  'POST /api/coach/game': async (req) => {
+    const body = await readJson(req);
+    const mine = Number(body.mine);
+    const theirs = Number(body.theirs);
+    if (typeof body.gameId !== 'string' || (body.color !== 'black' && body.color !== 'white') || !Number.isFinite(mine) || !Number.isFinite(theirs)) {
+      throw new HttpError(400, 'need gameId, color, mine, theirs');
+    }
+    const strength = coachStrength(progress);
+    if (!progress.recordGame({ id: body.gameId, color: body.color, strength, moves: String(body.moves ?? ''), mine, theirs })) {
+      return { strength, previous: strength };
+    }
+    return updateStrength(progress, mine, theirs);
+  },
+
+  // Your biggest mistakes in a finished game (stored, so asking again is instant). Body: { gameId, color, moves }
+  'POST /api/coach/review': async (req) => {
+    const body = await readJson(req);
+    if (typeof body.gameId !== 'string' || (body.color !== 'black' && body.color !== 'white')) throw new HttpError(400, 'need gameId, color');
+    type Review = { avgLoss: number | null; mistakes: Mistake[] };
+    const losses = progress.losses().filter((l) => l.gameId !== body.gameId);
+    const previous = losses.at(-1)?.avgLoss ?? null;
+    const saved = progress.review<Review>(body.gameId);
+    if (saved) return { ...saved, previous };
+    let r;
+    try {
+      r = await reviewGame(String(body.moves ?? ''), body.color === 'black' ? BLACK : WHITE, unitStates(bankNow(), progress), coachValues);
+    } catch (e) {
+      throw new HttpError(400, `bad game: ${e instanceof Error ? e.message : e}`);
+    }
+    for (const item of r.items) progress.addGameItem(item);
+    progress.saveReview(body.gameId, r.avgLoss, { avgLoss: r.avgLoss, mistakes: r.mistakes });
+    return { avgLoss: r.avgLoss, mistakes: r.mistakes, previous };
   },
 
   // A whole game's positions, for the evaluation graph. Body: { boards: string[], level, channel? }
@@ -156,6 +309,7 @@ for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sig, () => {
     interactive.stop();
     background.stop();
+    progress.close();
     process.exit(0);
   });
 }

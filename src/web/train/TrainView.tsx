@@ -1,0 +1,268 @@
+import { useEffect, useRef, useState } from 'react';
+import { unitById } from '../../core/curriculum.ts';
+import { getProgress, getSession, postDrill, postPlacement, type ProgressReport, type Puzzle, type SessionPlan, type VisionDrill } from '../api.ts';
+import { PlacementOffer, PlacementRun } from './Placement.tsx';
+import { EndgameItem, PuzzleItem, VisionDrillItem } from './items.tsx';
+import { LessonItem } from './LessonItem.tsx';
+
+type Item =
+  | { type: 'vision'; drill: VisionDrill }
+  | { type: 'puzzle'; puzzle: Puzzle }
+  | { type: 'lesson'; id: string; title: string }
+  | { type: 'endgame'; board: string };
+
+interface Block {
+  key: 'warmup' | 'review' | 'new' | 'endgame';
+  title: string;
+  minutes: number;
+  items: Item[];
+}
+
+interface BlockResult {
+  title: string;
+  done: number;
+  correct: number;
+}
+
+function blocksFrom(plan: SessionPlan): Block[] {
+  return ([
+    { key: 'warmup', title: 'Warm-up', minutes: plan.minutes.warmup, items: plan.warmup.map((drill) => ({ type: 'vision', drill })) },
+    { key: 'review', title: 'Review', minutes: plan.minutes.review, items: plan.review.map((puzzle) => ({ type: 'puzzle', puzzle })) },
+    {
+      key: 'new', title: 'New', minutes: plan.minutes.new,
+      items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
+    },
+    { key: 'endgame', title: 'Endgame', minutes: plan.minutes.endgame, items: plan.endgame.boards.map((board) => ({ type: 'endgame', board })) },
+  ] as Block[]).filter((b) => b.items.length > 0);
+}
+
+const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
+
+/** Today's 20 minutes: warm-up, review, new material, endgame, then a summary. */
+export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
+  const [plan, setPlan] = useState<SessionPlan | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [blocks, setBlocks] = useState<Block[]>([]);
+  const [blockIdx, setBlockIdx] = useState(-1); // -1: intro; blocks.length: summary
+  const [itemIdx, setItemIdx] = useState(0);
+  const [results, setResults] = useState<BlockResult[]>([]);
+  const [endgameNote, setEndgameNote] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const blockStart = useRef(Date.now());
+  const drillTally = useRef<Record<string, { correct: number; total: number }>>({});
+  const [report, setReport] = useState<ProgressReport | null>(null);
+  const [masteredToday, setMasteredToday] = useState<string[]>([]);
+  const [placing, setPlacing] = useState(false);
+
+  const load = () => {
+    getSession().then((p) => { setPlan(p); setBlocks(blocksFrom(p)); }).catch((e) => setError(String(e)));
+    getProgress().then(setReport).catch(() => {});
+  };
+  useEffect(load, []);
+  /** After the placement check: today's plan starts from the new current unit. */
+  const afterPlacement = () => {
+    setPlacing(false);
+    setBlockIdx(-1);
+    load();
+  };
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const block = blocks[blockIdx];
+  const finished = plan !== null && blockIdx >= blocks.length;
+  // Progress at the start, and again once today's answers are in.
+  useEffect(() => {
+    if (blockIdx === -1 || finished) getProgress().then(setReport).catch(() => {});
+  }, [blockIdx === -1, finished]);
+  const remaining = block ? block.minutes * 60 - (now - blockStart.current) / 1000 : 0;
+
+  const startBlock = (i: number) => {
+    blockStart.current = Date.now();
+    setNow(Date.now());
+    setBlockIdx(i);
+    setItemIdx(0);
+  };
+
+  const finishBlock = async (b: Block, done: number, correct: number) => {
+    setResults((r) => [...r, { title: b.title, done, correct }]);
+    if (b.key === 'warmup') {
+      const ms = Date.now() - blockStart.current;
+      const kinds = Object.entries(drillTally.current);
+      for (const [kind, t] of kinds) {
+        await postDrill(kind as 'legal-moves' | 'flips', t.correct, t.total, ms / kinds.length).catch(() => {});
+      }
+    }
+    if (b.key === 'endgame') {
+      const r = await postDrill('endgame', correct, done, Date.now() - blockStart.current).catch(() => null);
+      if (r?.empties !== undefined && plan) {
+        setEndgameNote(r.empties > plan.endgame.empties ? `Endgame level up: ${r.empties} empty squares from next time.`
+          : r.empties < plan.endgame.empties ? `Endgame steps back to ${r.empties} empty squares next time.`
+          : `Endgame stays at ${r.empties} empty squares.`);
+      }
+    }
+    startBlock(blockIdx + 1);
+  };
+
+  const tally = useRef({ done: 0, correct: 0 });
+  const onItemDone = (correct: boolean) => {
+    if (!block) return;
+    const item = block.items[itemIdx]!;
+    if (item.type !== 'lesson') {
+      tally.current.done++;
+      if (correct) tally.current.correct++;
+    }
+    if (item.type === 'vision') {
+      const t = (drillTally.current[item.drill.kind] ??= { correct: 0, total: 0 });
+      t.total++;
+      if (correct) t.correct++;
+    }
+    const timeUp = (Date.now() - blockStart.current) / 1000 >= block.minutes * 60;
+    if (itemIdx + 1 < block.items.length && !timeUp) {
+      setItemIdx(itemIdx + 1);
+      return;
+    }
+    const { done, correct: right } = tally.current;
+    tally.current = { done: 0, correct: 0 };
+    void finishBlock(block, done, right);
+  };
+
+  if (error) return <main className="train-message"><p className="error">Couldn’t load today’s session: {error}</p></main>;
+  if (!plan) return <main className="train-message"><p>Preparing today’s session…</p></main>;
+  if (!plan.bankAvailable) {
+    return (
+      <main className="train-message">
+        <h2>The puzzle bank isn’t built yet</h2>
+        <p>Training uses positions from the books in <code>books/</code>. Build the bank with the scripts in <code>scripts/books/</code> (extract, interpret, verify, then export), then reload.</p>
+      </main>
+    );
+  }
+
+  if (blockIdx === -1 && plan.placement) {
+    return placing
+      ? <PlacementRun puzzles={plan.placement} onDone={afterPlacement} />
+      : <PlacementOffer count={plan.placement.length} onCheck={() => setPlacing(true)}
+          onSkip={() => postPlacement(null).then(afterPlacement).catch((e) => setError(String(e)))} />;
+  }
+
+  if (blockIdx === -1) {
+    return (
+      <main className="train-message">
+        <h2>Today’s session</h2>
+        {plan.unit && <p className="unit-line">{plan.lesson ? 'New unit' : 'Working on'}: <strong>{plan.unit.title}</strong> <span className="hint">({plan.unit.stage})</span></p>}
+        <ol className="plan">
+          {blocks.map((b) => (
+            <li key={b.key}><strong>{b.title}</strong> · {b.minutes} min · {b.items.length} item{b.items.length === 1 ? '' : 's'}</li>
+          ))}
+        </ol>
+        <p className="hint">Each block has a time budget; when it runs out, you finish the item you’re on and move on.</p>
+        <button className="primary big" onClick={() => startBlock(0)}>Start</button>
+        {report && <Standing report={report} />}
+      </main>
+    );
+  }
+
+  if (!block) {
+    const done = results.reduce((s, r) => s + r.done, 0);
+    const right = results.reduce((s, r) => s + r.correct, 0);
+    return (
+      <main className="train-message">
+        <h2>Done for today</h2>
+        <table className="summary">
+          <tbody>
+            {results.map((r) => (
+              <tr key={r.title}><td>{r.title}</td><td>{r.correct} / {r.done} right</td></tr>
+            ))}
+            <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>
+          </tbody>
+        </table>
+        {endgameNote && <p>{endgameNote}</p>}
+        {masteredToday.map((t) => <p key={t} className="mastered">Unit mastered: {t}</p>)}
+        {report && (
+          <>
+            <p>
+              {report.streak > 0 && <><strong>{report.streak}-day streak.</strong>{' '}</>}
+              {report.dueTomorrow === 0 ? 'No reviews due tomorrow.' : `${report.dueTomorrow} review${report.dueTomorrow === 1 ? '' : 's'} due by tomorrow.`}
+            </p>
+            <Path report={report} />
+            {onPlayGame && report.units.some((u) => u.games?.active) && report.coach.gamesThisWeek < 3 && (
+              <div className="next-game">
+                <p>Next: a coached game (10 to 15 minutes) puts what you’ve learned into a real game. {report.coach.gamesThisWeek === 0 ? 'None yet this week' : `${report.coach.gamesThisWeek} this week`}; two or three a week is the aim.</p>
+                <button className="primary" onClick={onPlayGame}>Play a coached game</button>
+              </div>
+            )}
+          </>
+        )}
+        <p className="hint">Puzzles you missed come back sooner; the ones you got right come back later.</p>
+      </main>
+    );
+  }
+
+  const item = block.items[itemIdx]!;
+  // Only the current unit's own items name it: a review, or an earlier unit mixed into New, shouldn't
+  // say which idea it's about. Spotting that is part of the exercise.
+  const named = item.type === 'puzzle' && block.key === 'new' && item.puzzle.unit === plan.unit?.id;
+  const unitTitle = named ? unitById(item.puzzle.unit!)?.title : null;
+  const header = (
+    <div className="block-header">
+      <span className="block-title">{block.title}{unitTitle && <span className="unit-sub"> · {unitTitle}</span>}</span>
+      <span>{itemIdx + 1} / {block.items.length}</span>
+      <span className={remaining < 30 ? 'time low' : 'time'}>{clock(remaining)}</span>
+    </div>
+  );
+  const key = `${blockIdx}-${itemIdx}`;
+  switch (item.type) {
+    case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} />;
+    case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone}
+      onMastered={(t) => setMasteredToday((m) => (m.includes(t) ? m : [...m, t]))} />;
+    case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
+    case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
+  }
+}
+
+/** Streak, the current unit's mastery check, and the endgame level. */
+function Standing({ report }: { report: ProgressReport }) {
+  const cur = report.units.find((u) => u.status === 'current');
+  return (
+    <p className="hint standing">
+      {report.streak > 0 ? `${report.streak}-day streak. ` : ''}
+      {cur && cur.recent.of > 0 && `${cur.title}: ${cur.recent.right} of your last ${cur.recent.of} first tries right (mastered at ${cur.recent.pass} of ${cur.recent.window}). `}
+      Endgames at {report.endgameEmpties} empty squares.
+    </p>
+  );
+}
+
+const MARK: Record<string, string> = { mastered: '✓', done: '✓', current: '●', locked: '○' };
+
+/** The learning path: every unit with its status. */
+function Path({ report }: { report: ProgressReport }) {
+  const stages = [...new Set(report.units.map((u) => u.stage))];
+  return (
+    <>
+      <h3>Your path</h3>
+      {stages.map((st) => {
+        const units = report.units.filter((u) => u.stage === st);
+        const done = units.filter((u) => u.status === 'mastered' || u.status === 'done').length;
+        return (
+          <div key={st} className="stage">
+            <p className="stage-title">{st} <span className="hint">{done} of {units.length} units</span></p>
+            <ol className="units">
+              {units.map((u) => (
+                <li key={u.id} className={u.status}>
+                  <span className="mark">{MARK[u.status]}</span>
+                  <span className="title">{u.title}</span>
+                  <span className="nums">
+                    {u.status === 'current' && u.recent.of > 0 && `${u.recent.right}/${u.recent.of} recent · need ${u.recent.pass}/${u.recent.window}`}
+                    {(u.status === 'mastered' || u.status === 'done') && `${u.right}/${u.tried} first tries`}
+                    {u.games?.active && u.games.recent.of > 0 && ` · in games ${u.games.recent.right}/${u.games.recent.of}`}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+    </>
+  );
+}

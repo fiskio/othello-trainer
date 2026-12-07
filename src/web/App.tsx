@@ -13,13 +13,15 @@ import { analyze, analyzeLine, type Analysis } from './api.ts';
 import { Board, type SquareMark } from './Board.tsx';
 import { EvalGraph, type GraphPoint } from './EvalGraph.tsx';
 import { MoveList, annotate, type MoveQuality } from './MoveList.tsx';
+import { CoachView } from './coach/CoachView.tsx';
+import { TrainView } from './train/TrainView.tsx';
 
 const QUICK_LEVEL = 10; // instant first numbers
 const GRAPH_LEVEL = 12; // whole-game pass for the graph and move annotations
 const DEEP_LEVELS = [12, 16, 18, 21, 24, 30, 60];
 const openings = new OpeningBook(openingsText);
 
-type Mode = 'analysis' | 'play-black' | 'play-white';
+type Mode = 'train' | 'coach' | 'analysis' | 'play-black' | 'play-white';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 const keyOf = (level: number, board: string) => `${level}|${board}`;
@@ -72,11 +74,17 @@ export function App() {
   const [ply, setPly] = useState(initial.ply);
   const [deepLevel, setDeepLevel] = useState(18);
   const [showEvals, setShowEvals] = useState(
-    () => (new URLSearchParams(window.location.search).get('mode') ?? readPref('mode') ?? 'analysis') === 'analysis',
+    () => {
+      // Same rule as the mode below: a shared game link opens in analysis, with evaluations on.
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('mode') ?? (params.has('moves') ? 'analysis' : readPref('mode') ?? 'analysis')) === 'analysis';
+    },
   );
   const [mode, setMode] = useState<Mode>(() => {
-    const m = new URLSearchParams(window.location.search).get('mode') ?? readPref('mode');
-    return m === 'play-black' || m === 'play-white' ? m : 'analysis';
+    const params = new URLSearchParams(window.location.search);
+    // A shared game link opens in analysis; otherwise the last mode used, and Train on a first visit.
+    const m = params.get('mode') ?? (params.has('moves') ? 'analysis' : readPref('mode') ?? 'train');
+    return m === 'play-black' || m === 'play-white' || m === 'analysis' || m === 'coach' ? m : 'train';
   });
   const [playLevel, setPlayLevel] = useState(() => Number(readPref('playLevel') ?? 2));
   const [thinking, setThinking] = useState(false);
@@ -93,7 +101,7 @@ export function App() {
   const atEnd = ply === game.positions.length - 1;
   const userColor: Player | null = mode === 'play-black' ? BLACK : mode === 'play-white' ? WHITE : null;
   const engineToMove = userColor !== null && !over && next.toMove !== userColor;
-  const evalsVisible = showEvals && !engineToMove;
+  const evalsVisible = showEvals && !engineToMove && mode !== 'train' && mode !== 'coach';
   // While playing the engine, judgments stay hidden until the game ends (or evaluations are turned on).
   const gameFinished = isGameOver(game.positions.at(-1)!);
   const reviewVisible = userColor === null || showEvals || gameFinished;
@@ -311,15 +319,21 @@ export function App() {
       <header>
         <h1>Othello Trainer</h1>
         <nav className="segmented" aria-label="Mode">
+          <button className={mode === 'train' ? 'active' : ''} aria-pressed={mode === 'train'}
+            onClick={() => mode !== 'train' && newGame('train')}>Train</button>
+          <button className={mode === 'coach' ? 'active' : ''} aria-pressed={mode === 'coach'}
+            onClick={() => mode !== 'coach' && newGame('coach')}>Coached game</button>
           <button className={mode === 'analysis' ? 'active' : ''} aria-pressed={mode === 'analysis'}
             onClick={() => mode !== 'analysis' && newGame('analysis')}>Analyse</button>
-          <button className={mode !== 'analysis' ? 'active' : ''} aria-pressed={mode !== 'analysis'}
-            onClick={() => mode === 'analysis' && newGame(readPref('playColor') === 'white' ? 'play-white' : 'play-black')}>
+          <button className={userColor !== null ? 'active' : ''} aria-pressed={userColor !== null}
+            onClick={() => userColor === null && newGame(readPref('playColor') === 'white' ? 'play-white' : 'play-black')}>
             Play vs engine
           </button>
         </nav>
       </header>
 
+      {mode === 'train' ? <TrainView onPlayGame={() => newGame('coach')} />
+        : mode === 'coach' ? <CoachView onTrain={() => newGame('train')} /> : (
       <main>
         <section className="board-column">
           {playerCard(WHITE)}
@@ -424,6 +438,7 @@ export function App() {
           </div>
         </aside>
       </main>
+      )}
     </div>
   );
 }

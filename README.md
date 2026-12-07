@@ -23,14 +23,29 @@ Links open a game directly:
 
 Keyboard: ← → step through moves, Home / End jump to the start / end.
 
-## What's here (Phase 0)
-- `src/core`: Othello rules, transcript parsing, opening names (tested against the engine's perft counts).
-- `src/server`: local API that runs Egaroucid (`/api/analyze`, `/api/analyze-line`).
+## What's here
+- **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
+  review, the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right), and
+  exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
+  units, and every wrong move answer is explained in words. Practice comes from `data/practice/items.json` (generated
+  from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
+  if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Progress
+  lives in `data/private/progress.db`.
+- **Coached game**: a game against a bot that steers towards positions where the units you've practised
+  decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
+  try again; the positions you missed come back as review cards. The bot's strength adapts to your
+  results. After the game it explains your three biggest mistakes and tracks your average loss per move.
+- `src/core`: Othello rules, transcript parsing, opening names (tested against the engine's perft counts),
+  concepts, the curriculum and lessons.
+- `src/server`: local API that runs Egaroucid (`/api/analyze`, `/api/analyze-line`) and the trainer
+  (`/api/train/*`, `/api/coach/*`).
 - `src/web`: the board (classic green/wood style), evaluation of every legal move,
-  evaluation bar, move list with mistake annotations (?! ? ??), evaluation graph, play vs engine.
+  evaluation bar, move list with mistake annotations (?! ? ??), evaluation graph, play vs engine, training.
 
 `npm test` runs the tests, `npm run typecheck` the type checker, and `npm run smoke` clicks through
-a game against the engine in headless Chrome (with `npm run dev` running).
+a game against the engine in headless Chrome (with `npm run dev` running). `npm run build && npm run
+smoke:train` clicks through a whole training session on a throwaway progress database, and `npm run
+smoke:coach` plays a whole coached game the same way.
 
 ## Licenses
 The engine is [Egaroucid](https://github.com/Nyanyan/Egaroucid) (GPL-3.0-or-later), and so is this app.

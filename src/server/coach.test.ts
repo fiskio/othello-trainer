@@ -1,0 +1,129 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BLACK, WHITE, legalMoves, type Position } from '../core/board.ts';
+import { CORNERS } from '../core/tactics.ts';
+import { LESSONS } from '../core/lessons.ts';
+import { fromEngineBoard, parseSquare, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
+import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
+import { Progress } from './progress.ts';
+import { planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
+
+const lessonBoard = (id: string): Position => LESSONS.find((l) => l.id === id)!.steps.find((s) => s.try)!.board!;
+/** Swaps the colours, so the same shape can be seen from the other side. */
+const swapped = (pos: Position): Position => ({
+  cells: pos.cells.map((c) => (c === BLACK ? WHITE : c === WHITE ? BLACK : c)),
+  toMove: pos.toMove === BLACK ? WHITE : BLACK,
+});
+/** A stand-in engine: corners are worth a lot, everything else the same. */
+const cornerLover: ValuesFn = async (board) => {
+  const pos = fromEngineBoard(board);
+  return new Map(legalMoves(pos).map((m) => [m, CORNERS.includes(m) ? 10 : -10]));
+};
+const flat: ValuesFn = async (board) => new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, 0]));
+
+describe('coach', () => {
+  const dirs: string[] = [];
+  const open = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'coach-'));
+    dirs.push(dir);
+    return new Progress(path.join(dir, 'progress.db'));
+  };
+  afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+  it('sets up a test: the bot plays the move that leaves you a corner', async () => {
+    // The threat-check lesson with colours swapped: White's a2 would let Black take a1.
+    const pos = swapped(lessonBoard('threat-check'));
+    expect(pos.toMove).toBe(WHITE);
+    const st = { ply: 20, strength: 2, lastSetupPly: -99, setups: [] };
+    const r = await botMove(pos, st, [{ unit: 'corners', weight: 1 }], (b, l) => (l === 8 ? flat(b, l) : cornerLover(b, l)), () => 0);
+    expect(r).toEqual({ move: parseSquare('a2'), setup: 'corners' });
+    // Not straight after another set-up, and not with nothing to test.
+    expect((await botMove(pos, { ...st, lastSetupPly: 18 }, [{ unit: 'corners', weight: 1 }], cornerLover, () => 0)).setup).toBeNull();
+    expect((await botMove(pos, st, [], cornerLover, () => 0)).setup).toBeNull();
+  });
+
+  it('judges your move only against active units', async () => {
+    const pos = lessonBoard('corners');
+    const notA1 = legalMoves(pos).find((m) => !CORNERS.includes(m))!;
+    expect((await checkMove(pos, notA1, ['corners'], 20, cornerLover)).judgement.verdict).toBe('miss');
+    expect((await checkMove(pos, notA1, [], 20, cornerLover)).judgement.verdict).toBe('none');
+    const hit = await checkMove(pos, parseSquare('a1'), ['corners'], 20, cornerLover);
+    expect(hit.judgement).toMatchObject({ verdict: 'hit', unit: 'corners', title: 'Corners', answer: ['a1'] });
+  });
+
+  it('turns a miss into a review card that is due at once and does not count towards mastery', async () => {
+    const p = open();
+    const pos = lessonBoard('corners');
+    const notA1 = legalMoves(pos).find((m) => !CORNERS.includes(m))!;
+    const { opp } = await checkMove(pos, notA1, ['corners'], 20, cornerLover);
+    const now = new Date('2026-12-07T10:00:00Z');
+    const item = gameItem(pos, opp!, notA1, now);
+    expect(item).toMatchObject({ unit: 'corners', answer: ['a1'], board: toEngineBoard(pos), ref: 'your coached game of 7 Dec' });
+    expect(item.prompt).not.toMatch(/corner/i); // the review doesn't say which idea it's about
+    expect(item.note).toContain(`you played ${squareName(notA1)}`);
+    p.addGameItem(item, now);
+    p.addGameItem(item, now); // the same position twice: one card
+    const practice: Puzzle = { ...item, id: 'gen:corners:x', ref: 'Practice' };
+    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: [practice] };
+    const plan = planSession(withGameItems(bank, p), p, now);
+    expect(plan.review.map((x) => x.id)).toEqual([item.id]);
+    p.recordAttempt({ itemId: item.id, correct: true, ms: 4000, answer: 'a1' }, now);
+    const corners = unitStates(withGameItems(bank, p), p).find((u) => u.id === 'corners')!;
+    expect(corners.supply).toBe(1);
+    expect(corners.tried).toBe(0);
+  });
+
+  it('activates a unit in games once it is taught and practised, and tracks the record', () => {
+    const p = open();
+    const items = (unit: string) => Array.from({ length: 6 }, (_, i): Puzzle => ({
+      id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
+      concepts: ['corners'], level: 'L1', input: 'one', unit,
+    }));
+    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners'].flatMap(items) };
+    for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
+    const corners = () => unitStates(bank, p).find((u) => u.id === 'corners')!;
+    expect(unitStates(bank, p).find((u) => u.id === 'flips')!.games).toBeNull(); // no game check for the rules
+    expect(corners().games!.active).toBe(false); // current, lesson unread
+    p.completeLesson('corners');
+    for (let i = 0; i < 3; i++) p.recordAttempt({ itemId: `gen:corners:${i}`, correct: true, ms: 3000, answer: 'a1' });
+    expect(corners().games!.active).toBe(false); // three tries isn't enough practice yet
+    p.recordAttempt({ itemId: 'gen:corners:3', correct: true, ms: 3000, answer: 'a1' });
+    expect(corners().games!.active).toBe(true);
+    p.recordCheck({ gameId: 'g1', ply: 30, unit: 'corners', verdict: 'miss', board: 'b', move: 'e2' });
+    p.recordCheck({ gameId: 'g1', ply: 30, unit: 'corners', verdict: 'hit', board: 'b', move: 'a1' }); // same ply: a retry, ignored
+    p.recordCheck({ gameId: 'g1', ply: 42, unit: 'corners', verdict: 'hit', board: 'b', move: 'h8' });
+    expect(corners().games).toMatchObject({ hits: 1, misses: 1, recent: { right: 1, of: 2 } });
+    const t = targets(unitStates(bank, p));
+    expect(t).toEqual([{ unit: 'corners', weight: 3 * (1 + 2 * 0.5) }]); // current unit, missing half
+  });
+
+  it('reviews a game: the biggest mistake, explained, and a card only for an idea you’ve been taught', async () => {
+    // Black plays f5, c3, c4. The stand-in engine says c3 lost 10 discs and every other move was fine.
+    const moves = 'f5d6c3d3c4f4';
+    const before = toEngineBoard(parseTranscript(moves).positions[2]!);
+    const fake: ValuesFn = async (board) => new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, board === before && m === parseSquare('c3') ? -10 : 0]));
+    const r = await reviewGame(moves, BLACK, [], fake);
+    expect(r.avgLoss).toBe(3.3); // 10 discs over three decisions
+    expect(r.mistakes).toHaveLength(1);
+    expect(r.mistakes[0]).toMatchObject({ ply: 2, move: 'c3', loss: 10, idea: null, card: false });
+    // Early in the game the opening check names it; once that unit is being learned, it becomes a card.
+    const learning = { id: 'opening-f5', title: 'Your opening: f5 and the three replies', status: 'current' } as UnitState;
+    const r2 = await reviewGame(moves, BLACK, [learning], fake);
+    expect(r2.mistakes[0]!.idea).toMatchObject({ unit: 'opening-f5', status: 'learning', unitNo: 10 });
+    expect(r2.mistakes[0]!.text[0]).toContain('main line');
+    expect(r2.items.map((i) => [i.unit, i.board])).toEqual([['opening-f5', before]]);
+    // Small slips aren't mistakes.
+    expect((await reviewGame(moves, BLACK, [], flat)).mistakes).toEqual([]);
+  });
+
+  it('adapts the bot after each game', () => {
+    const p = open();
+    expect(updateStrength(p, 40, 24)).toEqual({ strength: 3, previous: 2 }); // won by 16
+    expect(updateStrength(p, 30, 34)).toEqual({ strength: 3, previous: 3 }); // close
+    expect(updateStrength(p, 10, 54)).toEqual({ strength: 2, previous: 3 }); // lost by 44
+    expect(p.recordGame({ id: 'g', color: 'black', strength: 2, moves: 'f5', mine: 33, theirs: 31 })).toBe(true);
+    expect(p.recordGame({ id: 'g', color: 'black', strength: 2, moves: 'f5', mine: 33, theirs: 31 })).toBe(false);
+  });
+});
