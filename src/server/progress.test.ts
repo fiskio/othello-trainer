@@ -51,6 +51,42 @@ describe('progress', () => {
   const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles });
   const day = (d: string) => new Date(`2026-12-${d}T10:00:00Z`);
 
+  it('reviews an idea on a fresh position, and the answer reschedules the original card', () => {
+    const p = open();
+    const corners = Array.from({ length: 20 }, (_, i) => puzzle(`c${i}`, 'corners'));
+    const bank = bankOf([...corners, puzzle('o0', 'opening-f5'), puzzle('o1', 'opening-f5'), puzzle('b0'),
+      puzzle('x0', 'x-squares'), puzzle('x1', 'x-squares'), puzzle('x2', 'x-squares')]);
+    for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
+    for (const id of ['c0', 'o0', 'b0', 'x0']) p.recordAttempt({ itemId: id, correct: false, ms: 3000, answer: 'a1' }, day('07'));
+    p.recordAttempt({ itemId: 'x1', correct: true, ms: 3000, answer: 'a1' }, day('07')); // x1 has a card of its own
+
+    const plan = planSession(bank, p, day('08'));
+    const shown = (pl: typeof plan, card: string) => pl.review.find((r) => (r.reviewOf ?? r.id) === card)!;
+    const c = shown(plan, 'c0');
+    expect(c.id).not.toBe('c0');
+    expect(c).toMatchObject({ unit: 'corners', reviewOf: 'c0' });
+    expect(plan.fresh.map((f) => f.id)).not.toContain(c.id); // not also in New
+    expect(shown(plan, 'o0')).toMatchObject({ id: 'o0' }); // openings: memory is the point
+    expect(shown(plan, 'o0').reviewOf).toBeUndefined();
+    expect(shown(plan, 'b0').reviewOf).toBeUndefined(); // a book puzzle outside the curriculum
+    expect(shown(plan, 'x0')).toMatchObject({ id: 'x2', reviewOf: 'x0' }); // never x1: it has its own card
+
+    // Answers go to the card they stood in for; the stand-in gets no card of its own.
+    const before = p.due(day('08'), -1);
+    p.recordAttempt({ itemId: c.id, correct: true, ms: 3000, answer: 'a1', cardId: 'c0' }, day('08'));
+    p.recordAttempt({ itemId: 'x2', correct: false, ms: 3000, answer: 'b2', cardId: 'x0' }, day('08'));
+    expect(before).toContain('c0');
+    expect(p.due(day('08'), -1)).not.toContain('c0');
+    expect(p.cardIds().has(c.id)).toBe(false);
+    expect(p.seen().has(c.id)).toBe(true); // so it won't come up in New either
+    expect([...p.lastWrong()].sort()).toEqual(['b0', 'o0', 'x0']); // c0 now right, x0 wrong on its stand-in
+
+    // x0 again the next day: x2 was answered yesterday and x1 has a card, so x0 itself comes back.
+    expect(shown(planSession(bank, p, day('09')), 'x0')).toMatchObject({ id: 'x0' });
+    // Two weeks on, x2 has rested long enough to stand in again.
+    expect(shown(planSession(bank, p, new Date('2026-12-23T10:00:00Z')), 'x0')).toMatchObject({ id: 'x2', reviewOf: 'x0' });
+  });
+
   it('reports the streak and reviews due', () => {
     const p = open();
     const bank = bankOf([puzzle('a', 'flips'), puzzle('b', 'flips')]);

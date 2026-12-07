@@ -17,6 +17,8 @@ export interface Attempt {
   ms: number;
   answer: string;
   fastMs?: number; // what counts as instant for this task; default 8 s
+  /** The card this answer reviews, when it isn't the item's own: a fresh position standing in for it. */
+  cardId?: string;
 }
 
 const scheduler = fsrs({ enable_fuzz: true });
@@ -95,19 +97,26 @@ export class Progress {
         item text not null          -- a Puzzle as JSON: a position you missed in a game
       );
     `);
+    // The card an answer reviewed, when a fresh position stood in for it (null: the item's own card).
+    const cols = this.db.prepare('pragma table_info(attempts)').all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'card_id')) this.db.exec('alter table attempts add column card_id text');
   }
 
-  /** Records an answer to a scheduled item and reschedules it. Returns when it's due next. */
+  /**
+   * Records an answer and reschedules its card: the item's own, or with `cardId`, the card it stood in
+   * for (the stand-in gets no card of its own). Returns when it's due next.
+   */
   recordAttempt(a: Attempt, now = new Date()): { due: string; grade: Grade } {
-    const row = this.db.prepare('select card from cards where item_id = ?').get(a.itemId) as { card: string } | undefined;
+    const cardId = a.cardId ?? a.itemId;
+    const row = this.db.prepare('select card from cards where item_id = ?').get(cardId) as { card: string } | undefined;
     const card: Card = row ? reviveCard(JSON.parse(row.card)) : createEmptyCard(now);
     const g = grade(a.correct, a.ms, a.fastMs ?? 8000);
     const next = scheduler.next(card, now, g).card;
     this.db.prepare(`insert into cards (item_id, card, due, created) values (?, ?, ?, ?)
       on conflict(item_id) do update set card = excluded.card, due = excluded.due`)
-      .run(a.itemId, JSON.stringify(next), next.due.toISOString(), now.toISOString());
-    this.db.prepare('insert into attempts (item_id, at, correct, ms, answer) values (?, ?, ?, ?, ?)')
-      .run(a.itemId, now.toISOString(), a.correct ? 1 : 0, Math.round(a.ms), a.answer);
+      .run(cardId, JSON.stringify(next), next.due.toISOString(), now.toISOString());
+    this.db.prepare('insert into attempts (item_id, at, correct, ms, answer, card_id) values (?, ?, ?, ?, ?, ?)')
+      .run(a.itemId, now.toISOString(), a.correct ? 1 : 0, Math.round(a.ms), a.answer, a.cardId ?? null);
     return { due: next.due.toISOString(), grade: g };
   }
 
@@ -117,19 +126,32 @@ export class Progress {
       .map((r) => r.item_id);
   }
 
-  /** Every item ever scheduled. */
+  /** Every item ever scheduled or answered. */
   seen(): Set<string> {
+    return new Set((this.db.prepare('select item_id from cards union select item_id from attempts').all() as { item_id: string }[]).map((r) => r.item_id));
+  }
+
+  /** Items with a card of their own. */
+  cardIds(): Set<string> {
     return new Set((this.db.prepare('select item_id from cards').all() as { item_id: string }[]).map((r) => r.item_id));
   }
 
-  /** Whether each item's most recent answer was right. */
-  latest(): Map<string, boolean> {
-    const rows = this.db.prepare(`select item_id, correct from attempts a
-      where id = (select max(id) from attempts b where b.item_id = a.item_id)`).all() as { item_id: string; correct: number }[];
-    return new Map(rows.map((r) => [r.item_id, r.correct === 1]));
+  /** When each item was last answered (ISO time). */
+  lastAnswered(): Map<string, string> {
+    const rows = this.db.prepare('select item_id, max(at) as at from attempts group by item_id').all() as { item_id: string; at: string }[];
+    return new Map(rows.map((r) => [r.item_id, r.at]));
   }
 
-  /** Items whose most recent answer was wrong. */
+  /** Whether each card's most recent answer was right, whichever position was shown for it. */
+  latest(): Map<string, boolean> {
+    const rows = this.db.prepare(`select card, correct from (
+        select coalesce(card_id, item_id) as card, correct,
+          row_number() over (partition by coalesce(card_id, item_id) order by id desc) as n
+        from attempts) where n = 1`).all() as { card: string; correct: number }[];
+    return new Map(rows.map((r) => [r.card, r.correct === 1]));
+  }
+
+  /** Cards whose most recent answer was wrong. */
   lastWrong(): Set<string> {
     return new Set([...this.latest()].filter(([, ok]) => !ok).map(([id]) => id));
   }
@@ -146,6 +168,11 @@ export class Progress {
       union select substr(completed, 1, 10) from lessons
       union select substr(finished, 1, 10) from games`).all() as { day: string }[];
     return new Set(rows.map((r) => r.day));
+  }
+
+  /** Days (YYYY-MM-DD, UTC) on which a coached game was finished. */
+  gameDays(): Set<string> {
+    return new Set((this.db.prepare('select distinct substr(finished, 1, 10) as day from games').all() as { day: string }[]).map((r) => r.day));
   }
 
   /** The first answer to every item, oldest first (mastery counts only first tries). */

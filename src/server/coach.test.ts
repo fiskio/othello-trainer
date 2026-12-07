@@ -118,7 +118,7 @@ describe('coach', () => {
     expect((await reviewGame(moves, BLACK, [], flat)).mistakes).toEqual([]);
   });
 
-  it('makes about three sessions a week a coached game, once an idea is active', () => {
+  it('makes three sessions in seven a coached game, once an idea is active', () => {
     const p = open();
     const items = (unit: string) => Array.from({ length: 6 }, (_, i): Puzzle => ({
       id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
@@ -127,7 +127,14 @@ describe('coach', () => {
     const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners', 'x-squares'].flatMap(items) };
     const day = (d: number, hour = 10) => new Date(Date.UTC(2026, 11, d, hour));
     const plan = (d: number) => planSession(bank, p, day(d));
-    const played = (d: number) => p.recordGame({ id: `g${d}`, color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, day(d, 11));
+    const played = (d: number, hour = 11) => p.recordGame({ id: `g${d}`, color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, day(d, hour));
+    const learned = (d: number) => p.recordDrill('flips', 5, 6, 60000, day(d, 11)); // a session without a game
+    /** Plans day `d`, checks whether it's a game day, then trains: a game, or a learning session. */
+    const session = (d: number, game: boolean) => {
+      expect(plan(d).game, `day ${d}`).toBe(game);
+      if (game) played(d);
+      else learned(d);
+    };
 
     expect(plan(1).placement).not.toBeNull(); // first visit: the placement check comes first
     expect(plan(1).game).toBe(false);
@@ -143,16 +150,24 @@ describe('coach', () => {
     expect(today.minutes).toMatchObject({ warmup: 2, new: 0, endgame: 0, game: 18 - today.minutes.review });
     played(7);
     expect(plan(7).game).toBe(true); // kept for the day once decided
-    expect(plan(8).game).toBe(false); // a game yesterday
-    expect(plan(9).game).toBe(true);
-    played(9);
-    expect(plan(11).game).toBe(true);
-    played(11);
-    expect(plan(13).game).toBe(false); // three in the last seven days
-    expect(plan(14).game).toBe(true); // the one on the 7th has dropped out
-    played(14);
-    const normal = plan(15);
-    expect(normal.game).toBe(false);
+    // Training every day: three games in seven sessions.
+    session(8, false); // right after a game
+    session(9, true);
+    session(10, false);
+    session(11, true);
+    session(12, false);
+    session(13, false); // three of the last six were games
+    session(14, true);
+    // Two days off don't make the next session a game: the last session was one.
+    session(17, false);
+    session(18, true);
+    session(19, false);
+    session(20, true); // the third in seven sessions (14, 18, 20)
+    session(21, false);
+    session(22, false);
+    played(23, 9); // a game on the Coached game tab before the day's first plan
+    expect(plan(23).game).toBe(false);
+    const normal = plan(23);
     expect(normal.fresh.length).toBeGreaterThan(0);
     expect(normal.minutes).toMatchObject({ new: 14 - normal.minutes.review, endgame: 4, game: 0 });
   });

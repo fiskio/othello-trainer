@@ -212,7 +212,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
             )}
           </>
         )}
-        <p className="hint">Puzzles you missed come back sooner; the ones you got right come back later.</p>
+        <p className="hint">What you missed comes back sooner, and what you got right later. Reviews show a new position for the same idea, except openings and positions from your own games.</p>
       </main>
     );
   }

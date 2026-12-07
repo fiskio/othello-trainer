@@ -146,13 +146,15 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   // Streak, reviews due, lessons and per-concept puzzle progress.
   'GET /api/train/progress': async () => progressReport(bankNow(), progress),
 
-  // An answer to a puzzle. Body: { itemId, correct, ms, answer }
+  // An answer to a puzzle. Body: { itemId, correct, ms, answer, cardId? }
   'POST /api/train/attempt': async (req) => {
     const body = await readJson(req);
     if (typeof body.itemId !== 'string' || typeof body.correct !== 'boolean' || typeof body.ms !== 'number') {
       throw new HttpError(400, 'need itemId, correct, ms');
     }
-    const r = progress.recordAttempt({ itemId: body.itemId, correct: body.correct, ms: body.ms, answer: String(body.answer ?? '') });
+    if (body.cardId !== undefined && typeof body.cardId !== 'string') throw new HttpError(400, 'cardId must be a string');
+    // cardId: the review card this fresh position stood in for.
+    const r = progress.recordAttempt({ itemId: body.itemId, correct: body.correct, ms: body.ms, answer: String(body.answer ?? ''), cardId: body.cardId });
     return { ...r, mastered: checkMastery(bankNow(), progress, body.itemId) };
   },
 

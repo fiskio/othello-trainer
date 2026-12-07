@@ -25,10 +25,19 @@ the ideas already taught were commented on.
    the last game.
 4. **Game days**: about three sessions a week are a coached game. Warm-up, at most 6 reviews, then the
    game and its review, with no new material and no endgame block. A day is a game day once some idea is
-   active in games, if no coached game was finished today or yesterday and fewer than three in the last
-   seven days. It's decided at the day's first plan and kept for the day. In the session the game has
+   active in games, if no coached game was finished today, your last session had none, and at most two
+   of your last six sessions did: three in any seven sessions. It counts sessions, not calendar days,
+   so days off don't turn most sessions into games (with a calendar rule, a five-day week was 60%
+   games). It's decided at the day's first plan and kept for the day. In the session the game has
    no time limit, resumes an unfinished game, counts one finished earlier today, and the summary shows
    the result, ideas spotted and missed, and the average loss.
+5. **Reviews test the idea, not the board.** A due card is shown as another position from the same
+   unit: one with no card of its own and not in today's plan, preferably never answered, otherwise the
+   one answered longest ago (at least two weeks back). If there's none, the card's own position comes
+   back. The answer reschedules the original card (`attempts.card_id` records which), the stand-in gets
+   no card, and it counts as seen, so New won't offer it again. Openings (`opening-f5`), positions from
+   your games, and book puzzles outside the curriculum are still shown exactly: there, remembering the
+   position is the point, or there's nothing to swap in.
 
 ## Status (2026-12-07): built
 - Tests: 85 (explainer on lesson positions and a generated threat-check item; placement pass, fail and
@@ -37,8 +46,13 @@ the ideas already taught were commented on.
   must skip those questions rather than count them wrong); `npm run smoke:coach` checks the review appears.
 - If the engine can't solve an endgame question, it's skipped: it doesn't count towards the endgame
   level, and a session where all of them are skipped leaves the level and streak as they were.
-- Game days (2026-12-07): a test of the schedule (kept for the day, not after a game yesterday, at most
-  three in seven days, never while nothing is active or the placement check is pending).
+- Game days (2026-12-07): a test of the schedule (kept for the day, never right after a game session,
+  three in seven sessions, days off not counted, never while nothing is active or the placement check is
+  pending). A simulated typical beginner masters the 21 units in about 13 weeks training daily (40
+  game days), or 17–18 weeks training five days a week (about 2 games a week).
   `SESSION=1 npm run smoke:coach` plays a game day from the Train tab through to the summary.
-- Not yet: reviews of the same idea on fresh positions, optional "what does this move give" overlays,
-  and a trend view of average loss over games.
+- Fresh reviews (2026-12-07): a test with stand-ins, exact repeats, answers rescheduling the original
+  card, a stand-in that has its own card or was answered yesterday being skipped, and one rested for
+  two weeks being used again. Checked in the browser: two due corners cards were shown as two other
+  corners positions, and the answers rescheduled the originals.
+- Not yet: optional "what does this move give" overlays, and a trend view of average loss over games.

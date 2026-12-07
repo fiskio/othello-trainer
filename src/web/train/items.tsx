@@ -159,7 +159,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
     setGiven(answer);
     setCorrect(ok);
     if (!ok && ((isMove && /^[a-h][1-8]$/.test(answer)) || puzzle.task === 'c-square')) void explain(answer);
-    postAttempt(puzzle.id, ok, performance.now() - start, answer).then((r) => {
+    postAttempt(puzzle.id, ok, performance.now() - start, answer, puzzle.reviewOf).then((r) => {
       if (r.mastered) {
         setMastered(r.mastered);
         onMastered?.(r.mastered);

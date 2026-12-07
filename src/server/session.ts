@@ -31,6 +31,8 @@ export interface Puzzle {
   ghost?: string; // a move shown as a translucent disc
   choices?: string[];
   allowPass?: boolean;
+  /** In a review: the card this fresh position stands in for (its answer reschedules that card). */
+  reviewOf?: string;
 }
 
 export interface Diagram {
@@ -198,21 +200,56 @@ export interface SessionPlan {
   game: boolean;
 }
 
+/** Units reviewed on the exact same positions: memory is the point (positions from your games are too). */
+const EXACT_REVIEW_UNITS = new Set(['opening-f5']);
+/** A position answered at least this long ago can stand in for another card again. */
+const STAND_IN_REST = 14 * 864e5;
+
+/**
+ * Reviews test the idea, not the board: a due card is shown as another position from the same unit
+ * that has no card of its own and isn't in today's plan, preferably one never answered, otherwise the
+ * one answered longest ago (at least two weeks back). Openings, positions from your games, and book
+ * puzzles outside the curriculum are shown as they are.
+ */
+function standIns(cards: Puzzle[], bank: Bank, progress: Progress, taken: Set<string>, seen: Set<string>, now: Date, rnd: () => number): Puzzle[] {
+  const own = progress.cardIds();
+  const answered = progress.lastAnswered();
+  const used = new Set([...taken, ...cards.map((c) => c.id)]);
+  return cards.map((card) => {
+    if (!card.unit || EXACT_REVIEW_UNITS.has(card.unit) || isGameItem(card)) return card;
+    const pool = bank.puzzles.filter((p) => p.unit === card.unit && !isGameItem(p) && !used.has(p.id) && !own.has(p.id));
+    const rested = (p: Puzzle) => now.getTime() - Date.parse(answered.get(p.id)!) >= STAND_IN_REST;
+    const pick = shuffle(pool.filter((p) => !seen.has(p.id)), rnd)[0]
+      ?? pool.filter((p) => answered.has(p.id) && rested(p)).sort((a, b) => answered.get(a.id)!.localeCompare(answered.get(b.id)!))[0];
+    if (!pick) return card;
+    used.add(pick.id);
+    return { ...pick, reviewOf: card.id };
+  });
+}
+
 /** Reviews on a game day: the most urgent few, about 4 minutes. */
 const GAME_DAY_REVIEWS = 6;
 
+/** A game day needs at most this many games in the last few sessions: three in any seven, today's included. */
+const GAME_DAY_MAX = 2;
+const GAME_DAY_WINDOW = 6;
+
 /**
- * About three days a week the session is a coached game: once some idea is active in games, on a day
- * with no coached game finished today or yesterday and fewer than three in the last seven days. Decided
- * at the day's first plan and kept for the day, so finishing the game doesn't change it.
+ * Three sessions in seven are a coached game, once some idea is active in games: not when your last
+ * session had one, and not when three of your last six did. Counting sessions rather than calendar days
+ * means days off don't turn most sessions into games: daily training gets three a week, five days a
+ * week about two. Decided at the day's first plan and kept for the day, so finishing the game doesn't
+ * change it.
  */
 export function gameDay(progress: Progress, states: UnitState[], date: string): boolean {
   const kept = JSON.parse(progress.getSetting('game-day') ?? 'null') as { date: string; game: boolean } | null;
   if (kept?.date === date) return kept.game;
-  const day = Date.parse(date);
+  const games = progress.gameDays();
+  const recent = [...progress.activeDays()].filter((d) => d < date).sort().slice(-GAME_DAY_WINDOW);
   const game = states.some((s) => s.games?.active)
-    && progress.gamesSince(new Date(day - DAY)) === 0
-    && progress.gamesSince(new Date(day - 6 * DAY)) < 3;
+    && !games.has(date) // already played one today
+    && !(recent.length > 0 && games.has(recent.at(-1)!))
+    && recent.filter((d) => games.has(d)).length <= GAME_DAY_MAX;
   progress.setSetting('game-day', JSON.stringify({ date, game }));
   return game;
 }
@@ -342,10 +379,10 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
   // Not while the first-visit placement check is pending: it decides which units are known.
   const placement = placementItems(bank, progress, seeded(`${date}|placement`));
   const game = placement === null && gameDay(progress, states, date);
-  const review = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
+  const dueCards = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
     .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
   // Spare review minutes go to new material.
-  const reviewMinutes = review.length === 0 ? 0 : Math.min(8, Math.max(2, Math.round(review.length * 0.67)));
+  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(8, Math.max(2, Math.round(dueCards.length * 0.67)));
   const newCount = game ? 0 : Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5));
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
@@ -375,6 +412,9 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
     // Past the last unit: anything unseen, units first, then the remaining book puzzles by level.
     fresh = [...unseen((p) => p.unit !== undefined), ...unseen((p) => p.unit === undefined).sort((a, b) => a.level.localeCompare(b.level))].slice(0, newCount);
   }
+
+  // Each review on a fresh position for the same idea (chosen after New, so the two don't overlap).
+  const review = standIns(dueCards, bank, progress, new Set(fresh.map((p) => p.id)), seen, now, seeded(`${date}|review`));
 
   // Warm-up: real midgame positions. Busier boards once accuracy is high.
   const accuracy = Math.min(progress.drillAccuracy('legal-moves') ?? 0, progress.drillAccuracy('flips') ?? 0);
