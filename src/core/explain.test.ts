@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { C_CORNER, X_CORNER, cornersGiven } from './coach.ts';
 import { legalMoves, type Position } from './board.ts';
 import { compareMoves, explainChoice, NO_SIMPLE_REASON, recommended } from './explain.ts';
-import { LESSONS } from './lessons.ts';
 import { fromEngineBoard, parseSquare as sq } from './notation.ts';
 import { answerFor } from './practice.ts';
+import { TEST_BOARDS } from './test-boards.ts';
 
-const tryStep = (id: string) => LESSONS.find((l) => l.id === id)!.steps.find((s) => s.try)!;
-const board = (id: string): Position => tryStep(id).board!;
+const board = (id: string): Position => TEST_BOARDS[id]!;
 const units = (rs: { unit?: string }[]) => rs.map((r) => r.unit);
 
 describe('explaining a choice', () => {

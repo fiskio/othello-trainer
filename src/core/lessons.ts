@@ -1,15 +1,22 @@
-import { BLACK, EMPTY, WHITE, type Position } from './board.ts';
+import { BLACK, EMPTY, WHITE, play, type Position } from './board.ts';
+import { parseSquare } from './notation.ts';
 import type { Rule } from './practice.ts';
 
 /**
  * One short lesson per curriculum unit (ids match UNITS in curriculum.ts), written for this app from
  * the ideas in docs/othello-knowledge.md. Positions were built or generated here, not taken from the
  * books. "Try it" steps name a rule, and the answer is computed from the position; every judgment
- * claim was checked with the engine (level 21, or exact).
+ * claim was checked with the engine (level 21, or exact). Worked examples label moves with a number
+ * the test recomputes (replies, flips, frontier discs, region sizes). To find and check positions:
+ * scripts/lessons/find.ts and scripts/lessons/facts.ts.
  */
 export interface LessonStep {
   text: string[]; // paragraphs
   board?: Position;
+  /** Text written on legal moves of the board, e.g. how many replies each leaves. */
+  labels?: Record<string, string>;
+  /** Squares ringed on the board: good (green), bad (red), look here (amber). */
+  rings?: { good?: string[]; bad?: string[]; look?: string[] };
   try?: Rule & { prompt: string; explain: string };
 }
 
@@ -44,6 +51,17 @@ const AFTER_F5 = rows(`
   ........
   ........
   ........`, 'white');
+
+// Take a corner in two: f8 flips f6 and opens the long diagonal to a1 (shown before and after f8).
+const CORNER_IN_2 = rows(`
+  .XXXX.O.
+  .OOOOO..
+  XXOXOXXX
+  XXXOXOXX
+  XXXXOXXX
+  XXXXXOX.
+  X.OOOOO.
+  ...O....`, 'black');
 
 export const LESSONS: Lesson[] = [
   // ---------------- S1 ----------------
@@ -149,6 +167,19 @@ export const LESSONS: Lesson[] = [
           ........`, 'black'),
         try: { rule: 'corner', prompt: 'Black can take a corner. Find it.', explain: 'a1 flips b1 and c1 along the top edge. The engine rates it 22 discs better than any other move.' },
       },
+      {
+        text: ['A corner usually beats a move that flips more.'],
+        board: rows(`
+          X.X.....
+          .XXX....
+          XOXXXXX.
+          .OXXXXXX
+          OOXOXXX.
+          OOXOXOOO
+          O.OXOOO.
+          .OOOOOO.`, 'black'),
+        try: { rule: 'corner', prompt: 'Black to move: find the best move.', explain: 'h8 flips only two discs (g7 and f6); b7 would flip five. The engine rates h8 12 discs better than any other move, and b7 and h7 would each hand White a corner.' },
+      },
     ],
   },
   {
@@ -182,17 +213,46 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'White to move. Four of White’s six moves (g1, g2, g7, g8) are next to an empty corner, yet none of them lets Black take it right now. The move that does is h3, two squares away from h1.',
+          'Look down the h-file: h1 empty, h2 white, h3 empty, h4 black. After h3, two white discs sit between the empty h1 and a black disc, so Black plays h1 and flips both. The engine rates h3 White’s worst move, 21 discs worse than the best. Check what a move gives; don’t judge it by where it is.',
+        ],
         board: rows(`
-          ..XXO...
-          ..XX....
+          ...OXX..
+          ..O.XX.O
+          ...OXXO.
+          ..OOOXXX
+          ..OOOXXX
+          ..OOOX.X
+          ..O.OX..
+          ........`, 'white'),
+        rings: { bad: ['h3'], look: ['h1', 'h4'] },
+      },
+      {
+        text: ['Your turn. Check each move: after it, can White reach a corner?'],
+        board: rows(`
+          .XX.OOO.
+          ..XXOO.O
+          ..XXXOOO
+          ..XXOXXO
+          ..XXXOXO
+          ...XXOOO
+          ..XXXO.O
+          ..OX....`, 'black'),
+        try: { rule: 'gives-corner', prompt: 'Black to move: click every move that would let White take a corner next turn.', explain: 'Only d1. It fills the gap on the top edge: b1, c1 and d1 are then black with the white e1 beyond them, so White plays a1. g2 is an X-square, but White can’t take h1 straight away: the diagonal from h1 runs through black discs to an empty c6. It’s still Black’s worst move.' },
+      },
+      {
+        text: ['Harder: seven moves, and a corner can open in more than one way. Check them all.'],
+        board: rows(`
+          .X.OOOO.
+          O.XOOOO.
           OOOXOO..
-          OOOOOO..
-          O.XXXX..
-          ..X.X...
-          ........
-          ........`, 'black'),
-        try: { rule: 'gives-corner', prompt: 'Black to move: click every move that would let White take a corner next turn.', explain: 'Only a2: after it, the black disc on a2 sits between the empty a1 and the white disc on a3, so White plays a1. Black’s other eight moves are safe for now.' },
+          OOOOOX..
+          OOOOXX..
+          ..OXXX..
+          ...XX...
+          .OOO....`, 'black'),
+        try: { rule: 'gives-corner', prompt: 'Black to move: click every move that would let White take a corner next turn.', explain: 'c1 and h2. c1 fills the top edge between b1 and the white d1, so White plays a1. h2 flips g2 (with f2, e2 and d2), and then the diagonal from h1 runs through the black g2 to the white f3, so White plays h1. b2 is an X-square but safe for now: the diagonal behind it is black all the way to the empty g7.' },
       },
     ],
   },
@@ -204,16 +264,49 @@ export const LESSONS: Lesson[] = [
           'Strong players don’t simply grab corners: they make the opponent give them up. If your opponent has only a few legal moves, and all of them are bad, they must play one.',
           'The number of moves you have is your mobility. Taking many discs early usually hurts your mobility and helps your opponent’s, because every disc you own is something they can flip.',
         ],
+      },
+      {
+        text: [
+          'Black has five moves here. The number on each is how many moves White would have after it.',
+          'd3 leaves White 5 moves; every other move leaves 11 or more. The engine agrees: d3 is the best move, 4 discs ahead of the next. d3 flips three discs, more than f6 or d7: what counts is what your move leaves the opponent, not how much it takes.',
+        ],
         board: rows(`
           ........
-          ...XOX..
-          ..OXOX..
-          ...XO...
-          ...XOXX.
-          ....OOO.
-          ...OOO..
-          ....O...`, 'black'),
-        try: { rule: 'fewest-replies', prompt: 'Black to move: which move leaves White the fewest replies?', explain: 'f4 leaves White 10 moves; every other move leaves at least 13. It flips two interior discs and makes no new wall. The engine agrees: it’s the best move here.' },
+          .....X..
+          ....XX..
+          ..OOOX..
+          ..XOXX..
+          ..XXO...
+          ....O...
+          ....OOO.`, 'black'),
+        labels: { c3: '12', d3: '5', b4: '11', f6: '14', d7: '14' },
+        rings: { good: ['d3'] },
+      },
+      {
+        text: ['Your turn. You don’t need exact counts: look for the move that clearly leaves fewer.'],
+        board: rows(`
+          ........
+          ........
+          ..XXXO..
+          ...OO...
+          ...OXX..
+          .OOX....
+          ..O.....
+          ..O.....`, 'black'),
+        try: { rule: 'fewest-replies', prompt: 'Black to move: which move leaves White the fewest replies?', explain: 'c5 leaves White 8 moves; g3 leaves 12, b8 13 and a6 15. The engine rates c5 11 discs better than any other move, and b8 would also hand White the a8 corner.' },
+      },
+      {
+        text: ['A fuller board, the same question.'],
+        board: rows(`
+          .OOOOO..
+          X.OOOO..
+          XXXOOOO.
+          XOXOOO..
+          XXOXX...
+          ..X.XX..
+          ...X....
+          ........`, 'black'),
+        try: { rule: 'fewest-replies', prompt: 'Black to move: which move leaves White the fewest replies?', explain: 'd6 leaves White 8 moves; the others leave 11 to 13. The engine rates it 6 discs better than the next best.' },
       },
     ],
   },
@@ -228,17 +321,34 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'White to move. The number on each move is how many discs it flips.',
+          'g6 grabs four, a diagonal into Black’s group plus g5; f6 flips just one. The engine rates f6 best and g6 20 discs worse. After g6, five of the new white discs (the placed one and the flipped ones) touch empty squares, ready for Black to play against; after f6, two.',
+        ],
+        board: rows(`
+          ........
+          ..OX....
+          ...XX...
+          ..OXXXOO
+          ...XXXX.
+          ....X...
+          ........
+          ........`, 'white'),
+        labels: { e2: '2', f6: '1', g6: '4', d7: '2', f7: '2' },
+        rings: { good: ['f6'], bad: ['g6'] },
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           ........
           ........
-          ...XO...
+          ..OOOO..
+          ..XXOO..
           ...XX...
-          ..OXXO..
-          ...XXX..
-          ...OX...
+          ..OXX...
+          ........
           ........`, 'white'),
-        try: { rule: 'moves', moves: ['f7'], prompt: 'White to move: find a good move.', explain: 'f7 flips two discs (f6 and e7). The greedy d2 takes four, all down the d-file, and the engine rates it more than 10 discs worse.' },
+        try: { rule: 'moves', moves: ['b5'], prompt: 'White to move: find a good move.', explain: 'b5 flips a single disc (c4), and the engine rates it best. The greedy f6 flips four and is 13 discs worse.' },
       },
     ],
   },
@@ -252,17 +362,33 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'Black to move, and no corner to take yet. But look at the long diagonal from a1: b2, c3, d4, e5 and f6 are all white.',
+          'f8 flips f7 and f6 up the f-file (and e7). Then the diagonal from a1 ends in a black disc, so a1 is a legal move for Black next turn, unless White can stop it.',
+        ],
+        board: CORNER_IN_2,
+        rings: { good: ['f8'], look: ['a1', 'f6'] },
+      },
+      {
+        text: [
+          'After f8, White has six replies. Reading means checking every one, and each still leaves Black a1: the corner is forced. The engine rates f8 Black’s best move, 8 discs ahead of the next.',
+        ],
+        board: play(CORNER_IN_2, parseSquare('f8')),
+        labels: { g2: 'a1', h2: 'a1', h6: 'a1', b7: 'a1', h7: 'a1', e8: 'a1' },
+        rings: { look: ['a1'] },
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
-          ........
-          .OXXXX..
-          XXOOOOO.
-          .XXOOOO.
-          .XXXO.X.
-          .XXOOO..
-          ..OOOO..
-          ..O.O...`, 'black'),
-        try: { rule: 'corner-in', n: 2, prompt: 'Black to move: force a corner within 2 moves. First move?', explain: 'f5, a move in the middle of the board. After it, every one of White’s 15 replies leaves Black a corner, almost always a1. Reading means checking each reply, not only the obvious one.' },
+          ..OOOOOO
+          ..OOXXXX
+          .XXXXOXX
+          XXXOOXXX
+          .XXOXXO.
+          ..XOXOOO
+          ..OXOO..
+          .OOOOOO.`, 'white'),
+        try: { rule: 'corner-in', n: 2, prompt: 'White to move: force a corner within 2 moves. First move?', explain: 'h5. It leaves Black five moves, and every one is next to a corner: b1 or b2 lets White into a1, b7 into a8, g7 or h7 into h8. The engine rates h5 26 discs better than anything else.' },
       },
     ],
   },
@@ -354,7 +480,37 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'Black to move. The number on each move is how many new frontier discs it makes: the placed disc and the flipped discs left next to an empty square.',
+          'b5 makes just one, flipping c4 and d3 along a diagonal; f4 makes five. The engine rates b5 best, 7 discs ahead of d6.',
+        ],
+        board: rows(`
+          ....XX..
+          ..OXX...
+          .OOOO...
+          .XOOO...
+          ..OOOO..
+          .....X..
+          ........
+          ........`, 'black'),
+        labels: { b2: '4', f4: '5', b5: '1', d6: '3', e6: '4' },
+        rings: { good: ['b5'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          ........
+          ........
+          ..X..X..
+          .XOOOO..
+          ..XOOOX.
+          ...OOO..
+          ..O.XO..
+          ........`, 'black'),
+        try: { rule: 'quietest', prompt: 'Black to move: find the quietest move (the fewest new frontier discs).', explain: 'c6 makes two new frontier discs; every other move makes four or five. The engine rates it 5 discs better than any other move.' },
+      },
+      {
+        text: ['A busier board: fifteen moves.'],
         board: rows(`
           ........
           ........
@@ -364,7 +520,7 @@ export const LESSONS: Lesson[] = [
           ..XXX.O.
           ...X....
           ........`, 'white'),
-        try: { rule: 'quietest', prompt: 'White to move: find the quietest move (the fewest new frontier discs).', explain: 'f6 makes one new frontier disc; the loudest moves make four. The engine rates f6 close to its first choice.' },
+        try: { rule: 'quietest', prompt: 'White to move: find the quietest move (the fewest new frontier discs).', explain: 'f6 makes one new frontier disc; the loudest moves make four. The engine rates f6 2 discs behind its first choice, g5.' },
       },
     ],
   },
@@ -443,6 +599,36 @@ export const LESSONS: Lesson[] = [
           'Many opening moves do one of three things: take a perfectly quiet move, set one up for yourself, or take away your opponent’s. Never create one for your opponent.',
         ],
       },
+      {
+        text: [
+          'Black to move. The numbers are new frontier discs, as in the quiet-moves unit.',
+          'd3 flips one disc in the middle and makes a single new frontier disc. The edge moves a3 and a4 are 12 and 9 discs worse: the edges can wait.',
+        ],
+        board: rows(`
+          ........
+          ....X...
+          ..O.X...
+          .OOOX...
+          ..XXOX..
+          ..X.OO..
+          ........
+          ........`, 'black'),
+        labels: { c2: '3', a3: '2', b3: '2', d3: '1', a4: '4', d7: '2', e7: '3', f7: '3' },
+        rings: { good: ['d3'], bad: ['a3', 'a4'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          ........
+          ........
+          ..O.....
+          .XXXXO..
+          ..OXXX..
+          ...O.X..
+          ....O...
+          ........`, 'white'),
+        try: { rule: 'moves', moves: ['e3', 'd3'], prompt: 'White to move: find a good move.', explain: 'e3 or d3. Both flip in the middle (e3 just d4; d3 d4 and d5), and the engine rates them best, d3 one disc behind e3. The edge moves a3, a4 and a5 are 6 to 15 discs worse, though a3 and a5 make no more frontier discs than e3: quiet and in the middle, not just one of them.' },
+      },
     ],
   },
   {
@@ -456,17 +642,34 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'White to move, with nine empty squares in three regions: a5 alone, a7 to c8 (six squares), and f8 with g8. The number on each move is the size of its region.',
+          'a5 fills a one-square region: nothing can answer it there. g8 or f8 opens the two-square region, and Black takes the other square, so Black gets the last move there. White is losing either way, but a5 loses by 8, g8 by 18 and f8 by 20.',
+        ],
         board: rows(`
-          ..XXO...
-          .XXXOO.X
-          OXOOXOXX
-          OOXXXXOX
-          OXOXXOOX
-          OOXOXOXX
-          O.OXOOOX
-          ..OOOOOX`, 'black'),
-        try: { rule: 'moves', moves: ['b8'], prompt: 'Black to move: find the best move.', explain: 'The regions: a1 b1 a2 (3 squares, but Black can’t move there yet), f1 g1 h1 g2 (4) and b7 a8 b8 (3). The best move, b8, goes into an odd region and wins by 4 with perfect play; moves into the even region lose. b7 is in the same odd region but loses by 4: parity is a guide, so still check.' },
+          XOOOOOOO
+          XOOOXXOX
+          XOXOXOXX
+          XXXXOXXX
+          .OOOXOXX
+          XOOOOXXX
+          ...OOXXX
+          ...OO..X`, 'white'),
+        labels: { a5: '1', g8: '2', f8: '2' },
+        rings: { good: ['a5'], bad: ['g8', 'f8'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          XOOOOOOO
+          XXXXXXO.
+          XXXXXOX.
+          OOXXOOOO
+          .OOOXOOX
+          .OOOXOXX
+          ...OXXXX
+          ....XOOO`, 'white'),
+        try: { rule: 'moves', moves: ['d8'], prompt: 'White to move: find a good move.', explain: 'd8 goes into the nine-square region. h2 or h3 would open the two-square region, and Black would answer with the other square, getting the last move there. With perfect play d8 wins by 2; h2 and h3 lose by 14.' },
       },
     ],
   },
@@ -480,6 +683,19 @@ export const LESSONS: Lesson[] = [
           'Count in one step: picture the final board and count discs column by column, rather than replaying move by move. Don’t forget passes: if your opponent can’t take the last square, you may get both.',
         ],
       },
+      {
+        text: ['Try it. Count both orders before you click.'],
+        board: rows(`
+          OXXXXXXX
+          OOOOOOXX
+          OXXOXXXX
+          OXXOOXXX
+          OXOOXOXX
+          OOOXXXXX
+          OOOOOOOO
+          ..XXXXXO`, 'black'),
+        try: { rule: 'moves', moves: ['a8'], prompt: 'Black to move, two squares left: which one wins?', explain: 'a8. It flips four discs (b7, c6, d5 and e4); White then takes b8, and the game ends 33–31 to Black. b8 first lets White take the a8 corner, and Black loses 31–33.' },
+      },
     ],
   },
   {
@@ -490,6 +706,19 @@ export const LESSONS: Lesson[] = [
           'The same idea, one move deeper: a first move, every reply, a second move, every reply, then the corner. Look for moves that leave your opponent very few replies; those are the lines you can read to the end.',
           'Check every reply, not just the natural one. Often the defence is a move that gives up a different corner or flips the key disc back.',
         ],
+      },
+      {
+        text: ['Try it. Start with moves that leave Black very few replies.'],
+        board: rows(`
+          XOOOOO..
+          .XOOXO.X
+          XOXXXOXX
+          OOXXXXXX
+          XXXXXXXX
+          .XXXXXXX
+          ..XXXX.X
+          ..XXX...`, 'white'),
+        try: { rule: 'corner-in', n: 3, prompt: 'White to move: force a corner within 3 moves. First move?', explain: 'a2. It leaves Black only g1 and g2. After g1, White plays b7, and each of Black’s three replies (a6, a7, b8) lets White into a8. After g2, White plays f8 or g8, and every reply lets White into h1. The engine rates a2 24 discs better than any other move.' },
       },
     ],
   },

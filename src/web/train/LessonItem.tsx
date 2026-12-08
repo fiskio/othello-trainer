@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { BLACK, initialPosition, legalMoves, pass, play, type Position } from '../../core/board.ts';
 import { LESSONS, type LessonStep } from '../../core/lessons.ts';
+import { parseSquare } from '../../core/notation.ts';
 import { answerFor, clickableFor } from '../../core/practice.ts';
 import { postLesson } from '../api.ts';
 import { Board, type Selection } from '../Board.tsx';
@@ -91,11 +92,19 @@ function StepView({ step, board, title, header, progress, onBack, onNext, nextLa
   const position = played === 'pass' ? pass(board) : played !== null ? play(board, played) : board;
   const side = position.toMove === BLACK ? 'Black' : 'White';
   const dots = step.board !== undefined && played === null && (!answer || answer.targets === 'legal');
+  // A worked example: labels on moves and rings on squares, shown until a try is answered.
+  const sq = (names?: string[]) => (names ?? []).map(parseSquare);
+  const labels = played === null && step.labels
+    ? Object.entries(step.labels).map(([s, text]) => ({ sq: parseSquare(s), text, best: (step.rings?.good ?? []).includes(s), provisional: false }))
+    : [];
+  const rings: Selection | undefined = step.rings && (!t || state === 'open')
+    ? { picked: [], correct: sq(step.rings.good), wrong: sq(step.rings.bad), missed: sq(step.rings.look) }
+    : undefined;
 
   return (
     <TrainFrame header={header} board={
-      <Board position={position} legal={legalMoves(position)} marks={[]} showLegalDots={dots} lastMove={typeof played === 'number' ? played : null}
-        footerLeft={`${side} to move`} footerRight="" onPlay={onSquare} clickable={clickable} selection={selection}
+      <Board position={position} legal={legalMoves(position)} marks={labels} showLegalDots={dots} lastMove={typeof played === 'number' ? played : null}
+        footerLeft={`${side} to move`} footerRight="" onPlay={onSquare} clickable={clickable} selection={selection ?? rings}
         ghost={answer?.ghost !== undefined && played === null ? { sq: answer.ghost, player: board.toMove } : undefined} />
     }>
       <p className="lesson-title">{title}</p>

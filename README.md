@@ -31,7 +31,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
   if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Progress
-  lives in `data/private/progress.db`.
+  lives in `data/private/progress.db`. Lessons (`src/core/lessons.ts`) show a worked example, then tries
+  from easy to harder; `scripts/lessons/find.ts` finds teaching positions and `scripts/lessons/facts.ts`
+  prints what a lesson may say about one (flips, replies, frontier, corners, engine values).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your

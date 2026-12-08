@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { legalMoves, type Position } from './board.ts';
 import { cornersGiven, judge, opportunities, type Values } from './coach.ts';
-import { LESSONS } from './lessons.ts';
+import { TEST_BOARDS } from './test-boards.ts';
 import { parseSquare, squareName } from './notation.ts';
 
 /** The board of a lesson's "try it" step (these positions and their engine values were checked). */
-const lessonBoard = (id: string, nth = 0): Position => LESSONS.find((l) => l.id === id)!.steps.filter((s) => s.try)[nth]!.board!;
+const lessonBoard = (id: string): Position => TEST_BOARDS[id]!;
 const values = (pos: Position, known: Record<string, number>, rest = 0): Values =>
   new Map(legalMoves(pos).map((m) => [m, known[squareName(m)] ?? rest]));
 const sq = parseSquare;

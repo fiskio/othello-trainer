@@ -16,8 +16,9 @@ An audit of S1–S2, read as a beginner and measured on the generated questions,
    questions (48 of 50 quiet) the answer beat the next move by a single reply or frontier disc.
 4. **No progression within a unit**: new questions came in random order, so the first try after a lesson
    could be a 44-disc board with 17 moves.
-5. **Lessons tell more than they show**: one or two paragraphs and a single try; opening principles had no
-   board. (Next: [`07`](07-lessons.md), not yet written.)
+5. **Lessons tell more than they show**: one or two paragraphs and a single try; opening principles,
+   counting and corner-in-3 had no board at all. The mobility try asked to count replies for 12 moves, and
+   the evaporation and regions tries rejected a move the lesson's own idea points to.
 6. **Yes/no units are weak evidence** (X-squares, C-squares): a 70% learner passes 8 of 10 by chance 38% of
    the time. (Not yet addressed.)
 
@@ -61,4 +62,28 @@ fifth of the questions are three-move comparisons; at 17% a random clicker passe
 
 - Tests: every question accepts its idea; wipeouts can't be guessed and regions accept at most half the
   moves; the easy-to-hard ramp.
-- Not yet: richer lessons (next), and yes/no units (X-squares, C-squares).
+
+## Lessons: show, then try (2026-12-08)
+Lesson boards can now label moves with a number and ring squares (good green, bad red, look-here amber).
+Ten S1–S2 lessons were rewritten as a worked example, then one or two tries, easier first:
+
+| Lesson | Worked example | Tries |
+|---|---|---|
+| Corners | – | take the corner; then a corner against a move flipping more |
+| Before you move | h3 gives h1 although four other moves sit next to a corner | one move gives a corner (6 moves); two do, one by a flip (7) |
+| Mobility | replies after each of 5 moves | fewest replies with 4 moves, then 5 (was 12) |
+| Evaporation | flips per move; the greedy one 20 worse | the 1-flip move is best (the old try rejected it) |
+| Corner in two | f8 opens the a1 diagonal; then each reply labelled a1 | force a corner, 5 replies (was 15) |
+| Quiet moves | new frontier per move | 5 moves, then 15 |
+| Opening principles | new frontier, edges ringed | first board and try |
+| Regions | region size per move | every odd-region move is good (the old try rejected b7) |
+| Counting | – | first try: two squares, which wins |
+| Corner in three | – | first try: 2 replies to read |
+
+Every claim was computed (`scripts/lessons/facts.ts`, engine level 21 or exact). Tests recompute every
+label, check each try accepts every move its unit's idea points to, and check the stated answers. Tests of
+the coach and explanations now use their own boards (`src/core/test-boards.ts`), so rewriting a lesson
+can't change what they test.
+
+- Not yet: yes/no units (X-squares, C-squares); worked examples for the rules units and S2's stability,
+  frontier, PQM, poison and wipeouts, which already have one or two tries.

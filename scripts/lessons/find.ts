@@ -1,0 +1,220 @@
+// Finds teaching positions for lessons in the self-play positions, and prints them as `rows()` boards
+// with the facts a lesson would quote (replies, flips, corners given, engine values).
+// Usage: npx tsx scripts/lessons/find.ts <kind> [count=3]    (kinds: see KINDS below)
+//
+// Lesson boards should be easy to read: few discs and few moves, one clear contrast. Judgment claims are
+// checked with the engine at level 21 (exact with ≤16 empty squares), like the rest of the lessons.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { BLACK, WHITE, count, legalMoves, legalMovesFor, opponent, play, type Position } from '../../src/core/board.ts';
+import { newFrontier } from '../../src/core/features.ts';
+import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from '../../src/core/ideas.ts';
+import { regions } from '../../src/core/features.ts';
+import { fromEngineBoard, squareName, toEngineBoard } from '../../src/core/notation.ts';
+import { CORNERS, cornerForcingMoves } from '../../src/core/tactics.ts';
+import { Engine } from '../../src/server/engine.ts';
+
+const [kind, n = '3'] = process.argv.slice(2);
+const data = JSON.parse(readFileSync(path.resolve('data/practice/positions.json'), 'utf8')) as { positions: string[] };
+const engine = new Engine({ binDir: path.resolve('engine/egaroucid/bin'), threads: 8 });
+const X_SQUARES = [9, 14, 49, 54];
+const C_SQUARES = [1, 8, 6, 15, 48, 57, 55, 62];
+const discs = (p: Position) => 64 - count(p.cells).empty;
+const name = squareName;
+const side = (p: Position) => (p.toMove === BLACK ? 'black' : 'white');
+const givesCorner = (p: Position, m: number) => legalMovesFor(play(p, m).cells, opponent(p.toMove)).filter((r) => CORNERS.includes(r));
+
+async function values(p: Position): Promise<Map<number, number>> {
+  const level = count(p.cells).empty <= 16 ? 60 : 21;
+  const a = await engine.analyze(toEngineBoard(p), level);
+  return new Map(a.moves.map((m) => [legalMoves(p).find((x) => name(x) === m.move)!, m.value]));
+}
+const best = (v: Map<number, number>) => Math.max(...v.values());
+const isEdge = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
+/** An answer that shows the plain idea: not on an edge or X-square. */
+const plain = (sq: number) => !isEdge(sq) && !X_SQUARES.includes(sq);
+
+function show(p: Position, facts: string[]) {
+  const rows = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => {
+    const d = p.cells[r * 8 + c];
+    return d === BLACK ? 'X' : d === WHITE ? 'O' : '.';
+  }).join(''));
+  console.log(`\nrows(\`\n  ${rows.join('\n  ')}\`, '${side(p)}')  · ${discs(p)} discs, ${legalMoves(p).length} moves`);
+  for (const f of facts) console.log(`  ${f}`);
+}
+
+type Finder = (p: Position) => Promise<string[] | null>;
+const fmt = (v: Map<number, number>, ms: number[]) => ms.map((m) => `${name(m)} ${v.get(m)! > 0 ? '+' : ''}${v.get(m)}`).join(', ');
+const byValue = (v: Map<number, number>) => [...v.keys()].sort((a, b) => v.get(b)! - v.get(a)!);
+
+const KINDS: Record<string, Finder> = {
+  // A corner that flips little against a greedy move that flips a lot.
+  'corner-vs-greedy': async (p) => {
+    const l = legalMoves(p);
+    const corners = l.filter((m) => CORNERS.includes(m));
+    if (discs(p) < 26 || discs(p) > 46 || l.length < 4 || l.length > 6 || corners.length !== 1) return null;
+    const greedy = l.reduce((a, b) => (flipCount(p, b) > flipCount(p, a) ? b : a));
+    if (flipCount(p, corners[0]!) > 2 || flipCount(p, greedy) < 5) return null;
+    const v = await values(p);
+    if (v.get(corners[0]!)! < best(v) || v.get(greedy)! > best(v) - 8) return null;
+    return [`flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // X-square moves: one gives the corner at once, another doesn't (the diagonal is blocked).
+  'x-one-of-two': async (p) => {
+    const l = legalMoves(p);
+    const xs = l.filter((m) => X_SQUARES.includes(m));
+    if (discs(p) < 14 || discs(p) > 34 || l.length < 4 || l.length > 7 || xs.length < 2 || l.some((m) => CORNERS.includes(m))) return null;
+    const giving = xs.filter((m) => givesCorner(p, m).length > 0);
+    if (giving.length !== 1 || l.filter((m) => givesCorner(p, m).length > 0).length !== 1) return null;
+    return [`X-squares: ${xs.map((m) => `${name(m)} ${givesCorner(p, m).length ? `gives ${givesCorner(p, m).map(name).join('/')}` : 'safe for now'}`).join(', ')}`];
+  },
+  // Few moves, exactly one hands over a corner, and it isn't next to a corner (a flip opens the line).
+  'threat-hidden': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 40 || l.length < 4 || l.length > 6 || l.some((m) => CORNERS.includes(m))) return null;
+    const giving = l.filter((m) => givesCorner(p, m).length > 0);
+    if (giving.length !== 1 || X_SQUARES.includes(giving[0]!) || C_SQUARES.includes(giving[0]!)) return null;
+    return [`gives a corner: ${name(giving[0]!)} → ${givesCorner(p, giving[0]!).map(name).join('/')}`, `others safe: ${l.filter((m) => m !== giving[0]).map(name).join(', ')}`];
+  },
+  // 6–8 moves, two hand over a corner: one an X- or C-square, one elsewhere.
+  'threat-two': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 18 || discs(p) > 44 || l.length < 6 || l.length > 8 || l.some((m) => CORNERS.includes(m))) return null;
+    const giving = l.filter((m) => givesCorner(p, m).length > 0);
+    const near = giving.filter((m) => X_SQUARES.includes(m) || C_SQUARES.includes(m));
+    if (giving.length !== 2 || near.length !== 1) return null;
+    return [`give a corner: ${giving.map((m) => `${name(m)} → ${givesCorner(p, m).map(name).join('/')}`).join(', ')}`];
+  },
+  // 4–5 moves with clearly different reply counts; the fewest is a good move.
+  'mobility-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 14 || discs(p) > 28 || l.length < 4 || l.length > 5) return null;
+    const r = l.map((m) => replies(p, m)).sort((a, b) => a - b);
+    if (r[1]! - r[0]! < 3 || r[r.length - 1]! - r[0]! < 6) return null;
+    const v = await values(p);
+    const f = fewest(l, (m) => replies(p, m))[0]!;
+    if (v.get(f)! < best(v) - 1 || !plain(f) || Math.abs(best(v)) > 12) return null;
+    return [`replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // 5–6 moves, the fewest replies by at least 2, and a good move.
+  'mobility-try': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 34 || l.length < 5 || l.length > 6) return null;
+    const a = fewest(l, (m) => replies(p, m));
+    const next = Math.min(...l.filter((m) => !a.includes(m)).map((m) => replies(p, m)));
+    if (a.length !== 1 || next - replies(p, a[0]!) < 3 || !plain(a[0]!)) return null;
+    const v = await values(p);
+    if (v.get(a[0]!)! < best(v) - 1 || Math.abs(best(v)) > 12) return null;
+    return [`replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Early: the greedy move flips a lot and loses; the fewest-flips move is good.
+  'evaporation': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 12 || discs(p) > 20 || l.length < 5 || l.length > 8) return null;
+    const greedy = l.reduce((a, b) => (flipCount(p, b) > flipCount(p, a) ? b : a));
+    const idea = ideaMoves('evaporation', p)!;
+    if (idea.length !== 1 || flipCount(p, greedy) < 4 || flipCount(p, idea[0]!) > 1) return null;
+    const v = await values(p);
+    if (v.get(idea[0]!)! < best(v) - 1 || v.get(greedy)! > best(v) - 8 || Math.abs(best(v)) > 10) return null;
+    return [`flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // One move forces a corner in 2, and the opponent has few replies after it.
+  'corner-in-2-easy': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 24 || discs(p) > 50 || l.length < 3 || l.length > 6 || l.some((m) => CORNERS.includes(m))) return null;
+    const f = cornerForcingMoves(p, { inMoves: 2 });
+    if (f.length !== 1 || X_SQUARES.includes(f[0]!)) return null;
+    const after = play(p, f[0]!);
+    const rs = legalMoves(after);
+    if (rs.length < 2 || rs.length > 4) return null;
+    const mine = (r: number) => legalMovesFor(play(after, r).cells, p.toMove).filter((m) => CORNERS.includes(m)).map(name);
+    const v = await values(p);
+    if (v.get(f[0]!)! < best(v) - 2) return null; // forcing the corner should also be a good move
+    return [`forcing: ${name(f[0]!)}; replies after it: ${rs.map((r) => `${name(r)} → ${mine(r).join('/') || '(none: must be a pass)'}`).join(', ')}`];
+  },
+  'corner-in-2-try': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 24 || discs(p) > 50 || l.length < 5 || l.length > 8 || l.some((m) => CORNERS.includes(m))) return null;
+    const f = cornerForcingMoves(p, { inMoves: 2 });
+    if (f.length !== 1) return null;
+    const rs = legalMoves(play(p, f[0]!));
+    if (rs.length < 4 || rs.length > 6) return null;
+    const v = await values(p);
+    if (v.get(f[0]!)! < best(v) - 2) return null;
+    return [`forcing: ${name(f[0]!)}; ${rs.length} replies; engine: ${fmt(v, byValue(v))}`];
+  },
+  // Few moves; the quietest makes clearly fewer new frontier discs.
+  'quiet-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 14 || discs(p) > 28 || l.length < 4 || l.length > 5) return null;
+    const r = l.map((m) => newFrontier(p, m)).sort((a, b) => a - b);
+    if (r[1]! - r[0]! < 2) return null;
+    const v = await values(p);
+    const q = fewest(l, (m) => newFrontier(p, m));
+    if (q.length !== 1 || !plain(q[0]!) || v.get(q[0]!)! < best(v) - 1 || Math.abs(best(v)) > 10) return null;
+    return [`new frontier: ${l.map((m) => `${name(m)} ${newFrontier(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Black or White to move with two empty squares and two moves: one wins, the other doesn't.
+  'two-empties': async (p) => {
+    const l = legalMoves(p);
+    if (count(p.cells).empty !== 2 || l.length !== 2) return null;
+    const v = await values(p);
+    const [a, b] = byValue(v);
+    if (v.get(a!)! <= 0 || v.get(b!)! >= 0) return null;
+    return [`exact: ${fmt(v, [a!, b!])}`];
+  },
+  // One first move forces a corner in 3; few moves now and few replies after it.
+  'corner-in-3': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 30 || discs(p) > 52 || l.length < 3 || l.length > 6 || l.some((m) => CORNERS.includes(m))) return null;
+    if (cornerForcingMoves(p, { inMoves: 2 }).length > 0) return null;
+    const f = cornerForcingMoves(p, { inMoves: 3 });
+    if (f.length !== 1) return null;
+    const rs = legalMoves(play(p, f[0]!));
+    if (rs.length < 1 || rs.length > 3) return null;
+    return [`forcing: ${name(f[0]!)}; replies after it: ${rs.map(name).join(', ')}`];
+  },
+  // Endgame, 8–12 empties: every odd-region move is within 2 of best, every even-region move ≥4 worse.
+  'regions-example': async (p) => {
+    const l = legalMoves(p);
+    const e = count(p.cells).empty;
+    if (e < 8 || e > 12 || l.length < 3 || l.length > 5) return null;
+    const odd = oddRegionMoves(p);
+    if (odd.length === 0 || odd.length === l.length) return null;
+    const rs = regions(p.cells);
+    if (rs.length < 2 || rs.length > 3 || l.some((m) => givesCorner(p, m).length > 0)) return null;
+    const v = await values(p);
+    if (odd.some((m) => v.get(m)! < best(v) - 2) || l.some((m) => !odd.includes(m) && v.get(m)! > best(v) - 4)) return null;
+    return [`regions: ${rs.map((r) => r.map(name).join(' ')).join(' | ')}`, `odd-region moves: ${odd.map(name).join(', ')}`, `exact: ${fmt(v, byValue(v))}`];
+  },
+  // Opening, 8–14 discs: the quiet central move is good, edge moves lose clearly.
+  'opening': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 8 || discs(p) > 14 || l.length < 5 || l.length > 8) return null;
+    const idea = ideaMoves('opening-principles', p)!;
+    if (idea.length !== 1 || !plain(idea[0]!)) return null;
+    const edges = l.filter(isEdge);
+    if (edges.length < 2) return null;
+    const v = await values(p);
+    if (v.get(idea[0]!)! < best(v) - 1 || Math.abs(best(v)) > 8 || edges.some((m) => v.get(m)! > best(v) - 6)) return null;
+    return [`new frontier: ${l.map((m) => `${name(m)} ${newFrontier(p, m)}`).join(', ')}`, `edge moves: ${edges.map(name).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+};
+
+const find = KINDS[kind ?? ''];
+if (!find) {
+  console.log(`kinds: ${Object.keys(KINDS).join(', ')}`);
+  process.exit(1);
+}
+let found = 0;
+for (const b of data.positions) {
+  if (found >= Number(n)) break;
+  const p = fromEngineBoard(b);
+  const facts = await find(p);
+  if (facts) {
+    show(p, facts);
+    found++;
+  }
+}
+if (!found) console.log('none found');
+engine.stop();

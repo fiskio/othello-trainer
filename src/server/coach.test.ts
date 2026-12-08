@@ -4,13 +4,13 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BLACK, WHITE, legalMoves, type Position } from '../core/board.ts';
 import { CORNERS } from '../core/tactics.ts';
-import { LESSONS } from '../core/lessons.ts';
+import { TEST_BOARDS } from '../core/test-boards.ts';
 import { fromEngineBoard, parseSquare, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
 import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
 import { Progress } from './progress.ts';
 import { planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
 
-const lessonBoard = (id: string): Position => LESSONS.find((l) => l.id === id)!.steps.find((s) => s.try)!.board!;
+const lessonBoard = (id: string): Position => TEST_BOARDS[id]!;
 /** Swaps the colours, so the same shape can be seen from the other side. */
 const swapped = (pos: Position): Position => ({
   cells: pos.cells.map((c) => (c === BLACK ? WHITE : c === WHITE ? BLACK : c)),
