@@ -227,6 +227,34 @@ function standIns(cards: Puzzle[], bank: Bank, progress: Progress, taken: Set<st
   });
 }
 
+/**
+ * How much a question asks of you: the choices or moves to weigh (or squares to click), plus a little
+ * for a busier board.
+ */
+export function difficulty(p: Puzzle): number {
+  const moves = legalMoves(fromEngineBoard(p.board)).length;
+  const base = p.input === 'choice' ? (p.choices?.length ?? 2) : Array.isArray(p.targets) ? p.targets.length
+    : p.input === 'set' ? p.answer.length + moves / 2 : moves;
+  return base + (64 - empties(p.board)) / 16;
+}
+
+/**
+ * A unit's new questions get harder as you go: your first try gets the easiest, and by your 20th the
+ * pick is at the 80th percentile of what's left. Mastery is then earned on medium questions, not
+ * just the easiest ten; the hardest come back later as reviews and in the mix.
+ */
+const RAMP_TRIES = 20;
+const RAMP_TOP = 0.8;
+export function ramp(unseen: Puzzle[], tried: number, n: number): Puzzle[] {
+  const left = [...unseen].sort((a, b) => difficulty(a) - difficulty(b)); // stable: ties keep their shuffled order
+  const out: Puzzle[] = [];
+  for (let j = 0; j < n && left.length; j++) {
+    const q = Math.min(RAMP_TOP, (tried + j) / RAMP_TRIES);
+    out.push(left.splice(Math.round(q * (left.length - 1)), 1)[0]!);
+  }
+  return out;
+}
+
 /** Reviews on a game day: the most urgent few, about 4 minutes. */
 const GAME_DAY_REVIEWS = 6;
 
@@ -398,7 +426,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
     const earlierIds = new Set(states.slice(0, states.indexOf(current)).map((s) => s.id).filter((id) => !placed.has(id)));
     const earlierAll = unseen((p) => p.unit !== undefined && earlierIds.has(p.unit));
     // ~40% from earlier units when there are enough; the current unit fills the rest.
-    const mine = unseen((p) => p.unit === current.id).slice(0, newCount - Math.min(earlierAll.length, Math.floor(newCount * 0.4)));
+    const mine = ramp(unseen((p) => p.unit === current.id), current.tried, newCount - Math.min(earlierAll.length, Math.floor(newCount * 0.4)));
     const earlier = earlierAll.slice(0, newCount - mine.length);
     // Two from the current unit first (right after its lesson), then alternate.
     const total = mine.length + earlier.length;

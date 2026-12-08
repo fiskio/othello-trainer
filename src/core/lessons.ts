@@ -429,7 +429,7 @@ export const LESSONS: Lesson[] = [
           ........
           ........
           ........`, 'black'),
-        try: { rule: 'survive', prompt: 'Black has one disc. Find a move White can’t answer with a wipeout.', explain: 'c4 and e4 each make a line of three black discs with a white disc at the far end, so White plays at the near end (c1 or b1) and flips all of them: game over. After a4 or e2, no single white move reaches every black disc. a4 is safest in the long run: an edge disc can only be flipped along the edge.' },
+        try: { rule: 'wiped', prompt: 'Black has one disc. Click every move that would let White wipe you out.', explain: 'c4 and e4 each make a line of three black discs with a white disc at the far end, so White plays at the near end (c1 or b1) and flips all of them: game over. After a4 or e2, no single white move reaches every black disc. a4 is safest in the long run: an edge disc can only be flipped along the edge.' },
       },
     ],
   },

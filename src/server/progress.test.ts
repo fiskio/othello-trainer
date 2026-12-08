@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
 import { Progress, grade } from './progress.ts';
-import { checkMastery, finishPlacement, planSession, progressReport, unitStates, type Bank, type Puzzle } from './session.ts';
+import { checkMastery, finishPlacement, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
 
 describe('progress', () => {
   const dirs: string[] = [];
@@ -85,6 +85,15 @@ describe('progress', () => {
     expect(shown(planSession(bank, p, day('09')), 'x0')).toMatchObject({ id: 'x0' });
     // Two weeks on, x2 has rested long enough to stand in again.
     expect(shown(planSession(bank, p, new Date('2026-12-23T10:00:00Z')), 'x0')).toMatchObject({ id: 'x2', reviewOf: 'x0' });
+  });
+
+  it('serves a unit’s new questions from easy to harder', () => {
+    // Difficulty here is the number of choices: q1 has 1, q20 has 20.
+    const qs = Array.from({ length: 20 }, (_, i) => ({ ...puzzle(`q${i + 1}`, 'corners'), input: 'choice' as const, choices: Array.from({ length: i + 1 }, (_, k) => `c${k}`) }));
+    const shuffled = [...qs].reverse();
+    expect(ramp(shuffled, 0, 3).map((q) => q.id)).toEqual(['q1', 'q3', 'q5']); // a fresh unit: the easiest first, then up
+    expect(ramp(shuffled, 10, 1).map((q) => q.id)).toEqual(['q11']); // halfway through the ramp
+    expect(ramp(shuffled, 40, 1).map((q) => q.id)).toEqual(['q16']); // capped at the 80th percentile
   });
 
   it('reports the streak and reviews due', () => {

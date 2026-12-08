@@ -146,6 +146,7 @@ Metrics behind the gates:
 - Curriculum S1–S2 as 21 mastery units with generated practice. See [`plans/03-curriculum-s1-s2.md`](plans/03-curriculum-s1-s2.md).
 - Coached games: a bot that sets up tests of your active units and checks your moves. See [`plans/04-coached-games.md`](plans/04-coached-games.md).
 - Explanations in words, a placement check, and a review of each game's biggest mistakes. See [`plans/05-teaching-loop.md`](plans/05-teaching-loop.md).
+- Questions that test what each unit teaches, easy first. See [`plans/06-path-quality.md`](plans/06-path-quality.md).
 - Lessons for S1–S2.
 - Book puzzles from Rose ch2–5 and Fang.
 - Vision drills.

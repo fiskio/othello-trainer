@@ -36,7 +36,7 @@ describe('lessons', () => {
     expect(answer('x-squares', 0)).not.toContain('b7');
     expect(answer('mobility', 0)).toEqual(['f4']);
     expect(answer('pqm', 0)).toEqual(['f3']);
-    expect(answer('wipeouts', 0)).toEqual(['a4', 'e2']);
+    expect(answer('wipeouts', 0)).toEqual(['c4', 'e4']); // the moves that let White wipe Black out
     expect(answer('opening-f5', 0)).toEqual(['d6', 'f6']);
   });
 });

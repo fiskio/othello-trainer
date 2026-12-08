@@ -23,11 +23,12 @@ export type Rule =
   | { rule: 'pqm' } // the perfectly quiet move
   | { rule: 'poison'; move: string } // the disc that makes this move loud
   | { rule: 'survive' } // a move after which the opponent can't wipe you out at once
+  | { rule: 'wiped' } // click every move after which the opponent can wipe you out at once
   | { rule: 'corner-in'; n: number } // force a corner within n moves
   | { rule: 'moves'; moves: string[] }; // explicit answer (checked by tests and, for judgments, the engine)
 
-/** Squares the player may click: legal moves, empty squares, or discs. */
-export type Targets = 'legal' | 'empty' | 'occupied';
+/** Squares the player may click: legal moves, empty squares, discs, or a few named candidates (shown on the board). */
+export type Targets = 'legal' | 'empty' | 'occupied' | string[];
 
 export interface Answer {
   squares: number[];
@@ -71,15 +72,17 @@ export function answerFor(pos: Position, t: Rule): Answer {
     case 'quietest': return one(minimising(legal, (m) => newFrontier(pos, m)));
     case 'pqm': return one(legal.filter((m) => isPerfectlyQuiet(pos, m)));
     case 'poison': return { squares: poisonDiscs(pos, parseSquare(t.move)), all: false, targets: 'occupied', ghost: parseSquare(t.move) };
-    case 'survive': {
+    case 'survive':
+    case 'wiped': {
       const mine = (cells: Uint8Array) => {
         const c = count(cells);
         return pos.toMove === 1 ? c.black : c.white;
       };
-      return one(legal.filter((m) => {
+      const survives = (m: number) => {
         const after = play(pos, m);
         return legalMovesFor(after.cells, opp).every((r) => mine(play({ cells: after.cells, toMove: opp }, r).cells) > 0);
-      }));
+      };
+      return t.rule === 'survive' ? one(legal.filter(survives)) : set(legal.filter((m) => !survives(m)), 'legal');
     }
     case 'corner-in': return one(cornerForcingMoves(pos, { inMoves: t.n }));
     case 'moves': return one(t.moves.map(parseSquare));
@@ -88,6 +91,7 @@ export function answerFor(pos: Position, t: Rule): Answer {
 
 /** Squares a player can click for an answer of this kind. */
 export function clickableFor(pos: Position, targets: Targets): number[] {
+  if (Array.isArray(targets)) return targets.map(parseSquare);
   const idx = [...pos.cells.keys()];
   if (targets === 'empty') return idx.filter((i) => pos.cells[i] === EMPTY);
   if (targets === 'occupied') return idx.filter((i) => pos.cells[i] !== EMPTY);

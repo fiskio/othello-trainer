@@ -20,15 +20,29 @@ spawnSync('npx', ['tsx', '--disable-warning=ExperimentalWarning', '-e', `
   for (const id of ${JSON.stringify(evaporation)}) p.recordAttempt({ itemId: id, correct: true, ms: 5000, answer: '' });
   p.close();`], { stdio: 'inherit' });
 
-const server = spawn('npx', ['tsx', '--disable-warning=ExperimentalWarning', 'src/server/main.ts'], {
-  env: { ...process.env, PORT: '8796', PROGRESS_DB: db }, stdio: 'ignore',
-});
 const URL = 'http://127.0.0.1:8796/';
+// A server already on the port (left by a crashed run) would quietly serve an old database.
+if (await fetch(`${URL}api/health`).then((r) => r.ok, () => false)) {
+  console.error('Port 8796 is already in use: stop the server on it first.');
+  process.exit(1);
+}
+// Its own process group, so stopping it also stops tsx, node and the engines under npx.
+const server = spawn('npx', ['tsx', '--disable-warning=ExperimentalWarning', 'src/server/main.ts'], {
+  env: { ...process.env, PORT: '8796', PROGRESS_DB: db }, stdio: 'ignore', detached: true,
+});
 for (let i = 0; i < 60 && !(await fetch(`${URL}api/health`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
+let stopped = false;
 const stop = () => {
-  server.kill();
+  if (stopped) return;
+  stopped = true;
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    // already gone
+  }
   rmSync(scratch, { recursive: true, force: true });
 };
+process.on('exit', stop); // also after a crash
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({
@@ -76,7 +90,7 @@ await (await button('Play Black')).click();
 let misses = 0;
 let shot = 0;
 const t0 = Date.now();
-while (Date.now() - t0 < 240000) {
+while (Date.now() - t0 < 480000) { // a game with random moves; slower on a busy machine
   await sleep(250);
   const s = await status();
   if (/^(You won|You lost|Draw)/.test(s)) break;

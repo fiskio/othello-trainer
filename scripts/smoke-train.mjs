@@ -12,21 +12,34 @@ let server = null;
 let scratch = null;
 let URL = process.argv[2];
 if (!URL) {
+  URL = 'http://127.0.0.1:8799/';
+  // A server already on the port (left by a crashed run) would quietly serve an old database.
+  if (await fetch(`${URL}api/health`).then((r) => r.ok, () => false)) {
+    console.error('Port 8799 is already in use: stop the server on it first.');
+    process.exit(1);
+  }
   scratch = mkdtempSync(path.join(tmpdir(), 'smoke-train-'));
+  // Its own process group, so stopping it also stops tsx, node and the engines under npx.
   server = spawn('npx', ['tsx', '--disable-warning=ExperimentalWarning', 'src/server/main.ts'], {
     env: { ...process.env, PORT: '8799', PROGRESS_DB: path.join(scratch, 'progress.db') },
-    stdio: 'ignore',
+    stdio: 'ignore', detached: true,
   });
-  URL = 'http://127.0.0.1:8799/';
   for (let i = 0; i < 60; i++) {
     if (await fetch(`${URL}api/health`).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 250));
   }
 }
 const stop = () => {
-  server?.kill();
+  try {
+    if (server) process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    // already gone
+  }
+  server = null;
   if (scratch) rmSync(scratch, { recursive: true, force: true });
+  scratch = null;
 };
+process.on('exit', stop); // also after a crash
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -34,6 +47,9 @@ const browser = await puppeteer.launch({
   defaultViewport: { width: 1320, height: 1000 },
 });
 const page = await browser.newPage();
+browser.on('disconnected', () => console.log('browser disconnected'));
+page.on('close', () => console.log('page closed'));
+page.on('error', (e) => console.log(`page crashed: ${e.message}`));
 // ENDGAME_FAIL=1: the engine fails on every endgame solve, which should skip those items, not count them.
 if (process.env.ENDGAME_FAIL) {
   await page.setRequestInterception(true);

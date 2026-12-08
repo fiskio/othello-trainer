@@ -116,6 +116,8 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
   const input = puzzle.input ?? 'one';
   const targets = puzzle.targets ?? 'legal';
   const isMove = input === 'one' && targets === 'legal';
+  // A question about a few named moves shows them on the board.
+  const candidates = Array.isArray(targets) ? targets.map(parseSquare) : null;
   const [start] = useState(() => performance.now());
   const [picked, setPicked] = useState<number[]>([]);
   const [given, setGiven] = useState<string | null>(null);
@@ -194,7 +196,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
 
   return (
     <TrainFrame header={header} board={
-      <Board position={pos} legal={legal} marks={marksFrom(engine)} showLegalDots={false} lastMove={null}
+      <Board position={pos} legal={candidates ?? legal} marks={marksFrom(engine)} showLegalDots={candidates !== null} lastMove={null}
         footerLeft={`${side} to move`} footerRight={puzzle.ref === 'Practice' ? '' : puzzle.ref} onPlay={onSquare}
         clickable={correct !== null || input === 'choice' ? [] : clickableFor(pos, targets)}
         selection={sel} ghost={puzzle.ghost ? { sq: parseSquare(puzzle.ghost), player: pos.toMove } : undefined} />
