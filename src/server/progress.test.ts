@@ -129,6 +129,22 @@ describe('progress', () => {
     expect(states[1]!.recent).toEqual({ right: 0, of: 0, window: 1, pass: 1 }); // one item: a window of one
   });
 
+  it('asks 9 of 10 when most of a unit’s questions have two answers', () => {
+    const p = open();
+    const yesNo = (id: string): Puzzle => ({ ...puzzle(id, 'flips'), input: 'choice', choices: ['Yes', 'No'], answer: ['Yes'] });
+    const items = Array.from({ length: 14 }, (_, i) => (i < 8 ? yesNo(`f${i}`) : puzzle(`f${i}`, 'flips')));
+    const bank = bankOf([...items, puzzle('p0', 'passing')]);
+    expect(unitStates(bank, p)[0]!.recent).toMatchObject({ window: 10, pass: 9 });
+    // 8 of 10 isn't enough; the 11th try makes it 9 of the last 10.
+    [false, false, true, true, true, true, true, true, true, true, true].forEach((ok, i) => {
+      p.recordAttempt({ itemId: `f${i}`, correct: ok, ms: 3000, answer: '' });
+      expect(checkMastery(bank, p, `f${i}`)).toBe(i === 10 ? 'How discs flip' : null);
+    });
+    // Mostly other questions: the usual 8 of 10.
+    const mixed = bankOf(Array.from({ length: 14 }, (_, i) => (i < 7 ? yesNo(`m${i}`) : puzzle(`m${i}`, 'flips'))));
+    expect(unitStates(mixed, open())[0]!.recent).toMatchObject({ window: 10, pass: 8 });
+  });
+
   it('plans new items mostly from the current unit, mixed with earlier ones', () => {
     const p = open();
     const flips = Array.from({ length: 20 }, (_, i) => puzzle(`f${i}`, 'flips'));

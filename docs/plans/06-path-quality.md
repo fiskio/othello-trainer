@@ -19,8 +19,9 @@ An audit of S1–S2, read as a beginner and measured on the generated questions,
 5. **Lessons tell more than they show**: one or two paragraphs and a single try; opening principles,
    counting and corner-in-3 had no board at all. The mobility try asked to count replies for 12 moves, and
    the evaporation and regions tries rejected a move the lesson's own idea points to.
-6. **Yes/no units are weak evidence** (X-squares, C-squares): a 70% learner passes 8 of 10 by chance 38% of
-   the time. (Not yet addressed.)
+6. **Yes/no units are weak evidence** (X-squares, C-squares): guessing gets half right, so 8 of 10 can be
+   reached knowing only 60% of the answers, and someone guessing every answer masters the unit within its
+   50 questions about half the time.
 
 ## What changed
 - **Each unit's idea, as moves** (`src/core/ideas.ts`): the moves a learner who took the unit would pick.
@@ -85,5 +86,26 @@ label, check each try accepts every move its unit's idea points to, and check th
 the coach and explanations now use their own boards (`src/core/test-boards.ts`), so rewriting a lesson
 can't change what they test.
 
-- Not yet: yes/no units (X-squares, C-squares); worked examples for the rules units and S2's stability,
-  frontier, PQM, poison and wipeouts, which already have one or two tries.
+- Not yet: worked examples for the rules units and S2's stability, frontier, PQM, poison and wipeouts,
+  which already have one or two tries.
+
+## Yes/no units: 9 of 10 (2026-12-08)
+A unit whose questions are mostly two-answer (yes/no, good/bad move) is mastered at 9 of the last 10 first
+tries (`MASTERY.passTwoWay`); today that's X-squares and C-squares, book puzzles included. Simulated over a
+unit's 50 questions (known: share of answers the learner really knows, guessing the rest):
+
+| Known | Typical unit, 20% guess, 8 of 10 | Yes/no, 8 of 10 (before) | Yes/no, 9 of 10 (now) |
+|---|---|---|---|
+| 0% | never | 51% master it, 26 tries | 16%, 29 tries |
+| 40% | 59%, 26 tries | 98%, 16 tries | 82%, 23 tries |
+| 60% | 98%, 18 tries | 100%, 12 tries | 98%, 17 tries |
+| 80% | 100%, 11 tries | 100%, 10 tries | 100%, 12 tries |
+
+From 60% known up, a yes/no unit now behaves like a typical one, at about one extra question for a
+learner who knows the idea. 18 of 20 would be stricter than every other unit and double the minimum.
+Converting to click-every questions wasn't needed: that form of the X-square question is the next unit
+(the threat check), and the C-square question is the engine's judgement.
+
+The X-squares lesson now works through the question its practice asks: two X-square moves, one handing
+over the corner at once (the diagonal runs to an opponent disc), one safe for now (it runs to an empty
+square) but still 21 discs worse.

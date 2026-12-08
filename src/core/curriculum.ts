@@ -4,7 +4,8 @@ import type { Concept } from './concepts.ts';
  * The learning path, one concept per unit (see docs/plans/03-curriculum-s1-s2.md). Each unit has a
  * lesson (src/core/lessons.ts) and practice: generated positions (data/practice/items.json) plus any
  * book puzzles its `book` filter picks. A unit is mastered at MASTERY.pass of the last MASTERY.window
- * first tries; then the next unit opens. Ids carry no stage, so a unit can move between stages.
+ * first tries (MASTERY.passTwoWay when most of its questions have two answers); then the next unit opens.
+ * Ids carry no stage, so a unit can move between stages.
  */
 export type Stage = 'S1' | 'S2' | 'S3';
 
@@ -25,7 +26,11 @@ export interface Unit {
   book?: (p: BookPuzzleInfo) => boolean;
 }
 
-export const MASTERY = { window: 10, pass: 8 };
+/**
+ * 8 of 10 where a random click is usually wrong (16–31% right, depending on the unit): about 75% known.
+ * With two answers, guessing is right half the time, so 8 of 10 needs only 60% known; 9 of 10 needs 80%.
+ */
+export const MASTERY = { window: 10, pass: 8, passTwoWay: 9 };
 
 const empties = (board: string) => [...board.slice(0, 64)].filter((c) => c === '-').length;
 const first = (p: BookPuzzleInfo, c: string) => p.concepts[0] === c;

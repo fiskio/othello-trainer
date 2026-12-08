@@ -80,8 +80,8 @@ describe('lessons', () => {
     };
     expect(answer('flips', 2)).toEqual(['c4', 'd5', 'e5']);
     expect(answer('corners', 0)).toEqual(['a1']);
-    expect(answer('x-squares', 0)).not.toContain('g2');
-    expect(answer('x-squares', 0)).not.toContain('b7');
+    expect(answer('x-squares', 2)).not.toContain('g2');
+    expect(answer('x-squares', 2)).not.toContain('b7');
     expect(answer('corners', 1)).toEqual(['h8']);
     expect(answer('threat-check', 2)).toEqual(['d1']);
     expect(answer('threat-check', 3)).toEqual(['c1', 'h2']);

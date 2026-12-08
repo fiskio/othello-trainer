@@ -112,10 +112,17 @@ export interface ProgressReport {
   coach: { strength: number; gamesThisWeek: number };
 }
 
-/** Mastery: `pass` of the last `window` first tries, with a smaller window for units with few items. */
-function masteryCheck(supply: number) {
-  const window = Math.max(1, Math.min(MASTERY.window, supply));
-  return { window, pass: Math.ceil((window * MASTERY.pass) / MASTERY.window) };
+/** A question with two answers (yes/no, good/bad): guessing gets half of them right. */
+const twoWay = (p: Puzzle) => p.input === 'choice' && (p.choices?.length ?? 0) === 2;
+
+/**
+ * Mastery: `pass` of the last `window` first tries, with a smaller window for units with few items, and a
+ * higher pass mark when most of the unit's questions have two answers.
+ */
+function masteryCheck(items: Puzzle[]) {
+  const window = Math.max(1, Math.min(MASTERY.window, items.length));
+  const pass = items.filter(twoWay).length * 2 > items.length ? MASTERY.passTwoWay : MASTERY.pass;
+  return { window, pass: Math.ceil((window * pass) / MASTERY.window) };
 }
 
 export function unitStates(bank: Bank, progress: Progress): UnitState[] {
@@ -128,9 +135,10 @@ export function unitStates(bank: Bank, progress: Progress): UnitState[] {
   const checks = progress.checksByUnit();
   let current = false;
   return UNITS.map((u) => {
-    const supply = practice.filter((p) => p.unit === u.id).length;
+    const items = practice.filter((p) => p.unit === u.id);
+    const supply = items.length;
     const tries = firsts.filter((a) => unitOfItem.get(a.itemId) === u.id);
-    const { window, pass } = masteryCheck(supply);
+    const { window, pass } = masteryCheck(items);
     const last = tries.slice(-window);
     const status: UnitState['status'] = mastered.has(u.id) ? 'mastered' : current ? 'locked'
       : supply > 0 && tries.length >= supply ? 'done' : 'current';

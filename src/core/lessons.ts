@@ -190,6 +190,25 @@ export const LESSONS: Lesson[] = [
           'Corners are only taken when someone lets them be taken. The usual way is playing on a square next to an empty corner.',
           'The X-squares (b2, g2, b7, g7) are the most dangerous: a disc there lets the opponent reach the corner along the diagonal. Early in the game, keep off X-squares unless you can see exactly why it’s safe.',
         ],
+      },
+      {
+        text: [
+          'White to move, with two X-square moves. To see whether one gives the corner away at once, look along the diagonal from the corner through the X-square, after the move’s flips: if it runs through your discs to one of theirs, they can take the corner.',
+          'b2: the diagonal from a1 runs through the new white disc on b2 to the black c3, so Black plays a1 straight away. b7: it flips c6 and d5, so the diagonal from a8 is white all the way to the empty f3. No black disc closes it, so a8 is safe for now. Only for now, though: the engine rates b7 21 discs worse than White’s best move, d7, and b2 24 worse.',
+        ],
+        board: rows(`
+          ........
+          ..XO....
+          ..XX....
+          .OXXOO..
+          .XXXX...
+          XXXXXX..
+          ........
+          ........`, 'white'),
+        rings: { bad: ['b2', 'b7'], look: ['a1', 'c3', 'a8', 'f3'] },
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           ........
           ...O....

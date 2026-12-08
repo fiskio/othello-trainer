@@ -25,7 +25,7 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 
 ## What's here
 - **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
-  review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right), and
+  review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions), and
   exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
