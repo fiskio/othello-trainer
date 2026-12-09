@@ -1,3 +1,4 @@
+import type { Wheel } from '../core/wheels.ts';
 import type { Analysis } from '../server/engine.ts';
 import type { Judgement, Mistake } from '../server/coach.ts';
 import type { ProgressReport, SessionPlan } from '../server/session.ts';
@@ -72,6 +73,8 @@ export interface CoachState {
   active: { id: string; title: string }[];
   strength: number; // 1-5
   gamesThisWeek: number;
+  /** Training wheels on by default: each is on until the unit teaching it is mastered. */
+  wheels: Record<Wheel, boolean>;
 }
 
 export async function getCoachState(): Promise<CoachState> {
@@ -83,7 +86,8 @@ export async function getCoachState(): Promise<CoachState> {
 export const coachBot = (board: string, ply: number, lastSetupPly: number, setups: string[]) =>
   post<{ move: string; setup: string | null }>('/api/coach/bot', { board, ply, lastSetupPly, setups });
 
-export const coachCheck = (b: { board: string; move: string; ply: number; gameId: string; attempt: 1 | 2 }) =>
+/** `wheels`: the overlays showing when the move was chosen; the checks they give away don't count. */
+export const coachCheck = (b: { board: string; move: string; ply: number; gameId: string; attempt: 1 | 2; wheels: Wheel[] }) =>
   post<Judgement>('/api/coach/check', b);
 
 export const coachGame = (b: { gameId: string; color: 'black' | 'white'; moves: string; mine: number; theirs: number }) =>

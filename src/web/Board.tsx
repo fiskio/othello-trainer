@@ -39,10 +39,19 @@ interface BoardProps {
   selection?: Selection;
   /** A move shown as a translucent disc (e.g. "which discs does this move flip?"). */
   ghost?: { sq: number; player: typeof BLACK | typeof WHITE };
+  /** Called when the pointer enters a clickable square, and with null when it leaves. */
+  onHover?: (sq: number | null) => void;
+  /** What the hovered move gives: the opponent's replies (small discs in their colour), corners ringed red. */
+  preview?: { replies: number[]; corners: number[] };
 }
 
-export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost }: BoardProps) {
-  const [hover, setHover] = useState<number | null>(null);
+export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost, onHover, preview }: BoardProps) {
+  const [hover, setHoverState] = useState<number | null>(null);
+  const setHover = (sq: number | null) => {
+    setHoverState(sq);
+    onHover?.(sq);
+  };
+  const replier = position.toMove === BLACK ? 'white' : 'black';
   const legalSet = new Set(legal);
   const ring = (sq: number): string | null => {
     if (!selection) return null;
@@ -132,6 +141,12 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
         <circle cx={x(ghost.sq) + SQ / 2} cy={y(ghost.sq) + SQ / 2} r={SQ * 0.42}
           fill={`url(#disc-${ghost.player === BLACK ? 'black' : 'white'})`} opacity="0.55" />
       )}
+      {preview?.replies.map((sq) => (
+        <circle key={`reply-${sq}`} className={`reply reply-${replier}`} cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.14} />
+      ))}
+      {preview?.corners.map((sq) => (
+        <circle key={`gives-${sq}`} className="sel ring-wrong" cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.46} />
+      ))}
       {Array.from({ length: 64 }, (_, sq) => {
         const cls = ring(sq);
         return cls ? <circle key={`ring-${sq}`} className={`sel ${cls}`} cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.46} /> : null;

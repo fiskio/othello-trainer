@@ -55,4 +55,14 @@ the ideas already taught were commented on.
   card, a stand-in that has its own card or was answered yesterday being skipped, and one rested for
   two weeks being used again. Checked in the browser: two due corners cards were shown as two other
   corners positions, and the answers rescheduled the originals.
-- Not yet: optional "what does this move give" overlays, and a trend view of average loss over games.
+- Training wheels (2026-12-09, `src/core/wheels.ts`): in coached games, hovering a move shows the
+  opponent's replies after it (small discs in their colour, and a count) and rings any corner it gives
+  away. They fade by unit, not by game record: corners stay on until the threat check is mastered in
+  training, replies until mobility is, then both are off by default so the games can show whether the
+  habit stuck. A checkbox turns either back on (remembered in the browser). While one shows, the coach
+  still judges and stops you, but the checks it gives away aren't recorded: corners covers threat-check,
+  X- and C-squares; replies covers mobility and perfectly quiet moves. Fading on the game record instead
+  would let the wheels inflate the very record that turns them off. Tests: defaults, which checks are
+  covered (all real units with game checks), the preview. Checked against the server: the same missed
+  h3 was recorded with no wheels or replies showing, and not with corners showing.
+- Not yet: a trend view of average loss over games.

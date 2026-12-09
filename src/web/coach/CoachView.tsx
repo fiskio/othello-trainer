@@ -3,6 +3,8 @@ import { BLACK, WHITE, count, finalScore, isGameOver, legalMoves, mustPass, pass
 import { parseSquare, parseTranscript, squareName, toEngineBoard } from '../../core/notation.ts';
 import { coachBot, coachCheck, coachGame, coachReview, getCoachState, type CoachState, type GameReview, type Judgement } from '../api.ts';
 import { Board } from '../Board.tsx';
+import { WHEELS, WHEEL_UNTIL, preview, type Wheel } from '../../core/wheels.ts';
+import { unitById } from '../../core/curriculum.ts';
 
 /** What the coach said about one of your moves. */
 interface Note {
@@ -52,6 +54,17 @@ function store(g: Saved | null) {
   }
 }
 
+/** Training wheels you switched on or off yourself; unset ones follow the coach's default. */
+const WHEELS_KEY = 'othello-trainer.wheels';
+function loadWheels(): Partial<Record<Wheel, boolean>> {
+  try {
+    return JSON.parse(localStorage.getItem(WHEELS_KEY) ?? '{}') as Partial<Record<Wheel, boolean>>;
+  } catch {
+    return {};
+  }
+}
+const WHEEL_LABEL: Record<Wheel, string> = { corners: 'Corners it gives away', replies: 'Replies it leaves' };
+
 const effective = (pos: Position) => (mustPass(pos) ? pass(pos) : pos);
 const STRENGTH = ['gentle', 'relaxed', 'steady', 'firm', 'sharp'];
 const moveNo = (ply: number) => ply + 1;
@@ -88,12 +101,17 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   const [busy, setBusy] = useState<'bot' | 'check' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewPly, setViewPly] = useState<number | null>(null); // a mistake shown on the board
+  const [chosenWheels, setChosenWheels] = useState(loadWheels);
+  const [hover, setHover] = useState<number | null>(null);
   const gameId = useRef<string | null>(null); // the game on screen, for answers that arrive late
   gameId.current = g?.id ?? null;
 
   useEffect(() => {
     getCoachState().then(setInfo).catch((e) => setError(String(e)));
   }, [g?.result]);
+
+  // A hover from the previous turn shouldn't preview a move in the new position.
+  useEffect(() => setHover(null), [g?.moves]);
 
   const update = (next: Saved | null) => {
     setG(next);
@@ -169,6 +187,19 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     update({ ...g, moves: g.moves + squareName(sq), notes: note ? [...g.notes, note] : g.notes });
   };
 
+  // Training wheels: on until the unit teaching each is mastered, unless you chose otherwise.
+  const wheelOn = (w: Wheel) => chosenWheels[w] ?? info?.wheels[w] ?? false;
+  const shownWheels = WHEELS.filter(wheelOn);
+  const toggleWheel = (w: Wheel) => {
+    const next = { ...chosenWheels, [w]: !wheelOn(w) };
+    setChosenWheels(next);
+    try {
+      localStorage.setItem(WHEELS_KEY, JSON.stringify(next));
+    } catch {
+      // The choice just won't be remembered.
+    }
+  };
+
   const onSquare = async (sq: number) => {
     if (!g || !pos || !myTurn || busy) return;
     if (pending?.revealed) {
@@ -180,7 +211,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     let j: Judgement = { verdict: 'none' };
     let failed: unknown = null;
     try {
-      j = await coachCheck({ board: toEngineBoard(pos), move: squareName(sq), ply, gameId: g.id, attempt });
+      j = await coachCheck({ board: toEngineBoard(pos), move: squareName(sq), ply, gameId: g.id, attempt, wheels: shownWheels });
     } catch (e) {
       failed = e ?? 'error';
     }
@@ -247,6 +278,15 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
       <span className="name">{who === color ? 'You' : `Coach bot · ${STRENGTH[(info?.strength ?? 2) - 1]}`}</span>
     </div>
   );
+  // What the hovered move gives, when a wheel is on and it's your move.
+  const canPreview = myTurn && !busy && !pending?.revealed && pos !== null && shownWheels.length > 0;
+  const hovered = canPreview && hover !== null && legalMoves(pos!).includes(hover) ? preview(pos!, hover) : null;
+  const shown = hovered && { replies: wheelOn('replies') ? hovered.replies : [], corners: wheelOn('corners') ? hovered.corners : [] };
+  const otherName = color === BLACK ? 'White' : 'Black';
+  const previewText = hovered && hover !== null ? [
+    wheelOn('replies') && `leaves ${otherName} ${hovered.replies.length} move${hovered.replies.length === 1 ? '' : 's'}`,
+    wheelOn('corners') && (hovered.corners.length ? `gives away ${hovered.corners.map(squareName).join(' and ')}` : 'gives no corner'),
+  ].filter(Boolean).join(' · ') : null;
   const spotted = g.notes.filter((n) => n.verdict === 'hit').length;
   const missed = g.notes.filter((n) => n.verdict === 'miss').length;
 
@@ -262,7 +302,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         ) : (
           <Board position={pos ?? last!} legal={myTurn && !busy ? legalMoves(pos!) : []} marks={[]} showLegalDots lastMove={lastPly?.sq ?? null}
             footerLeft={lastPly ? `${plies}. ${squareName(lastPly.sq!).toUpperCase()}` : 'Start'} footerRight={`You play ${g.color === 'black' ? 'Black' : 'White'}`}
-            onPlay={onSquare}
+            onPlay={onSquare} onHover={setHover} preview={shown ?? undefined}
             ghost={pending && !pending.revealed ? { sq: pending.sq, player: color } : undefined}
             selection={pending?.revealed ? { picked: [], correct: answer, wrong: [pending.sq] } : undefined} />
         )}
@@ -274,6 +314,21 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         <div className="mode-card play">
           <p className="status" aria-live="polite">{status}</p>
           {!over && <p className="hint">Testing: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.</p>}
+          {!over && info && (
+            <>
+              <div className="wheels" title="Training wheels: hover a move to see what it gives. The coach doesn't count its checks for ideas a wheel shows.">
+                <span>Show:</span>
+                {WHEELS.map((w) => (
+                  <label key={w}><input type="checkbox" checked={wheelOn(w)} onChange={() => toggleWheel(w)} /> {WHEEL_LABEL[w]}</label>
+                ))}
+              </div>
+              <p className="hint wheel-note">
+                {previewText ? `${squareName(hover!)}: ${previewText}.`
+                  : shownWheels.length ? 'Hover a move to see what it gives. Checks for what’s shown don’t count.'
+                  : `Training wheels are off${WHEELS.some((w) => info.wheels[w]) ? '' : ` now that you’ve mastered ${WHEELS.map((w) => unitById(WHEEL_UNTIL[w])?.title ?? WHEEL_UNTIL[w]).join(' and ')}`}.`}
+              </p>
+            </>
+          )}
         </div>
 
         {pending && !pending.revealed && (

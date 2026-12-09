@@ -9,6 +9,7 @@ import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
+import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN_DIR = path.join(ROOT, 'engine/egaroucid/bin');
@@ -194,6 +195,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     active: activeUnits().map((s) => ({ id: s.id, title: s.title })),
     strength: coachStrength(progress),
     gamesThisWeek: progress.gamesSince(new Date(Date.now() - 7 * 864e5)),
+    wheels: wheelDefaults(progress.mastered()),
   }),
 
   // The bot's move. Body: { board, ply, lastSetupPly, setups }
@@ -218,7 +220,10 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     const ply = Number(body.ply) || 0;
     const { judgement, opp } = await checkMove(pos, move, activeUnits().map((s) => s.id), ply, coachValues);
     if (body.attempt === 1 && opp && judgement.verdict !== 'none') {
-      progress.recordCheck({ gameId: String(body.gameId), ply, unit: opp.unit, verdict: judgement.verdict, board, move: squareName(move) });
+      // A check the training wheels gave away doesn't count; a miss still becomes a review card.
+      if (!assistedUnits(body.wheels).includes(opp.unit)) {
+        progress.recordCheck({ gameId: String(body.gameId), ply, unit: opp.unit, verdict: judgement.verdict, board, move: squareName(move) });
+      }
       if (judgement.verdict === 'miss') progress.addGameItem(gameItem(pos, opp, move));
     }
     return judgement;

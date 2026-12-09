@@ -38,6 +38,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your
   results. After the game it explains your three biggest mistakes and tracks your average loss per move.
+  Training wheels: hover a move to see the replies it leaves and any corner it gives away. Each is on
+  until you master the unit that teaches it (the threat check, mobility); checks they give away don't count.
 - `src/core`: Othello rules, transcript parsing, opening names (tested against the engine's perft counts),
   concepts, the curriculum and lessons.
 - `src/server`: local API that runs Egaroucid (`/api/analyze`, `/api/analyze-line`) and the trainer
