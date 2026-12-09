@@ -3,6 +3,7 @@ import { BLACK, WHITE, count, finalScore, isGameOver, legalMoves, mustPass, pass
 import { parseSquare, parseTranscript, squareName, toEngineBoard } from '../../core/notation.ts';
 import { coachBot, coachCheck, coachGame, coachReview, getCoachState, type CoachState, type GameReview, type Judgement } from '../api.ts';
 import { Board } from '../Board.tsx';
+import { GameTrend } from '../GameTrend.tsx';
 import { WHEELS, WHEEL_UNTIL, preview, type Wheel } from '../../core/wheels.ts';
 import { unitById } from '../../core/curriculum.ts';
 
@@ -108,7 +109,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
 
   useEffect(() => {
     getCoachState().then(setInfo).catch((e) => setError(String(e)));
-  }, [g?.result]);
+  }, [g?.result, g?.review]);
 
   // A hover from the previous turn shouldn't preview a move in the new position.
   useEffect(() => setHover(null), [g?.moves]);
@@ -257,6 +258,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
           <button className="primary big" onClick={() => start('black')}>Play Black</button>
           <button className="big" onClick={() => start('white')}>Play White</button>
         </div>
+        {info && info.games.length > 0 && <div className="mode-card trend-card"><GameTrend games={info.games} /></div>}
         {error && <p className="error">{error}</p>}
       </main>
     );
@@ -386,6 +388,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
                 You lost {g.review.avgLoss} discs per move on average{g.review.previous !== null && ` (last game: ${g.review.previous})`}. Lower is better: it’s the clearest sign you’re improving.
               </p>
             )}
+            {g.review && info && info.games.length >= 2 && info.games.some((x) => x.id === g.id) && <GameTrend games={info.games} />}
             {g.review && g.review.mistakes.length > 0 && <p className="hint">Click a mistake to see the position: red is your move, green the best.</p>}
           </div>
         )}

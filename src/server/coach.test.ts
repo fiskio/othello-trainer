@@ -180,4 +180,23 @@ describe('coach', () => {
     expect(p.recordGame({ id: 'g', color: 'black', strength: 2, moves: 'f5', mine: 33, theirs: 31 })).toBe(true);
     expect(p.recordGame({ id: 'g', color: 'black', strength: 2, moves: 'f5', mine: 33, theirs: 31 })).toBe(false);
   });
+
+  it('lists reviewed games oldest first, with their checks, for the trend', () => {
+    const p = open();
+    const at = (d: number) => new Date(Date.UTC(2026, 11, d, 18));
+    p.recordGame({ id: 'late', color: 'white', strength: 3, moves: 'f5', mine: 40, theirs: 24 }, at(5));
+    p.recordGame({ id: 'early', color: 'black', strength: 2, moves: 'f5', mine: 20, theirs: 44 }, at(2));
+    p.recordGame({ id: 'unreviewed', color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, at(3));
+    p.recordGame({ id: 'no-loss', color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, at(4));
+    p.saveReview('late', 2.5, []);
+    p.saveReview('early', 6.1, []);
+    p.saveReview('no-loss', null, []);
+    p.recordCheck({ gameId: 'early', ply: 20, unit: 'corners', verdict: 'hit', board: 'b', move: 'a1' });
+    p.recordCheck({ gameId: 'early', ply: 30, unit: 'x-squares', verdict: 'miss', board: 'b', move: 'b2' });
+    p.recordCheck({ gameId: 'early', ply: 40, unit: 'corners', verdict: 'hit', board: 'b', move: 'h8' });
+    expect(p.gameHistory()).toEqual([
+      { id: 'early', date: '2026-12-02', avgLoss: 6.1, mine: 20, theirs: 44, strength: 2, spotted: 2, missed: 1 },
+      { id: 'late', date: '2026-12-05', avgLoss: 2.5, mine: 40, theirs: 24, strength: 3, spotted: 0, missed: 0 },
+    ]);
+  });
 });

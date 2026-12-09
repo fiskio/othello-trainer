@@ -1,3 +1,4 @@
+import type { GameRecord } from '../core/trend.ts';
 import type { Wheel } from '../core/wheels.ts';
 import type { Analysis } from '../server/engine.ts';
 import type { Judgement, Mistake } from '../server/coach.ts';
@@ -75,6 +76,8 @@ export interface CoachState {
   gamesThisWeek: number;
   /** Training wheels on by default: each is on until the unit teaching it is mastered. */
   wheels: Record<Wheel, boolean>;
+  /** Reviewed coached games, oldest first, for the trend. */
+  games: GameRecord[];
 }
 
 export async function getCoachState(): Promise<CoachState> {

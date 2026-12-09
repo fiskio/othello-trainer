@@ -196,6 +196,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     strength: coachStrength(progress),
     gamesThisWeek: progress.gamesSince(new Date(Date.now() - 7 * 864e5)),
     wheels: wheelDefaults(progress.mastered()),
+    games: progress.gameHistory(),
   }),
 
   // The bot's move. Body: { board, ply, lastSetupPly, setups }

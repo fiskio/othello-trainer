@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { unitById } from '../../core/curriculum.ts';
 import { getProgress, getSession, postDrill, postPlacement, type ProgressReport, type Puzzle, type SessionPlan, type VisionDrill } from '../api.ts';
 import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
+import { GameTrend } from '../GameTrend.tsx';
 import { PlacementOffer, PlacementRun } from './Placement.tsx';
 import { EndgameItem, PuzzleItem, VisionDrillItem } from './items.tsx';
 import { LessonItem } from './LessonItem.tsx';
@@ -204,6 +205,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
               {report.dueTomorrow === 0 ? 'No reviews due tomorrow.' : `${report.dueTomorrow} review${report.dueTomorrow === 1 ? '' : 's'} due by tomorrow.`}
             </p>
             <Path report={report} />
+            {report.games.length > 0 && <div className="trend-summary"><h3>Your coached games</h3><GameTrend games={report.games} /></div>}
             {onPlayGame && !plan.game && report.units.some((u) => u.games?.active) && (
               <div className="next-game">
                 <p>Want more? A coached game (10 to 15 minutes) puts what you’ve learned into a real game. Your sessions include one about three days a week.</p>

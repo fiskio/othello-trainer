@@ -40,6 +40,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   results. After the game it explains your three biggest mistakes and tracks your average loss per move.
   Training wheels: hover a move to see the replies it leaves and any corner it gives away. Each is on
   until you master the unit that teaches it (the threat check, mobility); checks they give away don't count.
+  Strength trend: the engine's average discs lost per move in each coached game, with a 5-game average and
+  one line comparing your last five games with the five before. It's on the Coached game tab, after
+  each game, and in the day's summary; a table lists every game.
 - `src/core`: Othello rules, transcript parsing, opening names (tested against the engine's perft counts),
   concepts, the curriculum and lessons.
 - `src/server`: local API that runs Egaroucid (`/api/analyze`, `/api/analyze-line`) and the trainer

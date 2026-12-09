@@ -65,4 +65,12 @@ the ideas already taught were commented on.
   would let the wheels inflate the very record that turns them off. Tests: defaults, which checks are
   covered (all real units with game checks), the preview. Checked against the server: the same missed
   h3 was recorded with no wheels or replies showing, and not with corners showing.
-- Not yet: a trend view of average loss over games.
+- Strength trend (2026-12-09, `src/core/trend.ts`, `src/web/GameTrend.tsx`): discs lost per move in
+  each reviewed coached game as a dot, and the 5-game average as a line, which starts at the fifth game
+  so it always averages five. The headline compares the last five games with the five before (or the
+  games there are, from the sixth). It calls a change of 1 disc or more per move "down" or "up"; less
+  is "about the same", because one game's loss swings by a few discs. When the loss isn't falling and
+  the bot is stronger than it was, it says so, since a stronger bot can push the loss up. Shown on the
+  Coached game start screen, after a game (from the second), and in the day's summary. Hover or arrow
+  keys give each game's loss, average, date, result and bot; "Show as a table" lists every game with
+  the coach checks spotted. The plot appears from the second game, and the last 40 games are drawn.

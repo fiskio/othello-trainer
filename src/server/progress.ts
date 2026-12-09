@@ -1,3 +1,4 @@
+import type { GameRecord } from '../core/trend.ts';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -231,6 +232,19 @@ export class Progress {
   review<T>(gameId: string): T | null {
     const row = this.db.prepare('select review from game_reviews where game_id = ?').get(gameId) as { review: string } | undefined;
     return row ? (JSON.parse(row.review) as T) : null;
+  }
+
+  /** Reviewed coached games, oldest first: the engine's average loss per move, result, bot and checks. */
+  gameHistory(): GameRecord[] {
+    return (this.db.prepare(`select g.id, g.finished, g.strength, g.mine, g.theirs, r.avg_loss,
+        (select count(*) from game_checks c where c.game_id = g.id and c.verdict = 'hit') as spotted,
+        (select count(*) from game_checks c where c.game_id = g.id and c.verdict = 'miss') as missed
+      from games g join game_reviews r on r.game_id = g.id
+      where r.avg_loss is not null order by g.finished`).all() as {
+      id: string; finished: string; strength: number; mine: number; theirs: number; avg_loss: number; spotted: number; missed: number;
+    }[]).map((r) => ({
+      id: r.id, date: r.finished.slice(0, 10), avgLoss: r.avg_loss, mine: r.mine, theirs: r.theirs, strength: r.strength, spotted: r.spotted, missed: r.missed,
+    }));
   }
 
   /** Average loss per move in reviewed games, oldest first. */

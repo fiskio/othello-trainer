@@ -1,3 +1,4 @@
+import type { GameRecord } from '../core/trend.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { count, isGameOver, legalMoves } from '../core/board.ts';
@@ -110,6 +111,8 @@ export interface ProgressReport {
   endgameEmpties: number;
   units: UnitState[];
   coach: { strength: number; gamesThisWeek: number };
+  /** Reviewed coached games, oldest first, for the trend. */
+  games: GameRecord[];
 }
 
 /** A question with two answers (yes/no, good/bad): guessing gets half of them right. */
@@ -188,6 +191,7 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     endgameEmpties: Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES),
     units: unitStates(bank, progress),
     coach: { strength: coachStrength(progress), gamesThisWeek: progress.gamesSince(new Date(now.getTime() - 7 * DAY)) },
+    games: progress.gameHistory(),
   };
 }
 
