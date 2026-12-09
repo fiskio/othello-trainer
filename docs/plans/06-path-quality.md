@@ -82,12 +82,19 @@ Ten S1–S2 lessons were rewritten as a worked example, then one or two tries, e
 | Corner in three | – | first try: 2 replies to read |
 
 Every claim was computed (`scripts/lessons/facts.ts`, engine level 21 or exact). Tests recompute every
-label, check each try accepts every move its unit's idea points to, and check the stated answers. Tests of
+label and every green or red ring (for some, that every qualifying square is ringed), check each try
+accepts every move its unit's idea points to, and check the stated answers. Tests of
 the coach and explanations now use their own boards (`src/core/test-boards.ts`), so rewriting a lesson
 can't change what they test.
 
-- Not yet: worked examples for the rules units and S2's stability, frontier, PQM, poison and wipeouts,
-  which already have one or two tries.
+Then the rest of S1–S2 (2026-12-09): worked examples for how discs flip (one move, three directions),
+finding every move (the diagonal move that's easy to miss, and a square that touches three discs but
+isn't a move), stability (a corner line, and an edge disc that isn't stable), frontier (every disc
+classified), perfectly quiet moves (the PQM against a one-flip move that gives three new moves), poison
+(the disc that spoils a quiet move) and wipeouts (four moves that get you wiped out, two that don't).
+Passing gains a second try where there is a move after all. Examples about discs hide the move dots.
+Every S1–S2 lesson now has a worked example or at least two tries, except three with a single try: the
+f5 opening, counting, and corner in three.
 
 ## Yes/no units: 9 of 10 (2026-12-08)
 A unit whose questions are mostly two-answer (yes/no, good/bad move) is mastered at 9 of the last 10 first

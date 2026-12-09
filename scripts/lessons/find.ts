@@ -6,10 +6,12 @@
 // checked with the engine at level 21 (exact with ≤16 empty squares), like the rest of the lessons.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { BLACK, WHITE, count, legalMoves, legalMovesFor, opponent, play, type Position } from '../../src/core/board.ts';
+import { BLACK, WHITE, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from '../../src/core/board.ts';
 import { newFrontier } from '../../src/core/features.ts';
 import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from '../../src/core/ideas.ts';
-import { regions } from '../../src/core/features.ts';
+import { flipLines, frontierDiscs, poisonDiscs, regions, stableDiscs } from '../../src/core/features.ts';
+import { isPerfectlyQuiet } from '../../src/core/concepts.ts';
+import { answerFor } from '../../src/core/practice.ts';
 import { fromEngineBoard, squareName, toEngineBoard } from '../../src/core/notation.ts';
 import { CORNERS, cornerForcingMoves } from '../../src/core/tactics.ts';
 import { Engine } from '../../src/server/engine.ts';
@@ -198,6 +200,90 @@ const KINDS: Record<string, Finder> = {
     const v = await values(p);
     if (v.get(idea[0]!)! < best(v) - 1 || Math.abs(best(v)) > 8 || edges.some((m) => v.get(m)! > best(v) - 6)) return null;
     return [`new frontier: ${l.map((m) => `${name(m)} ${newFrontier(p, m)}`).join(', ')}`, `edge moves: ${edges.map(name).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Late game, exactly one legal move, flipping along a single line of 2+ discs: easy to miss, can't pass.
+  'pass-hidden': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 54 || l.length !== 1) return null;
+    const lines = flipLines(p.cells, p.toMove, l[0]!);
+    if (lines.length !== 1 || lines[0]!.flipped.length < 2) return null;
+    return [`only move: ${name(l[0]!)} flips ${lines[0]!.flipped.map(name).join(' ')} (closed by ${name(lines[0]!.anchor)})`];
+  },
+  // Few discs; exactly one legal move flips only along a diagonal; some empty squares next to opponent discs aren't moves.
+  'legal-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 9 || discs(p) > 13 || l.length < 4 || l.length > 6) return null;
+    const diag = l.filter((m) => flipLines(p.cells, p.toMove, m).every((ln) => Math.abs(ln.flipped[0]! - m) % 8 !== 0 && Math.abs(ln.flipped[0]! - m) !== 1));
+    if (diag.length !== 1) return null;
+    const opp = opponent(p.toMove);
+    const near = [...Array(64).keys()].filter((sq) => p.cells[sq] === 0 && !l.includes(sq)
+      && [-9, -8, -7, -1, 1, 7, 8, 9].some((d) => { const t = sq + d; return t >= 0 && t < 64 && Math.abs((t & 7) - (sq & 7)) <= 1 && p.cells[t] === opp; }));
+    return [`moves: ${l.map((m) => `${name(m)} (${flipsFor(p.cells, p.toMove, m).map(name).join(' ')})`).join(', ')}`, `diagonal only: ${name(diag[0]!)}`, `next to ${p.toMove === BLACK ? 'white' : 'black'} but not moves: ${near.map(name).join(' ')}`];
+  },
+  // Few discs; a move flipping in two or three directions.
+  'flips-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 8 || discs(p) > 14) return null;
+    const m = l.find((x) => flipLines(p.cells, p.toMove, x).length >= 2 && flipsFor(p.cells, p.toMove, x).length <= 4);
+    if (m === undefined) return null;
+    return [`${name(m)}: ${flipLines(p.cells, p.toMove, m).map((ln) => `${ln.flipped.map(name).join(' ')} (closed by ${name(ln.anchor)})`).join('; ')}`];
+  },
+  // A side owns a corner with stable discs along an edge, and has other edge discs that aren't stable.
+  'stability-example': async (p) => {
+    if (discs(p) < 22 || discs(p) > 40) return null;
+    const st = stableDiscs(p.cells);
+    for (const side of [BLACK, WHITE]) {
+      const mine = [...Array(64).keys()].filter((sq) => p.cells[sq] === side);
+      const stable = mine.filter((sq) => st.has(sq));
+      const edgeUnstable = mine.filter((sq) => !st.has(sq) && ((sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0));
+      const otherStable = [...st].filter((sq) => p.cells[sq] !== side).length;
+      if (stable.length >= 3 && stable.length <= 5 && edgeUnstable.length >= 1 && edgeUnstable.length <= 3 && otherStable === 0 && CORNERS.some((c) => p.cells[c] === side)) {
+        return [`${side === BLACK ? 'black' : 'white'} stable: ${stable.map(name).join(' ')}; edge, not stable: ${edgeUnstable.map(name).join(' ')}`];
+      }
+    }
+    return null;
+  },
+  // Few discs; the side to move has a mix of frontier and interior discs.
+  'frontier-example': async (p) => {
+    if (discs(p) < 12 || discs(p) > 18) return null;
+    const mine = [...Array(64).keys()].filter((sq) => p.cells[sq] === p.toMove);
+    const front = frontierDiscs(p.cells, p.toMove);
+    const interior = mine.filter((sq) => !front.includes(sq));
+    if (mine.length < 7 || mine.length > 9 || interior.length < 2 || interior.length > 3) return null;
+    return [`frontier: ${front.map(name).join(' ')}; interior: ${interior.map(name).join(' ')}`];
+  },
+  // Exactly one perfectly quiet move, a good one; another move flips one disc but gives a new move.
+  'pqm-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 12 || discs(p) > 24 || l.length < 5 || l.length > 8) return null;
+    const pq = l.filter((m) => isPerfectlyQuiet(p, m));
+    if (pq.length !== 1 || !plain(pq[0]!)) return null;
+    const opp = opponent(p.toMove);
+    const before = new Set(legalMovesFor(p.cells, opp));
+    const almost = l.filter((m) => m !== pq[0] && flipCount(p, m) === 1);
+    if (almost.length === 0) return null;
+    const v = await values(p);
+    if (v.get(pq[0]!)! < best(v) || Math.abs(best(v)) > 10) return null; // the quiet move is (joint) best
+    return [`pqm: ${name(pq[0]!)}`, `one flip but not perfectly quiet: ${almost.map((m) => `${name(m)} gives ${legalMovesFor(play(p, m).cells, opp).filter((r) => !before.has(r)).map(name).join(' ')}`).join('; ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Few discs; a move whose quiet flip is spoiled by exactly one poison disc.
+  'poison-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 9 || discs(p) > 16) return null;
+    const m = l.find((x) => poisonDiscs(p, x).length === 1 && flipCount(p, x) <= 3);
+    if (m === undefined) return null;
+    return [`${name(m)}: poison ${poisonDiscs(p, m).map(name).join(' ')}; lines ${flipLines(p.cells, p.toMove, m).map((ln) => `${ln.flipped.map(name).join(' ')} (closed by ${name(ln.anchor)})`).join('; ')}`];
+  },
+  // The side to move has 1–3 discs; some moves let the opponent wipe it out, an edge move doesn't.
+  'wipeout-example': async (p) => {
+    const l = legalMoves(p);
+    const c = count(p.cells);
+    const mine = p.toMove === BLACK ? c.black : c.white;
+    if (mine > 4 || l.length < 2 || l.length > 6) return null;
+    const bad = answerFor(p, { rule: 'wiped' }).squares;
+    const ok = l.filter((m) => !bad.includes(m));
+    if (bad.length === 0 || ok.length === 0) return null;
+    return [`${mine} discs; wiped after: ${bad.map(name).join(' ')}; survive: ${ok.map(name).join(' ')}`];
   },
 };
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
-import { newFrontier, regions } from './features.ts';
-import { flipCount, ideaMoves, replies } from './ideas.ts';
+import { EMPTY, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
+import { isPerfectlyQuiet } from './concepts.ts';
+import { frontierDiscs, newFrontier, poisonDiscs, regions, stableDiscs } from './features.ts';
+import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from './ideas.ts';
+import { LESSONS, type LessonStep } from './lessons.ts';
 import { UNITS } from './curriculum.ts';
-import { LESSONS } from './lessons.ts';
 import { parseSquare, squareName } from './notation.ts';
 import { answerFor } from './practice.ts';
-import { CORNERS } from './tactics.ts';
+import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
 /** What the numbers on each lesson's example boards mean; the test recomputes every label. */
 const LABELS: Record<string, (p: Position, m: number) => string> = {
@@ -20,6 +21,38 @@ const LABELS: Record<string, (p: Position, m: number) => string> = {
     const corners = legalMovesFor(play(p, m).cells, opponent(p.toMove)).filter((c) => CORNERS.includes(c)).map(squareName);
     return corners.join('/');
   },
+};
+
+/**
+ * What the green (good) and red (bad) rings on each lesson's example boards claim, as a test of each
+ * ringed square; `all` lists the colours that must ring every square passing the test, not just some.
+ * Amber (look here) rings only point and claim nothing.
+ */
+type RingCheck = { good?: (p: Position, sq: number, step: LessonStep) => boolean; bad?: (p: Position, sq: number, step: LessonStep) => boolean; all?: ('good' | 'bad')[] };
+const legal = (p: Position, sq: number) => legalMoves(p).includes(sq);
+const mine = (p: Position, sq: number) => p.cells[sq] === p.toMove;
+const lookMoves = (step: LessonStep) => (step.rings?.look ?? []).map(parseSquare);
+const wiped = (p: Position) => answerFor(p, { rule: 'wiped' }).squares;
+const isEdgeSq = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
+const RINGS: Record<string, RingCheck> = {
+  flips: { good: (p, sq, step) => lookMoves(step).some((m) => flipsFor(p.cells, p.toMove, m).includes(sq)), all: ['good'] },
+  'legal-moves': { bad: (p, sq) => p.cells[sq] === EMPTY && !legal(p, sq) },
+  'x-squares': { bad: (p, sq) => legal(p, sq) && [9, 14, 49, 54].includes(sq) },
+  'threat-check': { bad: (p, sq) => legal(p, sq) && answerFor(p, { rule: 'gives-corner' }).squares.includes(sq), all: ['bad'] },
+  mobility: { good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => replies(p, m)).includes(sq), all: ['good'] },
+  evaporation: {
+    good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => flipCount(p, m)).includes(sq),
+    bad: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => -flipCount(p, m)).includes(sq),
+  },
+  'corner-in-2': { good: (p, sq) => cornerForcingMoves(p, { inMoves: 2 }).includes(sq), all: ['good'] },
+  stability: { good: (p, sq) => p.cells[sq] !== EMPTY && stableDiscs(p.cells).has(sq), bad: (p, sq) => p.cells[sq] !== EMPTY && !stableDiscs(p.cells).has(sq), all: ['good'] },
+  frontier: { good: (p, sq) => mine(p, sq) && !frontierDiscs(p.cells, p.toMove).includes(sq), bad: (p, sq) => frontierDiscs(p.cells, p.toMove).includes(sq), all: ['good', 'bad'] },
+  quiet: { good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => newFrontier(p, m)).includes(sq), all: ['good'] },
+  pqm: { good: (p, sq) => legal(p, sq) && isPerfectlyQuiet(p, sq), bad: (p, sq) => legal(p, sq) && !isPerfectlyQuiet(p, sq), all: ['good'] },
+  poison: { bad: (p, sq, step) => lookMoves(step).some((m) => poisonDiscs(p, m).includes(sq)), all: ['bad'] },
+  wipeouts: { good: (p, sq) => legal(p, sq) && !wiped(p).includes(sq), bad: (p, sq) => wiped(p).includes(sq), all: ['good', 'bad'] },
+  'opening-principles': { good: (p, sq) => (ideaMoves('opening-principles', p) ?? []).includes(sq), bad: (p, sq) => legal(p, sq) && isEdgeSq(sq) },
+  regions: { good: (p, sq) => oddRegionMoves(p).includes(sq), bad: (p, sq) => legal(p, sq) && !oddRegionMoves(p).includes(sq), all: ['good', 'bad'] },
 };
 
 describe('lessons', () => {
@@ -51,6 +84,24 @@ describe('lessons', () => {
       }
     });
 
+    it(`${lesson.id}: green and red rings say what they claim`, () => {
+      const shown = (i: number) => lesson.steps.slice(0, i + 1).reverse().find((s) => s.board)?.board;
+      lesson.steps.forEach((step, i) => {
+        for (const colour of ['good', 'bad'] as const) {
+          const ringed = (step.rings?.[colour] ?? []).map(parseSquare);
+          if (!ringed.length) continue;
+          const test = RINGS[lesson.id]?.[colour];
+          expect(test, `${lesson.id}: say what ${colour} rings mean in RINGS`).toBeDefined();
+          const board = shown(i)!;
+          for (const sq of ringed) expect(test!(board, sq, step), `${lesson.id} step ${i}: ${colour} ${squareName(sq)}`).toBe(true);
+          if (RINGS[lesson.id]!.all?.includes(colour)) {
+            const every = [...Array(64).keys()].filter((sq) => test!(board, sq, step));
+            expect(ringed.map(squareName).sort(), `${lesson.id} step ${i}: ring every ${colour} square`).toEqual(every.map(squareName).sort());
+          }
+        }
+      });
+    });
+
     it(`${lesson.id}: labels sit on legal moves and say what they claim, rings on real squares`, () => {
       const shown = (i: number) => lesson.steps.slice(0, i + 1).reverse().find((s) => s.board)?.board;
       lesson.steps.forEach((step, i) => {
@@ -78,7 +129,8 @@ describe('lessons', () => {
       const step = LESSONS.find((l) => l.id === id)!.steps[n]!;
       return answerFor(step.board!, step.try!).squares.map(squareName).sort();
     };
-    expect(answer('flips', 2)).toEqual(['c4', 'd5', 'e5']);
+    expect(answer('flips', 3)).toEqual(['c4', 'd5', 'e5']);
+    expect(answer('passing', 3)).toEqual(['c8']); // not a pass: there is a move
     expect(answer('corners', 0)).toEqual(['a1']);
     expect(answer('x-squares', 2)).not.toContain('g2');
     expect(answer('x-squares', 2)).not.toContain('b7');
@@ -95,8 +147,8 @@ describe('lessons', () => {
     expect(answer('regions', 2)).toEqual(['d8']);
     expect(answer('counting', 1)).toEqual(['a8']);
     expect(answer('corner-in-3', 1)).toEqual(['a2']);
-    expect(answer('pqm', 0)).toEqual(['f3']);
-    expect(answer('wipeouts', 0)).toEqual(['c4', 'e4']); // the moves that let White wipe Black out
+    expect(answer('pqm', 2)).toEqual(['f3']);
+    expect(answer('wipeouts', 2)).toEqual(['c4', 'e4']); // the moves that let White wipe Black out
     expect(answer('opening-f5', 0)).toEqual(['d6', 'f6']);
   });
 });

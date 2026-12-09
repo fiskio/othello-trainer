@@ -17,6 +17,8 @@ export interface LessonStep {
   labels?: Record<string, string>;
   /** Squares ringed on the board: good (green), bad (red), look here (amber). */
   rings?: { good?: string[]; bad?: string[]; look?: string[] };
+  /** Hide the legal-move dots, for examples about discs rather than moves. */
+  hideMoves?: boolean;
   try?: Rule & { prompt: string; explain: string };
 }
 
@@ -82,7 +84,23 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: [
-          'One move can flip in several directions at once, and every disc caught in a line must flip: you don’t get to choose. Discs flipped by a move never set off further flips.',
+          'One move can flip in several directions at once. Here White plays c5 and flips three black discs, each in its own line: c4 upwards (closed by White’s c3), d4 diagonally (closed by e3) and d5 across (closed by e5).',
+        ],
+        board: rows(`
+          ........
+          ........
+          ..OOO...
+          ..XXXX..
+          ...XO...
+          ........
+          ........
+          ........`, 'white'),
+        rings: { look: ['c5'], good: ['c4', 'd4', 'd5'] },
+        hideMoves: true,
+      },
+      {
+        text: [
+          'Every disc caught in a line must flip: you don’t get to choose. Discs flipped by a move never set off further flips.',
         ],
         board: rows(`
           ........
@@ -125,6 +143,19 @@ export const LESSONS: Lesson[] = [
           OOOOOX..`, 'black'),
         try: { rule: 'pass-or-move', prompt: 'Black to move: play a legal move, or pass if there is none.', explain: 'None of the seven empty squares closes a line of white discs for Black, so Black must pass and White moves again.' },
       },
+      {
+        text: ['Again, but look carefully: you may not pass while you have a move.'],
+        board: rows(`
+          XXXXXXXO
+          OOOOOXXO
+          OOXOOOXO
+          OOOXOXXO
+          OOOOXXXO
+          OOOOXXOO
+          OOOXXOOO
+          X..OXO.X`, 'white'),
+        try: { rule: 'pass-or-move', prompt: 'White to move: play a legal move, or pass if there is none.', explain: 'White can’t pass: c8 is a move. It flips four black discs up the long diagonal (d7, e6, f5 and g4), closed by White’s h3. b8 and g8 aren’t moves.' },
+      },
     ],
   },
   {
@@ -135,6 +166,25 @@ export const LESSONS: Lesson[] = [
           'Seeing every legal move, quickly and without missing any, is the base of everything else: you can’t judge a move you didn’t notice, and you can’t stop a threat you didn’t see.',
           'A method: go round each of your opponent’s discs that touches an empty square. For each such empty square, look along the line from it through the opponent’s disc: if one of your discs closes the line, the square is a legal move.',
         ],
+      },
+      {
+        text: [
+          'White to move: the dots are White’s five moves. g7 is the easy one to miss: it flips f6 and e5 along a diagonal, closed by White’s d4.',
+          'f5 touches three black discs (e4, e5 and f6) but isn’t a move: every line from it through black discs ends in an empty square.',
+        ],
+        board: rows(`
+          ........
+          ........
+          ....OX..
+          .OOOX...
+          ...XX...
+          .....X..
+          ........
+          ........`, 'white'),
+        rings: { look: ['g7', 'd4'], bad: ['f5'] },
+      },
+      {
+        text: ['Your turn: a different board.'],
         board: rows(`
           ........
           ........
@@ -438,6 +488,26 @@ export const LESSONS: Lesson[] = [
           'Discs that can never be flipped are called stable. Only stable discs are sure to count at the end.',
           'A disc is stable when it can’t be flipped along any of its four lines (across, down, and both diagonals). Along each line, it needs a full line, the board’s edge, or a stable disc of its own colour next to it. That’s why stability grows out from corners: a corner is stable, so an unbroken row of your discs along the edge from your corner is stable too.',
         ],
+      },
+      {
+        text: [
+          'Black’s corner a1 is stable, and so are a2 to a5: an unbroken black line down the a-file from the corner.',
+          'h4 is on an edge too, but it isn’t stable. An edge disc can only be flipped along its edge, and h3 and h5 are both empty: White may still get a disc on one side and play the other.',
+        ],
+        board: rows(`
+          XOO..O..
+          XOOOOO..
+          XOXOOXX.
+          XXXXXXXX
+          XXXXXOX.
+          .OXXXXO.
+          ....X...
+          ........`, 'white'),
+        rings: { good: ['a1', 'a2', 'a3', 'a4', 'a5'], bad: ['h4'] },
+        hideMoves: true,
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           O.OOOOO.
           O.OOOO..
@@ -475,7 +545,23 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'White’s eight discs: the six ringed red touch at least one empty square, so they’re frontier discs. e3 and e4, ringed green, have every square around them taken: they’re interior.',
+        ],
+        board: rows(`
+          ........
+          ...OXX..
+          ..OOOOX.
+          ..OXOX..
+          .OXXXX..
+          ........
+          ........
+          ........`, 'white'),
+        rings: { bad: ['d2', 'c3', 'd3', 'f3', 'c4', 'b5'], good: ['e3', 'e4'] },
+        hideMoves: true,
+      },
+      {
+        text: ['Your turn: Black’s discs this time.'],
         board: rows(`
           ........
           ..OOX...
@@ -550,6 +636,25 @@ export const LESSONS: Lesson[] = [
         text: [
           'The ideal quiet move is the perfectly quiet move: it flips exactly one disc and gives the opponent no move they didn’t already have. When one exists, it’s usually a strong choice.',
         ],
+      },
+      {
+        text: [
+          'White to move. f5 flips one disc (e4), and afterwards Black has no move they didn’t have before: it’s perfectly quiet, and the engine’s best move.',
+          'g3 also flips a single disc, but it gives Black three new moves (g4, h4 and g5), and the engine rates it 3 discs worse.',
+        ],
+        board: rows(`
+          ........
+          .....X..
+          ..OOX...
+          .XXXXX..
+          .OOOO...
+          ........
+          ........
+          ........`, 'white'),
+        rings: { good: ['f5'], bad: ['g3'] },
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           ..XO....
           ..XOXX..
@@ -573,7 +678,24 @@ export const LESSONS: Lesson[] = [
         ],
       },
       {
-        text: ['Try it.'],
+        text: [
+          'White’s d6 flips e5, closed by f4, and e5 ends up surrounded: quiet so far. But White’s f6 closes the sixth row too, so d6 also flips e6, which touches the empty squares below it.',
+          'f6 is the poison disc: without it, d6 would flip only e5.',
+        ],
+        board: rows(`
+          ........
+          ........
+          ..X.....
+          ...XOO..
+          ...XXO..
+          ....XO..
+          ........
+          ........`, 'white'),
+        rings: { look: ['d6'], bad: ['f6'] },
+        hideMoves: true,
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           ........
           ........
@@ -595,6 +717,25 @@ export const LESSONS: Lesson[] = [
           'Having few discs is a means, not the goal. With only a disc or two you can be wiped out, which ends the game at once (64–0 in a tournament).',
           'When you’re very low on discs, prefer a move that gets a disc onto an edge, where it can only be flipped along that edge, or a move that flips in more than one direction.',
         ],
+      },
+      {
+        text: [
+          'White has one disc, d4. Four of White’s six moves (d2, d6, b2 and f6) make a line of three white discs with a black disc at its end: Black plays the other end, flips all three, and the game is over.',
+          'f2 and g4 also make a line, but both its ends are empty, so no single black move flips every white disc. The engine rates them about 80 discs better than the other four.',
+        ],
+        board: rows(`
+          ........
+          ........
+          .XXXXX..
+          ...OXX..
+          ...XXX..
+          ........
+          ........
+          ........`, 'white'),
+        rings: { bad: ['d2', 'd6', 'b2', 'f6'], good: ['f2', 'g4'] },
+      },
+      {
+        text: ['Your turn.'],
         board: rows(`
           ........
           ..XO....

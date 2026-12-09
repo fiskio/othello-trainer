@@ -30,7 +30,9 @@ async function describe(label: string, p: Position) {
   for (const m of legalMoves(p).sort((a, b) => v.get(name(b))! - v.get(name(a))!)) {
     const f = flipsFor(p.cells, p.toMove, m).map(name);
     const gc = corners(p, m);
-    console.log(`  ${name(m)}  ${String(v.get(name(m))).padStart(4)}  flips ${f.length} (${f.join(' ')})  replies ${replies(p, m)}  newFrontier ${newFrontier(p, m)}${gc.length ? `  GIVES ${gc.join('/')}` : ''}`);
+    const before = new Set(legalMovesFor(p.cells, opponent(p.toMove)));
+    const fresh = legalMovesFor(play(p, m).cells, opponent(p.toMove)).filter((r) => !before.has(r)).map(name);
+    console.log(`  ${name(m)}  ${String(v.get(name(m))).padStart(4)}  flips ${f.length} (${f.join(' ')})  replies ${replies(p, m)} (new: ${fresh.join(' ') || 'none'})  newFrontier ${newFrontier(p, m)}${gc.length ? `  GIVES ${gc.join('/')}` : ''}`);
   }
   if (c.empty <= 2) {
     for (const m of legalMoves(p)) {

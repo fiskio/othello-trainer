@@ -91,7 +91,7 @@ function StepView({ step, board, title, header, progress, onBack, onNext, nextLa
     : undefined;
   const position = played === 'pass' ? pass(board) : played !== null ? play(board, played) : board;
   const side = position.toMove === BLACK ? 'Black' : 'White';
-  const dots = step.board !== undefined && played === null && (!answer || answer.targets === 'legal');
+  const dots = step.board !== undefined && !step.hideMoves && played === null && (!answer || answer.targets === 'legal');
   // A worked example: labels on moves and rings on squares, shown until a try is answered.
   const sq = (names?: string[]) => (names ?? []).map(parseSquare);
   const labels = played === null && step.labels
@@ -128,7 +128,7 @@ function StepView({ step, board, title, header, progress, onBack, onNext, nextLa
       {t && done && (
         <>
           {state === 'right' && <p className="good">Right.</p>}
-          {state === 'shown' && <p className="bad">{multi ? 'Not quite: green right, amber missed, red wrong.' : answer?.pass ? 'The answer is to pass.' : 'The amber squares are the answers.'}</p>}
+          {state === 'shown' && <p className="bad">{multi ? 'Not quite: green right, amber missed, red wrong.' : answer?.pass ? 'The answer is to pass.' : answer?.squares.length === 1 ? 'The amber square is the answer.' : 'The amber squares are the answers.'}</p>}
           <p className="note-box">{t.explain}</p>
         </>
       )}
