@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BLACK, WHITE, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from '../../src/core/board.ts';
 import { openSquares, openness } from '../../src/core/features.ts';
-import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from '../../src/core/ideas.ts';
+import { checklist, fewest, flipCount, ideaMoves, oddRegionMoves, replies } from '../../src/core/ideas.ts';
 import { flipLines, frontierDiscs, poisonDiscs, regions, stableDiscs } from '../../src/core/features.ts';
 import { isPerfectlyQuiet } from '../../src/core/concepts.ts';
 import { answerFor } from '../../src/core/practice.ts';
@@ -17,7 +17,7 @@ import { CORNERS, cornerForcingMoves } from '../../src/core/tactics.ts';
 import { Engine } from '../../src/server/engine.ts';
 
 const [kind, n = '3'] = process.argv.slice(2);
-const data = JSON.parse(readFileSync(path.resolve('data/practice/positions.json'), 'utf8')) as { positions: string[] };
+const data = JSON.parse(readFileSync(path.resolve(process.env.POSITIONS ?? 'data/practice/positions.json'), 'utf8')) as { positions: string[] };
 const engine = new Engine({ binDir: path.resolve('engine/egaroucid/bin'), threads: 8 });
 const X_SQUARES = [9, 14, 49, 54];
 const C_SQUARES = [1, 8, 6, 15, 48, 57, 55, 62];
@@ -49,7 +49,109 @@ type Finder = (p: Position) => Promise<string[] | null>;
 const fmt = (v: Map<number, number>, ms: number[]) => ms.map((m) => `${name(m)} ${v.get(m)! > 0 ? '+' : ''}${v.get(m)}`).join(', ');
 const byValue = (v: Map<number, number>) => [...v.keys()].sort((a, b) => v.get(b)! - v.get(a)!);
 
+const C_CORNER: Record<number, number> = { 1: 0, 8: 0, 6: 7, 15: 7, 48: 56, 57: 56, 55: 63, 62: 63 };
+/** The eight squares of the edge a C-square is on. */
+const edgeOf = (c: number) => ((c >> 3) % 7 === 0 && [1, 6].includes(c & 7)
+  ? Array.from({ length: 8 }, (_, i) => (c & 56) + i)
+  : Array.from({ length: 8 }, (_, i) => i * 8 + (c & 7)));
+/** A C-square next to an empty corner, with what it gives: the corner now, in two, and their moves on that edge after it. */
+function cFacts(p: Position, c: number) {
+  const corner = C_CORNER[c]!;
+  const after = play(p, c);
+  const opp = opponent(p.toMove);
+  const now = legalMovesFor(after.cells, opp).includes(corner);
+  const in2 = !now && after.toMove === opp ? cornerForcingMoves(after, { inMoves: 2, corners: [corner] }) : [];
+  const edge = edgeOf(c);
+  const before = new Set(legalMovesFor(p.cells, opp));
+  const edgeReplies = legalMovesFor(after.cells, opp).filter((r) => edge.includes(r));
+  return { corner, now, in2, edgeReplies, newEdge: edgeReplies.filter((r) => !before.has(r)) };
+}
+const cList = (p: Position) => legalMoves(p).filter((m) => m in C_CORNER && p.cells[C_CORNER[m]!] === 0);
+
+const opens = (p: Position, ms: number[]) => `openness: ${ms.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`;
 const KINDS: Record<string, Finder> = {
+  // Choosing a move: the quietest move gives a corner or is an X-square; the checklist's move is best.
+  'checklist-skip': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 14 || discs(p) > 34 || l.length < 4 || l.length > 7 || l.some((m) => CORNERS.includes(m))) return null;
+    const c = checklist(p);
+    const q = fewest(l, (m) => openness(p, m));
+    if (c.moves.length !== 1 || !q.every((m) => c.crossed.includes(m)) || openness(p, c.moves[0]!) - openness(p, q[0]!) < 1) return null;
+    const v = await values(p);
+    if (byValue(v)[0] !== c.moves[0] || q.some((m) => v.get(m)! > best(v) - 8) || Math.abs(best(v)) > 12) return null;
+    return [`crossed: ${c.crossed.map((m) => `${name(m)}${givesCorner(p, m).length ? ` (gives ${givesCorner(p, m).map(name).join('/')})` : ' (X)'}`).join(', ')}`, opens(p, l), `pick ${name(c.moves[0]!)}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // A loud corner that can wait: the quiet move is best, and the corner is still there after their best reply.
+  'checklist-corner-waits': async (p) => {
+    const l = legalMoves(p);
+    const corners = l.filter((m) => CORNERS.includes(m));
+    if (discs(p) < 20 || discs(p) > Number(process.env.MAXDISCS ?? 44) || l.length < 4 || l.length > 7 || corners.length !== 1) return null;
+    const c = checklist(p);
+    if (c.late || c.corners.length || c.moves.length !== 1) return null;
+    const v = await values(p);
+    if (byValue(v)[0] !== c.moves[0] || v.get(corners[0]!)! > best(v) - 4 || Math.abs(best(v)) > 12) return null;
+    const after = play(p, c.moves[0]!);
+    if (after.toMove === p.toMove) return null;
+    const r = await engine.analyze(toEngineBoard(after), 21);
+    const reply = legalMoves(after).find((x) => name(x) === r.moves[0]!.move)!;
+    const still = legalMovesFor(play(after, reply).cells, p.toMove).includes(corners[0]!);
+    if (!still) return null;
+    return [`corner ${name(corners[0]!)} opens ${openness(p, corners[0]!)}, flips ${flipCount(p, corners[0]!)}`, opens(p, l), `pick ${name(c.moves[0]!)}; their best reply ${name(reply)}, corner still there`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Late in the game: the fewest-replies move is best, and the quietest move isn't.
+  'checklist-late': async (p) => {
+    const l = legalMoves(p);
+    if (count(p.cells).empty > 13 || count(p.cells).empty < 9 || l.length < 4 || l.length > 7 || l.some((m) => CORNERS.includes(m))) return null;
+    const c = checklist(p);
+    const q = fewest(c.rest, (m) => openness(p, m));
+    if (c.moves.length !== 1 || q.includes(c.moves[0]!)) return null;
+    const v = await values(p);
+    if (byValue(v)[0] !== c.moves[0] || q.some((m) => v.get(m)! > best(v) - 4)) return null;
+    return [`replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, opens(p, l), `crossed: ${c.crossed.map(name).join(' ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // A try: the checklist gives one move, it is best, and something tempting is crossed out.
+  'checklist-try': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 40 || l.length < 5 || l.length > 8) return null;
+    const c = checklist(p);
+    if (c.late || c.moves.length !== 1 || c.crossed.length === 0) return null;
+    const v = await values(p);
+    if (byValue(v)[0] !== c.moves[0] || v.get(byValue(v)[1]!)! > best(v) - 3 || Math.abs(best(v)) > 12) return null;
+    return [`crossed: ${c.crossed.map(name).join(' ')}`, opens(p, l), `pick ${name(c.moves[0]!)}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // A C-square that hands over the corner at once; the quietest plain move is good.
+  'c-corner-now': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 34 || l.length < 4 || l.length > 7 || l.some((m) => CORNERS.includes(m))) return null;
+    const c = cList(p).find((m) => cFacts(p, m).now);
+    if (c === undefined) return null;
+    const v = await values(p);
+    const top = byValue(v)[0]!;
+    if (!plain(top) || v.get(c)! > best(v) - 8 || Math.abs(best(v)) > 12) return null;
+    return [`${name(c)} gives ${name(C_CORNER[c]!)} at once`, `openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // A C-square that gives no corner now or in two, yet costs: it hands them a new move on that edge.
+  'c-edge-reply': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 36 || l.length < 4 || l.length > 7 || l.some((m) => CORNERS.includes(m))) return null;
+    const c = cList(p).find((m) => { const f = cFacts(p, m); return !f.now && !f.in2.length && f.newEdge.length >= 1; });
+    if (c === undefined) return null;
+    const v = await values(p);
+    const top = byValue(v)[0]!;
+    if (!plain(top) || v.get(c)! > best(v) - 6 || Math.abs(best(v)) > 12) return null;
+    const f = cFacts(p, c);
+    return [`${name(c)}: no corner now or in two; new edge moves for them: ${f.newEdge.map(name).join(' ')}`, `openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // A C-square that is the best move: no corner now or in two, no move for them on that edge, and quiet.
+  'c-good': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 18 || discs(p) > 44 || l.length < 4 || l.length > 8 || l.some((m) => CORNERS.includes(m))) return null;
+    const c = cList(p).find((m) => { const f = cFacts(p, m); return !f.now && !f.in2.length && f.edgeReplies.length === 0 && openness(p, m) <= 1; });
+    if (c === undefined) return null;
+    const v = await values(p);
+    if (byValue(v)[0] !== c || v.get(byValue(v)[1]!)! > best(v) - 3 || Math.abs(best(v)) > 12) return null;
+    return [`${name(c)}: no corner now or in two, no reply on that edge, openness ${openness(p, c)}`, `openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
   // A corner that flips little against a greedy move that flips a lot.
   'corner-vs-greedy': async (p) => {
     const l = legalMoves(p);

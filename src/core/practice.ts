@@ -1,6 +1,7 @@
 import { EMPTY, flipsFor, legalMoves, legalMovesFor, mustPass, opponent, play, type Player, type Position, count } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
 import { frontierDiscs, openSquares, openness, poisonDiscs, stableDiscs } from './features.ts';
+import { checklist } from './ideas.ts';
 import { parseSquare } from './notation.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
@@ -19,6 +20,7 @@ export type Rule =
   | { rule: 'stable' } // click every stable disc of the side to move
   | { rule: 'frontier' } // click every frontier disc of the side to move
   | { rule: 'fewest-replies' } // the move leaving the opponent the fewest moves
+  | { rule: 'checklist' } // the S1 move checklist: no corner given or X-square, then the quietest (a quiet corner first; late, the fewest replies)
   | { rule: 'quietest' } // the move with the lowest openness (fewest empty squares next to the flipped discs)
   | { rule: 'open-squares'; move: string } // click every empty square next to the discs this move flips
   | { rule: 'pqm' } // the perfectly quiet move
@@ -71,6 +73,7 @@ export function answerFor(pos: Position, t: Rule): Answer {
     case 'frontier': return set(frontierDiscs(pos.cells, pos.toMove), 'occupied');
     case 'fewest-replies': return one(minimising(legal, (m) => legalMovesFor(play(pos, m).cells, opp).length));
     case 'quietest': return one(minimising(legal, (m) => openness(pos, m)));
+    case 'checklist': return one(checklist(pos).moves);
     case 'open-squares': return set(openSquares(pos, parseSquare(t.move)), 'empty', parseSquare(t.move));
     case 'pqm': return one(legal.filter((m) => isPerfectlyQuiet(pos, m)));
     case 'poison': return { squares: poisonDiscs(pos, parseSquare(t.move)), all: false, targets: 'occupied', ghost: parseSquare(t.move) };

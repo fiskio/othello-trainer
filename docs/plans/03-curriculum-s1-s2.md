@@ -33,17 +33,18 @@ a new edges unit and the C-squares join S2.
 | | 8 | Quiet moves: count the open squares (`quiet`) | Click a move's open squares; the quietest of three, then of all; early positions where the greedy move is ≥6 worse (*engine*) |
 | | 9 | Take a corner in 2 (`corner-in-2`) | Rose's "in 2" puzzles + generated ones (exact search) |
 | | 10 | Your opening: f5 and the three replies (`opening-f5`) | Good moves in the first plies (*engine* with its opening book) |
-| S2 | 11 | Stable discs (`stability`) | Click every stable disc of the side to move |
-| | 12 | Frontier discs and walls (`frontier`) | Click every frontier disc of the side to move |
-| | 13 | Perfectly quiet moves (`pqm`) | Find the PQM (*engine* agrees) (+ Fang) |
-| | 14 | Poison discs (`poison`) | Click the disc that makes a would-be quiet move loud |
-| | 15 | Edges can wait (`edges`) | A loud edge move costs ≥6 and the quietest move inside is good (*engine*) |
-| | 16 | C-squares (`c-squares`) | "Is this C-square move good?" (*engine*: good ≤1 from best, bad ≥6) |
-| | 17 | Not getting wiped out (`wipeouts`) | Survive (+ Fang) |
-| | 18 | Opening principles (`opening-principles`) | Good moves in plies 5–16 with a clear gap (*engine*) (+ book) |
-| | 19 | Regions and the last move (`regions`) | Best move with ≤10 empties where parity decides (*exact*) |
-| | 20 | Counting 2–4 empties (`counting`) | Pick the final score after perfect play (*exact*) (+ Fang) |
-| | 21 | Take a corner in 3 (`corner-in-3`) | Rose's 81 "in 3" puzzles + generated ones |
+| | 11 | Choosing a move: three questions (`checklist`) | Mixed positions: no corner given or X-square, then the quietest (a quiet corner first; late, fewest replies); *engine* agrees ([08](08-choosing-a-move.md)) |
+| S2 | 12 | Stable discs (`stability`) | Click every stable disc of the side to move |
+| | 13 | Frontier discs and walls (`frontier`) | Click every frontier disc of the side to move |
+| | 14 | Perfectly quiet moves (`pqm`) | Find the PQM (*engine* agrees) (+ Fang) |
+| | 15 | Poison discs (`poison`) | Click the disc that makes a would-be quiet move loud |
+| | 16 | Edges can wait (`edges`) | A loud edge move costs ≥6 and the quietest move inside is good (*engine*) |
+| | 17 | C-squares (`c-squares`) | "After it, can they take or force the corner?" (computed, half yes); "is it good?" (*engine*: good ≤1 from best and passes the three questions, bad ≥6 and fails one; 13 bad, 7 good) |
+| | 18 | Not getting wiped out (`wipeouts`) | Survive (+ Fang) |
+| | 19 | Opening principles (`opening-principles`) | Good moves in plies 5–16 with a clear gap (*engine*) (+ book) |
+| | 20 | Regions and the last move (`regions`) | Best move with ≤10 empties where parity decides (*exact*) |
+| | 21 | Counting 2–4 empties (`counting`) | Pick the final score after perfect play (*exact*) (+ Fang) |
+| | 22 | Take a corner in 3 (`corner-in-3`) | Rose's 81 "in 3" puzzles + generated ones |
 
 Reviews, and earlier units mixed into the New block, don't show the unit's name: recognising which idea
 applies is part of the exercise.

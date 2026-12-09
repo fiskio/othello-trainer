@@ -218,7 +218,7 @@ export const LESSONS: Lesson[] = [
         try: { rule: 'corner', prompt: 'Black can take a corner. Find it.', explain: 'a1 flips b1 and c1 along the top edge. The engine rates it 22 discs better than any other move.' },
       },
       {
-        text: ['A corner usually beats a move that flips more.'],
+        text: ['A corner often beats a move that flips more.'],
         board: rows(`
           X.X.....
           .XXX....
@@ -229,6 +229,11 @@ export const LESSONS: Lesson[] = [
           O.OXOOO.
           .OOOOOO.`, 'black'),
         try: { rule: 'corner', prompt: 'Black to move: find the best move.', explain: 'h8 flips only two discs (g7 and f6); b7 would flip five. The engine rates h8 12 discs better than any other move, and b7 and h7 would each hand White a corner.' },
+      },
+      {
+        text: [
+          'One thing to keep for later: a corner you can take now is usually still there next turn, because your opponent can rarely block your way in. So taking it is seldom urgent, and when it flips a lot, a quieter move can come first. The last unit of this stage shows how to tell. Until then, take corners when you can.',
+        ],
       },
     ],
   },
@@ -510,6 +515,97 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    id: 'checklist',
+    steps: [
+      {
+        text: [
+          'Each unit so far taught one idea, in positions picked so that idea decides. In a game, several apply at once, so you need an order. Ask three questions:',
+          '1. Does it give a corner? Cross out every move that lets your opponent take a corner they couldn’t take before, and every X-square next to an empty corner.',
+          '2. Which of the rest is quietest? Play the move with the lowest openness. A corner counts as quiet if it opens at most two squares more than the quietest move.',
+          '3. Late in the game, with 13 or fewer empty squares, count their replies instead: play the move that leaves your opponent the fewest.',
+          'In 600 positions from beginner-level games, these three questions found a move within 2 discs of the engine’s best 55% of the time, and lost about 4 discs a move on average. A random move managed 23%, and lost 11. Most of the gain comes from two habits: keeping off X-squares and playing quietly. They won’t find the best move every time; later units add what they miss.',
+        ],
+      },
+      {
+        text: [
+          'White to move. The numbers are openness.',
+          'b2 opens nothing, but it is an X-square and lets Black take a1: cross it out. Of the rest, d6 is the quietest. The engine rates d6 best and b2 31 discs worse.',
+        ],
+        board: rows(`
+          ..O.....
+          ..OOXO..
+          .XXXXX..
+          XXXOX...
+          ..OXX...
+          ....X...
+          ........
+          ........`, 'white'),
+        labels: { b2: '0', a3: '2', f4: '4', a5: '3', f5: '4', d6: '1', f6: '3' },
+        rings: { good: ['d6'], bad: ['b2'] },
+      },
+      {
+        text: [
+          'A corner is worth a lot, but it won’t run away. White can take a1, which opens three squares; a3 flips four discs and opens none. The engine rates a3 best and a1 17 discs worse, and after a3, whatever Black plays, a1 is still there for White.',
+          'In beginner-level games, when the engine preferred another move to an available corner, the corner was still there a move later 95% of the time. Take a corner when it is quiet, or when nothing quieter is safe.',
+        ],
+        board: rows(`
+          ....O.X.
+          XXXOOO..
+          .XXXXOO.
+          OOOXOO..
+          OOXOOXO.
+          OOOO....
+          ........
+          ........`, 'white'),
+        labels: { a1: '3', b1: '4', c1: '2', d1: '3', a3: '0', f6: '3', g6: '3' },
+        rings: { good: ['a3'], bad: ['a1'] },
+      },
+      {
+        text: [
+          'Black to move, with 12 empty squares, so the numbers are now White’s replies.',
+          'b2 and g1 would let White take a1, and b8 would give a8: cross them out. Of the rest, g5 is the quietest, but this late, count replies: f5 leaves White two moves, the others four. The engine rates f5 best, 22 discs ahead of g5.',
+        ],
+        board: rows(`
+          .XXXXX.O
+          X.OOXXOO
+          XXXXXOOO
+          XXOXOOXO
+          XXXOO..O
+          XXOXO.O.
+          .OOOOO..
+          ..OXXXXX`, 'black'),
+        labels: { g1: '3', b2: '3', f5: '2', g5: '4', f6: '4', b8: '5' },
+        rings: { good: ['f5'], bad: ['g5'] },
+      },
+      {
+        text: ['Your turn: all three questions.'],
+        board: rows(`
+          ........
+          ........
+          .....O..
+          ..XOOO..
+          X.XOXO..
+          .XXXO...
+          ..XXXO..
+          ..XXX...`, 'white'),
+        try: { rule: 'checklist', prompt: 'White to move: choose a move with the three questions.', explain: 'b7 is an X-square and b8 would give Black a8: cross them out. Of the rest, f6 opens nothing: it flips e5, which is already surrounded. The engine rates f6 best, 12 discs ahead of a6.' },
+      },
+      {
+        text: ['One more.'],
+        board: rows(`
+          ........
+          ........
+          ...XXXOO
+          ...XXOO.
+          ...XOXOO
+          ....OOX.
+          ....O...
+          ........`, 'black'),
+        try: { rule: 'checklist', prompt: 'Black to move: choose a move with the three questions.', explain: 'g2 and g7 are X-squares: cross them out. Of the rest, h4 is the quietest: g4 and f4, the discs it flips, touch no empty square. The engine rates h4 best, 5 discs ahead of d6; g2 would be 48 discs worse.' },
+      },
+    ],
+  },
   // ---------------- S2 ----------------
   {
     id: 'stability',
@@ -748,9 +844,59 @@ export const LESSONS: Lesson[] = [
     steps: [
       {
         text: [
-          'The C-squares are the edge squares next to a corner: b1, g1, a2, h2, a7, h7, b8, g8. Unlike X-squares, they are often fine. It depends on the rest of that edge.',
-          'A C-square is dangerous when it stands alone, or when the opponent can get a disc beyond it on the same edge: then a move into the corner closes the line. It is usually safe when your own discs fill the edge next to it, because there is nothing to attack. An edge with six of your discs from b to g (a “balanced edge”) is one of the strongest edges you can have, C-squares included.',
-          'In the practice, the engine decides whether each C-square move is good or bad. Before answering, look along that edge: who owns the discs there, and could the opponent reach the corner? When they can take it at once, or force it within two moves as in the take-a-corner units, the answer says how.',
+          'The C-squares are the edge squares next to a corner: b1, g1, a2, h2, a7, h7, b8, g8. While that corner is empty, a move there is usually a mistake. In positions from engine games and from beginner-level games, about 6 C-square moves in 7 cost 6 discs or more against the best move, nearly as often as X-squares (9 in 10).',
+          'Three questions show why. Can they take the corner at once? About half the time, yes. Can they force it within two moves, as in the take-a-corner unit? About one time in eight. And when neither, can they still play on that edge afterwards? Usually they can, and then the C-square costs 6 discs or more about 5 times in 6.',
+        ],
+      },
+      {
+        text: [
+          'Black to move. b1 is one of the quietest moves here, opening just one square, but that square is a1: after b1, White takes the corner. The engine rates b1 46 discs worse than c7.',
+        ],
+        board: rows(`
+          ..OX....
+          XOOX....
+          XOOXX...
+          XOXOXXX.
+          XXXXOO..
+          XXXOOO..
+          ........
+          ........`, 'black'),
+        rings: { good: ['c7'], bad: ['b1'] },
+      },
+      {
+        text: [
+          'Black to move. After b1, White can’t take a1, now or within two moves. But b1 gives White a new move on that edge, c1, and the engine rates it 15 discs worse than d6.',
+        ],
+        board: rows(`
+          ...OOOO.
+          O.OOOO..
+          OOOXOX..
+          OXOOOX..
+          O.OOOX..
+          ..O.XX..
+          ...X....
+          ........`, 'black'),
+        rings: { good: ['d6'], bad: ['b1'] },
+      },
+      {
+        text: [
+          'When can a C-square work? When it gives no corner, now or in two moves, and leaves the opponent nothing to play on that edge. Passing all three makes it possible, not automatic: the engine still often prefers another move. Failing any one almost always makes it a mistake.',
+          'White to move. Right now Black could take a1: the top edge runs from four white discs to a black one on f1. g1 flips f1 and leaves six white discs from b1 to g1. Black can no longer take a1 and has no move on that edge at all. The engine rates g1 best, 20 discs ahead of the next move. Six discs from b to g like this (a balanced edge) is one of the strongest edges you can have.',
+        ],
+        board: rows(`
+          .OOOOX..
+          ..XXXX..
+          .OOXXXOX
+          OOXOXXOX
+          OOOXXXXX
+          .OXXXX.X
+          ..XX.X..
+          ..XX....`, 'white'),
+        rings: { good: ['g1'] },
+      },
+      {
+        text: [
+          'The practice asks two things. First, read the corner: after a C-square, can the opponent take it or force it within two moves? Then, is the C-square a good move? The engine decides, and most are bad: say good only when it passes all three questions.',
         ],
       },
     ],

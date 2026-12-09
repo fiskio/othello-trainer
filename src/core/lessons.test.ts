@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
+import { EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
 import { frontierDiscs, openness, poisonDiscs, regions, stableDiscs } from './features.ts';
-import { fewest, ideaMoves, isEdge, oddRegionMoves, replies } from './ideas.ts';
+import { CHECKLIST, checklist, fewest, givesNewCorner, ideaMoves, isEdge, oddRegionMoves, replies } from './ideas.ts';
 import { LESSONS, type LessonStep } from './lessons.ts';
 import { UNITS } from './curriculum.ts';
 import { parseSquare, squareName } from './notation.ts';
@@ -15,6 +15,8 @@ const LABELS: Record<string, (p: Position, m: number) => string> = {
   quiet: (p, m) => String(openness(p, m)),
   edges: (p, m) => String(openness(p, m)),
   'opening-principles': (p, m) => String(openness(p, m)),
+  // What the checklist counts: openness, or late in the game, the opponent's replies.
+  checklist: (p, m) => String(count(p.cells).empty <= CHECKLIST.lateEmpty ? replies(p, m) : openness(p, m)),
   regions: (p, m) => String(regions(p.cells).find((r) => r.includes(m))!.length),
   // The corner the other side can take after this reply (one of them, if several).
   'corner-in-2': (p, m) => {
@@ -38,6 +40,22 @@ const quietest = (p: Position) => fewest(legalMoves(p), (m) => openness(p, m));
 /** Clearly louder than the quietest move: at least 2 more open squares. */
 const louder = (p: Position, sq: number) => legal(p, sq) && openness(p, sq) >= openness(p, quietest(p)[0]!) + 2;
 const C_SQUARES = [1, 8, 6, 15, 48, 57, 55, 62];
+const C_CORNER: Record<number, number> = { 1: 0, 8: 0, 6: 7, 15: 7, 48: 56, 57: 56, 55: 63, 62: 63 };
+const X_CORNER: Record<number, number> = { 9: 0, 14: 7, 49: 56, 54: 63 };
+/** The eight squares of the edge a C-square is on. */
+const edgeOf = (c: number) => ((c >> 3) % 7 === 0 && [1, 6].includes(c & 7)
+  ? Array.from({ length: 8 }, (_, i) => (c & 56) + i)
+  : Array.from({ length: 8 }, (_, i) => i * 8 + (c & 7)));
+/** A C-square next to an empty corner: does it give the corner now or within two moves, or leave them a move on that edge? */
+const cRisk = (p: Position, c: number) => {
+  const corner = C_CORNER[c]!;
+  const after = play(p, c);
+  const opp = opponent(p.toMove);
+  const now = legalMovesFor(after.cells, opp).includes(corner);
+  const in2 = !now && after.toMove === opp && cornerForcingMoves(after, { inMoves: 2, corners: [corner] }).length > 0;
+  return { now, in2, edge: legalMovesFor(after.cells, opp).some((r) => edgeOf(c).includes(r)) };
+};
+const riskyC = (p: Position, sq: number) => sq in C_CORNER && p.cells[C_CORNER[sq]!] === EMPTY;
 const RINGS: Record<string, RingCheck> = {
   flips: { good: (p, sq, step) => lookMoves(step).some((m) => flipsFor(p.cells, p.toMove, m).includes(sq)), all: ['good'] },
   'legal-moves': { bad: (p, sq) => p.cells[sq] === EMPTY && !legal(p, sq) },
@@ -58,6 +76,28 @@ const RINGS: Record<string, RingCheck> = {
   },
   wipeouts: { good: (p, sq) => legal(p, sq) && !wiped(p).includes(sq), bad: (p, sq) => wiped(p).includes(sq), all: ['good', 'bad'] },
   'opening-principles': { good: (p, sq) => (ideaMoves('opening-principles', p) ?? []).includes(sq), bad: (p, sq) => legal(p, sq) && isEdgeSq(sq) },
+  // Bad: a C-square that gives the corner now or in two, or leaves them a move on that edge. Good: a C-square
+  // that does none of those, or a move that is no C- or X-square next to an empty corner and gives no corner.
+  'c-squares': {
+    good: (p, sq) => {
+      if (!legal(p, sq)) return false;
+      if (riskyC(p, sq)) { const r = cRisk(p, sq); return !r.now && !r.in2 && !r.edge; }
+      return !(sq in X_CORNER && p.cells[X_CORNER[sq]!] === EMPTY) && !givesNewCorner(p, sq);
+    },
+    bad: (p, sq) => legal(p, sq) && riskyC(p, sq) && Object.values(cRisk(p, sq)).some(Boolean),
+  },
+  // Good: the checklist's move. Bad: crossed out, or clearly louder (late: leaving clearly more replies) than its move.
+  checklist: {
+    good: (p, sq) => checklist(p).moves.includes(sq),
+    bad: (p, sq) => {
+      const c = checklist(p);
+      if (!legal(p, sq) || c.moves.includes(sq)) return false;
+      if (c.crossed.includes(sq)) return true;
+      const f = (m: number) => (c.late ? replies(p, m) : openness(p, m));
+      return f(sq) >= Math.min(...c.rest.map(f)) + 2;
+    },
+    all: ['good'],
+  },
   regions: { good: (p, sq) => oddRegionMoves(p).includes(sq), bad: (p, sq) => legal(p, sq) && !oddRegionMoves(p).includes(sq), all: ['good', 'bad'] },
 };
 
@@ -156,5 +196,7 @@ describe('lessons', () => {
     expect(answer('pqm', 2)).toEqual(['f3']);
     expect(answer('wipeouts', 2)).toEqual(['c4', 'e4']); // the moves that let White wipe Black out
     expect(answer('opening-f5', 0)).toEqual(['d6', 'f6']);
+    expect(answer('checklist', 4)).toEqual(['f6']);
+    expect(answer('checklist', 5)).toEqual(['h4']);
   });
 });

@@ -38,7 +38,7 @@ describe.skipIf(items.length === 0)('generated practice items', () => {
       expect(i.input, i.id).toBe('set');
       expect(i.answer.length, i.id).toBeLessThan(legalMoves(fromEngineBoard(i.board)).length);
     }
-    for (const i of items.filter((x) => x.unit === 'regions')) {
+    for (const i of items.filter((x) => x.unit === 'regions' || x.unit === 'checklist')) {
       expect(i.answer.length * 2, i.id).toBeLessThanOrEqual(legalMoves(fromEngineBoard(i.board)).length);
     }
   });

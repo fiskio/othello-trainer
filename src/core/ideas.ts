@@ -1,4 +1,4 @@
-import { flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
+import { EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { openness, regions } from './features.ts';
 import { CORNERS } from './tactics.ts';
 
@@ -13,6 +13,35 @@ export const isEdge = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
 export const flipCount = (pos: Position, m: number) => flipsFor(pos.cells, pos.toMove, m).length;
 export const replies = (pos: Position, m: number) => legalMovesFor(play(pos, m).cells, opponent(pos.toMove)).length;
 const givesCorner = (pos: Position, m: number) => legalMovesFor(play(pos, m).cells, opponent(pos.toMove)).some((r) => CORNERS.includes(r));
+
+const X_CORNER: Record<number, number> = { 9: 0, 14: 7, 49: 56, 54: 63 };
+/** Lets the opponent take a corner they couldn't take before. */
+export function givesNewCorner(pos: Position, m: number): boolean {
+  const opp = opponent(pos.toMove);
+  const before = new Set(legalMovesFor(pos.cells, opp));
+  return legalMovesFor(play(pos, m).cells, opp).some((r) => CORNERS.includes(r) && !before.has(r));
+}
+/** An X-square next to an empty corner. */
+export const riskyX = (pos: Position, m: number) => m in X_CORNER && pos.cells[X_CORNER[m]!] === EMPTY;
+
+/**
+ * The S1 move checklist (unit 'checklist', docs/plans/08-choosing-a-move.md):
+ * 1. Cross out moves that give the opponent a corner, and X-squares next to an empty corner.
+ * 2. Of the rest, play the quietest (lowest openness). A corner counts as quiet if it opens at most
+ *    `cornerAllowance` more than the quietest; a louder corner can usually wait.
+ * 3. With `lateEmpty` or fewer empty squares, play the move leaving the fewest replies instead.
+ */
+export const CHECKLIST = { cornerAllowance: 2, lateEmpty: 13 };
+export function checklist(pos: Position) {
+  const legal = legalMoves(pos);
+  const crossed = legal.filter((m) => givesNewCorner(pos, m) || riskyX(pos, m));
+  const rest = crossed.length < legal.length ? legal.filter((m) => !crossed.includes(m)) : legal;
+  const quietest = rest.length ? Math.min(...rest.map((m) => openness(pos, m))) : 0;
+  const corners = rest.filter((m) => CORNERS.includes(m) && openness(pos, m) <= quietest + CHECKLIST.cornerAllowance);
+  const late = count(pos.cells).empty <= CHECKLIST.lateEmpty;
+  const moves = corners.length ? corners : fewest(rest, (m) => (late ? replies(pos, m) : openness(pos, m)));
+  return { moves, crossed, rest, quietest, corners, late };
+}
 
 /** The moves with the lowest `f`. */
 export function fewest(moves: number[], f: (m: number) => number): number[] {
@@ -45,6 +74,8 @@ export function ideaMoves(unit: string, pos: Position): number[] | null {
     }
     case 'regions':
       return oddRegionMoves(pos);
+    case 'checklist':
+      return checklist(pos).moves;
     default:
       return null;
   }

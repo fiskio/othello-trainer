@@ -1,5 +1,7 @@
 // Plays noisy engine games to collect realistic positions for generated practice.
-// Usage: npx tsx scripts/practice/selfplay.ts [games=600]  → data/practice/positions.json (gitignored)
+// Usage: npx tsx scripts/practice/selfplay.ts [games=600] [temperature]  → data/practice/positions.json (gitignored)
+// With a temperature, every move is sampled at it (8 is the coached bot at strength 1, a beginner's game)
+// and the file is data/practice/positions-t<temperature>.json, for the lesson studies.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { initialPosition, isGameOver, legalMoves, mustPass, pass, play } from '../../src/core/board.ts';
@@ -8,7 +10,8 @@ import { Engine } from '../../src/server/engine.ts';
 
 const GAMES = Number(process.argv[2] ?? 600);
 const LEVEL = 8;
-const OUT = path.resolve('data/practice/positions.json');
+const TEMP = process.argv[3] === undefined ? null : Number(process.argv[3]);
+const OUT = path.resolve(TEMP === null ? 'data/practice/positions.json' : `data/practice/positions-t${TEMP}.json`);
 
 let seed = 20261207;
 const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -40,7 +43,7 @@ for (let g = 0; g < GAMES; g++) {
     positions.add(toEngineBoard(pos));
     const legal = legalMoves(pos);
     const a = legal.length === 1 ? null : await engine.analyze(toEngineBoard(pos), LEVEL);
-    const move = a ? sample(a.moves, ply < 8 ? 4 : 2) : null;
+    const move = a ? sample(a.moves, TEMP ?? (ply < 8 ? 4 : 2)) : null;
     pos = play(pos, move ? parseSquare(move) : legal[0]!);
   }
   finals.add(toEngineBoard(pos));

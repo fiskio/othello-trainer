@@ -46,6 +46,7 @@ export const UNITS: Unit[] = [
   { id: 'quiet', stage: 'S1', title: 'Quiet moves: count the open squares', concepts: ['quiet-move', 'evaporation'] },
   { id: 'corner-in-2', stage: 'S1', title: 'Take a corner in two', concepts: ['reading', 'corners'], book: (p) => p.task === 'take-corner' && p.depth === 2 },
   { id: 'opening-f5', stage: 'S1', title: 'Your opening: f5 and the three replies', concepts: ['openings'] },
+  { id: 'checklist', stage: 'S1', title: 'Choosing a move: three questions', concepts: ['quiet-move', 'threat-check', 'mobility', 'prioritization'] },
   { id: 'stability', stage: 'S2', title: 'Stable discs', concepts: ['stability'] },
   { id: 'frontier', stage: 'S2', title: 'Frontier discs and walls', concepts: ['frontier'] },
   { id: 'pqm', stage: 'S2', title: 'Perfectly quiet moves', concepts: ['perfectly-quiet-move'], book: (p) => first(p, 'perfectly-quiet-move') },

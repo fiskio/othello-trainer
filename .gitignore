@@ -15,3 +15,4 @@ engine/egaroucid/
 
 # Self-play positions for generated practice (rebuilt by scripts/practice/selfplay.ts)
 data/practice/positions.json
+data/practice/positions-t*.json

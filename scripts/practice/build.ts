@@ -11,7 +11,7 @@ import { BLACK, count, finalScore, flipsFor, initialPosition, isGameOver, legalM
 import { isPerfectlyQuiet, levelOf } from '../../src/core/concepts.ts';
 import { unitById } from '../../src/core/curriculum.ts';
 import { flipLines, openSquares, openness, regions } from '../../src/core/features.ts';
-import { fewest, flipCount, ideaMoves, replies } from '../../src/core/ideas.ts';
+import { checklist, fewest, flipCount, ideaMoves, replies, riskyX } from '../../src/core/ideas.ts';
 import { answerFor, type Rule, type Targets } from '../../src/core/practice.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../../src/core/notation.ts';
 import { CORNERS, cornerForcingMoves } from '../../src/core/tactics.ts';
@@ -190,31 +190,57 @@ await fill('stability', ({ pos }) => {
 }
 
 {
-  let good = 0, bad = 0;
+  // C-squares next to an empty corner cost 6+ discs about 6 times in 7 (docs/plans/08-choosing-a-move.md).
+  // First read the corner (computed, half yes); then judge the move (engine), bad about twice as often as
+  // good, only where the three questions and the engine agree: good passes all three, bad fails one.
+  const edgeOf = (c: number) => ((c >> 3) % 7 === 0 && [1, 6].includes(c & 7)
+    ? Array.from({ length: 8 }, (_, i) => (c & 56) + i)
+    : Array.from({ length: 8 }, (_, i) => i * 8 + (c & 7)));
+  const risk = (pos: Position, c: number) => {
+    const corner = C_CORNER[c]!;
+    const after = play(pos, c);
+    const opp = opponent(pos.toMove);
+    const now = legalMovesFor(after.cells, opp).includes(corner);
+    const in2 = now || after.toMove !== opp ? [] : cornerForcingMoves(after, { inMoves: 2, corners: [corner] });
+    return { corner, now, in2, edge: legalMovesFor(after.cells, opp).filter((r) => edgeOf(c).includes(r)) };
+  };
+  const how = (pos: Position, c: number, r: ReturnType<typeof risk>) => (r.now
+    ? `After ${squareName(c)}, ${other(pos)} can take ${squareName(r.corner)} straight away.`
+    : r.in2.length ? `After ${squareName(c)}, ${other(pos)} can force ${squareName(r.corner)} within two moves, starting with ${names(r.in2).join(' or ')}.`
+      : `After ${squareName(c)}, ${other(pos)} can’t take ${squareName(r.corner)} now or force it within two moves${r.edge.length ? `, but can still play on that edge (${names(r.edge).join(', ')})` : ', and has no move on that edge'}.`);
+  const tally = { Yes: 0, No: 0, good: 0, bad: 0 };
+  const quota = { Yes: 15, No: 15, good: 7, bad: 13 }; // of 50
   await fill('c-squares', async ({ board, pos }) => {
     if (discs(pos) > 48) return false;
     const cs = legalMoves(pos).filter((m) => m in C_CORNER && pos.cells[C_CORNER[m]!] === 0);
     if (cs.length === 0 || legalMoves(pos).length < 4) return false;
-    const v = await values(board);
     const c = cs[Math.floor(rnd() * cs.length)]!;
+    const r = risk(pos, c);
+    const threat = r.now || r.in2.length > 0;
+    const corner = squareName(r.corner);
+    if (rnd() < 0.5) {
+      const verdict = threat ? 'Yes' : 'No';
+      if (tally[verdict] >= quota[verdict]) return false;
+      tally[verdict]++;
+      return add('c-squares', board, {
+        task: 'c-square-corner', prompt: `${side(pos)} is thinking about ${squareName(c)}, a C-square. After it, could ${other(pos)} take ${corner}, at once or by force within two moves?`,
+        answer: [verdict], choices: ['Yes', 'No'], input: 'choice', ghost: squareName(c), note: how(pos, c, r),
+      }, `corner:${squareName(c)}`);
+    }
+    const v = await values(board);
     const x = v.get(squareName(c))!;
-    const verdict = x >= bestOf(v) - 1 ? 'good' : x <= bestOf(v) - 6 ? 'bad' : null;
-    if (!verdict || (verdict === 'good' ? good : bad) >= PER_UNIT / 2) return false;
-    verdict === 'good' ? good++ : bad++;
-    const corner = C_CORNER[c]!;
-    const after = play(pos, c);
-    const now = legalMovesFor(after.cells, opponent(pos.toMove)).includes(corner);
-    const in2 = now ? [] : cornerForcingMoves(after, { inMoves: 2, corners: [corner] });
-    // Say how the corner goes; when the engine still likes the move, say that too.
-    const yet = verdict === 'good' ? `, yet the engine rates ${squareName(c)} ${x === bestOf(v) ? 'the best move' : 'close to the best'} here` : '';
-    const why = now ? `After it, ${other(pos)} can take ${squareName(corner)}${yet || ' straight away'}. `
-      : in2.length ? `After it, ${other(pos)} can force ${squareName(corner)} within two moves, starting with ${names(in2).join(' or ')}${yet}. ` : '';
+    // Only where the three questions and the engine agree: good passes all three, bad fails one.
+    const fails = threat || r.edge.length > 0;
+    const verdict = x >= bestOf(v) - 1 && !fails ? 'good' : x <= bestOf(v) - 6 && fails ? 'bad' : null;
+    if (!verdict || tally[verdict] >= quota[verdict]) return false;
+    tally[verdict]++;
+    const rated = verdict === 'good' ? `The engine rates ${squareName(c)} ${x === bestOf(v) ? 'the best move' : 'close to the best'} here.` : `${squareName(c)} ${fmt(x)}; the best move is ${fmt(bestOf(v))}.`;
     return add('c-squares', board, {
       task: 'c-square', prompt: `${side(pos)} is thinking about ${squareName(c)}, a C-square. Is it a good move here?`,
       answer: [verdict === 'good' ? 'Good move' : 'Bad move'], choices: ['Good move', 'Bad move'], input: 'choice', ghost: squareName(c),
-      note: `${why}${squareName(c)} ${fmt(x)}; the best move is ${fmt(bestOf(v))}. ${evalNote(v)}`,
+      note: `${how(pos, c, r)} ${rated} ${evalNote(v)}`,
     }, squareName(c));
-  }, PER_UNIT, 4000);
+  }, PER_UNIT, 32456);
 }
 
 await fill('threat-check', ({ pos }) => {
@@ -350,6 +376,48 @@ await fill('quiet', async ({ board, pos }) => {
     note: `${names(idea).join(' or ')} opens ${plural(openness(pos, idea[0]!), 'square')}; the greedy ${squareName(greedy)} flips ${flipCount(pos, greedy)} and opens ${openness(pos, greedy)}, rated ${fmt(g)} against ${fmt(bestOf(v))} for the best move. ${evalNote(v)}`,
   }, 'greedy');
 }, PER_UNIT, 32456);
+
+// Choosing a move: the S1 checklist in mixed positions. The checklist's moves must be good (within 2 of
+// best) and at most half the moves accepted. Kinds come in fixed shares so every question gets practised:
+// the quietest move is crossed out, a quiet corner, a loud corner that can wait, late in the game, plain.
+{
+  const quota: Record<string, number> = { skip: 15, corner: 8, waits: 8, late: 10, plain: 9 };
+  const kinds: Record<string, number> = {};
+  const why = (pos: Position, m: number) => (riskyX(pos, m) ? 'X-square' : `gives ${names(legalMovesFor(play(pos, m).cells, opponent(pos.toMove)).filter((r) => CORNERS.includes(r) && !legalMovesFor(pos.cells, opponent(pos.toMove)).includes(r))).join('/')}`);
+  await fill('checklist', async ({ board, pos }) => {
+    const legal = legalMoves(pos);
+    if (discs(pos) < 12 || legal.length < 5) return false;
+    const c = checklist(pos);
+    if (c.moves.length > 2) return false;
+    const quietestAll = fewest(legal, (m) => openness(pos, m));
+    const loudCorner = c.rest.some((m) => CORNERS.includes(m)) && !c.corners.length;
+    const kind = c.corners.length ? 'corner' : c.late ? 'late' : loudCorner ? 'waits' : quietestAll.every((m) => c.crossed.includes(m)) ? 'skip' : 'plain';
+    if ((kinds[kind] ?? 0) >= quota[kind]!) return false;
+    const v = await values(board);
+    const lost = (m: number) => bestOf(v) - v.get(squareName(m))!;
+    if (!c.moves.every((m) => lost(m) <= 2)) return false;
+    const good = withinOf(v, 2);
+    if (good.length * 2 > legal.length) return false;
+    // Every accepted move must survive the questions: no crossed-out move the engine happens to like.
+    if (c.crossed.some((m) => good.includes(squareName(m)))) return false;
+    const crossed = c.crossed.length ? `Cross out ${c.crossed.map((m) => `${squareName(m)} (${why(pos, m)})`).join(', ')}. ` : 'Nothing to cross out. ';
+    const pick = names(c.moves).join(' or ');
+    const rest = c.corners.length
+      ? c.moves.length === 1
+        ? `${pick} is a corner and opens ${plural(openness(pos, c.moves[0]!), 'square')}, within two of the quietest move: take it.`
+        : `${c.moves.map((m) => `${squareName(m)} (opens ${openness(pos, m)})`).join(' and ')} are corners within two of the quietest move: take one.`
+      : c.late
+        ? `With ${count(pos.cells).empty} empty squares, count replies: ${pick} leaves ${other(pos)} ${replies(pos, c.moves[0]!)}.`
+        : `Of the rest, ${pick} is the quietest (opens ${openness(pos, c.moves[0]!)}).${loudCorner ? ` The corner ${names(c.rest.filter((m) => CORNERS.includes(m))).join('/')} opens more; it can wait.` : ''}`;
+    if (!add('checklist', board, {
+      task: 'best-move', prompt: `${side(pos)} to move: choose a move with the three questions.`, answer: good, input: 'one', targets: 'legal',
+      note: `${crossed}${rest} ${evalNote(v)}`,
+    })) return false;
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+    return true;
+  }, PER_UNIT, 32456);
+  if (want('checklist')) console.log(`  checklist kinds: ${JSON.stringify(kinds)}`);
+}
 
 // Edges can wait: positions with a loud edge move (not a corner or C-square) that costs at least 6,
 // where the quietest move inside is good. Asked first as "which of three", then as "find a good move".
