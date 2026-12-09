@@ -1,11 +1,11 @@
-// Prints the facts a lesson may quote about a board: per move, flips, replies, new frontier discs,
+// Prints the facts a lesson may quote about a board: per move, flips, replies, new frontier discs, openness,
 // corners handed over, and the engine's value (level 21, exact with ≤16 empties).
 // Usage: npx tsx scripts/lessons/facts.ts <file>   where the file holds blocks of a `name|side` line (and
 // optionally `|move,move` to also show the replies after those moves) and 8 rows as `rows()` takes them.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { count, finalScore, flipsFor, legalMoves, legalMovesFor, opponent, play } from '../../src/core/board.ts';
-import { newFrontier, regions } from '../../src/core/features.ts';
+import { newFrontier, openSquares, regions } from '../../src/core/features.ts';
 import { replies } from '../../src/core/ideas.ts';
 import { rows } from '../../src/core/lessons.ts';
 import { parseSquare, squareName as name, toEngineBoard } from '../../src/core/notation.ts';
@@ -32,7 +32,7 @@ async function describe(label: string, p: Position) {
     const gc = corners(p, m);
     const before = new Set(legalMovesFor(p.cells, opponent(p.toMove)));
     const fresh = legalMovesFor(play(p, m).cells, opponent(p.toMove)).filter((r) => !before.has(r)).map(name);
-    console.log(`  ${name(m)}  ${String(v.get(name(m))).padStart(4)}  flips ${f.length} (${f.join(' ')})  replies ${replies(p, m)} (new: ${fresh.join(' ') || 'none'})  newFrontier ${newFrontier(p, m)}${gc.length ? `  GIVES ${gc.join('/')}` : ''}`);
+    console.log(`  ${name(m)}  ${String(v.get(name(m))).padStart(4)}  flips ${f.length} (${f.join(' ')})  replies ${replies(p, m)} (new: ${fresh.join(' ') || 'none'})  newFrontier ${newFrontier(p, m)}  open ${openSquares(p, m).length} (${openSquares(p, m).map(name).join(' ')})${gc.length ? `  GIVES ${gc.join('/')}` : ''}`);
   }
   if (c.empty <= 2) {
     for (const m of legalMoves(p)) {

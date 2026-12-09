@@ -7,7 +7,7 @@ import type { Rule } from './practice.ts';
  * the ideas in docs/othello-knowledge.md. Positions were built or generated here, not taken from the
  * books. "Try it" steps name a rule, and the answer is computed from the position; every judgment
  * claim was checked with the engine (level 21, or exact). Worked examples label moves with a number
- * the test recomputes (replies, flips, frontier discs, region sizes). To find and check positions:
+ * the test recomputes (replies, openness, region sizes). To find and check positions:
  * scripts/lessons/find.ts and scripts/lessons/facts.ts.
  */
 export interface LessonStep {
@@ -380,44 +380,75 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'evaporation',
+    id: 'quiet',
     steps: [
       {
         text: [
-          'Beginners try to have more discs. Early in the game that’s backwards: few discs mean few targets for your opponent, so they have few moves and you have many. Ted Landau calls keeping your disc count low “evaporation”.',
-          'It goes further: in Othello, having to move is often a burden. In one of Brian Rose’s examples, just making it the other side’s turn in the same position changes the evaluation by about 10 discs.',
-          'Don’t overdo it, though. With very few discs you risk being wiped out, which is a later unit. Disc count only matters at the end.',
+          'Beginners flip as many discs as they can. Strong players look for quiet moves instead: moves that flip discs already surrounded by others, so they open nothing new for the opponent.',
+          'Japanese players measure this with openness (開放度, kaihōdo). After a move, count the empty squares touching the discs it flipped, each square once. The lower the number, the quieter the move. Each of those empty squares is a place your opponent may now be able to play.',
+          'It’s a better guide than counting flips. In 300 positions from engine games, the move with the lowest openness was within 2 discs of the best move two to four times as often as the move that flipped the fewest discs.',
         ],
       },
       {
         text: [
-          'White to move. The number on each move is how many discs it flips.',
-          'g6 grabs four, a diagonal into Black’s group plus g5; f6 flips just one. The engine rates f6 best and g6 20 discs worse. After g6, five of the new white discs (the placed one and the flipped ones) touch empty squares, ready for Black to play against; after f6, two.',
+          'Black to move. The number on each move is its openness.',
+          'd3 flips e4, and every square around e4 is already taken: openness 0. The greedy c5 flips three discs and opens six squares. The engine rates d3 best and c5 15 discs worse.',
         ],
         board: rows(`
           ........
-          ..OX....
-          ...XX...
-          ..OXXXOO
-          ...XXXX.
-          ....X...
           ........
-          ........`, 'white'),
-        labels: { e2: '2', f6: '1', g6: '4', d7: '2', f7: '2' },
-        rings: { good: ['f6'], bad: ['g6'] },
+          ..X.XO..
+          ..OOOO..
+          ...OXX..
+          ...O.X..
+          ........
+          ........`, 'black'),
+        labels: { f2: '5', d3: '0', g3: '5', c5: '6', g5: '2', c7: '5' },
+        rings: { good: ['d3'], bad: ['c5'] },
       },
       {
-        text: ['Your turn.'],
+        text: ['Count one yourself.'],
         board: rows(`
           ........
           ........
-          ..OOOO..
-          ..XXOO..
-          ...XX...
-          ..OXX...
+          ..OOO...
+          ..XXXX..
+          ...XO...
+          ........
           ........
           ........`, 'white'),
-        try: { rule: 'moves', moves: ['b5'], prompt: 'White to move: find a good move.', explain: 'b5 flips a single disc (c4), and the engine rates it best. The greedy f6 flips four and is 13 discs worse.' },
+        try: { rule: 'open-squares', move: 'd6', prompt: 'White plays d6 (shown faded), which flips d5 and d4. Click every empty square next to those two discs.', explain: 'c5, c6 and e6: openness 3. Around d4 only c5 is empty; d5 adds c6 and e6.' },
+      },
+      {
+        text: ['Now compare every move.'],
+        board: rows(`
+          ........
+          ....XO..
+          ....XX..
+          ...OXXO.
+          ...XXXX.
+          .....O..
+          ........
+          ........`, 'white'),
+        try: { rule: 'quietest', prompt: 'White to move: find the quietest move (the lowest openness).', explain: 'e6 flips f5, which then touches just one empty square, g6. The next quietest moves open three. The engine rates e6 best, 2 discs ahead of d1.' },
+      },
+      {
+        text: [
+          'Quiet moves usually flip few discs, so a quiet player often has fewer discs in the middlegame. Ted Landau calls this evaporation. It’s a result of quiet play, not the aim: count the open squares, not the flips.',
+          'Black to move. f3 flips just one disc, but e3 then touches four empty squares. f4 flips two and opens two. The engine rates f4 7 discs better than f3.',
+          'Don’t overdo it, though: with very few discs you risk being wiped out, which is a later unit. And the disc count only matters at the end.',
+        ],
+        board: rows(`
+          ........
+          ........
+          ...XO...
+          ..XOO.X.
+          ..OOOX..
+          ...OX...
+          ........
+          ........`, 'black'),
+        labels: { e2: '5', f3: '4', f4: '2', b5: '5', c6: '6', d7: '4' },
+        rings: { good: ['f4'], bad: ['f3'] },
       },
     ],
   },
@@ -576,60 +607,6 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'quiet',
-    steps: [
-      {
-        text: [
-          'A quiet move changes the board as little as possible: it makes few new frontier discs, usually by flipping few discs and mostly interior ones. A loud move flips many frontier discs and hands the opponent new moves.',
-          'Brian Rose points out that moves flipping only along a diagonal are often quiet: a good first place to look.',
-        ],
-      },
-      {
-        text: [
-          'Black to move. The number on each move is how many new frontier discs it makes: the placed disc and the flipped discs left next to an empty square.',
-          'b5 makes just one, flipping c4 and d3 along a diagonal; f4 makes five. The engine rates b5 best, 7 discs ahead of d6.',
-        ],
-        board: rows(`
-          ....XX..
-          ..OXX...
-          .OOOO...
-          .XOOO...
-          ..OOOO..
-          .....X..
-          ........
-          ........`, 'black'),
-        labels: { b2: '4', f4: '5', b5: '1', d6: '3', e6: '4' },
-        rings: { good: ['b5'] },
-      },
-      {
-        text: ['Your turn.'],
-        board: rows(`
-          ........
-          ........
-          ..X..X..
-          .XOOOO..
-          ..XOOOX.
-          ...OOO..
-          ..O.XO..
-          ........`, 'black'),
-        try: { rule: 'quietest', prompt: 'Black to move: find the quietest move (the fewest new frontier discs).', explain: 'c6 makes two new frontier discs; every other move makes four or five. The engine rates it 5 discs better than any other move.' },
-      },
-      {
-        text: ['A busier board: fifteen moves.'],
-        board: rows(`
-          ........
-          ........
-          ..O.O...
-          ..XOXX..
-          ..XOXO..
-          ..XXX.O.
-          ...X....
-          ........`, 'white'),
-        try: { rule: 'quietest', prompt: 'White to move: find the quietest move (the fewest new frontier discs).', explain: 'f6 makes one new frontier disc; the loudest moves make four. The engine rates f6 2 discs behind its first choice, g5.' },
-      },
-    ],
-  },
-  {
     id: 'pqm',
     steps: [
       {
@@ -710,6 +687,75 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
+    id: 'edges',
+    steps: [
+      {
+        text: [
+          'Edges look safe: a disc on an edge can’t be flipped from the outside. But it can still be flipped along the edge until it’s joined to a corner, as in the stable-discs unit. And an early edge move usually flips discs towards the middle, opening squares for your opponent.',
+          'In 300 positions from engine games, about 6 in 10 of the edge moves on offer (C-squares not counted) were at least 6 discs worse than the best move. So edges can wait: judge an edge move like any other, by its openness, and look for a quiet move inside first.',
+        ],
+      },
+      {
+        text: [
+          'White to move. The numbers are openness.',
+          'c5 opens nothing. The edge moves d8 and e8 open four and two squares, and the engine rates them 6 to 8 discs worse than c5.',
+        ],
+        board: rows(`
+          ........
+          ........
+          ....O...
+          ..XOOOO.
+          ...XOOO.
+          ..XXXX..
+          ....XX..
+          .....X..`, 'white'),
+        labels: { b4: '5', c5: '0', b7: '5', c7: '2', d7: '2', g7: '1', d8: '4', e8: '2' },
+        rings: { good: ['c5'], bad: ['d8', 'e8'] },
+      },
+      {
+        text: [
+          'That doesn’t mean never. Black to move: e1 takes an edge, but it flips only d1 and d2, which were already surrounded: openness 0. Every other move opens at least one square, and the engine rates e1 best, 9 discs ahead of the next move.',
+        ],
+        board: rows(`
+          ..XO.X..
+          ..XOX...
+          O.XOXX..
+          OOOOO...
+          OOOOO...
+          OOOO....
+          ...O....
+          ........`, 'black'),
+        labels: { e1: '0', f5: '1', c7: '2', e6: '3', f6: '3', b7: '4', a7: '2' },
+        rings: { good: ['e1'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          ........
+          ........
+          .OOO.XX.
+          ..OOOX..
+          ...OXO..
+          .XXXXO..
+          ....X...
+          ....X...`, 'white'),
+        try: { rule: 'moves', moves: ['g4', 'f7', 'd7'], prompt: 'White to move: find a good move.', explain: 'f7 opens one square and g4 two; the engine rates both best, with d7 2 discs behind. The edge move a6 flips four discs and opens eight squares: 12 discs worse.' },
+      },
+    ],
+  },
+  {
+    id: 'c-squares',
+    steps: [
+      {
+        text: [
+          'The C-squares are the edge squares next to a corner: b1, g1, a2, h2, a7, h7, b8, g8. Unlike X-squares, they are often fine. It depends on the rest of that edge.',
+          'A C-square is dangerous when it stands alone, or when the opponent can get a disc beyond it on the same edge: then a move into the corner closes the line. It is usually safe when your own discs fill the edge next to it, because there is nothing to attack. An edge with six of your discs from b to g (a “balanced edge”) is one of the strongest edges you can have, C-squares included.',
+          'In the practice, the engine decides whether each C-square move is good or bad. Before answering, look along that edge: who owns the discs there, and could the opponent reach the corner? When they can take it at once, or force it within two moves as in the take-a-corner units, the answer says how.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'wipeouts',
     steps: [
       {
@@ -761,8 +807,8 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: [
-          'Black to move. The numbers are new frontier discs, as in the quiet-moves unit.',
-          'd3 flips one disc in the middle and makes a single new frontier disc. The edge moves a3 and a4 are 12 and 9 discs worse: the edges can wait.',
+          'Black to move. The numbers are openness, as in the quiet-moves unit.',
+          'd3 flips one disc in the middle and opens nothing. The edge moves a3 and a4 are 12 and 9 discs worse: the edges can wait.',
         ],
         board: rows(`
           ........
@@ -773,7 +819,7 @@ export const LESSONS: Lesson[] = [
           ..X.OO..
           ........
           ........`, 'black'),
-        labels: { c2: '3', a3: '2', b3: '2', d3: '1', a4: '4', d7: '2', e7: '3', f7: '3' },
+        labels: { c2: '5', a3: '4', b3: '2', d3: '0', a4: '5', d7: '3', e7: '4', f7: '6' },
         rings: { good: ['d3'], bad: ['a3', 'a4'] },
       },
       {
@@ -787,7 +833,7 @@ export const LESSONS: Lesson[] = [
           ...O.X..
           ....O...
           ........`, 'white'),
-        try: { rule: 'moves', moves: ['e3', 'd3'], prompt: 'White to move: find a good move.', explain: 'e3 or d3. Both flip in the middle (e3 just d4; d3 d4 and d5), and the engine rates them best, d3 one disc behind e3. The edge moves a3, a4 and a5 are 6 to 15 discs worse, though a3 and a5 make no more frontier discs than e3: quiet and in the middle, not just one of them.' },
+        try: { rule: 'moves', moves: ['e3', 'd3'], prompt: 'White to move: find a good move.', explain: 'e3 or d3. Both flip in the middle (e3 just d4, opening one square; d3 d4 and d5), and the engine rates them best, d3 one disc behind e3. The edge moves a3, a4 and a5 open four to seven squares and are 6 to 15 discs worse.' },
       },
     ],
   },
@@ -883,16 +929,4 @@ export const LESSONS: Lesson[] = [
     ],
   },
   // ---------------- S3 ----------------
-  {
-    id: 'c-squares',
-    steps: [
-      {
-        text: [
-          'The C-squares are the edge squares next to a corner: b1, g1, a2, h2, a7, h7, b8, g8. Unlike X-squares, they are often fine. It depends on the rest of that edge.',
-          'A C-square is dangerous when it stands alone, or when the opponent can get a disc beyond it on the same edge: then a move into the corner closes the line. It is usually safe when your own discs fill the edge next to it, because there is nothing to attack. An edge with six of your discs from b to g (a “balanced edge”) is one of the strongest edges you can have, C-squares included.',
-          'In the practice, the engine decides whether each C-square move is good or bad. Before answering, look along that edge: who owns the discs there, and could the opponent reach the corner?',
-        ],
-      },
-    ],
-  },
 ];

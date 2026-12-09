@@ -1,7 +1,7 @@
 import { BLACK, count, flipsFor, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { C_CORNER, X_CORNER, cornersGiven, wipeoutReply, type Values } from './coach.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
-import { newFrontier, regions } from './features.ts';
+import { openness, regions } from './features.ts';
 import { squareName } from './notation.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
@@ -69,13 +69,9 @@ export function compareMoves(pos: Position, chosen: number, rec: number, focus?:
       ? `${r} leaves ${other} no move at all, so they must pass; ${c} leaves them ${rc}.`
       : `${c} leaves ${other} ${plural(rc, 'move')} to choose from; ${r} leaves ${rr}.` });
   }
-  const [fc, fr] = [newFrontier(pos, chosen), newFrontier(pos, rec)];
-  if (fc - fr >= 2) {
-    out.push({ unit: 'quiet', text: `${c} makes ${plural(fc, 'new frontier disc')} (discs next to an empty square); ${r} makes ${fr}.` });
-  }
-  const flips = (m: number) => flipsFor(pos.cells, pos.toMove, m).length;
-  if (64 - count(pos.cells).empty <= 30 && flips(chosen) - flips(rec) >= 2) {
-    out.push({ unit: 'evaporation', text: `${c} flips ${plural(flips(chosen), 'disc')}; ${r} flips ${flips(rec)}. Early in the game, fewer is usually better.` });
+  const [oc, or] = [openness(pos, chosen), openness(pos, rec)];
+  if (oc - or >= 2) {
+    out.push({ unit: 'quiet', text: `${c} opens ${plural(oc, 'empty square')} next to the discs it flips; ${r} opens ${or}. Quieter moves leave ${other} less to play against.` });
   }
   return focus ? [...out.filter((x) => x.unit === focus), ...out.filter((x) => x.unit !== focus)] : out;
 }

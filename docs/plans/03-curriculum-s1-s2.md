@@ -17,7 +17,9 @@ the current one, never practised 7 of the concepts it taught, and ran out of new
 
 ## Units
 Reordered on 2026-12-07 after a review (mobility comes right after corners, as in all three books; C-squares wait
-for edges). Ids carry no stage, so units can move between stages without losing progress.
+for edges). Ids carry no stage, so units can move between stages without losing progress. Changed again on
+2026-12-09 ([plan 07](07-openness-and-edges.md)): quiet moves, measured by openness, replace evaporation in S1;
+a new edges unit and the C-squares join S2.
 
 | | # | Unit (id) | Practice (computed unless marked *engine*) |
 |---|---|---|---|
@@ -28,20 +30,20 @@ for edges). Ids carry no stage, so units can move between stages without losing 
 | | 5 | X-squares (`x-squares`) | "After this X-square, could they take the corner?" Yes/No, half and half |
 | | 6 | Before you move: what does it give? (`threat-check`) | Click every move that lets the opponent take a corner |
 | | 7 | Mobility (`mobility`) | The move leaving the fewest replies (*engine* agrees) (+ book) |
-| | 8 | Evaporation (`evaporation`) | Early positions where the greedy move is ≥6 worse (*engine*) |
+| | 8 | Quiet moves: count the open squares (`quiet`) | Click a move's open squares; the quietest of three, then of all; early positions where the greedy move is ≥6 worse (*engine*) |
 | | 9 | Take a corner in 2 (`corner-in-2`) | Rose's "in 2" puzzles + generated ones (exact search) |
 | | 10 | Your opening: f5 and the three replies (`opening-f5`) | Good moves in the first plies (*engine* with its opening book) |
 | S2 | 11 | Stable discs (`stability`) | Click every stable disc of the side to move |
 | | 12 | Frontier discs and walls (`frontier`) | Click every frontier disc of the side to move |
-| | 13 | Quiet and loud moves (`quiet`) | The move making the fewest new frontier discs (*engine* agrees) |
-| | 14 | Perfectly quiet moves (`pqm`) | Find the PQM (*engine* agrees) (+ Fang) |
-| | 15 | Poison discs (`poison`) | Click the disc that makes a would-be quiet move loud |
-| | 16 | Not getting wiped out (`wipeouts`) | Survive (+ Fang) |
-| | 17 | Opening principles (`opening-principles`) | Good moves in plies 5–16 with a clear gap (*engine*) (+ book) |
-| | 18 | Regions and the last move (`regions`) | Best move with ≤10 empties where parity decides (*exact*) |
-| | 19 | Counting 2–4 empties (`counting`) | Pick the final score after perfect play (*exact*) (+ Fang) |
-| | 20 | Take a corner in 3 (`corner-in-3`) | Rose's 81 "in 3" puzzles + generated ones |
-| S3 | 21 | C-squares (`c-squares`) | "Is this C-square move good?" (*engine*: good ≤1 from best, bad ≥6), first of the edge units |
+| | 13 | Perfectly quiet moves (`pqm`) | Find the PQM (*engine* agrees) (+ Fang) |
+| | 14 | Poison discs (`poison`) | Click the disc that makes a would-be quiet move loud |
+| | 15 | Edges can wait (`edges`) | A loud edge move costs ≥6 and the quietest move inside is good (*engine*) |
+| | 16 | C-squares (`c-squares`) | "Is this C-square move good?" (*engine*: good ≤1 from best, bad ≥6) |
+| | 17 | Not getting wiped out (`wipeouts`) | Survive (+ Fang) |
+| | 18 | Opening principles (`opening-principles`) | Good moves in plies 5–16 with a clear gap (*engine*) (+ book) |
+| | 19 | Regions and the last move (`regions`) | Best move with ≤10 empties where parity decides (*exact*) |
+| | 20 | Counting 2–4 empties (`counting`) | Pick the final score after perfect play (*exact*) (+ Fang) |
+| | 21 | Take a corner in 3 (`corner-in-3`) | Rose's 81 "in 3" puzzles + generated ones |
 
 Reviews, and earlier units mixed into the New block, don't show the unit's name: recognising which idea
 applies is part of the exercise.

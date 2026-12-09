@@ -59,17 +59,27 @@ describe('game checks', () => {
     expect(r.opp!.explain(sq('g2'))).toBe('g2 is an X-square next to the empty h1. After it, Black can take h1 straight away. The engine rates g2 20 discs worse than e2.');
   });
 
-  it('evaporation: the greedy move early on', () => {
-    const pos = lessonBoard('evaporation');
+  it('quiet: a loud move when one opens nothing', () => {
+    const pos = lessonBoard('quiet');
     // Level-21 values from the lesson check.
-    const v = values(pos, { f7: -2, c3: -5, f8: -7, e8: -7, c2: -10, d2: -13 });
-    expect(judge(pos, v, ['evaporation'], sq('d2'), ctx).verdict).toBe('miss');
-    // d2 is the greediest move (4 flips, tied with e8), so passing it up counts.
-    const hit = judge(pos, v, ['evaporation'], sq('f7'), ctx);
-    expect(hit.verdict).toBe('hit');
-    expect(hit.opp!.praise(sq('f7'))).toBe('f7 flips 2 discs, not the 4 the greedy d2 would have.');
-    expect(hit.opp!.explain(sq('d2'))).toMatch(/^d2 flips 4 discs; f7 flips 2\..*rates d2 11 discs worse than f7\.$/);
-    expect(judge(pos, v, ['evaporation'], sq('e8'), ctx).verdict).toBe('none'); // greedy, but not clearly worse
+    const v = values(pos, { d3: 4, f2: -8, g3: -8, g5: -10, c5: -11, c7: -15 });
+    const miss = judge(pos, v, ['quiet'], sq('c5'), ctx);
+    expect(miss.verdict).toBe('miss');
+    expect(miss.opp!.explain(sq('c5'))).toBe('c5 opens 6 empty squares next to the discs it flips; d3 opens 0. The engine rates c5 15 discs worse than d3.');
+    expect(judge(pos, v, ['quiet'], sq('d3'), ctx).verdict).toBe('hit');
+    expect(judge(pos, v, ['quiet'], sq('g5'), ctx).verdict).toBe('none'); // opens 2: not clearly loud
+  });
+
+  it('edges: a loud edge move when a quiet one inside is as good', () => {
+    const pos = lessonBoard('edges');
+    // Level-21 values from the lesson check.
+    const v = values(pos, { c5: 3, c7: -3, e8: -4, d8: -5, b4: -6, d7: -6, g7: -11, b7: -19 });
+    const miss = judge(pos, v, ['edges'], sq('d8'), ctx);
+    expect(miss.verdict).toBe('miss');
+    expect(miss.opp!.hint(sq('d8'))).toBe('d8 takes an edge, but it opens 4 empty squares. Edges can wait: is there a quiet move inside?');
+    expect(miss.opp!.explain(sq('d8'))).toMatch(/^d8 opens 4 empty squares next to the discs it flips; c5, inside, opens 0\..*rates d8 8 discs worse than c5\.$/);
+    expect(judge(pos, v, ['edges'], sq('e8'), ctx).verdict).toBe('none'); // an edge, but it opens only 2
+    expect(judge(pos, v, ['edges'], sq('c5'), ctx).verdict).toBe('none'); // one loud edge move in eight: not much of a trap
   });
 
   it('regions: playing into an even region when an odd one wins', () => {

@@ -1,6 +1,7 @@
 import { BLACK, EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
-import { newFrontier, regions } from './features.ts';
+import { openness, regions } from './features.ts';
+import { ideaMoves, isEdge } from './ideas.ts';
 import { squareName } from './notation.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
@@ -50,6 +51,8 @@ const BAD = 6;
 export const X_CORNER: Record<number, number> = { 9: 0, 14: 7, 49: 56, 54: 63 };
 export const C_CORNER: Record<number, number> = { 1: 0, 8: 0, 6: 7, 15: 7, 48: 56, 57: 56, 55: 63, 62: 63 };
 const isCorner = (sq: number) => CORNERS.includes(sq);
+/** An edge square that is neither a corner nor a C-square: the edge unit's moves. */
+const plainEdge = (sq: number) => isEdge(sq) && !isCorner(sq) && !(sq in C_CORNER);
 const name = squareName;
 const names = (sqs: number[]) => sqs.map(squareName).join(' or ');
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -112,7 +115,9 @@ function nextToCorner(unit: string, map: Record<number, number>, kind: 'X' | 'C'
           const corner = name(map[m]!);
           const now = cornersGiven(pos, m).includes(map[m]!);
           const what = `${name(m)} is ${kind === 'X' ? 'an X-square' : 'a C-square'} next to the empty ${corner}.`;
+          const in2 = now ? [] : cornerForcingMoves(play(pos, m), { inMoves: 2, corners: [map[m]!] });
           const then = now ? `After it, ${other} can take ${corner} straight away.`
+            : in2.length ? `After it, ${other} can force ${corner} within two moves, starting with ${names(in2)}.`
             : `${other} can’t take ${corner} straight away, but ${kind === 'X' ? 'X-squares usually give' : 'a C-square often gives'} the corner up a few moves later.`;
           return `${what} ${then} ${rating(v, m, bestAmong(v, good))}`;
         },
@@ -203,9 +208,26 @@ export const CHECKS: Record<string, Check> = {
     (pos, m, x) => `After ${name(m)}, ${otherName(pos)} has ${plural(x, 'move')} to choose from. Is there a move that leaves fewer?`,
     (pos, g, gx, m, mx) => `${name(g)} leaves ${otherName(pos)} ${plural(gx, 'move')}; ${name(m)} leaves ${mx}.`),
 
-  quiet: fewest('quiet', newFrontier, 1, 3,
-    (_pos, m, x) => `${name(m)} makes ${plural(x, 'new frontier disc')} (discs next to empty squares). Is there a quieter move?`,
-    (_pos, g, gx, m, mx) => `${name(g)} makes ${plural(gx, 'new frontier disc')}; ${name(m)} makes ${mx}.`),
+  quiet: fewest('quiet', openness, 1, 3,
+    (_pos, m, x) => `${name(m)} opens ${plural(x, 'empty square')} next to the discs it flips. Is there a quieter move?`,
+    (_pos, g, gx, m, mx) => `${name(m)} opens ${plural(mx, 'empty square')} next to the discs it flips; ${name(g)} opens ${gx}.`),
+
+  edges: {
+    // A loud move on an edge (not a C-square or corner) when a quiet move inside does as well.
+    could: (pos) => discs(pos) >= 12 && legalMoves(pos).some((m) => plainEdge(m) && openness(pos, m) >= 3),
+    check(pos, v) {
+      const best = bestOf(v);
+      const legal = legalMoves(pos);
+      const inside = ideaMoves('edges', pos) ?? [];
+      const good = inside.filter((m) => !isEdge(m) && val(v, m) >= best - GOOD);
+      const bad = legal.filter((m) => plainEdge(m) && openness(pos, m) >= 3 && val(v, m) <= best - BAD);
+      return split('edges', good, bad, {
+        hint: (m) => `${name(m)} takes an edge, but it opens ${plural(openness(pos, m), 'empty square')}. Edges can wait: is there a quiet move inside?`,
+        explain: (m) => `${name(m)} opens ${plural(openness(pos, m), 'empty square')} next to the discs it flips; ${name(good[0]!)}, inside, opens ${openness(pos, good[0]!)}. An edge disc isn’t safe on its own: it can still be flipped along the edge. ${rating(v, m, bestAmong(v, good))}`,
+        praise: () => `you left the edge${bad.length === 1 ? '' : 's'} (${and(bad)}) for later.`,
+      }, bigTrap(bad, legal));
+    },
+  },
 
   pqm: {
     could: (pos) => legalMoves(pos).some((m) => isPerfectlyQuiet(pos, m)),
@@ -217,26 +239,6 @@ export const CHECKS: Record<string, Check> = {
         hint: () => `There’s a perfectly quiet move here: it flips one disc and gives ${otherName(pos)} no new move.`,
         explain: (m) => `${names(good)} flips a single disc and gives ${otherName(pos)} nothing new. ${rating(v, m, bestAmong(v, good))}`,
       });
-    },
-  },
-
-  evaporation: {
-    could: (pos) => discs(pos) <= 30,
-    check(pos, v) {
-      const best = bestOf(v);
-      const legal = legalMoves(pos);
-      const flips = (m: number) => flipsFor(pos.cells, pos.toMove, m).length;
-      const near = legal.filter((m) => val(v, m) >= best - GOOD);
-      if (!near.length) return null;
-      const least = Math.min(...near.map(flips));
-      const good = near.filter((m) => flips(m) <= least + 1).sort((a, b) => flips(a) - flips(b) || val(v, b) - val(v, a));
-      const bad = legal.filter((m) => flips(m) >= Math.max(3, least + 2) && val(v, m) <= best - BAD);
-      const most = Math.max(...legal.map(flips));
-      return split('evaporation', good, bad, {
-        hint: (m) => `${name(m)} flips ${plural(flips(m), 'disc')}. This early in the game, is taking that many a good idea?`,
-        explain: (m) => `${name(m)} flips ${plural(flips(m), 'disc')}; ${name(good[0]!)} flips ${flips(good[0]!)}. Fewer discs now means fewer targets and fewer moves for ${otherName(pos)}. ${rating(v, m, good[0]!)}`,
-        praise: (m) => `${name(m)} flips ${plural(flips(m), 'disc')}, not the ${most} the greedy ${and(bad.filter((b) => flips(b) === most))} would have.`,
-      }, bad.some((m) => flips(m) === most)); // the greedy move is the tempting one
     },
   },
 
@@ -298,7 +300,7 @@ export const CHECKS: Record<string, Check> = {
 /** Most specific first: when one move breaks several ideas, the coach names the first. */
 export const CHECK_ORDER = [
   'wipeouts', 'corners', 'corner-in-2', 'corner-in-3', 'x-squares', 'c-squares', 'threat-check',
-  'regions', 'pqm', 'quiet', 'mobility', 'evaporation', 'opening-f5',
+  'edges', 'regions', 'pqm', 'quiet', 'mobility', 'opening-f5',
 ];
 
 export const hasGameCheck = (unit: string) => unit in CHECKS;

@@ -42,15 +42,26 @@ export const TEST_BOARDS: Record<string, Position> = {
     ....OOO.
     ...OOO..
     ....O...`, 'black'),
-  'evaporation': rows(`
+  // Black: d3 opens nothing; the greedy c5 flips three and opens six (the quiet lesson's example).
+  'quiet': rows(`
     ........
     ........
-    ...XO...
-    ...XX...
-    ..OXXO..
-    ...XXX..
-    ...OX...
-    ........`, 'white'),
+    ..X.XO..
+    ..OOOO..
+    ...OXX..
+    ...O.X..
+    ........
+    ........`, 'black'),
+  // White: c5 opens nothing; the edge move d8 opens four (the edge lesson's example).
+  'edges': rows(`
+    ........
+    ........
+    ....O...
+    ..XOOOO.
+    ...XOOO.
+    ..XXXX..
+    ....XX..
+    .....X..`, 'white'),
   'corner-in-2': rows(`
     ........
     .OXXXX..

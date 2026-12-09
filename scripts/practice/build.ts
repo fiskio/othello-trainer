@@ -10,11 +10,11 @@ import path from 'node:path';
 import { BLACK, count, finalScore, flipsFor, initialPosition, isGameOver, legalMoves, legalMovesFor, mustPass, opponent, pass, play, type Position } from '../../src/core/board.ts';
 import { isPerfectlyQuiet, levelOf } from '../../src/core/concepts.ts';
 import { unitById } from '../../src/core/curriculum.ts';
-import { flipLines, newFrontier, regions } from '../../src/core/features.ts';
+import { flipLines, openSquares, openness, regions } from '../../src/core/features.ts';
 import { fewest, flipCount, ideaMoves, replies } from '../../src/core/ideas.ts';
 import { answerFor, type Rule, type Targets } from '../../src/core/practice.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../../src/core/notation.ts';
-import { CORNERS } from '../../src/core/tactics.ts';
+import { CORNERS, cornerForcingMoves } from '../../src/core/tactics.ts';
 import { Engine } from '../../src/server/engine.ts';
 
 const args = process.argv.slice(2);
@@ -201,10 +201,18 @@ await fill('stability', ({ pos }) => {
     const verdict = x >= bestOf(v) - 1 ? 'good' : x <= bestOf(v) - 6 ? 'bad' : null;
     if (!verdict || (verdict === 'good' ? good : bad) >= PER_UNIT / 2) return false;
     verdict === 'good' ? good++ : bad++;
+    const corner = C_CORNER[c]!;
+    const after = play(pos, c);
+    const now = legalMovesFor(after.cells, opponent(pos.toMove)).includes(corner);
+    const in2 = now ? [] : cornerForcingMoves(after, { inMoves: 2, corners: [corner] });
+    // Say how the corner goes; when the engine still likes the move, say that too.
+    const yet = verdict === 'good' ? `, yet the engine rates ${squareName(c)} ${x === bestOf(v) ? 'the best move' : 'close to the best'} here` : '';
+    const why = now ? `After it, ${other(pos)} can take ${squareName(corner)}${yet || ' straight away'}. `
+      : in2.length ? `After it, ${other(pos)} can force ${squareName(corner)} within two moves, starting with ${names(in2).join(' or ')}${yet}. ` : '';
     return add('c-squares', board, {
       task: 'c-square', prompt: `${side(pos)} is thinking about ${squareName(c)}, a C-square. Is it a good move here?`,
       answer: [verdict === 'good' ? 'Good move' : 'Bad move'], choices: ['Good move', 'Bad move'], input: 'choice', ghost: squareName(c),
-      note: `${squareName(c)} ${fmt(x)}; the best move is ${fmt(bestOf(v))}. ${evalNote(v)}`,
+      note: `${why}${squareName(c)} ${fmt(x)}; the best move is ${fmt(bestOf(v))}. ${evalNote(v)}`,
     }, squareName(c));
   }, PER_UNIT, 4000);
 }
@@ -299,41 +307,84 @@ await fill('frontier', ({ pos }) => {
   return n >= 4 && n <= 14 && addRule('frontier', pos, { rule: 'frontier' }, `Click every ${side(pos).toLowerCase()} frontier disc (a disc next to an empty square).`);
 });
 
-await fill('evaporation', async ({ board, pos }) => {
-  if (discs(pos) < 12 || discs(pos) > 26) return false;
-  const legal = legalMoves(pos);
-  const flips = (m: number) => flipCount(pos, m);
-  const greedy = legal.reduce((a, b) => (flips(b) > flips(a) ? b : a));
-  // The idea: flip as few as you can (without an X-square or handing over a corner). Every such move
-  // must be accepted, and the greedy one must cost.
-  const idea = ideaMoves('evaporation', pos)!;
-  if (flips(greedy) < 3 || idea.length > 2 || idea.includes(greedy) || flips(idea[0]!) > flips(greedy) - 2) return false;
-  const v = await values(board);
-  const g = v.get(squareName(greedy))!;
-  if (g > bestOf(v) - 6 || !idea.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
-  const good = withinOf(v, 2);
-  const few = names(idea).join(' or ');
-  return add('evaporation', board, {
-    task: 'best-move', prompt: `${side(pos)} to move, early in the game: find a good move.`, answer: good, input: 'one', targets: 'legal',
-    note: `${few} flip${idea.length === 1 ? 's' : ''} only ${flips(idea[0]!)}; the greedy ${squareName(greedy)} flips ${flips(greedy)} and rates ${fmt(g)}, against ${fmt(bestOf(v))} for the best move. ${evalNote(v)}`,
-  });
-}, PER_UNIT, 32456);
-
-await compare('quiet', 'compare-quiet', newFrontier, 3,
-  (pos, list) => `${side(pos)} to move: which of ${list} is the quietest (the fewest new frontier discs)?`,
-  (n) => `makes ${n} new frontier disc${n === 1 ? '' : 's'}`, 10);
+// Quiet moves, measured by openness. Easiest first: count one move's open squares, then pick the quietest
+// of three, then of every move, then early positions where the greedy move costs.
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+await fill('quiet', ({ pos }) => {
+  if (have('quiet') >= 14 || discs(pos) < 8 || discs(pos) > 30) return false;
+  const m = shuffle(legalMoves(pos)).find((sq) => flipCount(pos, sq) <= 3 && openness(pos, sq) >= 2 && openness(pos, sq) <= 6);
+  if (m === undefined) return false;
+  const open = openSquares(pos, m);
+  return addRule('quiet', pos, { rule: 'open-squares', move: squareName(m) },
+    `${side(pos)} plays ${squareName(m)} (shown faded). Click every empty square next to the discs it flips: its openness.`,
+    `${squareName(m)} flips ${names(flipsFor(pos.cells, pos.toMove, m)).join(', ')}; the empty squares next to ${flipCount(pos, m) === 1 ? 'it' : 'them'} are ${names(open).join(', ')}: openness ${open.length}.`);
+}, 14);
+await compare('quiet', 'compare-quiet', openness, 3,
+  (pos, list) => `${side(pos)} to move: which of ${list} is the quietest (the fewest empty squares next to the discs it flips)?`,
+  (n) => `opens ${n}`, 24);
 await fill('quiet', async ({ board, pos }) => {
   const legal = legalMoves(pos);
-  // Few enough moves to check them all, and a clear winner: at least 2 frontier discs fewer than any other.
+  // Few enough moves to check them all, and a clear winner: at least 2 open squares fewer than any other.
   if (discs(pos) < 14 || discs(pos) > 44 || legal.length < 4 || legal.length > 7) return false;
   const a = answerFor(pos, { rule: 'quietest' }).squares;
   if (a.length > 2) return false;
-  const q = newFrontier(pos, a[0]!);
-  if (Math.min(...legal.filter((m) => !a.includes(m)).map((m) => newFrontier(pos, m))) - q < 2) return false;
+  const q = openness(pos, a[0]!);
+  if (Math.min(...legal.filter((m) => !a.includes(m)).map((m) => openness(pos, m))) - q < 2) return false;
   const v = await values(board);
   if (!a.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
-  return addRule('quiet', pos, { rule: 'quietest' }, `${side(pos)} to move: find the quietest move (the fewest new frontier discs).`,
-    `${names(a).join(' or ')} makes ${q} new frontier disc${q === 1 ? '' : 's'}; the loudest makes ${Math.max(...legal.map((m) => newFrontier(pos, m)))}. ${evalNote(v)}`);
+  return addRule('quiet', pos, { rule: 'quietest' }, `${side(pos)} to move: find the quietest move (the fewest empty squares next to the discs it flips).`,
+    `${names(a).join(' or ')} opens ${plural(q, 'square')}; the loudest move opens ${Math.max(...legal.map((m) => openness(pos, m)))}. ${evalNote(v)}`);
+}, 40, 32456);
+await fill('quiet', async ({ board, pos }) => {
+  // Early on, the greedy move (most flips) is loud and costs; the quiet one is good. Fewer discs follow.
+  if (discs(pos) < 12 || discs(pos) > 26) return false;
+  const legal = legalMoves(pos);
+  const greedy = legal.reduce((a, b) => (flipCount(pos, b) > flipCount(pos, a) ? b : a));
+  const idea = ideaMoves('quiet', pos)!;
+  if (flipCount(pos, greedy) < 3 || idea.length > 2 || idea.includes(greedy)) return false;
+  const v = await values(board);
+  const g = v.get(squareName(greedy))!;
+  if (g > bestOf(v) - 6 || !idea.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
+  return add('quiet', board, {
+    task: 'best-move', prompt: `${side(pos)} to move, early in the game: find a good move.`, answer: withinOf(v, 2), input: 'one', targets: 'legal',
+    note: `${names(idea).join(' or ')} opens ${plural(openness(pos, idea[0]!), 'square')}; the greedy ${squareName(greedy)} flips ${flipCount(pos, greedy)} and opens ${openness(pos, greedy)}, rated ${fmt(g)} against ${fmt(bestOf(v))} for the best move. ${evalNote(v)}`,
+  }, 'greedy');
+}, PER_UNIT, 32456);
+
+// Edges can wait: positions with a loud edge move (not a corner or C-square) that costs at least 6,
+// where the quietest move inside is good. Asked first as "which of three", then as "find a good move".
+const plainEdge = (sq: number) => isEdge(sq) && !CORNERS.includes(sq) && !(sq in C_CORNER);
+async function edgeCase(board: string, pos: Position) {
+  const legal = legalMoves(pos);
+  if (discs(pos) < 14 || discs(pos) > 44 || legal.length < 5 || legal.some((m) => CORNERS.includes(m))) return null;
+  const idea = ideaMoves('edges', pos)!.filter((m) => !isEdge(m));
+  const loud = legal.filter((m) => plainEdge(m) && openness(pos, m) >= 3);
+  if (idea.length === 0 || idea.length > 2 || loud.length === 0) return null;
+  const v = await values(board);
+  const lost = (m: number) => bestOf(v) - v.get(squareName(m))!;
+  if (!idea.every((m) => lost(m) <= 2)) return null;
+  const costly = loud.filter((m) => lost(m) >= 6);
+  return costly.length ? { v, idea, costly } : null;
+}
+const edgeNote = (pos: Position, v: Map<string, number>, idea: number[], costly: number[]) =>
+  `Edge moves that cost: ${costly.map((m) => `${squareName(m)} (opens ${openness(pos, m)})`).join(', ')}. ${names(idea).join(' or ')}, inside, opens ${openness(pos, idea[0]!)}. ${evalNote(v)}`;
+await fill('edges', async ({ board, pos }) => {
+  const c = await edgeCase(board, pos);
+  if (!c || c.costly.length < 2 || c.idea.length !== 1) return false;
+  const three = shuffle([c.idea[0]!, ...shuffle(c.costly).slice(0, 2)]);
+  return add('edges', board, {
+    task: 'compare-edge', prompt: `${side(pos)} to move: which is best, ${names(three.slice(0, 2)).join(', ')} or ${squareName(three[2]!)}?`,
+    answer: [squareName(c.idea[0]!)], targets: names(three), input: 'one', note: edgeNote(pos, c.v, c.idea, c.costly),
+  }, 'compare');
+}, 12, 32456);
+await fill('edges', async ({ board, pos }) => {
+  const c = await edgeCase(board, pos);
+  if (!c) return false;
+  const good = withinOf(c.v, 2);
+  if (good.length * 2 > legalMoves(pos).length) return false; // at most half the moves accepted: not a guess
+  return add('edges', board, {
+    task: 'best-move', prompt: `${side(pos)} to move: find a good move.`, answer: good, input: 'one', targets: 'legal', note: edgeNote(pos, c.v, c.idea, c.costly),
+  });
 }, PER_UNIT, 32456);
 
 await fill('pqm', async ({ board, pos }) => {
@@ -410,10 +461,10 @@ await fill('opening-principles', async ({ board, pos }) => {
   const v = await values(board);
   if (!idea.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
   if ([...v.values()].filter((x) => x <= bestOf(v) - 6).length < legal.length / 3) return false;
-  const q = newFrontier(pos, idea[0]!);
+  const q = openness(pos, idea[0]!);
   return add('opening-principles', board, {
     task: 'best-move', prompt: `${side(pos)} to move in the opening: find a good move.`, answer: withinOf(v, 2), input: 'one', targets: 'legal',
-    note: `${names(idea).join(' or ')}: quiet (${q} new frontier disc${q === 1 ? '' : 's'}) and in the middle. ${evalNote(v)}`,
+    note: `${names(idea).join(' or ')}: quiet (opens ${q} square${q === 1 ? '' : 's'}) and in the middle. ${evalNote(v)}`,
   });
 }, PER_UNIT, 32456);
 

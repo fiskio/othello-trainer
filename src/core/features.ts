@@ -104,6 +104,32 @@ export function newFrontier(pos: Position, sq: number): number {
 }
 
 /**
+ * Openness (開放度): the empty squares next to the discs a move flips, each counted once. Low is quiet:
+ * the flipped discs were inside, so the move opens no new squares for the opponent to play next to.
+ * The placed disc doesn't count (it's on a square the opponent could already reach).
+ */
+export function openness(pos: Position, sq: number): number {
+  return openSquares(pos, sq).length;
+}
+
+/** The empty squares a move's openness counts, in board order. */
+export function openSquares(pos: Position, sq: number): number[] {
+  const flips = flipsFor(pos.cells, pos.toMove, sq);
+  const after = pos.cells.slice();
+  after[sq] = pos.toMove;
+  for (const f of flips) after[f] = pos.toMove;
+  const open = new Set<number>();
+  for (const f of flips) {
+    const r = f >> 3, c = f & 7;
+    for (const [dr, dc] of DIRS) {
+      const n = (r + dr) * 8 + c + dc;
+      if (on(r + dr, c + dc) && after[n] === EMPTY) open.add(n);
+    }
+  }
+  return [...open].sort((a, b) => a - b);
+}
+
+/**
  * Poison discs for a move: the mover's discs that close a line of loud flips (flipped discs left next
  * to an empty square) when another line of the same move flips quietly. Without them the move would
  * be quiet. Empty when the move isn't "quiet but spoiled".

@@ -40,10 +40,10 @@ describe('explaining a choice', () => {
     expect(compareMoves(found.pos, found.bad, found.safe)[0]!.unit).toBe('threat-check');
   });
 
-  it('mobility, frontier and flips, with the lesson’s idea first', () => {
-    const pos = board('evaporation'); // White: f7 flips 2, the greedy d2 flips 4
-    const rs = compareMoves(pos, sq('d2'), sq('f7'), 'evaporation');
-    expect(rs[0]).toEqual({ unit: 'evaporation', text: 'd2 flips 4 discs; f7 flips 2. Early in the game, fewer is usually better.' });
+  it('openness and perfectly quiet moves, with the lesson’s idea first', () => {
+    const pos = board('quiet'); // Black: d3 opens nothing, the greedy c5 opens six
+    const rs = compareMoves(pos, sq('c5'), sq('d3'), 'quiet');
+    expect(rs[0]).toEqual({ unit: 'quiet', text: 'c5 opens 6 empty squares next to the discs it flips; d3 opens 0. Quieter moves leave White less to play against.' });
     const pqm = board('pqm'); // f3 is the only perfectly quiet move
     const other = legalMoves(pqm).find((m) => m !== sq('f3'))!;
     expect(units(compareMoves(pqm, other, sq('f3')))).toContain('pqm');

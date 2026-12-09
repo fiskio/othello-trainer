@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BLACK, WHITE, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from '../../src/core/board.ts';
-import { newFrontier } from '../../src/core/features.ts';
+import { openSquares, openness } from '../../src/core/features.ts';
 import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from '../../src/core/ideas.ts';
 import { flipLines, frontierDiscs, poisonDiscs, regions, stableDiscs } from '../../src/core/features.ts';
 import { isPerfectlyQuiet } from '../../src/core/concepts.ts';
@@ -109,16 +109,72 @@ const KINDS: Record<string, Finder> = {
     if (v.get(a[0]!)! < best(v) - 1 || Math.abs(best(v)) > 12) return null;
     return [`replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
   },
-  // Early: the greedy move flips a lot and loses; the fewest-flips move is good.
-  'evaporation': async (p) => {
+  // Openness, worked: few moves, a clear quietest move that's good, and a greedy loud move that loses.
+  'openness-example': async (p) => {
     const l = legalMoves(p);
-    if (discs(p) < 12 || discs(p) > 20 || l.length < 5 || l.length > 8) return null;
+    if (discs(p) < 10 || discs(p) > 22 || l.length < 4 || l.length > 6) return null;
+    const o = l.map((m) => openness(p, m)).sort((a, b) => a - b);
+    if (o[1]! - o[0]! < 2) return null;
+    const q = fewest(l, (m) => openness(p, m));
     const greedy = l.reduce((a, b) => (flipCount(p, b) > flipCount(p, a) ? b : a));
-    const idea = ideaMoves('evaporation', p)!;
-    if (idea.length !== 1 || flipCount(p, greedy) < 4 || flipCount(p, idea[0]!) > 1) return null;
+    if (q.length !== 1 || !plain(q[0]!) || q[0] === greedy || flipCount(p, greedy) < 3) return null;
     const v = await values(p);
-    if (v.get(idea[0]!)! < best(v) - 1 || v.get(greedy)! > best(v) - 8 || Math.abs(best(v)) > 10) return null;
-    return [`flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+    if (v.get(q[0]!)! < best(v) - 1 || v.get(greedy)! > best(v) - 8 || Math.abs(best(v)) > 10) return null;
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Count one move's open squares: few discs, a move flipping 1-2 discs with 3-4 open squares.
+  'openness-count': async (p) => {
+    if (discs(p) < 8 || discs(p) > 14) return null;
+    const m = legalMoves(p).find((x) => plain(x) && flipCount(p, x) === 2 && openness(p, x) >= 3 && openness(p, x) <= 4);
+    if (m === undefined) return null;
+    return [`${name(m)} flips ${flipsFor(p.cells, p.toMove, m).map(name).join(' ')}; open squares ${openSquares(p, m).map(name).join(' ')}`];
+  },
+  // Find the quietest: 4-6 moves, a clear quietest that's good.
+  'quietest-try': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 12 || discs(p) > 24 || l.length < 4 || l.length > 6) return null;
+    const o = l.map((m) => openness(p, m)).sort((a, b) => a - b);
+    if (o[1]! - o[0]! < 2) return null;
+    const q = fewest(l, (m) => openness(p, m));
+    if (q.length !== 1 || !plain(q[0]!)) return null;
+    const v = await values(p);
+    if (v.get(q[0]!)! < best(v) - 1 || Math.abs(best(v)) > 10) return null;
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Fewer discs is a result, not the rule: the fewest-flips move is loud and loses; the quietest flips more and is good.
+  'flips-trap': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 10 || discs(p) > 22 || l.length < 4 || l.length > 7) return null;
+    const least = fewest(l, (m) => flipCount(p, m));
+    const q = fewest(l, (m) => openness(p, m));
+    if (least.length !== 1 || q.length !== 1 || q[0] === least[0] || !plain(q[0]!) || !plain(least[0]!)) return null;
+    if (flipCount(p, q[0]!) <= flipCount(p, least[0]!) || openness(p, least[0]!) - openness(p, q[0]!) < 2) return null;
+    const v = await values(p);
+    if (v.get(q[0]!)! < best(v) - 1 || v.get(least[0]!)! > best(v) - 6 || Math.abs(best(v)) > 10) return null;
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `flips: ${l.map((m) => `${name(m)} ${flipCount(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // Edges, worked: a loud edge move (not C/corner) that loses clearly, and a quiet move inside that's best.
+  'edge-example': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 30 || l.length < 5 || l.length > 8 || l.some((m) => CORNERS.includes(m))) return null;
+    const plainEdge = l.filter((m) => isEdge(m) && !C_SQUARES.includes(m));
+    const loud = plainEdge.filter((m) => openness(p, m) >= 4);
+    const idea = ideaMoves('edges', p)!.filter(plain);
+    if (loud.length === 0 || idea.length !== 1) return null;
+    const v = await values(p);
+    if (v.get(idea[0]!)! < best(v) - 1 || loud.some((m) => v.get(m)! > best(v) - 8) || Math.abs(best(v)) > 10) return null;
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `loud edge: ${loud.map(name).join(' ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
+  // An edge move that's right: the best move is a quiet plain edge move, and the moves inside are loud.
+  'edge-good': async (p) => {
+    const l = legalMoves(p);
+    if (discs(p) < 16 || discs(p) > 34 || l.length < 4 || l.length > 7 || l.some((m) => CORNERS.includes(m))) return null;
+    const v = await values(p);
+    const top = byValue(v)[0]!;
+    if (!isEdge(top) || C_SQUARES.includes(top) || openness(p, top) > 1) return null;
+    const inside = l.filter(plain);
+    if (inside.length < 2 || inside.some((m) => openness(p, m) <= openness(p, top) || v.get(m)! > best(v) - 4) || Math.abs(best(v)) > 10) return null;
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `best: ${name(top)}`, `engine: ${fmt(v, byValue(v))}`];
   },
   // One move forces a corner in 2, and the opponent has few replies after it.
   'corner-in-2-easy': async (p) => {
@@ -144,17 +200,6 @@ const KINDS: Record<string, Finder> = {
     const v = await values(p);
     if (v.get(f[0]!)! < best(v) - 2) return null;
     return [`forcing: ${name(f[0]!)}; ${rs.length} replies; engine: ${fmt(v, byValue(v))}`];
-  },
-  // Few moves; the quietest makes clearly fewer new frontier discs.
-  'quiet-example': async (p) => {
-    const l = legalMoves(p);
-    if (discs(p) < 14 || discs(p) > 28 || l.length < 4 || l.length > 5) return null;
-    const r = l.map((m) => newFrontier(p, m)).sort((a, b) => a - b);
-    if (r[1]! - r[0]! < 2) return null;
-    const v = await values(p);
-    const q = fewest(l, (m) => newFrontier(p, m));
-    if (q.length !== 1 || !plain(q[0]!) || v.get(q[0]!)! < best(v) - 1 || Math.abs(best(v)) > 10) return null;
-    return [`new frontier: ${l.map((m) => `${name(m)} ${newFrontier(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
   },
   // Black or White to move with two empty squares and two moves: one wins, the other doesn't.
   'two-empties': async (p) => {
@@ -199,7 +244,7 @@ const KINDS: Record<string, Finder> = {
     if (edges.length < 2) return null;
     const v = await values(p);
     if (v.get(idea[0]!)! < best(v) - 1 || Math.abs(best(v)) > 8 || edges.some((m) => v.get(m)! > best(v) - 6)) return null;
-    return [`new frontier: ${l.map((m) => `${name(m)} ${newFrontier(p, m)}`).join(', ')}`, `edge moves: ${edges.map(name).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+    return [`openness: ${l.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`, `edge moves: ${edges.map(name).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
   },
   // Late game, exactly one legal move, flipping along a single line of 2+ discs: easy to miss, can't pass.
   'pass-hidden': async (p) => {

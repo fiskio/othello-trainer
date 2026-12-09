@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
-import { frontierDiscs, newFrontier, poisonDiscs, regions, stableDiscs } from './features.ts';
-import { fewest, flipCount, ideaMoves, oddRegionMoves, replies } from './ideas.ts';
+import { frontierDiscs, openness, poisonDiscs, regions, stableDiscs } from './features.ts';
+import { fewest, ideaMoves, isEdge, oddRegionMoves, replies } from './ideas.ts';
 import { LESSONS, type LessonStep } from './lessons.ts';
 import { UNITS } from './curriculum.ts';
 import { parseSquare, squareName } from './notation.ts';
@@ -12,9 +12,9 @@ import { CORNERS, cornerForcingMoves } from './tactics.ts';
 /** What the numbers on each lesson's example boards mean; the test recomputes every label. */
 const LABELS: Record<string, (p: Position, m: number) => string> = {
   mobility: (p, m) => String(replies(p, m)),
-  evaporation: (p, m) => String(flipCount(p, m)),
-  quiet: (p, m) => String(newFrontier(p, m)),
-  'opening-principles': (p, m) => String(newFrontier(p, m)),
+  quiet: (p, m) => String(openness(p, m)),
+  edges: (p, m) => String(openness(p, m)),
+  'opening-principles': (p, m) => String(openness(p, m)),
   regions: (p, m) => String(regions(p.cells).find((r) => r.includes(m))!.length),
   // The corner the other side can take after this reply (one of them, if several).
   'corner-in-2': (p, m) => {
@@ -33,23 +33,29 @@ const legal = (p: Position, sq: number) => legalMoves(p).includes(sq);
 const mine = (p: Position, sq: number) => p.cells[sq] === p.toMove;
 const lookMoves = (step: LessonStep) => (step.rings?.look ?? []).map(parseSquare);
 const wiped = (p: Position) => answerFor(p, { rule: 'wiped' }).squares;
-const isEdgeSq = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
+const isEdgeSq = isEdge;
+const quietest = (p: Position) => fewest(legalMoves(p), (m) => openness(p, m));
+/** Clearly louder than the quietest move: at least 2 more open squares. */
+const louder = (p: Position, sq: number) => legal(p, sq) && openness(p, sq) >= openness(p, quietest(p)[0]!) + 2;
+const C_SQUARES = [1, 8, 6, 15, 48, 57, 55, 62];
 const RINGS: Record<string, RingCheck> = {
   flips: { good: (p, sq, step) => lookMoves(step).some((m) => flipsFor(p.cells, p.toMove, m).includes(sq)), all: ['good'] },
   'legal-moves': { bad: (p, sq) => p.cells[sq] === EMPTY && !legal(p, sq) },
   'x-squares': { bad: (p, sq) => legal(p, sq) && [9, 14, 49, 54].includes(sq) },
   'threat-check': { bad: (p, sq) => legal(p, sq) && answerFor(p, { rule: 'gives-corner' }).squares.includes(sq), all: ['bad'] },
   mobility: { good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => replies(p, m)).includes(sq), all: ['good'] },
-  evaporation: {
-    good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => flipCount(p, m)).includes(sq),
-    bad: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => -flipCount(p, m)).includes(sq),
-  },
+  quiet: { good: (p, sq) => legal(p, sq) && quietest(p).includes(sq), bad: louder, all: ['good'] },
   'corner-in-2': { good: (p, sq) => cornerForcingMoves(p, { inMoves: 2 }).includes(sq), all: ['good'] },
   stability: { good: (p, sq) => p.cells[sq] !== EMPTY && stableDiscs(p.cells).has(sq), bad: (p, sq) => p.cells[sq] !== EMPTY && !stableDiscs(p.cells).has(sq), all: ['good'] },
   frontier: { good: (p, sq) => mine(p, sq) && !frontierDiscs(p.cells, p.toMove).includes(sq), bad: (p, sq) => frontierDiscs(p.cells, p.toMove).includes(sq), all: ['good', 'bad'] },
-  quiet: { good: (p, sq) => legal(p, sq) && fewest(legalMoves(p), (m) => newFrontier(p, m)).includes(sq), all: ['good'] },
   pqm: { good: (p, sq) => legal(p, sq) && isPerfectlyQuiet(p, sq), bad: (p, sq) => legal(p, sq) && !isPerfectlyQuiet(p, sq), all: ['good'] },
   poison: { bad: (p, sq, step) => lookMoves(step).some((m) => poisonDiscs(p, m).includes(sq)), all: ['bad'] },
+  // Good: the quietest move. Bad: a loud move on an edge (not a corner or C-square).
+  edges: {
+    good: (p, sq) => legal(p, sq) && quietest(p).includes(sq),
+    bad: (p, sq) => louder(p, sq) && isEdge(sq) && !CORNERS.includes(sq) && !C_SQUARES.includes(sq),
+    all: ['good', 'bad'],
+  },
   wipeouts: { good: (p, sq) => legal(p, sq) && !wiped(p).includes(sq), bad: (p, sq) => wiped(p).includes(sq), all: ['good', 'bad'] },
   'opening-principles': { good: (p, sq) => (ideaMoves('opening-principles', p) ?? []).includes(sq), bad: (p, sq) => legal(p, sq) && isEdgeSq(sq) },
   regions: { good: (p, sq) => oddRegionMoves(p).includes(sq), bad: (p, sq) => legal(p, sq) && !oddRegionMoves(p).includes(sq), all: ['good', 'bad'] },
@@ -139,10 +145,10 @@ describe('lessons', () => {
     expect(answer('threat-check', 3)).toEqual(['c1', 'h2']);
     expect(answer('mobility', 2)).toEqual(['c5']);
     expect(answer('mobility', 3)).toEqual(['d6']);
-    expect(answer('evaporation', 2)).toEqual(['b5']);
     expect(answer('corner-in-2', 3)).toEqual(['h5']);
-    expect(answer('quiet', 2)).toEqual(['c6']);
-    expect(answer('quiet', 3)).toEqual(['f6']);
+    expect(answer('quiet', 2)).toEqual(['c5', 'c6', 'e6']); // the open squares around d4 and d5
+    expect(answer('quiet', 3)).toEqual(['e6']);
+    expect(answer('edges', 3)).toEqual(['d7', 'f7', 'g4']);
     expect(answer('opening-principles', 2)).toEqual(['d3', 'e3']);
     expect(answer('regions', 2)).toEqual(['d8']);
     expect(answer('counting', 1)).toEqual(['a8']);

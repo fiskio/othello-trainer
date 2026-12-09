@@ -1,5 +1,5 @@
 import { flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
-import { newFrontier, regions } from './features.ts';
+import { openness, regions } from './features.ts';
 import { CORNERS } from './tactics.ts';
 
 /**
@@ -8,7 +8,7 @@ import { CORNERS } from './tactics.ts';
  * the idea rather than the engine's taste.
  */
 const X_SQUARES = [9, 14, 49, 54];
-const isEdge = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
+export const isEdge = (sq: number) => (sq >> 3) % 7 === 0 || (sq & 7) % 7 === 0;
 
 export const flipCount = (pos: Position, m: number) => flipsFor(pos.cells, pos.toMove, m).length;
 export const replies = (pos: Position, m: number) => legalMovesFor(play(pos, m).cells, opponent(pos.toMove)).length;
@@ -35,17 +35,13 @@ export function ideaMoves(unit: string, pos: Position): number[] | null {
       return legal.filter((m) => CORNERS.includes(m));
     case 'mobility':
       return fewest(legal, (m) => replies(pos, m));
-    case 'evaporation': {
-      // Fewest discs flipped, among moves the earlier units allow: no X-square, no corner handed over.
-      const safe = legal.filter((m) => !X_SQUARES.includes(m) && !givesCorner(pos, m));
-      return fewest(safe.length ? safe : legal, (m) => flipCount(pos, m));
-    }
     case 'quiet':
-      return fewest(legal, (m) => newFrontier(pos, m));
+      return fewest(legal, (m) => openness(pos, m));
+    case 'edges':
     case 'opening-principles': {
-      // Quiet, in the middle: the quietest move off the edges and X-squares.
-      const inner = legal.filter((m) => !isEdge(m) && !X_SQUARES.includes(m));
-      return fewest(inner.length ? inner : legal, (m) => newFrontier(pos, m));
+      // Quiet, inside: the lowest openness off the edges and X-squares, without handing over a corner.
+      const inner = legal.filter((m) => !isEdge(m) && !X_SQUARES.includes(m) && !givesCorner(pos, m));
+      return fewest(inner.length ? inner : legal, (m) => openness(pos, m));
     }
     case 'regions':
       return oddRegionMoves(pos);

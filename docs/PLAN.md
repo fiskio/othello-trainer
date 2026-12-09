@@ -66,9 +66,9 @@ Each stage has gates the app measures. The numbers are **placeholders, to be cal
 
 | Stage | Covers (knowledge base levels) | Gates |
 |---|---|---|
-| S1 Foundations | L0–L1 plus mobility and evaporation: rules, board vision, corners, X-squares, threat check, reading in 2, the f5 opening (10 units, [plan](plans/03-curriculum-s1-s2.md)) | All S1 units mastered · no unforced corner give-aways in 10 straight games · beats ~1100 bots · flip drill ≥95% |
-| S2 Mobility | Stable discs, frontier, quiet moves, poison, wipeouts, opening principles, regions, counting, reading in 3 (10 units) | All S2 units mastered · finds the PQM ≥80% · counts 4 empties · beats ~1300 |
-| S3 Edges & tempo | C-squares, then L4–L5: edges, tempo, defense | Tempo/edge puzzles ≥70% · counts 6 · repertoire 8 moves deep for both colors · beats ~1500 |
+| S1 Foundations | L0–L1 plus mobility and quiet moves (openness): rules, board vision, corners, X-squares, threat check, reading in 2, the f5 opening (10 units, [plan](plans/03-curriculum-s1-s2.md), [changes](plans/07-openness-and-edges.md)) | All S1 units mastered · no unforced corner give-aways in 10 straight games · beats ~1100 bots · flip drill ≥95% |
+| S2 Mobility | Stable discs, frontier, perfectly quiet moves, poison, edges, C-squares, wipeouts, opening principles, regions, counting, reading in 3 (11 units) | All S2 units mastered · finds the PQM ≥80% · counts 4 empties · beats ~1300 |
+| S3 Edges & tempo | L4–L5: edge structures (balanced and unbalanced edges, wedges), tempo, defense | Tempo/edge puzzles ≥70% · counts 6 · repertoire 8 moves deep for both colors · beats ~1500 |
 | S4 Endgame & parity | L6–L7: endgame technique, parity, counting | Counts 8–10 · parity puzzles ≥75% · **first tournament** (online, then over the board) |
 | S5 Tesuji & judgment | L8–L9: tactics catalog, advanced midgame | Counts 12 · repertoire 15 deep · beats ~1900 · lower average disc loss in the midgame |
 | S6 Expert | All of it, plus L10 practical play (time, tournaments, game review) | Counts 14–16 · repertoire 20 deep · plays your national championship |

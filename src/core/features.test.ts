@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLACK, WHITE, initialPosition } from './board.ts';
-import { frontierDiscs, newFrontier, poisonDiscs, regions, stableDiscs } from './features.ts';
+import { frontierDiscs, newFrontier, openness, poisonDiscs, regions, stableDiscs } from './features.ts';
 import { rows } from './lessons.ts';
 import { parseSquare, squareName } from './notation.ts';
 import { answerFor } from './practice.ts';
@@ -49,7 +49,22 @@ describe('features', () => {
       ........`, 'black');
     expect(poisonDiscs(pos, parseSquare('e5')).map(squareName)).toEqual(['e2']);
     expect(newFrontier(pos, parseSquare('e5'))).toBe(1); // only e3 ends up next to an empty square
+    expect(openness(pos, parseSquare('e5'))).toBe(2); // d2 and f2, the empty squares next to e3
     expect(pos.toMove).toBe(BLACK);
     expect(WHITE).toBe(2);
+  });
+
+  it('counts openness: the empty squares next to the flipped discs, each once', () => {
+    const start = rows(`
+      ........
+      ........
+      ........
+      ...OX...
+      ...XO...
+      ........
+      ........
+      ........`, 'black');
+    // Each first move flips one centre disc, which then touches four empty squares (the placed one is no longer empty).
+    for (const m of ['f5', 'e6', 'd3', 'c4']) expect(openness(start, parseSquare(m)), m).toBe(4);
   });
 });
