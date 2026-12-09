@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/web/styles.css"
+        ],
+        "createdAt": "2026-12-09T17:39:40.899Z",
+        "reason": "user confirmed: keep the left accent bar on the .why explanation box (2026-12-09)"
+      }
+    ]
+  }
+}
