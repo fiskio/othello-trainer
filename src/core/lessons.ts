@@ -990,13 +990,14 @@ export const LESSONS: Lesson[] = [
         text: [
           'Near the end, the empty squares split into separate regions. In each region, playing the last square is an advantage: nothing can answer that move inside the region, and your opponent had to open the region up first.',
           'If both sides keep playing in a region, whoever moves into an odd region (1, 3 or 5 empty squares) first also plays its last square. So when you have a choice, play into odd regions and leave even ones for later. This is parity. White has it by default: there are 60 empty squares and Black moves first, so without passes White makes the last move of the game.',
-          'Parity is a guide, not a law: running your opponent out of moves still comes first, and corners still matter.',
+          'Parity is a guide, not a law. In 600 endgames from beginner-level games, with moves into both kinds of region, a move into an odd region was within 2 discs of perfect play 47% of the time, and one into an even region 28%. Counting replies, the third question of your checklist, did better on its own (57%), and the two together best (60%).',
+          'So add parity to that question: late in the game, play the move that leaves your opponent the fewest replies, and when moves tie, the one into an odd region. Corners still come first.',
         ],
       },
       {
         text: [
           'White to move, with nine empty squares in three regions: a5 alone, a7 to c8 (six squares), and f8 with g8. The number on each move is the size of its region.',
-          'a5 fills a one-square region: nothing can answer it there. g8 or f8 opens the two-square region, and Black takes the other square, so Black gets the last move there. White is losing either way, but a5 loses by 8, g8 by 18 and f8 by 20.',
+          'a5 fills a one-square region: nothing can answer it there. g8 or f8 opens the two-square region, and Black takes the other square, so Black gets the last move there. a5 also leaves Black the fewest replies, 4 against 6, so both questions agree. White is losing either way, but a5 loses by 8, g8 by 18 and f8 by 20.',
         ],
         board: rows(`
           XOOOOOOO
@@ -1011,7 +1012,20 @@ export const LESSONS: Lesson[] = [
         rings: { good: ['a5'], bad: ['g8', 'f8'] },
       },
       {
-        text: ['Your turn.'],
+        text: ['First, see the regions.'],
+        board: rows(`
+          X....X..
+          X.O..X..
+          XXXXXXXO
+          XXXOXOXX
+          XXOXOOXX
+          XOXXXOXX
+          XOOOXXXX
+          XOOOOOOO`, 'white'),
+        try: { rule: 'odd-regions', prompt: 'White to move: click every move into an odd region.', explain: 'b1 to e2 is one region of seven empty squares: b2, d2 and e2 go into it. g1, g2 and h2 go into the four-square region from g1 to h2.' },
+      },
+      {
+        text: ['Your turn: count replies first, and if they tie, look at the regions.'],
         board: rows(`
           XOOOOOOO
           XXXXXXO.
@@ -1021,7 +1035,20 @@ export const LESSONS: Lesson[] = [
           .OOOXOXX
           ...OXXXX
           ....XOOO`, 'white'),
-        try: { rule: 'moves', moves: ['d8'], prompt: 'White to move: find a good move.', explain: 'd8 goes into the nine-square region. h2 or h3 would open the two-square region, and Black would answer with the other square, getting the last move there. With perfect play d8 wins by 2; h2 and h3 lose by 14.' },
+        try: { rule: 'moves', moves: ['d8'], prompt: 'White to move: find a good move.', explain: 'All three moves leave Black 8 replies, so the regions decide. d8 goes into the nine-square region. h2 or h3 would open the two-square region, and Black would answer with the other square, getting the last move there. With perfect play d8 wins by 2; h2 and h3 lose by 14.' },
+      },
+      {
+        text: ['One more.'],
+        board: rows(`
+          OOOOOOOO
+          XXXXOOO.
+          OXOOXOOO
+          OOOXOXOX
+          OXXXXXXX
+          .XOOOOOX
+          X.OOOO..
+          .XXX.O..`, 'white'),
+        try: { rule: 'moves', moves: ['a6'], prompt: 'White to move: find a good move.', explain: 'a6 and h7 both leave Black 6 replies. a6 goes into the three-square region from a6 to a8, h7 into the four-square one. With perfect play a6 loses by 4 and h7 by 20. b7, also into an odd region, leaves Black 7 replies and hands over a8: it loses by 30.' },
       },
     ],
   },

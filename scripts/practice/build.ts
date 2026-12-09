@@ -536,23 +536,38 @@ await fill('opening-principles', async ({ board, pos }) => {
   });
 }, PER_UNIT, 32456);
 
+// Regions: first see them (click every move into an odd region), then use parity as the tie-break on the
+// checklist's third question: the moves leaving the fewest replies tie (none crossed out by the checklist),
+// the odd-region ones are good, and every even-region one loses at least 4 with perfect play.
+await fill('regions', ({ pos }) => {
+  const empty = count(pos.cells).empty;
+  if (have('regions') >= 20 || empty < 6 || empty > 14 || regions(pos.cells).length < 2) return false;
+  const legal = legalMoves(pos);
+  const odd = answerFor(pos, { rule: 'odd-regions' }).squares;
+  if (legal.length < 3 || odd.length === 0 || odd.length === legal.length) return false;
+  const desc = regions(pos.cells).map((r) => `${names(r).join(' ')} (${r.length})`).join('; ');
+  return addRule('regions', pos, { rule: 'odd-regions' }, `${side(pos)} to move: click every move into an odd region.`, `Regions: ${desc}.`);
+}, 20, data.positions.length);
 await fill('regions', async ({ board, pos }) => {
   const empty = count(pos.cells).empty;
-  if (empty < 6 || empty > 10) return false;
+  if (empty < 5 || empty > 14) return false;
   const rs = regions(pos.cells);
-  if (rs.length < 2 || !rs.some((r) => r.length % 2 === 1) || !rs.some((r) => r.length % 2 === 0)) return false;
-  const regionOf = (m: number) => rs.find((r) => r.includes(m))!;
-  const idea = ideaMoves('regions', pos)!;
+  const size = (m: number) => rs.find((r) => r.includes(m))!.length;
   const legal = legalMoves(pos);
-  if (legal.length < 4 || idea.length === 0 || idea.length === legal.length) return false;
+  const tie = fewest(legal, (m) => replies(pos, m));
+  const odd = tie.filter((m) => size(m) % 2 === 1);
+  const even = tie.filter((m) => size(m) % 2 === 0);
+  if (legal.length < 3 || odd.length === 0 || even.length === 0 || tie.some((m) => checklist(pos).crossed.includes(m))) return false;
   const v = await values(board);
-  // Every move into an odd region is accepted (within 2 discs of perfect play), and a move into an
-  // even region loses at least 4.
-  if (!idea.every((m) => v.get(squareName(m))! >= bestOf(v) - 2)) return false;
-  if (![...v].some(([m, x]) => regionOf(parseSquare(m)).length % 2 === 0 && x <= bestOf(v) - 4)) return false;
+  const lost = (m: number) => bestOf(v) - v.get(squareName(m))!;
+  if (!odd.every((m) => lost(m) <= 2) || !even.every((m) => lost(m) >= 4)) return false;
   if (withinOf(v, 2).length * 2 > legal.length) return false; // at most half the moves accepted: not a guess
-  const desc = rs.map((r) => `${names(r).join(' ')} (${r.length})`).join('; ');
-  return add('regions', board, { task: 'best-move', prompt: `${side(pos)} to move: find a good move.`, answer: withinOf(v, 2), input: 'one', targets: 'legal', note: `Regions: ${desc}. Perfect play: ${evalNote(v, 8).slice(8)}` });
+  const n = replies(pos, tie[0]!);
+  const into = (ms: number[]) => ms.map((m) => `${squareName(m)} (region of ${size(m)})`).join(', ');
+  return add('regions', board, {
+    task: 'best-move', prompt: `${side(pos)} to move: find a good move.`, answer: withinOf(v, 2), input: 'one', targets: 'legal',
+    note: `${names(tie).join(', ')} each leave ${other(pos)} ${n} ${n === 1 ? 'reply' : 'replies'}, so the regions decide: odd ${into(odd)}, even ${into(even)}. Perfect play: ${evalNote(v, 8).slice(8)}`,
+  }, 'tie');
 }, PER_UNIT, data.positions.length);
 
 await fill('counting', async ({ board, pos }) => {

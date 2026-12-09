@@ -276,7 +276,12 @@ export const CHECKS: Record<string, Check> = {
       if (!top.every((m) => size(m) % 2 === 1)) return null;
       return split('regions', top, legal.filter((m) => size(m) % 2 === 0 && val(v, m) <= best - 4), {
         hint: () => 'Count the empty regions. Which ones have an odd number of squares?',
-        explain: (m) => `${name(m)} goes into a region of ${size(m)} empty squares, an even one. ${names(top)}, in an odd region, is best with perfect play. ${rating(v, m, top[0]!)}`,
+        explain: (m) => {
+          // The regions unit adds parity to counting replies: say which of the two decided.
+          const mine = replies(pos, m), theirs = replies(pos, top[0]!);
+          const also = mine > theirs ? ` It also leaves ${otherName(pos)} ${mine} replies against ${theirs}.` : mine === theirs ? ` Both leave ${otherName(pos)} ${mine} replies, so the regions decide.` : '';
+          return `${name(m)} goes into a region of ${size(m)} empty squares, an even one. ${names(top)}, in an odd region, is best with perfect play.${also} ${rating(v, m, top[0]!)}`;
+        },
         praise: (m) => `${name(m)}, into an odd region: the best move with perfect play.`,
       });
     },

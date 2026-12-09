@@ -121,7 +121,7 @@ exceptions the books stress, sources, and drills the app can generate.
 - **Anti-parity**: if the opponent is walled off from an odd region, save it for last (R 8-13…8-18).
 - **Hyper parity**: if you can't move into an even region at all, the opponent must open it (R 8-22…8-27).
 - **Feeding**: give the opponent a move inside a region to win back parity (R 8-28…8-33, L D70–71).
-- Parity is a guide, not a law. In R 8-19…8-21, c1 beats d1. Running the opponent out of moves still comes first.
+- Parity is a guide, not a law. In R 8-19…8-21, c1 beats d1. Running the opponent out of moves still comes first. *Measured (2026-12-09, [plan 08](plans/08-choosing-a-move.md)):* with 4–14 empty squares, an odd-region move is within 2 discs of perfect play 46–47% of the time (even: 24–28%); fewest replies alone 53–57%; fewest replies with parity breaking ties 57–60%, the best simple rule.
 - **Counting** (R ch13): count your discs by column. Count in one step (skip discs that will be re-flipped) rather than two. Use *disc count* for long sequences and *plus/minus* for 2 empties. Use *cancellation* for nearby gains and losses. *Branching* is minimax: once a line wins you only need to check refutations, and parity tells you which lines to count first. Experts look for lines with no branches.
 - With 2 empties, a move that swindles is always better (R Ex 13-3).
 - *Drills*: count the last 2/3/4… empties (R Ex 13-1…13-6, F p.63). Play out an endgame perfectly against the engine (Icare / Happy End style, 6–12 empties, stepping up). Parity quizzes ("which region first?").

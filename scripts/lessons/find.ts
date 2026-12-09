@@ -70,6 +70,23 @@ const cList = (p: Position) => legalMoves(p).filter((m) => m in C_CORNER && p.ce
 
 const opens = (p: Position, ms: number[]) => `openness: ${ms.map((m) => `${name(m)} ${openness(p, m)}`).join(', ')}`;
 const KINDS: Record<string, Finder> = {
+  // Late: the moves leaving the fewest replies tie, one goes into an odd region and is best; an even one in the tie costs.
+  'regions-tie': async (p) => {
+    const l = legalMoves(p);
+    const e = count(p.cells).empty;
+    if (e < 7 || e > 12 || l.length < 3 || l.length > 6 || l.some((m) => CORNERS.includes(m))) return null;
+    const rs = regions(p.cells);
+    const size = (m: number) => rs.find((r) => r.includes(m))!.length;
+    const tie = fewest(l, (m) => replies(p, m));
+    const odd = tie.filter((m) => size(m) % 2 === 1);
+    const even = tie.filter((m) => size(m) % 2 === 0);
+    if (odd.length !== 1 || even.length < 1 || rs.length > 4) return null;
+    const c = checklist(p);
+    if (tie.some((m) => c.crossed.includes(m))) return null; // parity alone decides: nothing in the tie gives a corner
+    const v = await values(p);
+    if (byValue(v)[0] !== odd[0] || even.some((m) => v.get(m)! > best(v) - 6)) return null;
+    return [`regions: ${rs.map((r) => `${r.map(name).join(' ')} (${r.length})`).join(' | ')}`, `replies: ${l.map((m) => `${name(m)} ${replies(p, m)}`).join(', ')}`, `engine: ${fmt(v, byValue(v))}`];
+  },
   // Choosing a move: the quietest move gives a corner or is an X-square; the checklist's move is best.
   'checklist-skip': async (p) => {
     const l = legalMoves(p);

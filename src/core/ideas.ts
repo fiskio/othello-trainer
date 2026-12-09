@@ -49,6 +49,16 @@ export function fewest(moves: number[], f: (m: number) => number): number[] {
   return moves.filter((m) => f(m) === best);
 }
 
+/**
+ * The regions unit's idea, added to the checklist's third question: the moves leaving the fewest replies,
+ * and among those, the ones into an odd region (docs/plans/08-choosing-a-move.md, "Regions").
+ */
+export function regionMoves(pos: Position): number[] {
+  const tie = fewest(legalMoves(pos), (m) => replies(pos, m));
+  const odd = new Set(oddRegionMoves(pos));
+  return tie.some((m) => odd.has(m)) ? tie.filter((m) => odd.has(m)) : tie;
+}
+
 /** The moves into odd regions (empty areas with an odd number of squares), or [] if none. */
 export function oddRegionMoves(pos: Position): number[] {
   const odd = new Set(regions(pos.cells).filter((r) => r.length % 2 === 1).flat());
@@ -73,7 +83,7 @@ export function ideaMoves(unit: string, pos: Position): number[] | null {
       return fewest(inner.length ? inner : legal, (m) => openness(pos, m));
     }
     case 'regions':
-      return oddRegionMoves(pos);
+      return regionMoves(pos);
     case 'checklist':
       return checklist(pos).moves;
     default:

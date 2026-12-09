@@ -42,7 +42,7 @@ a new edges unit and the C-squares join S2.
 | | 17 | C-squares (`c-squares`) | "After it, can they take or force the corner?" (computed, half yes); "is it good?" (*engine*: good ≤1 from best and passes the three questions, bad ≥6 and fails one; 13 bad, 7 good) |
 | | 18 | Not getting wiped out (`wipeouts`) | Survive (+ Fang) |
 | | 19 | Opening principles (`opening-principles`) | Good moves in plies 5–16 with a clear gap (*engine*) (+ book) |
-| | 20 | Regions and the last move (`regions`) | Best move with ≤10 empties where parity decides (*exact*) |
+| | 20 | Regions and the last move (`regions`) | Click every move into an odd region; then best move where the fewest-replies moves tie and parity decides (*exact*, [08](08-choosing-a-move.md)) |
 | | 21 | Counting 2–4 empties (`counting`) | Pick the final score after perfect play (*exact*) (+ Fang) |
 | | 22 | Take a corner in 3 (`corner-in-3`) | Rose's 81 "in 3" puzzles + generated ones |
 

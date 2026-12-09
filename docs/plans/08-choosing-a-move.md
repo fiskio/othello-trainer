@@ -87,7 +87,38 @@ a C- or X-square 36% of the time (the checklist's pick 1%), takes away the oppon
 - **C-squares practice**: 30 computed "after it, can they take or force the corner?" (half yes), and 20
   judgments (13 bad, 7 good; was 25/25) kept only where the three questions and the engine agree.
 
+## Regions: parity as the tie-break on replies
+
+The checklist study hinted that parity hurt on beginner-level positions, but its endgame sample was small
+(72–98 positions). `scripts/lessons/parity.ts` measures it properly: 600 positions per set with 4–14 empty
+squares and moves into both odd and even regions, scored against perfect play.
+
+| Rule | Beginner-level | Engine games |
+|---|---|---|
+| Into an odd region | 7.1 · 47% | 8.6 · 46% |
+| Into an even region | 10.4 · 28% | 12.5 · 24% |
+| Fewest replies (checklist question 3) | 5.0 · 57% | 6.3 · 53% |
+| **Fewest replies, ties broken by parity** | **4.3 · 60%** | **5.6 · 57%** |
+| Parity first, then fewest replies | 4.3 · 59% | 5.7 · 58% |
+| Odd only if the opponent can also play there | 7.0 · 47% | 8.7 · 44% |
+| Late checklist (safe, corner, replies) | 4.9 · 57% | 5.0 · 59% |
+| … with parity breaking reply ties | 4.6 · 59% | 4.7 · 62% |
+| A random legal move | 9.1 · 36% | 10.9 · 33% |
+
+A best move is in an odd region in 70–73% of these positions. Parity is a real guide, but weaker than
+counting replies; the two together beat either. Restricting it to regions the opponent can reach
+(anti-parity) adds nothing.
+
+Changes: the regions unit now adds parity to the checklist's third question ("fewest replies; when moves
+tie, into an odd region"; `regionMoves()` in `ideas.ts`, used by the practice tests and tries). The lesson
+quotes the numbers, notes that its worked example agrees on both counts, and has three tries: click every
+move into an odd region (new rule `odd-regions`), the d8 position (all three moves leave 8 replies), and a
+new one (a6 and h7 tie on 6 replies; a6 into a three-square region, best by 16). Practice: 20 "click every
+move into an odd region", and 30 positions where the fewest-replies moves tie, none is crossed out by the
+checklist, every odd one is good and every even one loses 4+ (was: 50 where every odd move was good). The
+coach's regions explanation now says whether the replies agreed or tied.
+
 ## Next
 
 S3 units from the gaps above: safe C-squares and edge play (L4), and "what does the opponent want?"
-(take away their best square, L5). Revisit the regions unit's general advice, given the parity result.
+(take away their best square, L5).

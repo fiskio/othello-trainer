@@ -190,7 +190,9 @@ describe('lessons', () => {
     expect(answer('quiet', 3)).toEqual(['e6']);
     expect(answer('edges', 3)).toEqual(['d7', 'f7', 'g4']);
     expect(answer('opening-principles', 2)).toEqual(['d3', 'e3']);
-    expect(answer('regions', 2)).toEqual(['d8']);
+    expect(answer('regions', 2)).toEqual(['b2', 'd2', 'e2']); // the moves into the seven-square region
+    expect(answer('regions', 3)).toEqual(['d8']);
+    expect(answer('regions', 4)).toEqual(['a6']);
     expect(answer('counting', 1)).toEqual(['a8']);
     expect(answer('corner-in-3', 1)).toEqual(['a2']);
     expect(answer('pqm', 2)).toEqual(['f3']);
