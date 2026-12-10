@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BLACK, EMPTY, count, flipsFor, legalMoves } from '../../core/board.ts';
+import { BLACK, EMPTY, count, flipsFor, legalMoves, pass, play } from '../../core/board.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts';
-import { analyze, postAttempt, postJudgment, type Analysis, type JudgmentPosition, type Puzzle, type VisionDrill } from '../api.ts';
+import { analyze, getLine, postAttempt, postJudgment, type Analysis, type JudgmentPosition, type LensItem, type OpeningPosition, type PositionAnswer, type Puzzle, type VisionDrill } from '../api.ts';
+import { lensById, lensReveal } from '../../core/lenses.ts';
 import { Board, type Selection, type SquareMark } from '../Board.tsx';
 import { clickableFor } from '../../core/practice.ts';
 import { C_CORNER, cornersGiven } from '../../core/coach.ts';
-import { compareMoves, explainChoice, recommended } from '../../core/explain.ts';
+import { NO_SIMPLE_REASON, compareMoves, explainChoice, recommended } from '../../core/explain.ts';
 import { edgeComparison } from '../../core/edges.ts';
 import { EdgeRow } from './EdgeStrip.tsx';
 
@@ -295,50 +296,202 @@ export function EndgameItem({ board, header, onDone, intro }: ItemProps & { boar
   );
 }
 
+export const IDEA_NAMES: Record<string, string> = {
+  corners: 'corners', pqm: 'a perfectly quiet move', wipeouts: 'wipeouts', mobility: 'mobility (leave them the fewest moves)',
+  quiet: 'quiet moves', 'x-squares': 'X-squares', 'c-squares': 'C-squares', 'threat-check': 'what your move gives them',
+  regions: 'parity (odd regions)', edges: 'edge structure',
+};
+
+/** What kind of mistake it was (docs/plans/11-spike-b3-tracer.md), in a sentence. */
+export function KindNote({ trace }: { trace: NonNullable<PositionAnswer['trace']> }) {
+  if (trace.kind === 'idea') {
+    return (
+      <p className="kind"><strong>Idea: {IDEA_NAMES[trace.idea ?? ''] ?? trace.idea}.</strong>{' '}
+        {trace.reliable ? 'It points straight at the move.' : 'It narrows the choice; which of its moves is right is judgment.'}</p>
+    );
+  }
+  return trace.kind === 'judgment'
+    ? <p className="kind"><strong>Judgment.</strong> A good sense of the position sees this without reading ahead. More positions build that sense.</p>
+    : <p className="kind"><strong>Reading.</strong> The loss only shows a few moves ahead: play it out to see how.</p>;
+}
+
+/** After an opening position (B7): the repertoire move, if it's in yours, and what players rated 2100+ chose. */
+function OpeningNote({ opening, chosen }: { opening: { position: OpeningPosition; repertoire: number }; chosen: string }) {
+  const { position: p, repertoire } = opening;
+  const total = Object.values(p.choices).reduce((t, n) => t + n, 0);
+  const top = Object.entries(p.choices).slice(0, 3).map(([m, n]) => `${m} ${Math.round((100 * n) / total)}%`);
+  const mine = p.repertoire && p.rank <= repertoire;
+  return (
+    <>
+      {mine && <p className={chosen === p.repertoire ? 'good' : 'bad'}>Your repertoire move here: {p.repertoire}.{chosen === p.repertoire ? ' You knew it.' : ' Learn it: this position comes back for review.'}</p>}
+      {total > 0 && <p className="hint">Players rated 2100+ chose {top.join(', ')} ({total} game{total === 1 ? '' : 's'}). {mine ? `It’s one of the ${repertoire} commonest positions, which your repertoire covers at your stage.` : ''}</p>}
+    </>
+  );
+}
+
+const SOFT_CLOCK = 'soft-clock';
+/** About a minute a move: a tournament's 30 minutes for a game's 30 moves. It only shows the time; it never stops you. */
+function SoftClock({ start }: { start: number }) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => { const t = setInterval(() => setNow(performance.now()), 1000); return () => clearInterval(t); }, []);
+  const s = Math.floor((now - start) / 1000);
+  return <span className={`soft-clock${s > 60 ? ' late' : ''}`}>{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')} of about 1:00</span>;
+}
+
 /**
- * Guess the move: a middlegame position from a tournament game. You pick the move you'd play; then every move's
- * value shows on the board, with why the best one is better. Only the first try at a position counts.
+ * Guess the move: a middlegame position from a tournament game. You pick the move you'd play and the reply you
+ * expect; then every move's value shows, with their best reply, what kind of mistake it was (idea, judgment or
+ * reading), why the best move is better, and the line that shows a loss. Only the first try at a position counts.
  */
-export function JudgmentItem({ position, header, onDone, onLoss, intro }: ItemProps & { position: JudgmentPosition; onLoss: (loss: number) => void; intro?: boolean }) {
+export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, endgame, opening }: ItemProps & { position: JudgmentPosition; onLoss: (loss: number) => void; intro?: boolean; lens?: LensItem; endgame?: boolean; opening?: { position: OpeningPosition; repertoire: number } }) {
   const pos = useMemo(() => fromEngineBoard(position.board), [position.board]);
   const legal = useMemo(() => legalMoves(pos), [pos]);
   const values = useMemo(() => new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v])), [position]);
   const best = Math.max(...values.values());
   const [chosen, setChosen] = useState<number | null>(null);
+  const [step, setStep] = useState<'move' | 'reply' | 'done'>('move');
+  const [took, setTook] = useState(0);
+  const [answer, setAnswer] = useState<PositionAnswer | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [line, setLine] = useState<{ moves: (number | null)[]; at: number } | null>(null);
+  const [lineBusy, setLineBusy] = useState(false);
   const [start] = useState(() => performance.now());
+  const [clockOn, setClockOn] = useState(() => localStorage.getItem(SOFT_CLOCK) === '1');
   const side = pos.toMove === BLACK ? 'Black' : 'White';
-  const pick = (sq: number) => {
-    if (chosen !== null) return;
-    setChosen(sq);
-    void postJudgment(position.board, squareName(sq), performance.now() - start).catch(() => {});
+  const other = side === 'Black' ? 'White' : 'Black';
+  const after = useMemo(() => (chosen === null ? null : play(pos, chosen)), [pos, chosen]);
+  const theirs = useMemo(() => (after ? legalMoves(after) : []), [after]);
+
+  const submit = (move: number, reply: number | null, ms: number) => {
+    setStep('done');
+    postJudgment(position.board, squareName(move), ms, reply === null ? null : squareName(reply), { lens: lens?.lens, labelled: lens?.labelled, endgame, opening: !!opening }).then(setAnswer, () => setFailed(true));
   };
-  const loss = chosen === null ? null : best - (values.get(chosen) ?? best);
+  const pick = (sq: number) => {
+    if (step === 'move') {
+      const ms = performance.now() - start;
+      setChosen(sq);
+      setTook(ms);
+      if (legalMoves(play(pos, sq)).length) setStep('reply');
+      else submit(sq, null, ms); // they must pass: nothing to expect
+    } else if (step === 'reply' && chosen !== null) submit(chosen, sq, took);
+  };
+  const playItOut = () => {
+    if (chosen === null) return;
+    setLineBusy(true);
+    getLine(position.board, squareName(chosen), endgame ? count(pos.cells).empty : undefined)
+      .then((r) => setLine({ moves: r.line.map((m) => (m === 'pass' ? null : parseSquare(m))), at: 1 }), () => {})
+      .finally(() => setLineBusy(false));
+  };
+
+  const done = step === 'done' && chosen !== null;
+  const loss = done ? best - (values.get(chosen) ?? best) : null;
   const rec = recommended(legal.filter((m) => values.get(m) === best), values);
-  const why = chosen !== null && loss! > 0 ? explainChoice(pos, chosen, rec, { values }).lines : [];
-  const edges = chosen === null ? null : edgeComparison(pos, chosen, rec);
-  const marks: SquareMark[] = chosen === null ? [] : legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false }));
+  // Without a simple reason, the explainer only says so: the kind of mistake and "Play it out" do that job here.
+  const explained = done && loss! > 0 ? explainChoice(pos, chosen, rec, { values }).lines : [];
+  const why = explained[0] === NO_SIMPLE_REASON ? [] : explained;
+  const edges = done ? edgeComparison(pos, chosen, rec) : null;
+  // A lens position: did the idea decide it, or was it a decoy? Right means judging that, not only the discs.
+  const reveal = done && lens ? lensReveal(lensById(lens.lens)?.title ?? lens.lens, lens, squareName(chosen)) : null;
+
+  // The board: the position; after your move while you pick their reply; or a step along the line.
+  let shown = pos, lastMove: number | null = null, clickable: number[] = [], shownLegal = legal;
+  if (step === 'move') clickable = legal;
+  else if (step === 'reply' && after) { shown = after; lastMove = chosen; clickable = theirs; shownLegal = theirs; }
+  else if (line && after) {
+    shown = after; lastMove = chosen; shownLegal = [];
+    for (const m of line.moves.slice(0, line.at)) {
+      if (m === null) shown = pass(shown);
+      else { shown = play(shown, m); lastMove = m; }
+    }
+  }
+  const marks: SquareMark[] = done && !line ? legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false })) : [];
+  const toMove = shown.toMove === BLACK ? 'Black' : 'White';
   return (
     <TrainFrame header={header} board={
-      <Board position={pos} legal={legal} marks={marks} showLegalDots={false} lastMove={null}
-        footerLeft={`${count(pos.cells).empty} empty`} footerRight={`${side} to move`}
-        onPlay={pick} clickable={chosen === null ? legal : []}
-        selection={chosen === null ? undefined : { picked: [chosen], correct: loss === 0 ? [chosen] : [], wrong: loss! > 2 ? [chosen] : [] }} />
+      <Board position={shown} legal={shownLegal} marks={marks} showLegalDots={false} lastMove={lastMove}
+        footerLeft={`${count(shown.cells).empty} empty`} footerRight={`${toMove} to move`}
+        onPlay={pick} clickable={clickable}
+        selection={!done || line ? undefined : { picked: [chosen], correct: loss === 0 ? [chosen] : [], wrong: loss! > 2 ? [chosen] : [] }} />
     }>
-      <p className="status">{side} to move: what would you play?</p>
-      {intro && chosen === null && (
-        <p className="note-box">
-          Guess the move: positions from tournament games. There’s no rule to apply: pick the move you’d play, then see
-          what every move is worth and why the best one is better. This is how judgment grows, and your first answers
-          measure your middlegame against tournament players. Take your time.
-        </p>
-      )}
-      {chosen !== null && loss !== null && (
+      {step === 'move' && (
         <>
-          <p className={loss <= 2 ? 'good' : 'bad'}>
+          <p className="status">{endgame ? `${side} to move: find the best move. Count it out before you click.` : `${side} to move: what would you play?`}</p>
+          {lens && (lens.labelled
+            ? <p className="hint">Theme: <strong>{lensById(lens.lens)?.title ?? lens.lens}</strong>{(lensById(lens.lens)?.title ?? '').endsWith('?') ? '' : '.'} Find the move where this idea decides.</p>
+            : <p className="hint">Lens practice: an idea you know decides this position, or misleads in it. Judge which.</p>)}
+          {intro && opening && (
+            <p className="note-box">
+              Openings: positions from the first 8 moves of tournament games. The commonest make up your repertoire, which
+              grows with your level: learn their moves by heart, and a missed one comes back for review. Elsewhere, judge as
+              in guess the move. Your first tries give your opening level.
+            </p>
+          )}
+          {intro && endgame && (
+            <p className="note-box">
+              Endgames from tournament games, valued exactly. Try one of your moves in your head, then their best reply, and
+              so on to the end; count the discs and compare with your other moves. Then say the reply you expect: that is the
+              count’s first step. Only a perfect move counts as solved.
+            </p>
+          )}
+          {intro && !endgame && !opening && (
+            <p className="note-box">
+              Guess the move: positions from tournament games. There’s no rule to apply: pick the move you’d play and the
+              reply you expect, then see what every move is worth, how they would answer, and why the best one is better.
+              This is how judgment and reading grow, and your first answers measure your middlegame against tournament
+              players. Take your time.
+            </p>
+          )}
+          <p className="hint clock-toggle">
+            <label><input type="checkbox" checked={clockOn} onChange={(e) => { setClockOn(e.target.checked); localStorage.setItem(SOFT_CLOCK, e.target.checked ? '1' : '0'); }} /> Tournament-pace clock</label>
+            {clockOn && <SoftClock start={start} />}
+          </p>
+        </>
+      )}
+      {step === 'reply' && chosen !== null && (
+        <>
+          <p className="status">You play {squareName(chosen)}. What do you expect {other} to reply?</p>
+          <p className="hint">Click their move. Seeing their answer before you play is half of a good move.</p>
+          <div className="row">
+            <button onClick={() => submit(chosen, null, took)}>Skip</button>
+            <button onClick={() => { setChosen(null); setStep('move'); }}>Change my move</button>
+          </div>
+        </>
+      )}
+      {done && loss !== null && (
+        <>
+          <p className={loss === 0 || (loss <= 2 && !endgame) ? 'good' : 'bad'}>
             {loss === 0 ? `${squareName(chosen)}: the best move.`
               : loss <= 2 ? `Close: ${squareName(chosen)} is ${discWord(loss)} worse than ${squareName(rec)}.`
               : `${squareName(chosen)} loses ${discWord(loss)} against ${squareName(rec)}.`}
           </p>
+          {reveal && <p className={reveal.ok ? 'good' : 'bad'}>{reveal.text}</p>}
+          {endgame && <p>With perfect play {side} finishes {32 + best / 2}–{32 - best / 2}.</p>}
+          {opening && <OpeningNote opening={opening} chosen={squareName(chosen)} />}
+          {answer ? (
+            <p className="reply-note">
+              {answer.reply.pass ? `After ${squareName(chosen)}, ${other} has to pass.`
+                : answer.reply.best ? `${other}’s best reply to ${squareName(chosen)}: ${answer.reply.best}.` : null}
+              {answer.reply.expected && (answer.reply.predicted ? ' You saw it coming.' : ` You expected ${answer.reply.expected}.`)}
+            </p>
+          ) : !failed && <p className="hint">Finding their best reply…</p>}
+          {answer?.trace && <KindNote trace={answer.trace} />}
+          {answer?.card && !opening && <p className="hint">This position comes back for review.</p>}
+          {loss > 2 && !line && <div className="row"><button onClick={playItOut} disabled={lineBusy}>{lineBusy ? 'Working it out…' : 'Play it out'}</button></div>}
+          {line && (
+            <>
+              <p className="line-moves">
+                <span>You {squareName(chosen)}</span>
+                {line.moves.map((m, i) => (
+                  <span key={i} className={i < line.at ? '' : 'ahead'}>{i % 2 === 0 ? other : 'You'} {m === null ? 'pass' : squareName(m)}</span>
+                ))}
+              </p>
+              <div className="row">
+                <button onClick={() => setLine({ ...line, at: line.at - 1 })} disabled={line.at === 0}>Back</button>
+                <button onClick={() => setLine({ ...line, at: line.at + 1 })} disabled={line.at === line.moves.length}>Forward</button>
+                <button onClick={() => setLine(null)}>Show the values</button>
+              </div>
+            </>
+          )}
           {why.length > 0 && <Why why={{ rec, lines: why }} pending={false} />}
           {edges && edges.moves.length > 0 && (
             <div className="edge-note">
@@ -348,11 +501,11 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro }: ItemPr
               <p className="hint">Typical worth of the change for {side} in tournament positions, in discs: one part of judgment, to weigh against mobility.</p>
             </div>
           )}
-          <p className="hint">The numbers are the final disc difference for {side} after each move, with best play from both sides.</p>
-          <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(loss <= 2); }}>Next</button></div>
+          <p className="hint">{endgame ? `The numbers are the final disc difference for ${side} after each move, with perfect play from both sides.`
+            : `The numbers are the engine’s estimate of the final disc difference for ${side} after each move, with best play from both sides.`}</p>
+          <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(reveal ? reveal.ok : endgame ? loss === 0 : opening ? loss <= 1 || squareName(chosen) === opening.position.repertoire : loss <= 2); }}>Next</button></div>
         </>
       )}
-      {chosen === null && <p className="hint">Started {Math.round((performance.now() - start) / 1000)} s ago.</p>}
     </TrainFrame>
   );
 }

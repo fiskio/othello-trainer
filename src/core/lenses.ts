@@ -1,0 +1,85 @@
+import type { Position } from './board.ts';
+import { isPerfectlyQuiet } from './concepts.ts';
+import { openness } from './features.ts';
+import { fewest, givesNewCorner, oddRegionMoves, regionMoves, replies } from './ideas.ts';
+import { CORNERS, cornerForcingMoves } from './tactics.ts';
+
+/**
+ * Lenses (docs/plans/11-shaping.md, B4 and B5): the books' ideas, taught as recognising the positions where they
+ * decide the move, never as rules. As rules every idea costs discs from 1500 up; as recognition these are worth up
+ * to a disc a move (docs/plans/11-spike-b4-ideas.md). In the books' order; each opens when the one before is mastered.
+ */
+export interface LensDef {
+  id: string;
+  level: string; // the skill-tree level (docs/othello-knowledge.md)
+  title: string;
+  /** Where its positions come from: the middlegame, the last 14 empties, or both. */
+  phase: 'mid' | 'end' | 'both';
+  /** The moves a player who follows the idea may play; null when it has no opinion here. */
+  allowed: (p: Position, legal: number[]) => number[] | null;
+  lesson: string;
+}
+
+const some = (xs: number[]) => (xs.length ? xs : null);
+
+export const LENSES: LensDef[] = [
+  {
+    id: 'take-corner', level: 'L1', title: 'Take the corner, or let it wait', phase: 'both',
+    allowed: (_p, l) => some(l.filter((m) => CORNERS.includes(m))),
+    lesson: 'A disc in a corner can never be flipped, but an available corner is the best move less than half the time: it usually won’t run away, and taking it can open the board for them. In these positions, decide whether the corner is the move now or can wait.',
+  },
+  {
+    id: 'no-corner-gift', level: 'L1', title: 'What does your move give?', phase: 'both',
+    allowed: (p, l) => some(l.filter((m) => !givesNewCorner(p, m))),
+    lesson: 'A move that lets them take a corner they couldn’t before usually loses. Not always: late in the game a corner can be worth giving for the last move or a region. Tell the two apart.',
+  },
+  {
+    id: 'corner-in-2', level: 'L1', title: 'A corner in two', phase: 'both',
+    allowed: (p) => some(cornerForcingMoves(p, { inMoves: 2 })),
+    lesson: 'A move that forces a corner within two moves, whatever they reply, is often winning. But forcing a corner can cost more than the corner is worth. Read the line, then judge the result.',
+  },
+  {
+    id: 'mobility', level: 'L2', title: 'Leave them the fewest moves', phase: 'both',
+    allowed: (p, l) => fewest(l, (m) => replies(p, m)),
+    lesson: 'Taking away their options is the strongest single idea below about 1500: in tournament games it decides thousands of positions. In the middlegame it also misleads in about four times as many, where the fewest-replies move hands over something worse. Learn which is which.',
+  },
+  {
+    id: 'quiet', level: 'L2', title: 'The quietest move', phase: 'both',
+    allowed: (p, l) => fewest(l, (m) => openness(p, m)),
+    lesson: 'The quietest move opens the fewest empty squares next to the discs it flips. It decides many positions, and misleads in about five times as many in the middlegame. Notice what makes the quiet move right here, and what makes it wrong there.',
+  },
+  {
+    id: 'pqm', level: 'L2', title: 'Perfectly quiet moves', phase: 'both',
+    allowed: (p, l) => some(l.filter((m) => isPerfectlyQuiet(p, m))),
+    lesson: 'A perfectly quiet move flips one disc and gives them no new move. When one exists it is often right, but it can still be wrong: what else changes on the board decides.',
+  },
+  {
+    id: 'regions', level: 'L7', title: 'Late: fewest replies, then parity', phase: 'end',
+    allowed: (p) => regionMoves(p),
+    lesson: 'With 14 or fewer empty squares: leave them the fewest replies, and among those, play into an odd region so you get its last move. This decides more endgame positions than any other simple idea, and still misleads in many.',
+  },
+  {
+    id: 'parity', level: 'L7', title: 'Late: play into an odd region', phase: 'end',
+    allowed: (p) => some(oddRegionMoves(p)),
+    lesson: 'In the endgame, you want the last move in each region: move into the odd ones, and leave the even ones to them. It’s a guide, not a law: running them out of moves comes first.',
+  },
+];
+
+export const lensById = (id: string) => LENSES.find((l) => l.id === id);
+
+/** "a", "a and b", "a, b and c". */
+export const andList = (ms: string[]) => (ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1).join(', ')} and ${ms.at(-1)}`);
+
+/** What a lens position showed, once answered: the idea decided it, or it was a decoy. */
+export function lensReveal(title: string, p: { kind: 'decides' | 'decoy'; moves: string[]; values: Record<string, number> }, picked: string): { ok: boolean; text: string } {
+  const top = Math.max(...Object.values(p.values));
+  const best = Object.entries(p.values).filter(([, v]) => v === top).map(([m]) => m);
+  const idea = andList(p.moves), one = p.moves.length === 1;
+  if (p.kind === 'decides') {
+    const ok = p.moves.includes(picked);
+    return { ok, text: `Here “${title}” decides: ${idea} ${one ? 'was' : 'were'} the move${one ? '' : 's'}, and every other move loses more than 2 discs. ${ok ? 'You found it.' : 'You missed it.'}` };
+  }
+  const ok = !p.moves.includes(picked);
+  const lose = Math.round(top - p.moves.reduce((s, m) => s + p.values[m]!, 0) / p.moves.length);
+  return { ok, text: `A decoy: “${title}” pointed to ${idea} here, and ${one ? 'it loses' : 'they lose'} about ${lose} discs; ${andList(best)} ${best.length === 1 ? 'was' : 'were'} right. ${ok ? 'You weren’t fooled.' : 'It caught you.'}` };
+}

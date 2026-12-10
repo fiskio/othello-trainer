@@ -4,6 +4,8 @@ import { parseSquare, parseTranscript, squareName, toEngineBoard } from '../../c
 import { coachBot, coachCheck, coachGame, coachReview, getCoachState, type CoachState, type GameReview, type Judgement } from '../api.ts';
 import { Board } from '../Board.tsx';
 import { GameTrend } from '../GameTrend.tsx';
+import { MistakeList } from './MistakeList.tsx';
+import { PasteGame } from './PasteGame.tsx';
 import { WHEELS, WHEEL_UNTIL, preview, type Wheel } from '../../core/wheels.ts';
 import { unitById } from '../../core/curriculum.ts';
 
@@ -104,6 +106,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   const [viewPly, setViewPly] = useState<number | null>(null); // a mistake shown on the board
   const [chosenWheels, setChosenWheels] = useState(loadWheels);
   const [hover, setHover] = useState<number | null>(null);
+  const [pasting, setPasting] = useState(false); // reviewing a game from elsewhere
   const gameId = useRef<string | null>(null); // the game on screen, for answers that arrive late
   gameId.current = g?.id ?? null;
 
@@ -245,6 +248,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     );
   }
 
+  if (!g && pasting) return <PasteGame onClose={() => setPasting(false)} />;
   if (!g) {
     return (
       <main className="train-message">
@@ -259,6 +263,10 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
           <button className="big" onClick={() => start('white')}>Play White</button>
         </div>
         {info && info.games.length > 0 && <div className="mode-card trend-card"><GameTrend games={info.games} /></div>}
+        <div className="mode-card">
+          <p>Played a game on FlipSight? Paste its moves to have it reviewed the same way: its mistakes and their kinds, and review cards for the ones worth it.</p>
+          <button onClick={() => setPasting(true)}>Review a game from FlipSight</button>
+        </div>
         {error && <p className="error">{error}</p>}
       </main>
     );
@@ -359,30 +367,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {over && g.result && (
           <div className="mode-card review">
             <p className="coach-title">Your biggest mistakes</p>
-            {!g.review ? <p>Looking over your game…</p> : g.review.mistakes.length === 0 ? (
-              <p>No move of yours lost 4 discs or more. Well played.</p>
-            ) : (
-              <ol className="mistakes">
-                {g.review.mistakes.map((m) => (
-                  <li key={m.ply} className={viewPly === m.ply ? 'open' : ''}>
-                    <button className="mistake-head" onClick={() => setViewPly(viewPly === m.ply ? null : m.ply)}>
-                      Move {moveNo(m.ply)}: you played <strong>{m.move}</strong>, best was <strong>{m.best}</strong> ({m.loss} disc{m.loss === 1 ? '' : 's'})
-                    </button>
-                    {viewPly === m.ply && (
-                      <div className="why">
-                        {m.text.map((t) => <p key={t}>{t}</p>)}
-                        {m.idea && (
-                          <p className="hint">
-                            {m.idea.title}: {m.idea.status === 'learned' ? 'an idea you’ve practised' : m.idea.status === 'learning' ? 'the unit you’re on now' : `you’ll learn this in unit ${m.idea.unitNo}`}.
-                            {m.card && ' This position is now a review card.'}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            )}
+            {!g.review ? <p>Looking over your game…</p> : <MistakeList review={g.review} viewPly={viewPly} onView={setViewPly} />}
             {g.review && g.review.avgLoss !== null && (
               <p className="hint">
                 You lost {g.review.avgLoss} discs per move on average{g.review.previous !== null && ` (last game: ${g.review.previous})`}. Lower is better: it’s the clearest sign you’re improving.

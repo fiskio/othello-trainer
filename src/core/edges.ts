@@ -80,6 +80,8 @@ export function edgeComparison(pos: Position, chosen: number, best: number): { m
   const cv = c?.change ?? null, bv = b?.change ?? null;
   if (c && b) {
     if (cv === null || bv === null) return { moves, text: null };
+    // Values within a disc of each other are the same, as far as typical values go.
+    if (Math.abs(bv - cv) < 1) return { moves, text: `The two edges are typically worth about the same: what decides it is elsewhere on the board.` };
     return { moves, text: bv > cv
       ? `Typically ${bn}’s edge is worth ${discs(Math.round((bv - cv) * 10) / 10)} more than ${cn}’s.`
       : `Here the usual edge values favour ${cn}: what decides it is elsewhere on the board.` };

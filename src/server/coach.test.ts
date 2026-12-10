@@ -6,7 +6,7 @@ import { BLACK, WHITE, legalMoves, type Position } from '../core/board.ts';
 import { CORNERS } from '../core/tactics.ts';
 import { TEST_BOARDS } from '../core/test-boards.ts';
 import { fromEngineBoard, parseSquare, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
-import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
+import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
 import { Progress } from './progress.ts';
 import { planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
 
@@ -22,6 +22,9 @@ const cornerLover: ValuesFn = async (board) => {
   return new Map(legalMoves(pos).map((m) => [m, CORNERS.includes(m) ? 10 : -10]));
 };
 const flat: ValuesFn = async (board) => new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, 0]));
+
+// A few endgames at the ladder's first depth, as a real bank has (the planner only gives the endgame time when it can fill it).
+const someEndgames = { positions: [3, 4, 5].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: `eg${e}-${i}`, values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
 
 describe('coach', () => {
   const dirs: string[] = [];
@@ -81,7 +84,7 @@ describe('coach', () => {
       id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
       concepts: ['corners'], level: 'L1', input: 'one', unit,
     }));
-    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners'].flatMap(items) };
+    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners'].flatMap(items), endgames: someEndgames };
     for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
     const corners = () => unitStates(bank, p).find((u) => u.id === 'corners')!;
     expect(unitStates(bank, p).find((u) => u.id === 'flips')!.games).toBeNull(); // no game check for the rules
@@ -116,6 +119,22 @@ describe('coach', () => {
     expect(r2.items.map((i) => [i.unit, i.board])).toEqual([['opening-f5', before]]);
     // Small slips aren't mistakes.
     expect((await reviewGame(moves, BLACK, [], flat)).mistakes).toEqual([]);
+    // Every mistake is traced (B8). Here the stand-in engine's level 1 sees the loss: judgment, so no card.
+    expect(r.mistakes[0]!.trace).toEqual({ kind: 'judgment', idea: null, reliable: false });
+    expect(r.traced).toEqual([{ ply: 2, kind: 'judgment', idea: null, loss: 10 }]);
+    // When only reading shows it (level 1 doesn't), the review cap makes it a card even outside your units.
+    const reading: ValuesFn = async (board, level) => (level === 1 ? new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, 0])) : fake(board, level));
+    const r3 = await reviewGame(moves, BLACK, [], reading);
+    expect(r3.mistakes[0]).toMatchObject({ card: true, trace: { kind: 'reading' } });
+    expect(r3.items.map((i) => [i.id.slice(0, 9), i.ref.startsWith('your game')])).toEqual([['game:pos-', true]]);
+  });
+
+  it('reads a game pasted from FlipSight: the score, finished or stopped early', () => {
+    const stopped = readGame('F5D6C3D3C4F4F6F3E6E7', 'black');
+    expect(stopped).toMatchObject({ moves: 'f5d6c3d3c4f4f6f3e6e7', over: false, plies: 10 });
+    expect(stopped.mine + stopped.theirs).toBe(14); // the discs on the board when it stopped
+    expect(readGame('f5 d6 c3', 'white').moves).toBe('f5d6c3');
+    expect(() => readGame('F5A1', 'black')).toThrow();
   });
 
   it('makes three sessions in seven a coached game, once an idea is active', () => {
@@ -124,7 +143,7 @@ describe('coach', () => {
       id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
       concepts: ['corners'], level: 'L1', input: 'one', unit,
     }));
-    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners', 'x-squares'].flatMap(items) };
+    const bank: Bank = { available: true, hasBooks: false, diagrams: [], boards: [], puzzles: ['flips', 'passing', 'legal-moves', 'corners', 'x-squares'].flatMap(items), endgames: someEndgames };
     const day = (d: number, hour = 10) => new Date(Date.UTC(2026, 11, d, hour));
     const plan = (d: number) => planSession(bank, p, day(d));
     const played = (d: number, hour = 11) => p.recordGame({ id: `g${d}`, color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, day(d, hour));
@@ -169,7 +188,10 @@ describe('coach', () => {
     expect(plan(23).game).toBe(false);
     const normal = plan(23);
     expect(normal.fresh.length).toBeGreaterThan(0);
-    expect(normal.minutes).toMatchObject({ new: 14 - normal.minutes.review, endgame: 4, game: 0 });
+    // The endgame's share of the flexible minutes (B9): about a quarter with no levels yet.
+    expect(normal.minutes.game).toBe(0);
+    expect(normal.minutes.new + normal.minutes.endgame).toBe(18 - normal.minutes.review);
+    expect(normal.minutes.endgame).toBe(Math.round((18 - normal.minutes.review) * 0.23));
   });
 
   it('adapts the bot after each game', () => {

@@ -4,8 +4,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
 import { Progress, grade } from './progress.ts';
-import { edgeDrillItems } from '../core/edgedrill.ts';
-import { checkMastery, finishPlacement, judgmentOpen, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
+import { STAGES, stageOf } from './stages.ts';
+import { wofFromLoss } from '../core/judgment.ts';
+import { allocate, checkMastery, discShares, endgameLevel, finishPlacement, judgmentOpen, pickTrials, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
 
 describe('progress', () => {
   const dirs: string[] = [];
@@ -49,7 +50,9 @@ describe('progress', () => {
     id, ref: id, board: '---------------------------OX------XO--------------------------- X', task: 'best-move', prompt: '',
     answer: ['f5'], concepts: ['rules'], level: 'L0', input: 'one', unit,
   });
-  const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles });
+  // A few endgames at the ladder's first depth, as a real bank has (the planner only gives the endgame time when it can fill it).
+  const someEndgames = { positions: [3, 4, 5].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: `eg${e}-${i}`, values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
+  const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles, endgames: someEndgames });
   const day = (d: string) => new Date(`2026-12-${d}T10:00:00Z`);
 
   it('reviews an idea on a fresh position, and the answer reschedules the original card', () => {
@@ -104,8 +107,11 @@ describe('progress', () => {
     p.recordAttempt({ itemId: 'b', correct: false, ms: 3000, answer: 'd3' }, day('06'));
     const r = progressReport(bank, p, day('07'));
     expect(r.streak).toBe(2); // not trained yet today: yesterday's streak still counts
-    expect(r.dueTomorrow).toBeGreaterThanOrEqual(1); // the wrong answer comes back soon
+    expect(r.dueTomorrow).toBe(1); // the wrong answer comes back soon
     expect(progressReport(bank, p, day('09')).streak).toBe(0); // a gap breaks it
+    // A card for an item no longer served (a dropped puzzle or drill question) isn't counted as due.
+    p.recordAttempt({ itemId: 'gone', correct: false, ms: 3000, answer: 'd3' }, day('06'));
+    expect(progressReport(bank, p, day('07')).dueTomorrow).toBe(1);
   });
 
   it('masters a unit at 8 of the last 10 first tries, and opens the next', () => {
@@ -157,7 +163,7 @@ describe('progress', () => {
     expect(plan.unit?.id).toBe('passing');
     expect(plan.lesson).toBeNull(); // already read
     expect(plan.review).toEqual([]);
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, judgment: 0, endgame: 4, game: 0 });
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 14, lenses: 0, trials: 0, judgment: 0, endgame: 4, game: 0 });
     const current = plan.fresh.filter((x) => x.unit === 'passing').length;
     const earlier = plan.fresh.filter((x) => x.unit === 'flips').length;
     expect(plan.fresh.length).toBe(11); // no reviews due: the New block gets the spare time
@@ -211,19 +217,13 @@ describe('progress', () => {
     const noGame = (d: string) => p.setSetting('game-day', JSON.stringify({ date: `2026-12-${d}`, game: false }));
     for (const u of ['flips', 'passing', 'legal-moves', 'corners']) p.markMastered(u);
     noGame('07');
-    expect(planSession(bank, p, day('07')).judgment).toMatchObject({ positions: [], edges: [] }); // X-squares not done yet
+    expect(planSession(bank, p, day('07')).judgment).toMatchObject({ positions: [] }); // X-squares not done yet
     p.markMastered('x-squares');
     expect(judgmentOpen(unitStates(bank, p))).toBe(true);
     const plan = planSession(bank, p, day('07'));
-    expect(plan.judgment).toMatchObject({ positions: judgment.slice(0, 8), firstTime: true, edgesFirstTime: true });
-    expect(plan.judgment.edges.map((e) => e.id)).toEqual(edgeDrillItems().slice(0, 4).map((e) => e.id)); // commonest edges first
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 8, judgment: 6, endgame: 4, game: 0 });
-    expect(plan.fresh.length).toBe(6); // five fewer: guess the move takes their time
-
-    // A missed edge question comes back first, on the same edge; an answered one isn't new again.
-    const [e0, e1] = plan.judgment.edges;
-    p.recordAttempt({ itemId: e0!.id, correct: false, ms: 4000, answer: 'x' }, day('07'));
-    p.recordAttempt({ itemId: e1!.id, correct: true, ms: 2000, answer: 'x' }, day('07'));
+    expect(plan.judgment).toEqual({ positions: judgment.slice(0, 8), firstTime: true });
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 9, lenses: 0, trials: 0, judgment: 5, endgame: 4, game: 0 });
+    expect(plan.fresh.length).toBe(7); // four fewer: guess the move takes their time
 
     // Only the first try counts; today's plan stays the same as you answer, tomorrow's moves on.
     expect(p.recordJudgment({ board: 'j0', move: 'd3', loss: 4, ms: 9000 }, day('07'))).toBe(true);
@@ -234,15 +234,201 @@ describe('progress', () => {
     const next = planSession(bank, p, day('08')).judgment;
     expect(next.positions[0]!.board).toBe('j2');
     expect(next.firstTime).toBe(false);
-    expect(next.edgesFirstTime).toBe(false);
-    expect(next.edges[0]!.id).toBe(e0!.id);
-    expect(next.edges.map((e) => e.id)).not.toContain(e1!.id);
-    expect(next.edges).toHaveLength(4);
     expect(p.activeDays().has('2026-12-07')).toBe(true);
 
     // A game day has no guess the move: the game is the middlegame practice.
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-09', game: true }));
-    expect(planSession(bank, p, day('09')).judgment).toMatchObject({ positions: [], edges: [] });
+    expect(planSession(bank, p, day('09')).judgment).toMatchObject({ positions: [] });
+  });
+
+  it('serves quick trials with guess the move, from players at your level or the band above, each once', () => {
+    const p = open();
+    const judgment = Array.from({ length: 20 }, (_, i) => ({ board: `j${i}`, values: { c4: 0, d3: -4 } }));
+    // Movers rated 900, 1150, 1400, 1900 in turn: with no level yet, trials come from around 1150 (1000–1449).
+    const trials = Array.from({ length: 80 }, (_, i) => ({ board: `t${i}`, best: 'c4', mistake: 'd3', values: [0, -4] as [number, number], rating: [900, 1150, 1400, 1900][i % 4]! }));
+    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`u${i}`, 'threat-check'))), judgment, trials };
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
+    for (const u of ['flips', 'passing', 'legal-moves', 'corners']) p.markMastered(u);
+    expect(planSession(bank, p, day('07')).trials.items).toEqual([]); // not before guess the move opens
+    p.markMastered('x-squares');
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.trials.items).toHaveLength(15);
+    expect(plan.trials.firstTime).toBe(true);
+    expect(new Set(plan.trials.items.map((t) => t.rating))).toEqual(new Set([1150, 1400]));
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 7, lenses: 0, trials: 2, judgment: 5, endgame: 4, game: 0 });
+    // Only the first try counts; today's plan stays the same, tomorrow's moves on.
+    expect(p.recordTrial({ board: plan.trials.items[0]!.board, picked: 'c4', correct: true, ms: 3000 }, day('07'))).toBe(true);
+    expect(p.recordTrial({ board: plan.trials.items[0]!.board, picked: 'd3', correct: false, ms: 3000 }, day('07'))).toBe(false);
+    expect(planSession(bank, p, day('07')).trials.items).toEqual(plan.trials.items);
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
+    const next = planSession(bank, p, day('08')).trials;
+    expect(next.items.map((t) => t.board)).not.toContain(plan.trials.items[0]!.board);
+    expect(next.firstTime).toBe(false);
+  });
+
+  it('opens lenses after S1 in place of new units, with a lesson for the one opened today', () => {
+    const p = open();
+    const judgment = Array.from({ length: 20 }, (_, i) => ({ board: `j${i}`, values: { c4: 0, d3: -4 } }));
+    const lensOf = (id: string) => ({
+      id, worth: [0.5, 0.5, 0.5, 0.5, 0.5], find: [0.5, 0.6, 0.7, 0.8, 0.9], reject: [0.5, 0.6, 0.7, 0.8, 0.9],
+      positions: Array.from({ length: 30 }, (_, i) => ({ board: `${id}${i}`, values: { c4: 0, d3: -6 }, kind: (i % 2 ? 'decoy' : 'decides') as 'decides' | 'decoy', moves: [i % 2 ? 'd3' : 'c4'] })),
+    });
+    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check'))), judgment, lenses: [lensOf('quiet'), lensOf('mobility')] };
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
+    const s1 = ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility', 'quiet', 'corner-in-2', 'opening-f5'];
+    for (const u of s1) p.markMastered(u);
+    expect(planSession(bank, p, day('07')).lenses).toEqual({ positions: [], lesson: null }); // the checklist unit is still to do
+    p.markMastered('checklist');
+    expect(unitStates(bank, p).map((u) => u.stage)).toEqual(Array(11).fill('S1')); // S2 isn't on the path
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.lenses.lesson).toMatchObject({ id: 'mobility', title: 'Leave them the fewest moves' }); // the books' order: mobility before quiet
+    expect(plan.lenses.lesson!.decides!.kind).toBe('decides');
+    expect(plan.lenses.lesson!.decoy!.kind).toBe('decoy');
+    expect(plan.lenses.positions).toHaveLength(10);
+    expect(new Set(plan.lenses.positions.map((x) => x.lens))).toEqual(new Set(['mobility']));
+    expect(plan.fresh).toEqual([]);
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 0, lenses: 9, trials: 0, judgment: 5, endgame: 4, game: 0 });
+    expect(planSession(bank, p, day('07')).lenses.lesson?.id).toBe('mobility'); // still today's lesson on a reload
+    expect(progressReport(bank, p, day('07')).lenses).toMatchObject([{ id: 'mobility', found: { right: 0, of: 0 }, avoided: { right: 0, of: 0 }, mastered: false }]);
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
+    expect(planSession(bank, p, day('08')).lenses.lesson).toBeNull(); // no lesson the next day
+  });
+
+  it('serves endgames from rated games at the ladder\u2019s depth, each once, and reads the endgame level there', () => {
+    const p = open();
+    const at = (e: number, i: number) => ({ board: `e${e}-${i}`, values: { c4: 0, d3: -4 }, empties: e });
+    const positions = [3, 4, 5, 6, 8].flatMap((e) => Array.from({ length: 20 }, (_, i) => at(e, i)));
+    // Bands lose 4, 3, 2, 1, 0.5 discs a move at every depth; their mean ratings 1000…2200.
+    const endgames = { positions, bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: Array.from({ length: 15 }, () => [4, 3, 2, 1, 0.5]) };
+    const bank = { ...bankOf([puzzle('a', 'flips')]), endgames };
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.endgame.positions.map((x) => x.empties)).toEqual([3, 3, 3]); // the ladder starts at 4: 3–5 empties
+    expect(planSession({ ...bankOf([puzzle('a', 'flips')]), endgames: undefined }, p, day('07')).endgame.positions).toEqual([]); // without real endgames, the plain boards
+    for (const x of plan.endgame.positions) p.recordJudgment({ board: x.board, move: 'c4', loss: 0, ms: 5000, endgame: true }, day('07'));
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
+    expect(planSession(bank, p, day('08')).endgame.positions.map((x) => x.board)).not.toContain(plan.endgame.positions[0]!.board);
+    expect(p.judgmentLosses()).toEqual([]); // endgames don't count towards the middlegame level
+
+    const answers = (loss: number, n = 20) => Array.from({ length: n }, () => ({ loss, empties: 4 }));
+    expect(endgameLevel(endgames, answers(2.5, 14), 4)).toBeNull(); // too few yet
+    expect(endgameLevel(endgames, answers(2.5), 4)).toMatchObject({ loss: 2.5, wof: 1550, beyond: null }); // between 1400 (3) and 1700 (2)
+    expect(endgameLevel(endgames, answers(5), 4)).toMatchObject({ wof: null, beyond: 'below' });
+    expect(endgameLevel(endgames, answers(0.2), 4)).toMatchObject({ wof: null, beyond: 'above' });
+    expect(endgameLevel(endgames, answers(2.5).map((a) => ({ ...a, empties: 8 })), 4)).toBeNull(); // other depths don't count
+  });
+
+  it('reports a stage per skill, and this week\u2019s mistakes by kind', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips')]);
+    expect(progressReport(bank, p, day('07')).stages).toEqual({ middlegame: STAGES[0], endgame: null, opening: null }); // no level yet
+    expect([null, 1150, 1340, 1799, 1800, 2200].map((l) => stageOf(l).n)).toEqual([1, 1, 2, 3, 4, 5]);
+    const add = (board: string, loss: number, kind: string | null, idea: string | null, d: string) => p.recordJudgment({ board, move: 'c4', loss, ms: 9000, kind, idea }, day(d));
+    p.recordJudgment({ board: 'old', move: 'c4', loss: 9, ms: 9000, kind: 'reading' }, new Date('2026-11-20T10:00:00Z')); // more than a week before
+    add('b1', 6, 'reading', null, '05');
+    add('b2', 4, 'idea', 'quiet', '06');
+    add('b3', 8, 'idea', 'quiet', '06');
+    add('b4', 3, 'judgment', null, '07');
+    add('b5', 1, null, null, '07'); // not a mistake
+    expect(progressReport(bank, p, day('07')).kinds).toEqual({
+      days: 7, n: 4, discs: 21,
+      byKind: [{ kind: 'idea', n: 2, discs: 12 }, { kind: 'reading', n: 1, discs: 6 }, { kind: 'judgment', n: 1, discs: 3 }],
+      ideas: [{ idea: 'quiet', n: 2, discs: 12 }],
+    });
+    // 150 positions at about 3.1 discs: the 1500–1799 band, stage 3.
+    for (let i = 0; i < 150; i++) p.recordJudgment({ board: `m${i}`, move: 'c4', loss: i % 2 ? 2.1 : 4.1, ms: 9000 }, day('07'));
+    expect(progressReport(bank, p, day('07')).stages.middlegame.n).toBe(3);
+  });
+
+  it('gives the endgame more time when it lags, and lenses more when ideas cost the most', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips')]);
+    expect(discShares(bank, p, day('07'))).toEqual({ endgame: expect.closeTo(0.23, 2), opening: expect.closeTo(0.25, 1), ideas: 0.46 }); // no data: your middlegame level everywhere, your band's mix
+    // A 1900-level middlegame, and an endgame at 4 empties losing more than players under 1200 do.
+    for (let i = 0; i < 150; i++) p.recordJudgment({ board: `m${i}`, move: 'c4', loss: i % 2 ? 1.5 : 3.3, ms: 9000 }, day('06'));
+    const endgames = { ...someEndgames, bandLoss: Array.from({ length: 15 }, () => [2, 1.5, 1, 0.5, 0.3]) };
+    const fourEmpty = (i: number) => `${[...'X'.repeat(60)].map((c, k) => (k === i ? 'O' : c)).join('')}---- X`; // a board string with 4 empties
+    for (let i = 0; i < 20; i++) p.recordJudgment({ board: fourEmpty(i), move: 'c4', loss: 3, ms: 5000, endgame: true }, day('06'));
+    const shares = discShares({ ...bank, endgames }, p, day('07'));
+    expect(shares.endgame).toBeGreaterThan(0.3);
+    // This week's mistakes were mostly ideas, but two mistakes don't outweigh your band's mix (1800–2099: 36%).
+    p.recordJudgment({ board: 'k1', move: 'c4', loss: 9, ms: 9000, kind: 'idea', idea: 'quiet' }, day('06'));
+    p.recordJudgment({ board: 'k2', move: 'c4', loss: 3, ms: 9000, kind: 'reading' }, day('06'));
+    expect(discShares({ ...bank, endgames }, p, day('07')).ideas).toBe(0.36);
+    // After 500+ mistakes that are consistently ideas, your own mix predicts better, and steers.
+    for (let i = 0; i < 520; i++) p.recordJudgment({ board: `q${i}`, move: 'c4', loss: 5, ms: 9000, kind: i % 10 ? 'idea' : 'reading', idea: 'quiet' }, day('06'));
+    expect(progressReport({ ...bank, endgames }, p, day('07')).ownProfile).toMatchObject({ steers: true });
+    expect(discShares({ ...bank, endgames }, p, day('07')).ideas).toBe(0.7); // capped
+  });
+
+  it('splits the flexible minutes: openings, endgame, guess the move, then lenses before trials when time is short', () => {
+    const shares = { endgame: 0.23, opening: 0.25, ideas: 0.46 };
+    const all = { judgment: true, trials: true, lenses: true, endgame: true, openings: true, shares };
+    expect(allocate(18, all)).toEqual({ openings: 5, endgame: 3, judgment: 5, trials: 3, main: 2 });
+    expect(allocate(12, all)).toEqual({ openings: 3, endgame: 2, judgment: 5, trials: 0, main: 2 }); // 6 review minutes: lenses keep theirs
+    expect(allocate(18, { ...all, openings: false, lenses: false })).toEqual({ openings: 0, endgame: 4, judgment: 5, trials: 2, main: 7 });
+  });
+
+  it('keeps going after the session: only positions never answered, no warm-up or reviews', () => {
+    const p = open();
+    const judgment = Array.from({ length: 30 }, (_, i) => ({ board: `j${i}`, values: { c4: 0, d3: -4 } }));
+    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check'))), judgment };
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
+    for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares']) p.markMastered(u);
+    const today = planSession(bank, p, day('07'));
+    for (const j of today.judgment.positions) p.recordJudgment({ board: j.board, move: 'c4', loss: 0, ms: 9000 }, day('07'));
+    p.recordAttempt({ itemId: 't0', correct: false, ms: 3000, answer: 'x' }, day('01')); // a review due
+    const more = planSession(bank, p, day('07'), { extra: true });
+    expect(more.warmup).toEqual([]);
+    expect(more.review).toEqual([]);
+    expect(more.judgment.positions[0]!.board).toBe('j8'); // after today's eight
+    expect(more.minutes.warmup + more.minutes.review).toBe(0);
+    expect(more.minutes.new + more.minutes.judgment + more.minutes.endgame + more.minutes.trials + more.minutes.lenses + more.minutes.openings).toBe(10);
+    expect(planSession(bank, p, day('07')).judgment.positions).toEqual(today.judgment.positions); // today's plan is unchanged
+  });
+
+  it('keeps games from elsewhere out of the coach trend, and their mistakes in this week\u2019s kinds', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips')]);
+    p.recordGame({ id: 'c1', color: 'black', strength: 2, moves: 'f5', mine: 40, theirs: 24 }, day('06'));
+    p.recordGame({ id: 'import-x', color: 'white', strength: 0, moves: 'f5', mine: 20, theirs: 44, source: 'flipsight', opponent: 'Robin', opponentRating: 1504 }, day('06'));
+    p.saveReview('c1', 2.1, {});
+    p.saveReview('import-x', 3.4, {});
+    expect(p.gameHistory().map((g) => g.id)).toEqual(['c1']);
+    p.addGameMistakes('import-x', [{ ply: 12, kind: 'reading', idea: null, loss: 8 }, { ply: 20, kind: 'idea', idea: 'corners', loss: 6 }], day('06'));
+    p.addGameMistakes('import-x', [{ ply: 12, kind: 'reading', idea: null, loss: 8 }], day('06')); // once per game
+    expect(progressReport(bank, p, day('07')).kinds).toMatchObject({ n: 2, discs: 14, ideas: [{ idea: 'corners', n: 1, discs: 6 }] });
+  });
+
+  it('brings in openings after S1, never answered positions in order, with a repertoire sized by stage', () => {
+    const p = open();
+    const openings = Array.from({ length: 20 }, (_, i) => ({ board: `o${i}`, values: { c4: 0, d3: -4 }, rank: i + 1, seen: 100 - i, choices: { c4: 9 }, repertoire: 'c4' }));
+    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check'))), openings, lenses: [{
+      id: 'mobility', worth: [0.5, 0.5, 0.5, 0.5, 0.5], find: [0.5, 0.6, 0.7, 0.8, 0.9], reject: [0.5, 0.6, 0.7, 0.8, 0.9],
+      positions: Array.from({ length: 30 }, (_, i) => ({ board: `l${i}`, values: { c4: 0, d3: -6 }, kind: (i % 2 ? 'decoy' : 'decides') as 'decides' | 'decoy', moves: [i % 2 ? 'd3' : 'c4'] })),
+    }] };
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
+    expect(planSession(bank, p, day('07')).openings.positions).toEqual([]); // not before S1 is done
+    for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility', 'quiet', 'corner-in-2', 'opening-f5', 'checklist']) p.markMastered(u);
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.openings).toMatchObject({ repertoire: 30, firstTime: true }); // stage 1
+    expect(plan.minutes.openings).toBeGreaterThanOrEqual(2);
+    expect(plan.openings.positions.map((x) => x.board)).toEqual(openings.slice(0, plan.openings.positions.length).map((x) => x.board));
+    expect(plan.minutes.warmup + plan.minutes.review + plan.minutes.openings + plan.minutes.lenses + plan.minutes.endgame + plan.minutes.judgment + plan.minutes.trials).toBe(20);
+    p.recordJudgment({ board: 'o0', move: 'c4', loss: 0, ms: 5000, opening: true }, day('07'));
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
+    expect(planSession(bank, p, day('08')).openings.positions[0]!.board).toBe('o1');
+    expect(p.judgmentLosses()).toEqual([]); // openings don't count towards the middlegame level
+    expect(progressReport(bank, p, day('08')).openingLevel).toBeNull(); // too few yet
+    for (let i = 0; i < 40; i++) p.recordJudgment({ board: `x${i}`, move: 'c4', loss: i % 2 ? 0.5 : 1.5, ms: 5000, opening: true }, day('08'));
+    expect(progressReport(bank, p, day('08')).openingLevel).toMatchObject({ loss: expect.closeTo(1, 1) }); // about 1 disc a move
+  });
+
+  it('fills quick trials from the nearest ratings when too few are near your level', () => {
+    const t = (board: string, rating: number) => ({ board, best: 'c4', mistake: 'd3', values: [0, -4] as [number, number], rating });
+    const all = [t('a', 900), t('b', 2200), t('c', 1800), t('d', 2600), t('e', 2100)];
+    expect(pickTrials(all, 2150, new Set(), 4).map((x) => x.board)).toEqual(['b', 'e', 'd', 'c']); // 2000–2449 first, then by distance from 2225
+    expect(pickTrials(all, 2150, new Set(['b']), 2).map((x) => x.board)).toEqual(['e', 'd']);
   });
 
   it('reports the middlegame level from guess the move once there are enough positions', () => {
@@ -253,8 +439,8 @@ describe('progress', () => {
     p.recordJudgment({ board: 'j29', move: 'c4', loss: 2.18, ms: 9000 }, day('08'));
     const r = progressReport(bank, p, day('08')).judgment;
     expect(r.judged).toBe(30);
-    expect(r.recent).toMatchObject({ n: 30, loss: 3.18, wof: 1670 }); // the 1500–1799 band's middlegame loss
-    expect(r.recent!.low).toBeLessThan(1670);
+    expect(r.recent).toMatchObject({ n: 30, loss: 3.18, wof: wofFromLoss(3.18), below: null }); // about the 1500–1799 band's middlegame
+    expect(r.recent!.low).toBeLessThan(r.recent!.wof);
     expect(r.first).toBeNull();
   });
 

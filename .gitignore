@@ -22,3 +22,15 @@ data/wthor/
 
 # Guess-the-move positions from WTHOR games (rebuilt by scripts/practice/judgment.ts)
 data/practice/judgment.json
+
+# Two-choice trials from WTHOR games (rebuilt by scripts/practice/trials.ts)
+data/practice/trials.json
+
+# Lens positions from WTHOR games (rebuilt by scripts/practice/lenses.ts)
+data/practice/lenses.json
+
+# Endgame positions from WTHOR games (rebuilt by scripts/practice/endgames.ts)
+data/practice/endgames.json
+
+# Opening positions and the repertoire from WTHOR games (rebuilt by scripts/practice/openings.ts)
+data/practice/openings.json

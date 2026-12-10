@@ -3,6 +3,7 @@ import type { Wheel } from '../core/wheels.ts';
 import type { Analysis } from '../server/engine.ts';
 import type { Judgement, Mistake } from '../server/coach.ts';
 import type { ProgressReport, SessionPlan } from '../server/session.ts';
+import type { PositionAnswer } from '../server/trace.ts';
 
 export type { Analysis };
 
@@ -31,12 +32,21 @@ export async function analyzeLine(boards: string[], level: number): Promise<Anal
 // --- Training ---
 
 export type { ProgressReport, SessionPlan };
-export type { Puzzle, VisionDrill } from '../server/session.ts';
+export type { EndgameLevel, EndgamePosition, LensLesson, LensPosition, OpeningPosition, Puzzle, Trial, VisionDrill } from '../server/session.ts';
+export type { LensItem, LensProgress } from '../server/lenses.ts';
+export type { Comparison, OwnProfile } from '../server/comparison.ts';
 export type { Estimate, JudgmentPosition } from '../core/judgment.ts';
 
 export async function getSession(): Promise<SessionPlan> {
   const res = await fetch('/api/train/session');
   if (!res.ok) throw new Error(`session: ${res.status}`);
+  return res.json();
+}
+
+/** Another 10 minutes after today's session (R1). */
+export async function getMore(): Promise<SessionPlan> {
+  const res = await fetch('/api/train/more');
+  if (!res.ok) throw new Error(`more: ${res.status}`);
   return res.json();
 }
 
@@ -56,8 +66,14 @@ export const postDrill = (kind: 'legal-moves' | 'flips' | 'endgame', correct: nu
 export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/train/lesson', { lessonId });
 
 /** A first try at a guess-the-move position: the discs it lost, and whether it counted (only the first try does). */
-export const postJudgment = (board: string, move: string, ms: number) =>
-  post<{ loss: number; recorded: boolean }>('/api/train/judgment', { board, move, ms });
+export type { PositionAnswer };
+/** A guess-the-move answer, with the opponent's reply you expected (null: skipped). */
+export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; opening?: boolean } = {}) =>
+  post<PositionAnswer>('/api/train/judgment', { board, move, ms, reply, ...as });
+/** A two-choice trial's answer: one of its two moves. */
+export const postTrial = (board: string, picked: string, ms: number) => post<{ correct: boolean; recorded: boolean }>('/api/train/trial', { board, picked, ms });
+/** The best play after a move ('pass' for a pass), to see how its loss shows. */
+export const getLine = (board: string, move: string, plies?: number) => post<{ line: string[] }>('/api/train/line', { board, move, plies });
 
 export type { PlacementResult } from '../server/session.ts';
 export const postPlacement = (itemIds: string[] | null) =>
@@ -74,6 +90,10 @@ export interface GameReview {
 }
 
 export const coachReview = (b: { gameId: string; color: 'black' | 'white'; moves: string }) => post<GameReview>('/api/coach/review', b);
+
+/** A game played elsewhere, reviewed like a coached game (B8). */
+export interface ImportedGame { gameId: string; moves: string; mine: number; theirs: number; over: boolean; review: GameReview }
+export const importGame = (b: { moves: string; color: 'black' | 'white'; opponent?: string; rating?: number }) => post<ImportedGame>('/api/games/import', b);
 
 export interface CoachState {
   active: { id: string; title: string }[];

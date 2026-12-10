@@ -1,15 +1,18 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine, type Analysis } from './engine.ts';
 import { Progress } from './progress.ts';
-import { checkMastery, coachStrength, finishPlacement, loadBank, planSession, progressReport, recordEndgame, unitStates, withGameItems } from './session.ts';
-import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
+import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, unitStates, withGameItems } from './session.ts';
+import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
+import { answerPosition, bestLine } from './trace.ts';
+import { stageOf } from './stages.ts';
 import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -24,7 +27,11 @@ const progress = new Progress(process.env.PROGRESS_DB ?? path.join(PRIVATE, 'pro
 const BANK_DIR = path.join(PRIVATE, 'bank');
 const PRACTICE_FILE = path.join(ROOT, 'data/practice/items.json');
 const JUDGMENT_FILE = path.join(ROOT, 'data/practice/judgment.json');
-const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE);
+const TRIALS_FILE = path.join(ROOT, 'data/practice/trials.json');
+const LENSES_FILE = path.join(ROOT, 'data/practice/lenses.json');
+const ENDGAMES_FILE = path.join(ROOT, 'data/practice/endgames.json');
+const OPENINGS_FILE = path.join(ROOT, 'data/practice/openings.json');
+const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE, TRIALS_FILE, LENSES_FILE, ENDGAMES_FILE, OPENINGS_FILE);
 let books = loadAll();
 /** The bank plus positions you missed in coached games (they change as you play). */
 const bankNow = () => {
@@ -127,6 +134,24 @@ function send(res: ServerResponse, status: number, data: unknown) {
   res.end(JSON.stringify(data));
 }
 
+/** A game's review, made once: its biggest mistakes, review cards and every traced mistake, stored; later, the stored one. */
+async function reviewOnce(gameId: string, color: 'black' | 'white', moves: string) {
+  type Review = { avgLoss: number | null; mistakes: Mistake[] };
+  const previous = progress.losses().filter((l) => l.gameId !== gameId).at(-1)?.avgLoss ?? null;
+  const saved = progress.review<Review>(gameId);
+  if (saved) return { ...saved, previous };
+  let r;
+  try {
+    r = await reviewGame(moves, color === 'black' ? BLACK : WHITE, unitStates(bankNow(), progress), coachValues);
+  } catch (e) {
+    throw new HttpError(400, `bad game: ${e instanceof Error ? e.message : e}`);
+  }
+  for (const item of r.items) progress.addGameItem(item);
+  progress.addGameMistakes(gameId, r.traced);
+  progress.saveReview(gameId, r.avgLoss, { avgLoss: r.avgLoss, mistakes: r.mistakes });
+  return { avgLoss: r.avgLoss, mistakes: r.mistakes, previous };
+}
+
 const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   'GET /api/health': async () => {
     await interactive.ready;
@@ -148,6 +173,8 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
 
   // Streak, reviews due, lessons and per-concept puzzle progress.
   'GET /api/train/progress': async () => progressReport(bankNow(), progress),
+  // Keep going (R1): another 10 minutes of positions never answered.
+  'GET /api/train/more': async () => planSession(bankNow(), progress, new Date(), { extra: true }),
 
   // An answer to a puzzle. Body: { itemId, correct, ms, answer, cardId? }
   'POST /api/train/attempt': async (req) => {
@@ -175,15 +202,47 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   },
 
   // A first try at a guess-the-move position, scored from the pool's values. Body: { board, move, ms }
+  // A guess-the-move, lens, endgame or opening answer. Body: { board, move, ms, reply?, lens?, endgame?, opening? }: reply is the
+  // opponent's move you expected (or null); lens is the lens a lens position came from; endgame marks an endgame
+  // position.
   'POST /api/train/judgment': async (req) => {
     const body = await readJson(req);
     const ms = Number(body.ms);
-    const position = typeof body.board === 'string' ? bankNow().judgment?.find((j) => j.board === body.board) : undefined;
+    const bank = bankNow();
+    const lens = typeof body.lens === 'string' ? bank.lenses?.find((l) => l.id === body.lens) : undefined;
+    const lensPosition = lens?.positions.find((p) => p.board === body.board);
+    const endgame = body.endgame === true ? bank.endgames?.positions.find((p) => p.board === body.board) : undefined;
+    const opening = body.opening === true ? bank.openings?.find((p) => p.board === body.board) : undefined;
+    const position = lensPosition ?? endgame ?? opening ?? (typeof body.board === 'string' && !body.lens && !body.endgame && !body.opening ? bank.judgment?.find((j) => j.board === body.board) : undefined);
     if (!position) throw new HttpError(400, 'unknown position');
     const move = typeof body.move === 'string' ? body.move : '';
-    const loss = lossOf(position.values, move);
-    if (loss === null || !Number.isFinite(ms)) throw new HttpError(400, 'need a legal move and ms');
-    return { loss, recorded: progress.recordJudgment({ board: position.board, move, loss, ms }) };
+    if (lossOf(position.values, move) === null || !Number.isFinite(ms)) throw new HttpError(400, 'need a legal move and ms');
+    const as = lensPosition ? { lens: { id: lens!.id, kind: lensPosition.kind, moves: lensPosition.moves, labelled: body.labelled === true } }
+      : opening ? { opening: { repertoire: opening.rank <= repertoireSize(progress) ? opening.repertoire : null } }
+      : { endgame: !!endgame };
+    return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, coachValues, new Date(), as);
+  },
+
+  // A two-choice trial's answer. Body: { board, picked, ms }.
+  'POST /api/train/trial': async (req) => {
+    const body = await readJson(req);
+    const trial = typeof body.board === 'string' ? bankNow().trials?.find((t) => t.board === body.board) : undefined;
+    const ms = Number(body.ms);
+    if (!trial) throw new HttpError(400, 'unknown trial');
+    if ((body.picked !== trial.best && body.picked !== trial.mistake) || !Number.isFinite(ms)) throw new HttpError(400, 'need one of the two moves and ms');
+    const correct = body.picked === trial.best;
+    return { correct, recorded: progress.recordTrial({ board: trial.board, picked: body.picked, correct, ms }) };
+  },
+
+  // The best play after a move, to see how its loss shows. Body: { board, move, plies? }. Moves, 'pass' for a pass.
+  'POST /api/train/line': async (req) => {
+    const body = await readJson(req);
+    const pos = fromEngineBoard(validBoard(body.board));
+    const move = typeof body.move === 'string' && /^[a-h][1-8]$/.test(body.move) ? parseSquare(body.move) : -1;
+    if (!legalMoves(pos).includes(move)) throw new HttpError(400, 'need a legal move');
+    // As far as your middlegame stage shows (B11), or as asked: up to the end of an endgame.
+    const plies = Math.min(14, Math.max(1, Number(body.plies ?? stageOf(middlegameLevel(progress)).replyPlies) || 4));
+    return { line: (await bestLine(pos, move, plies, coachValues)).map((m) => (m === null ? 'pass' : squareName(m))) };
   },
 
   // The first-visit check is over. Body: { itemIds } (the questions asked), or { skip: true }.
@@ -263,20 +322,24 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   'POST /api/coach/review': async (req) => {
     const body = await readJson(req);
     if (typeof body.gameId !== 'string' || (body.color !== 'black' && body.color !== 'white')) throw new HttpError(400, 'need gameId, color');
-    type Review = { avgLoss: number | null; mistakes: Mistake[] };
-    const losses = progress.losses().filter((l) => l.gameId !== body.gameId);
-    const previous = losses.at(-1)?.avgLoss ?? null;
-    const saved = progress.review<Review>(body.gameId);
-    if (saved) return { ...saved, previous };
-    let r;
-    try {
-      r = await reviewGame(String(body.moves ?? ''), body.color === 'black' ? BLACK : WHITE, unitStates(bankNow(), progress), coachValues);
-    } catch (e) {
-      throw new HttpError(400, `bad game: ${e instanceof Error ? e.message : e}`);
-    }
-    for (const item of r.items) progress.addGameItem(item);
-    progress.saveReview(body.gameId, r.avgLoss, { avgLoss: r.avgLoss, mistakes: r.mistakes });
-    return { avgLoss: r.avgLoss, mistakes: r.mistakes, previous };
+    return reviewOnce(body.gameId, body.color, String(body.moves ?? ''));
+  },
+
+  // A game played elsewhere (FlipSight's "Copy Moves"), reviewed like a coached game (B8). Body: { moves, color,
+  // opponent?, rating? }. It doesn't move the coach bot's strength.
+  'POST /api/games/import': async (req) => {
+    const body = await readJson(req);
+    const color = body.color === 'black' || body.color === 'white' ? body.color : null;
+    if (!color) throw new HttpError(400, 'need your colour');
+    let read;
+    try { read = readGame(String(body.moves ?? ''), color); } catch (e) { throw new HttpError(400, `those moves don’t make a legal game: ${e instanceof Error ? e.message : e}`); }
+    if (read.plies < 10) throw new HttpError(400, 'paste the whole game: at least 10 moves');
+    const { moves, mine, theirs, over } = read;
+    const id = `import-${createHash('sha1').update(`${moves}|${color}`).digest('hex').slice(0, 12)}`;
+    const opponent = typeof body.opponent === 'string' && body.opponent.trim() ? body.opponent.trim().slice(0, 40) : null;
+    const rating = Number.isFinite(Number(body.rating)) && Number(body.rating) > 0 ? Math.round(Number(body.rating)) : null;
+    progress.recordGame({ id, color, strength: 0, moves, mine, theirs, source: 'flipsight', opponent, opponentRating: rating });
+    return { gameId: id, moves, mine, theirs, over, review: await reviewOnce(id, color, moves) };
   },
 
   // A whole game's positions, for the evaluation graph. Body: { boards: string[], level, channel? }

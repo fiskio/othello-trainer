@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { MIDGAME_SCALE, MIN_JUDGED, estimate, lossOf, wofFromLoss } from './judgment.ts';
+import { MIN_JUDGED, estimate, lossAt, lossOf, scaleSd, wofFromLoss } from './judgment.ts';
+import { WOF_SCALE } from './wof-scale.ts';
 
 describe('judgment scale', () => {
-  it('maps each band’s middlegame loss to its rating, and interpolates between bands', () => {
-    for (const [loss, wof] of MIDGAME_SCALE) expect(wofFromLoss(loss)).toBe(Math.round(wof / 10) * 10);
-    expect(wofFromLoss((4.26 + 3.18) / 2)).toBe(1530); // halfway between 1393 and 1669
+  it('falls steadily with rating in every phase, so each loss has one rating', () => {
+    for (const phase of ['opening', 'middlegame', 'endgame', 'all'] as const)
+      for (let r = 500; r < 2700; r += 50) expect(lossAt(r + 50, phase)).toBeLessThan(lossAt(r, phase));
   });
 
-  it('extends past the ends and stays within the rating range', () => {
-    expect(wofFromLoss(7)).toBeLessThan(960);
-    expect(wofFromLoss(1)).toBeGreaterThan(2300);
+  it('maps a loss back to the rating that loses it', () => {
+    for (const r of [900, 1300, 1700, 2100, 2400]) expect(Math.abs(wofFromLoss(lossAt(r)) - r)).toBeLessThanOrEqual(10);
+    expect(wofFromLoss(lossAt(1500, 'endgame'), 'endgame')).toBe(1500);
+  });
+
+  it('extends past the fitted ratings and stays within the rating range', () => {
+    expect(wofFromLoss(lossAt(WOF_SCALE.range.low) + 0.5)).toBeLessThan(WOF_SCALE.range.low);
+    expect(wofFromLoss(lossAt(WOF_SCALE.range.high) - 0.1)).toBeGreaterThan(WOF_SCALE.range.high);
     expect(wofFromLoss(30)).toBe(500);
     expect(wofFromLoss(0)).toBe(2700);
   });
@@ -29,6 +35,15 @@ describe('judgment scale', () => {
     expect(few.wof).toBe(wofFromLoss(3.46));
     expect(few.low).toBeLessThan(few.wof);
     expect(few.high).toBeGreaterThan(few.wof);
-    expect(many.high - many.low).toBeLessThan((few.high - few.low) / 2);
+    expect(many.high - many.low).toBeLessThan((few.high - few.low) / 1.5);
+    // The scale's own uncertainty stays in the range however many positions there are.
+    expect(many.high - many.low).toBeGreaterThanOrEqual(Math.floor(2 * 1.645 * scaleSd(many.wof) / 10) * 10 - 10);
+    expect(few.below).toBeNull();
+  });
+
+  it('says only "below" the floor, where loss hardly separates ratings', () => {
+    const weak = estimate(Array.from({ length: 60 }, (_, i) => [3, 6, 9][i % 3]!))!; // 6 discs a move
+    expect(weak.wof).toBeLessThan(WOF_SCALE.floor);
+    expect(weak.below).toBe(WOF_SCALE.floor);
   });
 });

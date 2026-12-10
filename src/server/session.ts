@@ -5,8 +5,11 @@ import { count, isGameOver, legalMoves } from '../core/board.ts';
 import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
 import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
-import { RECENT_JUDGED, estimate, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
-import { edgeDrillItems, type EdgeDrillItem } from '../core/edgedrill.ts';
+import { RECENT_JUDGED, estimate, lossAt, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
+import { lensById } from '../core/lenses.ts';
+import { bandOf, openLenses, pickLensPositions, lensProgress, type LensItem, type LensProgress } from './lenses.ts';
+import { STAGES, stageOf, type Stage } from './stages.ts';
+import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile } from './comparison.ts';
 import type { Targets } from '../core/practice.ts';
 import { fromEngineBoard, squareName } from '../core/notation.ts';
 import type { Progress } from './progress.ts';
@@ -55,6 +58,65 @@ export interface Bank {
   boards: string[];
   /** Guess-the-move positions from tournament games, in serving order (scripts/practice/judgment.ts). */
   judgment?: JudgmentPosition[];
+  /** Two-choice trials from rated games, in serving order (scripts/practice/trials.ts). */
+  trials?: Trial[];
+  /** Lens positions and each band's rates, in the books' order (scripts/practice/lenses.ts). */
+  lenses?: Lens[];
+  /** Endgame positions from rated games, and each band's loss by empties (scripts/practice/endgames.ts). */
+  endgames?: Endgames;
+  /** Opening positions, a natural sample, with the repertoire (scripts/practice/openings.ts). */
+  openings?: OpeningPosition[];
+}
+
+/**
+ * A position from the first 8 moves each: every legal move's value, how common it is (rank 1: the commonest of all
+ * rated games), what players rated 2100+ chose there, and the repertoire move for the 300 commonest.
+ */
+export interface OpeningPosition {
+  board: string;
+  values: Record<string, number>;
+  rank: number;
+  seen: number;
+  choices: Record<string, number>;
+  repertoire: string | null;
+}
+
+/** A last-14 position from a rated game, every legal move valued exactly. */
+export interface EndgamePosition { board: string; values: Record<string, number>; empties: number }
+export interface Endgames {
+  positions: EndgamePosition[];
+  /** Mean rating of each band, and the discs its players lose a move at each number of empties (index 1–14). */
+  bandRatings: number[];
+  bandLoss: (number | null)[][];
+}
+
+/** A lens position: one the idea decides, or a decoy where it misleads; `moves` are the idea's moves. */
+export interface LensPosition {
+  board: string;
+  values: Record<string, number>;
+  kind: 'decides' | 'decoy';
+  moves: string[];
+}
+
+/**
+ * A lens's positions, and per band (<1200, 1200–1499, 1500–1799, 1800–2099, 2100+): how often players find its
+ * move where it decides, avoid it on decoys, and what getting the deciding ones right is worth a move.
+ */
+export interface Lens {
+  id: string;
+  find: (number | null)[];
+  reject: (number | null)[];
+  worth: number[];
+  positions: LensPosition[];
+}
+
+/** A two-choice trial: the best move against a rated player's move that lost more than 2 discs (B12). */
+export interface Trial {
+  board: string;
+  best: string;
+  mistake: string;
+  values: [best: number, mistake: number];
+  rating: number; // the player who made the mistake
 }
 
 /** Book puzzles keep their own task names; this says how each is answered. */
@@ -67,7 +129,7 @@ function bookInput(p: Puzzle): Puzzle {
   return { ...p, input: 'one', targets: 'legal' };
 }
 
-export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string): Bank {
+export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string, trialsFile?: string, lensesFile?: string, endgamesFile?: string, openingsFile?: string): Bank {
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   const p = path.join(bookDir, 'puzzles.json');
   const d = path.join(bookDir, 'diagrams.json');
@@ -77,7 +139,11 @@ export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: s
   const practice = existsSync(practiceFile) ? (read(practiceFile) as { items: Puzzle[]; boards: string[] }) : { items: [], boards: [] };
   const puzzles = [...practice.items, ...book];
   const judgment = judgmentFile && existsSync(judgmentFile) ? (read(judgmentFile) as { positions: JudgmentPosition[] }).positions : [];
-  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment };
+  const trials = trialsFile && existsSync(trialsFile) ? (read(trialsFile) as { trials: Trial[] }).trials : [];
+  const lenses = lensesFile && existsSync(lensesFile) ? (read(lensesFile) as { lenses: Lens[] }).lenses : [];
+  const endgames = endgamesFile && existsSync(endgamesFile) ? (read(endgamesFile) as Endgames) : undefined;
+  const openings = openingsFile && existsSync(openingsFile) ? (read(openingsFile) as { positions: OpeningPosition[] }).positions : [];
+  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment, trials, lenses, endgames, openings };
 }
 
 /** Positions missed in coached games are review items too (ids start with "game:"). */
@@ -114,12 +180,26 @@ export interface ProgressReport {
   streak: number; // consecutive days trained, counting today or, if not yet, yesterday
   dueTomorrow: number; // reviews due by the end of tomorrow
   endgameEmpties: number;
+  /** Your endgame level at the ladder's depth (null until there are enough answers there). */
+  endgameLevel: EndgameLevel | null;
   units: UnitState[];
   coach: { strength: number; gamesThisWeek: number };
   /** Reviewed coached games, oldest first, for the trend. */
   games: GameRecord[];
   /** Guess the move: positions answered, and the middlegame level they show (null until there are enough). */
   judgment: { judged: number; recent: Estimate | null; first: Estimate | null };
+  /** The open lenses, oldest first, against the next band's rates. */
+  lenses: LensProgress[];
+  /** Your stage in each skill (B11): the band your level there is in. Endgame: null until there's a level. */
+  stages: { middlegame: Stage; endgame: Stage | null; opening: Stage | null };
+  /** Your opening level on the opening curve (null until there are enough opening positions). */
+  openingLevel: Estimate | null;
+  /** The comparison for R7.3 (B13): each lens's arm, minutes, and how fast its unlabelled losses fall. */
+  comparison: Comparison;
+  /** Whether your own mix of mistakes predicts your next ones better than your band's, and so steers the plan (B9). */
+  ownProfile: OwnProfile;
+  /** This week's traced mistakes (B3): discs lost by kind, and the ideas named most. */
+  kinds: { days: number; n: number; discs: number; byKind: { kind: 'idea' | 'judgment' | 'reading'; n: number; discs: number }[]; ideas: { idea: string; n: number; discs: number }[] };
 }
 
 /** A question with two answers (yes/no, good/bad): guessing gets half of them right. */
@@ -135,6 +215,9 @@ function masteryCheck(items: Puzzle[]) {
   return { window, pass: Math.ceil((window * pass) / MASTERY.window) };
 }
 
+/** The units of the path: S1. S2's ideas come back as lenses once S1 is done (docs/plans/11-shaping.md, B1, B4). */
+const PATH = UNITS.filter((u) => u.stage === 'S1');
+
 export function unitStates(bank: Bank, progress: Progress): UnitState[] {
   const mastered = progress.mastered();
   const read = progress.lessonsDone();
@@ -144,7 +227,7 @@ export function unitStates(bank: Bank, progress: Progress): UnitState[] {
   const unitOfItem = new Map(practice.map((p) => [p.id, p.unit!]));
   const checks = progress.checksByUnit();
   let current = false;
-  return UNITS.map((u) => {
+  return PATH.map((u) => {
     const items = practice.filter((p) => p.unit === u.id);
     const supply = items.length;
     const tries = firsts.filter((a) => unitOfItem.get(a.itemId) === u.id);
@@ -192,15 +275,67 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     d = new Date(d.getTime() - DAY);
   }
   const endOfTomorrow = new Date(`${isoDay(new Date(now.getTime() + DAY))}T23:59:59.999Z`);
+  const items = new Set(bank.puzzles.map((p) => p.id));
   return {
     streak,
-    dueTomorrow: progress.dueCount(endOfTomorrow),
+    // Only cards a session can serve: items dropped from the bank or the edge drill keep their cards.
+    dueTomorrow: progress.due(endOfTomorrow, -1).filter((id) => items.has(id)).length,
     endgameEmpties: Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES),
+    endgameLevel: bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null,
     units: unitStates(bank, progress),
     coach: { strength: coachStrength(progress), gamesThisWeek: progress.gamesSince(new Date(now.getTime() - 7 * DAY)) },
     games: progress.gameHistory(),
     judgment: judgmentReport(progress),
+    lenses: lensReport(bank, progress),
+    stages: { middlegame: stageOf(middlegameLevel(progress)), endgame: endgameStage(bank, progress), opening: (() => { const o = openingLevel(progress); return o ? stageOf(o.below ? null : o.wof) : null; })() },
+    openingLevel: openingLevel(progress),
+    kinds: mistakeKinds(progress, now),
+    comparison: compareArms(progress),
+    ownProfile: ownProfile(progress.mistakesSince('').map((x) => x.kind), middlegameLevel(progress) ?? BEGINNER_LEVEL),
   };
+}
+
+/** How many of the commonest opening positions your repertoire covers: by your opening stage (or middlegame's). */
+export function repertoireSize(progress: Progress): number {
+  const o = openingLevel(progress);
+  return stageOf(o && !o.below ? o.wof : middlegameLevel(progress)).repertoire;
+}
+
+/** Your opening level, on the opening curve, from opening positions (a natural sample); null until there are enough. */
+export function openingLevel(progress: Progress): Estimate | null {
+  return estimate(progress.openingLosses().slice(-RECENT_JUDGED), 'opening');
+}
+
+/** Your middlegame level from the guess-the-move stream; null before there are enough positions, or below the floor. */
+export function middlegameLevel(progress: Progress): number | null {
+  const recent = estimate(progress.judgmentLosses().slice(-RECENT_JUDGED));
+  return recent && !recent.below ? recent.wof : null;
+}
+
+function endgameStage(bank: Bank, progress: Progress): Stage | null {
+  const l = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null;
+  return !l ? null : l.beyond === 'below' ? STAGES[0]! : l.beyond === 'above' ? STAGES.at(-1)! : stageOf(l.wof);
+}
+
+const KIND_DAYS = 7;
+function mistakeKinds(progress: Progress, now: Date): ProgressReport['kinds'] {
+  const ms = progress.mistakesSince(new Date(now.getTime() - KIND_DAYS * DAY).toISOString());
+  const sum = <K extends string>(key: (m: (typeof ms)[number]) => K | null) => {
+    const by = new Map<K, { n: number; discs: number }>();
+    for (const m of ms) { const k = key(m); if (k === null) continue; const x = by.get(k) ?? { n: 0, discs: 0 }; x.n++; x.discs += m.loss; by.set(k, x); }
+    return [...by].map(([k, x]) => ({ k, n: x.n, discs: Math.round(x.discs) })).sort((a, b) => b.discs - a.discs);
+  };
+  return {
+    days: KIND_DAYS, n: ms.length, discs: Math.round(ms.reduce((t, m) => t + m.loss, 0)),
+    byKind: sum((m) => m.kind).map(({ k, n, discs }) => ({ kind: k, n, discs })),
+    ideas: sum((m) => m.idea).map(({ k, n, discs }) => ({ idea: k, n, discs })).slice(0, 3),
+  };
+}
+
+function lensReport(bank: Bank, progress: Progress): LensProgress[] {
+  const level = middlegameLevel(progress) ?? BEGINNER_LEVEL;
+  const answers = progress.lensAnswers();
+  return progress.openedLenses().flatMap((o) => { const l = bank.lenses?.find((x) => x.id === o.id); return l ? [lensProgress(l, answers, level)] : []; });
 }
 
 /** The level over your most recent positions, and over your first ones once there are twice as many to compare. */
@@ -216,7 +351,7 @@ function judgmentReport(progress: Progress): ProgressReport['judgment'] {
 export interface SessionPlan {
   date: string;
   bankAvailable: boolean;
-  minutes: { warmup: number; review: number; new: number; judgment: number; endgame: number; game: number };
+  minutes: { warmup: number; review: number; openings: number; new: number; lenses: number; trials: number; judgment: number; endgame: number; game: number };
   warmup: VisionDrill[];
   review: Puzzle[];
   /** The unit being learned (null past the last one). */
@@ -227,8 +362,15 @@ export interface SessionPlan {
    * Guess the move: edge-drill questions first (reviews due, then new ones), then fresh middlegame positions from
    * tournament games, every move valued.
    */
-  judgment: { edges: EdgeDrillItem[]; positions: JudgmentPosition[]; firstTime: boolean; edgesFirstTime: boolean };
-  endgame: { empties: number; boards: string[]; firstTime: boolean };
+  judgment: { positions: JudgmentPosition[]; firstTime: boolean };
+  /** Lens practice (B4, B5): mixed, unlabelled positions of the open lenses, with a lesson for a lens opened today. */
+  lenses: { positions: LensItem[]; lesson: LensLesson | null };
+  /** Openings (B7): positions from the first 8 moves each; `repertoire` is how many of the commonest your repertoire covers. */
+  openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean };
+  /** Two-choice trials (B12): real mistakes by players at your level or the band above, a few seconds each. */
+  trials: { items: Trial[]; firstTime: boolean };
+  /** Endgame positions from rated games at the ladder's depth; without them, plain boards solved as you answer. */
+  endgame: { empties: number; positions: EndgamePosition[]; boards: string[]; firstTime: boolean };
   /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
   placement: Puzzle[] | null;
   /** A game day: warm-up, a short review, then a coached game and its review (no new material or endgame). */
@@ -400,6 +542,41 @@ const playable = (board: string) => {
 };
 
 export const DEFAULT_ENDGAME_EMPTIES = 4;
+const ENDGAMES_PER_SESSION = 3;
+/** The endgame level reads your last answers near the ladder's depth, once there are enough. */
+const ENDGAME_WINDOW = 30;
+const ENDGAME_MIN = 15;
+
+export interface EndgameLevel {
+  empties: number; // the ladder's depth the level is read at (±1)
+  n: number;
+  loss: number; // your discs lost a move there
+  /** The rating of players who lose as much at that depth; null beyond the bands, with `beyond` saying which way. */
+  wof: number | null;
+  beyond: 'below' | 'above' | null;
+}
+
+/**
+ * Your endgame level (B6): your discs lost a move within one empty of the ladder's depth, against what players of
+ * each band lose at those depths (scripts/practice/endgames.ts). Between two bands, the rating is interpolated.
+ */
+export function endgameLevel(e: Endgames, answers: { loss: number; empties: number }[], depth: number): EndgameLevel | null {
+  const near = answers.filter((a) => Math.abs(a.empties - depth) <= 1).slice(-ENDGAME_WINDOW);
+  if (near.length < ENDGAME_MIN) return null;
+  const loss = near.reduce((t, a) => t + a.loss, 0) / near.length;
+  // Each band's loss over the same depths, weighted as your answers are.
+  const bandLoss = e.bandRatings.map((_, b) => {
+    const xs = near.map((a) => e.bandLoss[a.empties]?.[b]).filter((x): x is number => x !== null && x !== undefined);
+    return xs.reduce((t, x) => t + x, 0) / Math.max(1, xs.length);
+  });
+  const round = (x: number) => Math.round(x * 100) / 100;
+  if (loss >= bandLoss[0]!) return { empties: depth, n: near.length, loss: round(loss), wof: null, beyond: 'below' };
+  if (loss <= bandLoss.at(-1)!) return { empties: depth, n: near.length, loss: round(loss), wof: null, beyond: 'above' };
+  const i = bandLoss.findIndex((l, k) => k > 0 && loss >= l); // the first band that loses no more than you
+  const [l0, l1, r0, r1] = [bandLoss[i - 1]!, bandLoss[i]!, e.bandRatings[i - 1]!, e.bandRatings[i]!];
+  const wof = l0 === l1 ? r1 : r0 + ((l0 - loss) / (l0 - l1)) * (r1 - r0);
+  return { empties: depth, n: near.length, loss: round(loss), wof: Math.round(wof / 10) * 10, beyond: null };
+}
 export const coachStrength = (progress: Progress) => Number(progress.getSetting('coach-strength') ?? 2);
 const MAX_ENDGAME_EMPTIES = 14;
 
@@ -435,16 +612,88 @@ export function recordEndgame(progress: Progress, correct: number, total: number
  */
 const JUDGMENT_PER_SESSION = 8;
 const JUDGMENT_MINUTES = 5;
-/** The edge drill: 4 quick questions (about a minute) before the positions; ones due for review come first. */
-const EDGE_DRILL_PER_SESSION = 4;
-const EDGE_DRILL = edgeDrillItems();
-const EDGE_DRILL_BY_ID = new Map(EDGE_DRILL.map((i) => [i.id, i]));
+/**
+ * The edge drill: 4 quick questions (about a minute) before the positions; ones due for review come first. It opens
+ * after quiet moves, since one of its choices is "the quietest move elsewhere".
+ */
 const JUDGMENT_AFTER = ['corners', 'x-squares'];
-export function judgmentOpen(states: UnitState[]): boolean {
-  return JUDGMENT_AFTER.every((id) => { const st = states.find((s) => s.id === id)?.status; return st === 'mastered' || st === 'done'; });
+/** Two-choice trials: about 15 in 2 minutes, opening with guess the move. */
+const TRIALS_PER_SESSION = 15;
+const TRIALS_MINUTES = 2;
+/** Below the scale's floor, or before there is a level, trials come from players around this rating. */
+const BEGINNER_LEVEL = 1150;
+
+/**
+ * Unseen trials made by players at `level` or the band above (−150 to +300 points): the decisions people at your
+ * level get wrong. When there are too few, the nearest ratings fill in.
+ */
+export function pickTrials(all: Trial[], level: number, seen: Set<string>, n = TRIALS_PER_SESSION): Trial[] {
+  const fresh = all.filter((t) => !seen.has(t.board));
+  const near = fresh.filter((t) => t.rating >= level - 150 && t.rating < level + 300);
+  if (near.length >= n) return near.slice(0, n);
+  const taken = new Set(near), mid = level + 75;
+  return [...near, ...fresh.filter((t) => !taken.has(t)).sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid))].slice(0, n);
+}
+/** A newly opened lens: its idea in words, one position it decides and one where it misleads. */
+export interface LensLesson { id: string; title: string; text: string; decides: LensPosition | null; decoy: LensPosition | null }
+function lessonFor(lens: Lens): LensLesson {
+  const d = lensById(lens.id)!;
+  // From the end of its list: practice serves from the start.
+  const last = (kind: LensPosition['kind']) => [...lens.positions].reverse().find((p) => p.kind === kind) ?? null;
+  return { id: lens.id, title: d.title, text: d.lesson, decides: last('decides'), decoy: last('decoy') };
+}
+const passed = (states: UnitState[], ids: string[]) => ids.every((id) => { const st = states.find((s) => s.id === id)?.status; return st === 'mastered' || st === 'done'; });
+export const judgmentOpen = (states: UnitState[]) => passed(states, JUDGMENT_AFTER);
+
+/**
+ * Where your discs go (B9): the endgame's share of the discs a game you'd gain by bringing each skill to one band
+ * (300 points) above your best one, read on the curves at your level in each (15 middlegame and 7 endgame moves a
+ * game), so a lagging skill gets more time; and this week's share of mistake discs that were idea mistakes, which
+ * lenses train. Without data: your middlegame level for the endgame too, and an even split of kinds.
+ */
+export function discShares(bank: Bank, progress: Progress, now = new Date()): { endgame: number; opening: number; ideas: number } {
+  const mid = middlegameLevel(progress) ?? BEGINNER_LEVEL;
+  const o = openingLevel(progress);
+  const open = o && !o.below ? o.wof : mid;
+  const e = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null;
+  const end = !e ? mid : e.beyond === 'below' ? 1000 : e.beyond === 'above' ? 2300 : e.wof!;
+  const target = Math.max(mid, end, open) + 300;
+  const gain = (level: number, phase: 'middlegame' | 'endgame' | 'opening', moves: number) => Math.max(0, lossAt(level, phase) - lossAt(target, phase)) * moves;
+  const gm = gain(mid, 'middlegame', 15), ge = gain(end, 'endgame', 7), go = gain(open, 'opening', 8);
+  const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+  // Your own mix steers only once it predicts your mistakes better than your band's (B9); until then, the band's.
+  const k = mistakeKinds(progress, now);
+  const own = ownProfile(progress.mistakesSince('').map((x) => x.kind), mid);
+  const ideas = own.steers && k.discs ? (k.byKind.find((x) => x.kind === 'idea')?.discs ?? 0) / k.discs : BAND_KINDS[bandOf(mid)]!.idea;
+  return {
+    endgame: gm + ge ? clamp(ge / (gm + ge), 0.15, 0.4) : 0.2,
+    opening: gm + ge + go ? clamp(go / (gm + ge + go), 0.1, 0.3) : 0.15,
+    ideas: clamp(ideas, 0.3, 0.7),
+  };
 }
 
-export function planSession(bank: Bank, progress: Progress, now = new Date()): SessionPlan {
+/** The flexible minutes (after warm-up and reviews) by block: the endgame by its share, guess the move fixed, the rest
+ * to new units or lenses and quick trials, split by kinds after S1. */
+export function allocate(flexible: number, o: { judgment: boolean; trials: boolean; lenses: boolean; endgame: boolean; openings: boolean; shares: { endgame: number; opening: number; ideas: number } }) {
+  const openings = o.openings ? Math.min(5, Math.max(2, Math.round(flexible * o.shares.opening))) : 0;
+  const after = flexible - openings;
+  const endgame = o.endgame ? Math.min(8, Math.max(2, Math.round(after * o.shares.endgame))) : 0;
+  const judgment = o.judgment ? JUDGMENT_MINUTES : 0;
+  const rest = Math.max(0, after - endgame - judgment);
+  if (!o.trials) return { openings, endgame, judgment, trials: 0, main: rest };
+  if (!o.lenses) return { openings, endgame, judgment, trials: Math.min(rest, TRIALS_MINUTES), main: Math.max(0, rest - TRIALS_MINUTES) };
+  // Short of time, lenses first: after S1 they are the curriculum.
+  if (rest < 4) return { openings, endgame, judgment, trials: 0, main: rest };
+  const lens = Math.min(rest - 2, Math.max(2, Math.round(rest * o.shares.ideas)));
+  return { openings, endgame, judgment, trials: rest - lens, main: lens };
+}
+
+/**
+ * Today's session. `extra`: another 10 minutes after it ("Keep going", R1): no warm-up or reviews, only positions
+ * never answered, and no new lens opened.
+ */
+export function planSession(bank: Bank, progress: Progress, now = new Date(), opts: { extra?: boolean } = {}): SessionPlan {
+  const extra = !!opts.extra;
   const date = now.toISOString().slice(0, 10);
   const rnd = seeded(date);
   const byId = new Map(bank.puzzles.map((p) => [p.id, p]));
@@ -456,24 +705,48 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
   const due = progress.due(now, -1).filter((id) => byId.has(id));
   const states = unitStates(bank, progress);
   // Not while the first-visit placement check is pending: it decides which units are known.
-  const placement = placementItems(bank, progress, seeded(`${date}|placement`));
-  const game = placement === null && gameDay(progress, states, date);
-  const dueCards = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
+  const placement = extra ? null : placementItems(bank, progress, seeded(`${date}|placement`));
+  const game = !extra && placement === null && gameDay(progress, states, date);
+  const dueCards = extra ? [] : [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
     .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
-  // Guess the move: positions not answered before today (so today's plan stays the same as you answer).
-  const judgedEarlier = progress.judgedBefore(date);
+  // Positions not answered before today, so today's plan stays the same as you answer; for more, never answered.
+  const until = extra ? '9999-12-31' : date;
+  const judgedEarlier = progress.judgedBefore(until);
   const open = !game && judgmentOpen(states);
-  const judgment = open ? (bank.judgment ?? []).filter((j) => !judgedEarlier.has(j.board)).slice(0, JUDGMENT_PER_SESSION) : [];
-  // Edge drill: questions due for review, then unseen ones, commonest edges first. Reviews are of the same edge:
-  // learning what each structure is worth is the point.
-  const edgeSeen = progress.seen();
-  const edgeDue = open ? progress.due(now, -1).filter((id) => EDGE_DRILL_BY_ID.has(id)).slice(0, EDGE_DRILL_PER_SESSION) : [];
-  const edges = open ? [...edgeDue.map((id) => EDGE_DRILL_BY_ID.get(id)!),
-    ...EDGE_DRILL.filter((i) => !edgeSeen.has(i.id)).slice(0, EDGE_DRILL_PER_SESSION - edgeDue.length)] : [];
-  const judgmentMinutes = (judgment.length ? JUDGMENT_MINUTES : 0) + (edges.length ? 1 : 0);
-  // Spare review minutes go to new material. With guess the move, reviews get at most 6 minutes, so New keeps 2.
-  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(judgmentMinutes ? 6 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
-  const newCount = game ? 0 : Math.max(2, Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5)) - Math.round(judgmentMinutes * 0.8));
+  const level = middlegameLevel(progress) ?? BEGINNER_LEVEL;
+  const s1Done = states.every((st) => st.status === 'mastered' || st.status === 'done');
+  const lensesOn = !game && placement === null && s1Done && !!bank.lenses?.length;
+  // Lenses (B4, B5): after S1, in place of new units. A lens opened today brings its lesson.
+  const lensState = !lensesOn ? { open: [] as string[], opened: null }
+    : extra ? { open: progress.openedLenses().map((o) => o.id), opened: null } : openLenses(bank.lenses!, progress, level, now);
+  const opened = progress.openedLenses().at(-1);
+  const lessonLens = extra ? null : lensState.opened ?? (opened && opened.opened.slice(0, 10) === date && lensState.open.includes(opened.id) ? opened.id : null);
+  const lensLesson = lessonLens ? lessonFor(bank.lenses!.find((l) => l.id === lessonLens)!) : null;
+  // Reviews: about 40 s each, at most 6 minutes with guess the move, 8 without.
+  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(open ? 6 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
+  // Openings (B7): after S1, positions from the first 8 moves each, never answered, in their natural-sample order.
+  const openingsOn = lensesOn && !!bank.openings?.length;
+  const repertoire = repertoireSize(progress);
+  // Endgame (B6): unseen last-14 positions of rated games within one empty square of the ladder; without those, plain
+  // boards solved as you answer. A game day has no endgame block: the game ends in one.
+  const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
+  const endgameReal = game ? [] : (bank.endgames?.positions ?? []).filter((p) => Math.abs(p.empties - target) <= 1 && !judgedEarlier.has(p.board));
+  const endgamePlain = game || endgameReal.length || extra ? [] : shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd);
+  // B9: the rest follows where your discs go.
+  const m = allocate(extra ? 10 : 18 - reviewMinutes, {
+    judgment: open && !!bank.judgment?.length, trials: open && !!bank.trials?.length, lenses: lensState.open.length > 0, endgame: endgameReal.length + endgamePlain.length > 0,
+    openings: openingsOn,
+    shares: discShares(bank, progress, now),
+  });
+  const judgment = m.judgment ? (bank.judgment ?? []).filter((j) => !judgedEarlier.has(j.board)).slice(0, JUDGMENT_PER_SESSION) : [];
+  const judgmentMinutes = judgment.length ? m.judgment : 0;
+  const trials = m.trials ? pickTrials(bank.trials ?? [], level, progress.trialsBefore(until), Math.round(m.trials * 7.5)) : [];
+  const trialMinutes = trials.length ? m.trials : 0;
+  const arms = Object.fromEntries(progress.openedLenses().map((o) => [o.id, o.arm]));
+  const lensItems = lensState.open.length ? pickLensPositions(bank.lenses ?? [], lensState.open, judgedEarlier, level, progress.lensAnswers(), Math.max(4, Math.round(m.main * 1.1)), arms) : [];
+  const newCount = game ? 0 : Math.max(2, Math.round(m.main * 0.8));
+  // About 45 s an opening position.
+  const openingItems = m.openings ? (bank.openings ?? []).filter((p) => !judgedEarlier.has(p.board)).slice(0, Math.max(2, Math.round(m.openings * 1.3))) : [];
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
   const current = states.find((s) => s.status === 'current') ?? null;
@@ -499,8 +772,8 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
       if (next) fresh.push(next);
     }
   } else {
-    // Past the last unit: anything unseen, units first, then the remaining book puzzles by level.
-    fresh = [...unseen((p) => p.unit !== undefined), ...unseen((p) => p.unit === undefined).sort((a, b) => a.level.localeCompare(b.level))].slice(0, newCount);
+    // Past S1: lenses take the New block's time.
+    fresh = [];
   }
 
   // Each review on a fresh position for the same idea (chosen after New, so the two don't overlap).
@@ -513,29 +786,38 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
     const discs = 64 - empties(b);
     return discs >= lo && discs <= hi && playable(b);
   }), rnd);
-  const warmup: VisionDrill[] = midgame.slice(0, 6).map((board, i) => {
+  const warmup: VisionDrill[] = midgame.slice(0, extra ? 0 : 6).map((board, i) => {
     if (i % 2 === 0) return { kind: 'legal-moves', board };
     const moves = legalMoves(fromEngineBoard(board));
     return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };
   });
 
-  // Endgame: positions with the current number of empties (exactly solvable by the engine).
-  const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
-  // A game day has no endgame block: the game ends in one.
-  const endgameBoards = game ? [] : shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd).slice(0, 3);
+  // About 3 endgame positions in 4 minutes.
+  const endgameCount = Math.max(2, Math.round(m.endgame * 0.75));
+  const endgamePositions = m.endgame ? endgameReal.slice(0, endgameCount) : [];
+  const endgameBoards = m.endgame ? endgamePlain.slice(0, endgameCount) : [];
 
   return {
     date,
     bankAvailable: bank.available,
-    minutes: game ? { warmup: 2, review: reviewMinutes, new: 0, judgment: 0, endgame: 0, game: 18 - reviewMinutes }
-      : { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes - judgmentMinutes, judgment: judgmentMinutes, endgame: 4, game: 0 },
+    minutes: game ? { warmup: 2, review: reviewMinutes, openings: 0, new: 0, lenses: 0, trials: 0, judgment: 0, endgame: 0, game: 18 - reviewMinutes }
+      : {
+        warmup: extra ? 0 : 2, review: reviewMinutes, openings: openingItems.length ? m.openings : 0,
+        // After S1 the New block's time goes to lenses; guess the move's or the trials' unused minutes go there too.
+        new: lensItems.length ? 0 : m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0),
+        lenses: lensItems.length ? m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0) : 0,
+        trials: trialMinutes, judgment: judgmentMinutes, endgame: m.endgame, game: 0,
+      },
     warmup,
     review,
     unit: current ? { id: current.id, title: current.title, stage: current.stage } : null,
-    lesson: current && !current.lessonRead && !game ? { id: current.id, title: current.title } : null,
+    lesson: current && !current.lessonRead && !game && !extra ? { id: current.id, title: current.title } : null,
     fresh,
-    judgment: { edges, positions: judgment, firstTime: progress.judgmentLosses().length === 0, edgesFirstTime: !EDGE_DRILL.some((i) => edgeSeen.has(i.id)) },
-    endgame: { empties: target, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
+    judgment: { positions: judgment, firstTime: progress.judgmentLosses().length === 0 },
+    lenses: { positions: lensItems, lesson: lensLesson },
+    trials: { items: trials, firstTime: progress.trialCount() === 0 },
+    openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0 },
+    endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,
   };

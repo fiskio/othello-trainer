@@ -24,12 +24,26 @@ Links open a game directly:
 Keyboard: ← → step through moves, Home / End jump to the start / end.
 
 ## What's here
-- **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
-  review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions),
-  guess the move (once corners and X-squares are done: 4 edge-shape questions, then 8 middlegame positions from tournament games, every move's
-  value shown after you answer, with what an edge move does to its edge; your first tries give your middlegame
-  level on the WOF scale), and
-  exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
+- **Train** (opens by default): today's 20-minute session, its minutes split by where your discs go (the shares of
+  what you'd gain in the opening and the endgame, and this week's kinds of mistakes; `discShares()` in
+  `src/server/session.ts`). Once S1 is done it opens with openings: positions from the first 8 moves, your repertoire
+  of the commonest ones growing with your level, and what 2100+ players chose (`scripts/practice/openings.ts`). And
+  "Keep going" for 10 more minutes of new positions as often as you like. Warm-up board-vision drills, spaced-repetition
+  review (on a fresh position for the same idea), the current S1 unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
+  once S1 is done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
+  where the idea decides or misleads, until you judge both as often as players a band above you; lenses alternate
+  between that way and labelled themed sets, and the summary compares how fast each cuts your losses
+  (`src/server/comparison.ts`); `src/server/lenses.ts`,
+  built by `scripts/practice/lenses.ts`),
+  quick trials (opening with guess the move: 15 two-choice positions, the best move against a real mistake by a
+  player at your level or the band above; built by `scripts/practice/trials.ts`), guess the move (once corners and X-squares are done: 8
+  middlegame positions from tournament games. You pick a move
+  and the reply you expect; then every move's value shows, with their best reply, what kind of mistake it was (an
+  idea, judgment or reading; `src/server/trace.ts`), what an edge move does to its edge, and "Play it out" to step
+  through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
+  first tries give your middlegame level on the WOF scale), and
+  endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your
+  discs lost a move there are read against what each band loses at that depth), then a summary with your path. A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
@@ -47,10 +61,21 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   games), `midgame.ts` (middlegame skills), `label.ts` then `learnability.ts` (judgment learned from examples), and
   `choice.ts` (how a learner's level can be measured), `edgefam.ts` (edge-move families, and checks of the edge
   values). The edge values in `src/core/edge-values.ts` are exported by `learnability.ts` (see the file's note).
+  The review (`docs/plans/10-*`) remeasures on every rated game: `rated.ts` values all their positions (sharded,
+  restartable), then `scale.ts` fits the WOF scale per phase and checks it on individual players (`EXPORT=` writes
+  `src/core/wof-scale.ts`), `phases.ts` (where the discs go; opening coverage), `drillpick.ts` (which edge
+  decisions have a clear answer; `EXPORT=` writes the drill's key `src/core/edge-drill-key.ts`), `depth.ts` (level
+  16 against a deeper search), and `coachcal.ts` with `coachwof.ts` (the coach bot on the WOF scale). Its
+  challenges: `measure.ts` (how precisely moves give a rating: by phase, from whole games, balanced positions),
+  `difficulty.ts` (is the guess-the-move pool as hard as each band's own positions?), `challenge.ts` (discs or
+  expected score; countries), `holdout.ts` and `drillvalue.ts` (what following the edge drill is worth to players
+  and to the rules).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your
-  results. After the game it explains your three biggest mistakes and tracks your average loss per move.
+  results. After the game it explains your three biggest mistakes, with each one's kind (idea, judgment, reading),
+  and tracks your average loss per move. "Review a game from FlipSight" takes a pasted game (its "Copy Moves")
+  and reviews it the same way, without moving the bot.
   Training wheels: hover a move to see the replies it leaves and any corner it gives away. Each is on
   until you master the unit that teaches it (the threat check, mobility); checks they give away don't count.
   Strength trend: the engine's average discs lost per move in each coached game, with a 5-game average and
