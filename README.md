@@ -25,12 +25,16 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 
 ## What's here
 - **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
-  review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions), and
+  review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions),
+  guess the move (once corners and X-squares are done: 8 middlegame positions from tournament games, every move's
+  value shown after you answer; your first tries give your middlegame level on the WOF scale), and
   exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
-  if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Progress
+  if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Guess-the-move
+  positions come from `data/practice/judgment.json`, built by `scripts/practice/judgment.ts` from the WTHOR study
+  files below. Progress
   lives in `data/private/progress.db`. Lessons (`src/core/lessons.ts`) show a worked example, then tries
   from easy to harder; `scripts/lessons/find.ts` finds teaching positions and `scripts/lessons/facts.ts`
   prints what a lesson may say about one (flips, replies, frontier, corners, engine values); `scripts/lessons/checklist.ts`, `cx.ts`,
@@ -39,7 +43,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   files (`WTH_<year>.wtb`, `WTHOR.JOU` from ffothello.org) and the WOF ratings (`joueurs.txt` from
   worldothello.org) into `data/wthor/`, then run `scripts/lessons/humans.ts` (where players of each rating lose
   discs), `calibrate.ts` (bots, coach strengths and engine levels on the WOF scale), `ladder.ts` (skills in whole
-  games), `midgame.ts` (middlegame skills), and `label.ts` then `learnability.ts` (judgment learned from examples).
+  games), `midgame.ts` (middlegame skills), `label.ts` then `learnability.ts` (judgment learned from examples), and
+  `choice.ts` (how a learner's level can be measured).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { unitById } from '../../core/curriculum.ts';
-import { getProgress, getSession, postDrill, postPlacement, type ProgressReport, type Puzzle, type SessionPlan, type VisionDrill } from '../api.ts';
+import { getProgress, getSession, postDrill, postPlacement, type JudgmentPosition, type ProgressReport, type Puzzle, type SessionPlan, type VisionDrill } from '../api.ts';
+import { MIN_JUDGED } from '../../core/judgment.ts';
 import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
 import { GameTrend } from '../GameTrend.tsx';
 import { PlacementOffer, PlacementRun } from './Placement.tsx';
-import { EndgameItem, PuzzleItem, VisionDrillItem } from './items.tsx';
+import { EndgameItem, JudgmentItem, PuzzleItem, VisionDrillItem } from './items.tsx';
 import { LessonItem } from './LessonItem.tsx';
 
 type Item =
@@ -12,10 +13,11 @@ type Item =
   | { type: 'puzzle'; puzzle: Puzzle }
   | { type: 'lesson'; id: string; title: string }
   | { type: 'endgame'; board: string }
+  | { type: 'judgment'; position: JudgmentPosition }
   | { type: 'game' };
 
 interface Block {
-  key: 'warmup' | 'review' | 'new' | 'endgame' | 'game';
+  key: 'warmup' | 'review' | 'new' | 'judgment' | 'endgame' | 'game';
   title: string;
   minutes: number;
   items: Item[];
@@ -37,6 +39,7 @@ function blocksFrom(plan: SessionPlan): Block[] {
       key: 'new', title: 'New', minutes: plan.minutes.new,
       items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
     },
+    { key: 'judgment', title: 'Guess the move', minutes: plan.minutes.judgment, items: plan.judgment.positions.map((position) => ({ type: 'judgment', position })) },
     { key: 'endgame', title: 'Endgame', minutes: plan.minutes.endgame, items: plan.endgame.boards.map((board) => ({ type: 'endgame', board })) },
     { key: 'game', title: 'Coached game', minutes: plan.minutes.game, items: plan.game ? [{ type: 'game' }] : [] },
   ] as Block[]).filter((b) => b.items.length > 0);
@@ -44,7 +47,10 @@ function blocksFrom(plan: SessionPlan): Block[] {
 
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 
-/** Today's 20 minutes: warm-up, review, new material, endgame (or, on a game day, a coached game), then a summary. */
+/**
+ * Today's 20 minutes: warm-up, review, new material, guess the move, endgame (or, on a game day, a coached game),
+ * then a summary.
+ */
 export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   const [plan, setPlan] = useState<SessionPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +62,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   const [now, setNow] = useState(() => Date.now());
   const blockStart = useRef(Date.now());
   const drillTally = useRef<Record<string, { correct: number; total: number }>>({});
+  const judged = useRef<number[]>([]);
   const [report, setReport] = useState<ProgressReport | null>(null);
   const [masteredToday, setMasteredToday] = useState<string[]>([]);
   const [placing, setPlacing] = useState(false);
@@ -92,7 +99,11 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   };
 
   const finishBlock = async (b: Block, done: number, correct: number, skipped: number) => {
-    setResults((r) => [...r, { title: b.title, done, correct, skipped }]);
+    // Guess the move has no right or wrong, only discs lost.
+    const losses = judged.current;
+    setResults((r) => [...r, b.key === 'judgment'
+      ? { title: b.title, done: 0, correct: 0, skipped: 0, text: `${losses.length} position${losses.length === 1 ? '' : 's'} · ${(losses.reduce((a, x) => a + x, 0) / Math.max(1, losses.length)).toFixed(1)} discs lost per move` }
+      : { title: b.title, done, correct, skipped }]);
     if (b.key === 'warmup') {
       const ms = Date.now() - blockStart.current;
       const kinds = Object.entries(drillTally.current);
@@ -193,7 +204,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
             {results.map((r) => (
               <tr key={r.title}><td>{r.title}</td><td>{r.text}{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
             ))}
-            <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>
+            {done > 0 && <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>}
           </tbody>
         </table>
         {endgameNote && <p>{endgameNote}</p>}
@@ -204,6 +215,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
               {report.streak > 0 && <><strong>{report.streak}-day streak.</strong>{' '}</>}
               {report.dueTomorrow === 0 ? 'No reviews due tomorrow.' : `${report.dueTomorrow} review${report.dueTomorrow === 1 ? '' : 's'} due by tomorrow.`}
             </p>
+            <JudgmentLevel j={report.judgment} />
             <Path report={report} />
             {report.games.length > 0 && <div className="trend-summary"><h3>Your coached games</h3><GameTrend games={report.games} /></div>}
             {onPlayGame && !plan.game && report.units.some((u) => u.games?.active) && (
@@ -241,6 +253,8 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} />;
     case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone}
       onMastered={(t) => setMasteredToday((m) => (m.includes(t) ? m : [...m, t]))} />;
+    case 'judgment': return <JudgmentItem key={key} position={item.position} header={header} onDone={onItemDone}
+      onLoss={(l) => judged.current.push(l)} intro={plan.judgment.firstTime && itemIdx === 0} />;
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
     case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
@@ -255,7 +269,24 @@ function Standing({ report }: { report: ProgressReport }) {
       {report.streak > 0 ? `${report.streak}-day streak. ` : ''}
       {cur && cur.recent.of > 0 && `${cur.title}: ${cur.recent.right} of your last ${cur.recent.of} first tries right (mastered at ${cur.recent.pass} of ${cur.recent.window}). `}
       Endgames at {report.endgameEmpties} empty squares.
+      {report.judgment.recent && ` Middlegame judgment: about WOF ${report.judgment.recent.wof}.`}
     </p>
+  );
+}
+
+/** What guess the move says about your middlegame, with its uncertainty. */
+function JudgmentLevel({ j }: { j: ProgressReport['judgment'] }) {
+  if (j.judged === 0) return null;
+  if (!j.recent) return <p className="hint">Guess the move: {j.judged} position{j.judged === 1 ? '' : 's'} so far. Your middlegame level shows from {MIN_JUDGED}.</p>;
+  return (
+    <div className="judgment-level">
+      <p>
+        <strong>Middlegame judgment:</strong> your last {j.recent.n} guess-the-move positions play like a WOF {j.recent.wof} player
+        {' '}(90% range {j.recent.low}–{j.recent.high}), losing {j.recent.loss} discs a move.
+        {j.first && ` Your first ${j.first.n}: about ${j.first.wof}.`}
+      </p>
+      <p className="hint">Measured against tournament players’ moves in their games. They had a clock and you don’t, so expect your games to run below it.</p>
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
 import { Progress, grade } from './progress.ts';
-import { checkMastery, finishPlacement, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
+import { checkMastery, finishPlacement, judgmentOpen, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
 
 describe('progress', () => {
   const dirs: string[] = [];
@@ -156,7 +156,7 @@ describe('progress', () => {
     expect(plan.unit?.id).toBe('passing');
     expect(plan.lesson).toBeNull(); // already read
     expect(plan.review).toEqual([]);
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, endgame: 4, game: 0 });
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 14, judgment: 0, endgame: 4, game: 0 });
     const current = plan.fresh.filter((x) => x.unit === 'passing').length;
     const earlier = plan.fresh.filter((x) => x.unit === 'flips').length;
     expect(plan.fresh.length).toBe(11); // no reviews due: the New block gets the spare time
@@ -201,6 +201,50 @@ describe('progress', () => {
     expect(finishPlacement(bank, p, null)).toEqual([]);
     expect(planSession(bank, p, day('07')).placement).toBeNull();
     expect(unitStates(bank, p)[0]!.status).toBe('current');
+  });
+
+  it('opens guess the move after corners and X-squares, with positions never answered on an earlier day', () => {
+    const p = open();
+    const judgment = Array.from({ length: 20 }, (_, i) => ({ board: `j${i}`, values: { c4: 0, d3: -4 } }));
+    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check'))), judgment };
+    const noGame = (d: string) => p.setSetting('game-day', JSON.stringify({ date: `2026-12-${d}`, game: false }));
+    for (const u of ['flips', 'passing', 'legal-moves', 'corners']) p.markMastered(u);
+    noGame('07');
+    expect(planSession(bank, p, day('07')).judgment.positions).toEqual([]); // X-squares not done yet
+    p.markMastered('x-squares');
+    expect(judgmentOpen(unitStates(bank, p))).toBe(true);
+    const plan = planSession(bank, p, day('07'));
+    expect(plan.judgment).toEqual({ positions: judgment.slice(0, 8), firstTime: true });
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 9, judgment: 5, endgame: 4, game: 0 });
+    expect(plan.fresh.length).toBe(7); // four fewer: guess the move takes their time
+
+    // Only the first try counts; today's plan stays the same as you answer, tomorrow's moves on.
+    expect(p.recordJudgment({ board: 'j0', move: 'd3', loss: 4, ms: 9000 }, day('07'))).toBe(true);
+    expect(p.recordJudgment({ board: 'j0', move: 'c4', loss: 0, ms: 9000 }, day('07'))).toBe(false);
+    p.recordJudgment({ board: 'j1', move: 'c4', loss: 0, ms: 9000 }, day('07'));
+    expect(planSession(bank, p, day('07')).judgment.positions.map((j) => j.board)).toEqual(judgment.slice(0, 8).map((j) => j.board));
+    noGame('08');
+    const next = planSession(bank, p, day('08')).judgment;
+    expect(next.positions[0]!.board).toBe('j2');
+    expect(next.firstTime).toBe(false);
+    expect(p.activeDays().has('2026-12-07')).toBe(true);
+
+    // A game day has no guess the move: the game is the middlegame practice.
+    p.setSetting('game-day', JSON.stringify({ date: '2026-12-09', game: true }));
+    expect(planSession(bank, p, day('09')).judgment.positions).toEqual([]);
+  });
+
+  it('reports the middlegame level from guess the move once there are enough positions', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips')]);
+    for (let i = 0; i < 29; i++) p.recordJudgment({ board: `j${i}`, move: 'c4', loss: i % 2 ? 2.18 : 4.18, ms: 9000 }, new Date(Date.UTC(2026, 11, 7, 10, 0, i)));
+    expect(progressReport(bank, p, day('07')).judgment).toEqual({ judged: 29, recent: null, first: null });
+    p.recordJudgment({ board: 'j29', move: 'c4', loss: 2.18, ms: 9000 }, day('08'));
+    const r = progressReport(bank, p, day('08')).judgment;
+    expect(r.judged).toBe(30);
+    expect(r.recent).toMatchObject({ n: 30, loss: 3.18, wof: 1670 }); // the 1500–1799 band's middlegame loss
+    expect(r.recent!.low).toBeLessThan(1670);
+    expect(r.first).toBeNull();
   });
 
   it('fills the New block from the current unit when there is nothing earlier to mix in', () => {

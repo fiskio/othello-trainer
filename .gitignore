@@ -19,3 +19,6 @@ data/practice/positions-t*.json
 
 # Public game database (FFO WTHOR) and WOF ratings, downloaded for studies
 data/wthor/
+
+# Guess-the-move positions from WTHOR games (rebuilt by scripts/practice/judgment.ts)
+data/practice/judgment.json

@@ -97,6 +97,13 @@ export class Progress {
         at text not null,
         item text not null          -- a Puzzle as JSON: a position you missed in a game
       );
+      create table if not exists judgments (
+        board text primary key,     -- a guess-the-move position; only the first try is kept
+        at text not null,
+        move text not null,
+        loss real not null,         -- discs lost against the engine's best move
+        ms integer not null
+      );
     `);
     // The card an answer reviewed, when a fresh position stood in for it (null: the item's own card).
     const cols = this.db.prepare('pragma table_info(attempts)').all() as { name: string }[];
@@ -167,7 +174,8 @@ export class Progress {
     const rows = this.db.prepare(`select substr(at, 1, 10) as day from attempts
       union select substr(at, 1, 10) from drills
       union select substr(completed, 1, 10) from lessons
-      union select substr(finished, 1, 10) from games`).all() as { day: string }[];
+      union select substr(finished, 1, 10) from games
+      union select substr(at, 1, 10) from judgments`).all() as { day: string }[];
     return new Set(rows.map((r) => r.day));
   }
 
@@ -276,6 +284,22 @@ export class Progress {
     const rows = this.db.prepare('select correct, total from drills where kind = ? order by id desc limit ?').all(kind, n) as { correct: number; total: number }[];
     const total = rows.reduce((s, r) => s + r.total, 0);
     return total ? rows.reduce((s, r) => s + r.correct, 0) / total : null;
+  }
+
+  /** A first try at a guess-the-move position; false if the position was answered before (only the first counts). */
+  recordJudgment(j: { board: string; move: string; loss: number; ms: number }, now = new Date()): boolean {
+    return this.db.prepare('insert or ignore into judgments (board, at, move, loss, ms) values (?, ?, ?, ?, ?)')
+      .run(j.board, now.toISOString(), j.move, j.loss, Math.round(j.ms)).changes > 0;
+  }
+
+  /** Guess-the-move positions answered before `date` (YYYY-MM-DD, UTC). */
+  judgedBefore(date: string): Set<string> {
+    return new Set((this.db.prepare('select board from judgments where at < ?').all(date) as { board: string }[]).map((r) => r.board));
+  }
+
+  /** Discs lost on each guess-the-move position, oldest first. */
+  judgmentLosses(): number[] {
+    return (this.db.prepare('select loss from judgments order by at, rowid').all() as { loss: number }[]).map((r) => r.loss);
   }
 
   getSetting(key: string): string | null {

@@ -5,6 +5,7 @@ import { count, isGameOver, legalMoves } from '../core/board.ts';
 import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
 import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
+import { RECENT_JUDGED, estimate, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
 import type { Targets } from '../core/practice.ts';
 import { fromEngineBoard, squareName } from '../core/notation.ts';
 import type { Progress } from './progress.ts';
@@ -51,6 +52,8 @@ export interface Bank {
   diagrams: Diagram[];
   /** Plain positions for the warm-up and endgame blocks: book diagrams plus generated ones. */
   boards: string[];
+  /** Guess-the-move positions from tournament games, in serving order (scripts/practice/judgment.ts). */
+  judgment?: JudgmentPosition[];
 }
 
 /** Book puzzles keep their own task names; this says how each is answered. */
@@ -63,7 +66,7 @@ function bookInput(p: Puzzle): Puzzle {
   return { ...p, input: 'one', targets: 'legal' };
 }
 
-export function loadBank(bookDir: string, practiceFile: string): Bank {
+export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string): Bank {
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   const p = path.join(bookDir, 'puzzles.json');
   const d = path.join(bookDir, 'diagrams.json');
@@ -72,7 +75,8 @@ export function loadBank(bookDir: string, practiceFile: string): Bank {
   const diagrams: Diagram[] = hasBooks ? read(d) : [];
   const practice = existsSync(practiceFile) ? (read(practiceFile) as { items: Puzzle[]; boards: string[] }) : { items: [], boards: [] };
   const puzzles = [...practice.items, ...book];
-  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards] };
+  const judgment = judgmentFile && existsSync(judgmentFile) ? (read(judgmentFile) as { positions: JudgmentPosition[] }).positions : [];
+  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment };
 }
 
 /** Positions missed in coached games are review items too (ids start with "game:"). */
@@ -113,6 +117,8 @@ export interface ProgressReport {
   coach: { strength: number; gamesThisWeek: number };
   /** Reviewed coached games, oldest first, for the trend. */
   games: GameRecord[];
+  /** Guess the move: positions answered, and the middlegame level they show (null until there are enough). */
+  judgment: { judged: number; recent: Estimate | null; first: Estimate | null };
 }
 
 /** A question with two answers (yes/no, good/bad): guessing gets half of them right. */
@@ -192,19 +198,32 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     units: unitStates(bank, progress),
     coach: { strength: coachStrength(progress), gamesThisWeek: progress.gamesSince(new Date(now.getTime() - 7 * DAY)) },
     games: progress.gameHistory(),
+    judgment: judgmentReport(progress),
+  };
+}
+
+/** The level over your most recent positions, and over your first ones once there are twice as many to compare. */
+function judgmentReport(progress: Progress): ProgressReport['judgment'] {
+  const losses = progress.judgmentLosses();
+  return {
+    judged: losses.length,
+    recent: estimate(losses.slice(-RECENT_JUDGED)),
+    first: losses.length >= 2 * RECENT_JUDGED ? estimate(losses.slice(0, RECENT_JUDGED)) : null,
   };
 }
 
 export interface SessionPlan {
   date: string;
   bankAvailable: boolean;
-  minutes: { warmup: number; review: number; new: number; endgame: number; game: number };
+  minutes: { warmup: number; review: number; new: number; judgment: number; endgame: number; game: number };
   warmup: VisionDrill[];
   review: Puzzle[];
   /** The unit being learned (null past the last one). */
   unit: { id: string; title: string; stage: string } | null;
   lesson: { id: string; title: string } | null;
   fresh: Puzzle[];
+  /** Guess the move: fresh middlegame positions from tournament games, every move valued. */
+  judgment: { positions: JudgmentPosition[]; firstTime: boolean };
   endgame: { empties: number; boards: string[]; firstTime: boolean };
   /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
   placement: Puzzle[] | null;
@@ -405,6 +424,18 @@ export function recordEndgame(progress: Progress, correct: number, total: number
   return next;
 }
 
+/**
+ * Guess the move: 8 fresh positions in about 5 minutes, on days without a game, once corners and X-squares are
+ * done (its feedback talks in their terms). Positions answered on earlier days are never shown again: every
+ * first try is a measurement.
+ */
+const JUDGMENT_PER_SESSION = 8;
+const JUDGMENT_MINUTES = 5;
+const JUDGMENT_AFTER = ['corners', 'x-squares'];
+export function judgmentOpen(states: UnitState[]): boolean {
+  return JUDGMENT_AFTER.every((id) => { const st = states.find((s) => s.id === id)?.status; return st === 'mastered' || st === 'done'; });
+}
+
 export function planSession(bank: Bank, progress: Progress, now = new Date()): SessionPlan {
   const date = now.toISOString().slice(0, 10);
   const rnd = seeded(date);
@@ -421,9 +452,14 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
   const game = placement === null && gameDay(progress, states, date);
   const dueCards = [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
     .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
-  // Spare review minutes go to new material.
-  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(8, Math.max(2, Math.round(dueCards.length * 0.67)));
-  const newCount = game ? 0 : Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5));
+  // Guess the move: positions not answered before today (so today's plan stays the same as you answer).
+  const judgedEarlier = progress.judgedBefore(date);
+  const judgment = game || !judgmentOpen(states) ? []
+    : (bank.judgment ?? []).filter((j) => !judgedEarlier.has(j.board)).slice(0, JUDGMENT_PER_SESSION);
+  const judgmentMinutes = judgment.length ? JUDGMENT_MINUTES : 0;
+  // Spare review minutes go to new material. With guess the move, reviews get at most 7 minutes, so New keeps 2.
+  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(judgmentMinutes ? 7 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
+  const newCount = game ? 0 : Math.max(2, Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5)) - (judgmentMinutes ? 4 : 0));
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
   const current = states.find((s) => s.status === 'current') ?? null;
@@ -477,13 +513,14 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
   return {
     date,
     bankAvailable: bank.available,
-    minutes: game ? { warmup: 2, review: reviewMinutes, new: 0, endgame: 0, game: 18 - reviewMinutes }
-      : { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes, endgame: 4, game: 0 },
+    minutes: game ? { warmup: 2, review: reviewMinutes, new: 0, judgment: 0, endgame: 0, game: 18 - reviewMinutes }
+      : { warmup: 2, review: reviewMinutes, new: 14 - reviewMinutes - judgmentMinutes, judgment: judgmentMinutes, endgame: 4, game: 0 },
     warmup,
     review,
     unit: current ? { id: current.id, title: current.title, stage: current.stage } : null,
     lesson: current && !current.lessonRead && !game ? { id: current.id, title: current.title } : null,
     fresh,
+    judgment: { positions: judgment, firstTime: progress.judgmentLosses().length === 0 },
     endgame: { empties: target, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,

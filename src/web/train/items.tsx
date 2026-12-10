@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BLACK, EMPTY, count, flipsFor, legalMoves } from '../../core/board.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts';
-import { analyze, postAttempt, type Analysis, type Puzzle, type VisionDrill } from '../api.ts';
+import { analyze, postAttempt, postJudgment, type Analysis, type JudgmentPosition, type Puzzle, type VisionDrill } from '../api.ts';
 import { Board, type Selection, type SquareMark } from '../Board.tsx';
 import { clickableFor } from '../../core/practice.ts';
 import { C_CORNER, cornersGiven } from '../../core/coach.ts';
@@ -286,6 +286,59 @@ export function EndgameItem({ board, header, onDone, intro }: ItemProps & { boar
           {!correct && compareMoves(pos, chosen, parseSquare(solve.moves[0]!.move), 'regions').slice(0, 2).map((r) => <p key={r.text}>{r.text}</p>)}
           <p className="hint">The numbers on the board are the final disc difference for {side} after each move.</p>
           <div className="row"><button className="primary" onClick={() => onDone(correct)}>Next</button></div>
+        </>
+      )}
+      {chosen === null && <p className="hint">Started {Math.round((performance.now() - start) / 1000)} s ago.</p>}
+    </TrainFrame>
+  );
+}
+
+/**
+ * Guess the move: a middlegame position from a tournament game. You pick the move you'd play; then every move's
+ * value shows on the board, with why the best one is better. Only the first try at a position counts.
+ */
+export function JudgmentItem({ position, header, onDone, onLoss, intro }: ItemProps & { position: JudgmentPosition; onLoss: (loss: number) => void; intro?: boolean }) {
+  const pos = useMemo(() => fromEngineBoard(position.board), [position.board]);
+  const legal = useMemo(() => legalMoves(pos), [pos]);
+  const values = useMemo(() => new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v])), [position]);
+  const best = Math.max(...values.values());
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [start] = useState(() => performance.now());
+  const side = pos.toMove === BLACK ? 'Black' : 'White';
+  const pick = (sq: number) => {
+    if (chosen !== null) return;
+    setChosen(sq);
+    void postJudgment(position.board, squareName(sq), performance.now() - start).catch(() => {});
+  };
+  const loss = chosen === null ? null : best - (values.get(chosen) ?? best);
+  const rec = recommended(legal.filter((m) => values.get(m) === best), values);
+  const why = chosen !== null && loss! > 0 ? explainChoice(pos, chosen, rec, { values }).lines : [];
+  const marks: SquareMark[] = chosen === null ? [] : legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false }));
+  return (
+    <TrainFrame header={header} board={
+      <Board position={pos} legal={legal} marks={marks} showLegalDots={false} lastMove={null}
+        footerLeft={`${count(pos.cells).empty} empty`} footerRight={`${side} to move`}
+        onPlay={pick} clickable={chosen === null ? legal : []}
+        selection={chosen === null ? undefined : { picked: [chosen], correct: loss === 0 ? [chosen] : [], wrong: loss! > 2 ? [chosen] : [] }} />
+    }>
+      <p className="status">{side} to move: what would you play?</p>
+      {intro && chosen === null && (
+        <p className="note-box">
+          Guess the move: positions from tournament games. There’s no rule to apply: pick the move you’d play, then see
+          what every move is worth and why the best one is better. This is how judgment grows, and your first answers
+          measure your middlegame against tournament players. Take your time.
+        </p>
+      )}
+      {chosen !== null && loss !== null && (
+        <>
+          <p className={loss <= 2 ? 'good' : 'bad'}>
+            {loss === 0 ? `${squareName(chosen)}: the best move.`
+              : loss <= 2 ? `Close: ${squareName(chosen)} is ${discWord(loss)} worse than ${squareName(rec)}.`
+              : `${squareName(chosen)} loses ${discWord(loss)} against ${squareName(rec)}.`}
+          </p>
+          {why.length > 0 && <Why why={{ rec, lines: why }} pending={false} />}
+          <p className="hint">The numbers are the final disc difference for {side} after each move, with best play from both sides.</p>
+          <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(loss <= 2); }}>Next</button></div>
         </>
       )}
       {chosen === null && <p className="hint">Started {Math.round((performance.now() - start) / 1000)} s ago.</p>}

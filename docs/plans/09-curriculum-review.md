@@ -338,6 +338,53 @@ positions:
 - **Caveat:** full-width reading over-credits a person, and pattern tables under-credit human abstraction. The
   WOF figures are a guide to the size of each effect, not a forecast for any one learner.
 
+### 8. Can a short test measure a learner's level?
+`scripts/lessons/choice.ts`.
+- **Data:** the 250 rated sample games, every position's moves valued at level 16. Scales are fitted on the
+  even-numbered games and checked on the odd ones.
+- **Synthetic test-takers:** N positions drawn from one band's held-out games, with the moves those players
+  chose. The error measures what the positions alone contribute.
+
+**Precision.** RMS error in WOF points:
+
+| Phase | 20 positions | 40 | 80 |
+|---|---|---|---|
+| Opening | ±290 | ±205 | ±150 |
+| Middlegame | ±340 | ±260 | ±200 |
+| Last 14 empties | ±480 | ±365 | ±290 |
+
+**What did not help:**
+- **Other scoring rules.** Discs lost capped at 10, a log of the loss, the share of moves losing 2 or fewer, and a
+  one-parameter choice model ("pick a move with probability ∝ e^(β·value)") all came within about 10% of plain
+  discs lost.
+- **The choice model's own fit.** β rises steadily with rating in every phase, but the model is miscalibrated: where
+  it gives the best move 17%, players found it 36% of the time.
+- **Choosing "discriminating" positions from engine values.** These were the positions where a bot of about 1550
+  loses most more than one of about 2090. They were no better than random positions.
+
+**What we learned instead:**
+- **The scale is the larger uncertainty.** The middlegame scale fitted on half the games is about 120 points off
+  the other half, whatever N is: 25 games per band don't pin down a band's average loss. More rated games would
+  tighten it.
+- **Positions from weaker players' games are not harder.** A fixed bot loses the same on every band's positions,
+  within 0.1–0.2 discs.
+- **Humans don't find hard what a bot finds hard.** Each band was matched to the softmax bot that loses as much on
+  its middlegame positions. On subsets, humans lose:
+  - 1.4–2.8 times the bot's loss where there are 7 or fewer moves, or where the best move stands out by 6 or more
+    discs. That's blunders in "obvious" positions, and the strongest players show it most.
+  - 1.1–1.9 times as much late in the middlegame (24 or fewer empties).
+  - 0.5–0.9 times as much early in the middlegame (36 or more empties), where strong players know the positions.
+
+  So a test can't be equated through a bot, and a ramp of easy positions would bias any score.
+
+**Design consequence.** A one-off test can't give a usable reading in a 20-minute session. The level instead
+comes from the learner's first tries on fresh positions, pooled over weeks:
+- served at random, as games serve them;
+- scored by discs lost, on the players' own scale.
+
+At 8 a day, 150 positions (about three weeks) give a middlegame level to about ±200 (90%); a few months narrow it
+further. The same moves train judgment and measure it.
+
 ## What this means for the curriculum
 The studies agree on one picture:
 - **Rules** (S1–S2) are learned quickly and are worth about WOF 1100–1200. Corner safety is most of that value.
@@ -357,7 +404,7 @@ chain of rule units.
 
 | Track | What it trains | Format | Measured by |
 |---|---|---|---|
-| Judgment | Middlegame position sense, mostly edges | Guess-the-move on real positions from games one band above the learner, the engine's value for each candidate, feedback in the concepts' words; the ~50 most common edge shapes named and drilled as families; misses return by spaced repetition | Middlegame loss on a fixed, calibrated position test |
+| Judgment | Middlegame position sense, mostly edges | Guess-the-move on real positions from tournament games (any band: their difficulty is the same, study 8), the engine's value for each move, feedback in the concepts' words; the ~50 most common edge shapes named and drilled as families; misses return by spaced repetition | Middlegame loss on first tries, on the players' scale (study 8) |
 | Reading | Seeing 2–4 moves ahead | Puzzles from "take a corner in 2" to 4-move lines; guess-the-move answers that need the opponent's best reply | Puzzle accuracy by depth; middlegame loss |
 | Openings | A repertoire | Lines both colours play, from what 2100+ players choose in WTHOR, growing from 6–8 moves to 20 | Opening loss per move |
 | Endgame | Counting | A ladder from 4 empties up, exact answers | Loss per move by empties |
@@ -369,17 +416,22 @@ lessons that give names to what the tracks show: stability, walls, poison, parit
 are brought in when a learner's mistakes call for them, not as prerequisites to unlock the next stage.
 
 **The beginning stays short.** S1's eleven units are the basics a beginner needs before feedback in the judgment
-track means anything. The judgment track can start in week one with easy positions: two or three candidates, one
-clearly better.
+track means anything. The judgment track starts once corners and X-squares are done, within the first weeks. It
+uses real positions at random rather than an easy ramp: easy positions would bias its measurement, because humans
+blunder most in the "obvious" ones (study 8).
 
 **Time.** The middlegame is half of every step, so judgment and reading should get about half the daily time
 after S1. Openings and endgames get about a fifth each, and game review the rest.
 
 ## How it gets evaluated
 The six questions above stand. Three instruments make them concrete for any learner:
-1. **A calibrated position test.** It uses fixed positions from WTHOR games, by phase, on which we know what players
-   of each WOF band lose. A learner's loss on them gives a WOF-equivalent per phase, comparable over time and with
-   real players. It works from the first week and needs no rated games.
+1. **Measured practice.** First tries at fresh positions from WTHOR games, served at random, are scored on the
+   players' own scale: discs lost per move by WOF band (study 8). The guess-the-move block does this for the
+   middlegame, and the same can be done for openings and endgames.
+   - It works from the first weeks and needs no rated games, though a few weeks' positions are needed for a usable
+     range.
+   - Caveat: the learner has no clock, and the players had one. Positions are not "real" games, so the level is
+     checked against the move profile of games.
 2. **A move profile for every game played or imported:** loss by phase, kind of square and flag, as in study 1. It
    shows whether a track reaches games.
 3. **Experiments inside the curriculum.** One example is edge-shape families: train half, hold the other half back
@@ -387,11 +439,19 @@ The six questions above stand. Three instruments make them concrete for any lear
    whether guess-the-move actually builds the judgment study 7 says it can, with one learner or many.
 
 ## Recommended next steps, in order
-1. **Build the calibrated position test and the move profile.** Every later change is judged with them.
-2. **Build the judgment track first.** It is the largest measured gap, and the most uncertain part (study 7's
-   learners are idealised).
-   - Its edge-shape families come from the 52–94 most common shapes.
-   - Its positions come from WTHOR games one band above the learner.
+1. **Guess the move, measured (done).** Since 2026-12-10, a 5-minute block of 8 fresh middlegame positions from
+   WTHOR 2022–2025 games, every move valued at level 16 (`scripts/practice/judgment.ts`, `src/core/judgment.ts`).
+   - It opens once corners and X-squares are done, on days without a game.
+   - After each answer: every move's value, then why the best move is better, in the units' terms.
+   - The progress summary gives the middlegame level over the last 150 positions, with a 90% range.
+   - 18,894 positions: about six years at 8 a day.
+2. **Next for judgment:**
+   - **Edge-shape families**, from the 52–94 most common shapes: named lessons, with missed shapes coming back by
+     spaced repetition. Many feedback screens now say "no single simple idea explains this one", and edge
+     shapes are most of what is missing (studies 6 and 7).
+   - **The move profile of games:** loss per phase per game on the same scale, to check practice against play.
+   - **More rated games** to tighten the scale (study 8).
+   - **The hold-out experiment:** train half of the edge families first, and compare.
 3. **Then the endgame ladder and the opening repertoire.** Both are well defined and have exact answers.
 4. **Then the reading track:** puzzles graded by depth.
 5. **Recast S2 as vocabulary lessons**, and put the stage gates in WOF terms per phase.

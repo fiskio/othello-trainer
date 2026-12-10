@@ -9,6 +9,7 @@ import { botMove, checkMove, gameItem, reviewGame, targets, updateStrength, type
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
+import { lossOf } from '../core/judgment.ts';
 import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -22,7 +23,8 @@ const PRIVATE = path.join(ROOT, 'data/private');
 const progress = new Progress(process.env.PROGRESS_DB ?? path.join(PRIVATE, 'progress.db'));
 const BANK_DIR = path.join(PRIVATE, 'bank');
 const PRACTICE_FILE = path.join(ROOT, 'data/practice/items.json');
-const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE);
+const JUDGMENT_FILE = path.join(ROOT, 'data/practice/judgment.json');
+const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE);
 let books = loadAll();
 /** The bank plus positions you missed in coached games (they change as you play). */
 const bankNow = () => {
@@ -170,6 +172,18 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     if (body.kind !== 'legal-moves' && body.kind !== 'flips') throw new HttpError(400, 'unknown drill');
     progress.recordDrill(body.kind, correct, total, ms);
     return { ok: true };
+  },
+
+  // A first try at a guess-the-move position, scored from the pool's values. Body: { board, move, ms }
+  'POST /api/train/judgment': async (req) => {
+    const body = await readJson(req);
+    const ms = Number(body.ms);
+    const position = typeof body.board === 'string' ? bankNow().judgment?.find((j) => j.board === body.board) : undefined;
+    if (!position) throw new HttpError(400, 'unknown position');
+    const move = typeof body.move === 'string' ? body.move : '';
+    const loss = lossOf(position.values, move);
+    if (loss === null || !Number.isFinite(ms)) throw new HttpError(400, 'need a legal move and ms');
+    return { loss, recorded: progress.recordJudgment({ board: position.board, move, loss, ms }) };
   },
 
   // The first-visit check is over. Body: { itemIds } (the questions asked), or { skip: true }.

@@ -32,6 +32,7 @@ export async function analyzeLine(boards: string[], level: number): Promise<Anal
 
 export type { ProgressReport, SessionPlan };
 export type { Puzzle, VisionDrill } from '../server/session.ts';
+export type { Estimate, JudgmentPosition } from '../core/judgment.ts';
 
 export async function getSession(): Promise<SessionPlan> {
   const res = await fetch('/api/train/session');
@@ -53,6 +54,10 @@ export const postDrill = (kind: 'legal-moves' | 'flips' | 'endgame', correct: nu
   post<{ ok?: boolean; empties?: number }>('/api/train/drill', { kind, correct, total, ms });
 
 export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/train/lesson', { lessonId });
+
+/** A first try at a guess-the-move position: the discs it lost, and whether it counted (only the first try does). */
+export const postJudgment = (board: string, move: string, ms: number) =>
+  post<{ loss: number; recorded: boolean }>('/api/train/judgment', { board, move, ms });
 
 export type { PlacementResult } from '../server/session.ts';
 export const postPlacement = (itemIds: string[] | null) =>
