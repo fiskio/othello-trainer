@@ -35,6 +35,11 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   from easy to harder; `scripts/lessons/find.ts` finds teaching positions and `scripts/lessons/facts.ts`
   prints what a lesson may say about one (flips, replies, frontier, corners, engine values); `scripts/lessons/checklist.ts`, `cx.ts`,
   `parity.ts` and `measures.ts` are the studies behind the lessons' claims (see `docs/plans/07-*` and `08-*`).
+  The curriculum review (`docs/plans/09-*`) rests on studies of human tournament games: download the WTHOR
+  files (`WTH_<year>.wtb`, `WTHOR.JOU` from ffothello.org) and the WOF ratings (`joueurs.txt` from
+  worldothello.org) into `data/wthor/`, then run `scripts/lessons/humans.ts` (where players of each rating lose
+  discs), `calibrate.ts` (bots, coach strengths and engine levels on the WOF scale), `ladder.ts` (skills in whole
+  games), `midgame.ts` (middlegame skills), and `label.ts` then `learnability.ts` (judgment learned from examples).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your

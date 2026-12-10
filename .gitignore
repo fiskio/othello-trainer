@@ -16,3 +16,6 @@ engine/egaroucid/
 # Self-play positions for generated practice (rebuilt by scripts/practice/selfplay.ts)
 data/practice/positions.json
 data/practice/positions-t*.json
+
+# Public game database (FFO WTHOR) and WOF ratings, downloaded for studies
+data/wthor/
