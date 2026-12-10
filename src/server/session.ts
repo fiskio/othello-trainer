@@ -6,6 +6,7 @@ import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
 import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
 import { RECENT_JUDGED, estimate, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
+import { edgeDrillItems, type EdgeDrillItem } from '../core/edgedrill.ts';
 import type { Targets } from '../core/practice.ts';
 import { fromEngineBoard, squareName } from '../core/notation.ts';
 import type { Progress } from './progress.ts';
@@ -222,8 +223,11 @@ export interface SessionPlan {
   unit: { id: string; title: string; stage: string } | null;
   lesson: { id: string; title: string } | null;
   fresh: Puzzle[];
-  /** Guess the move: fresh middlegame positions from tournament games, every move valued. */
-  judgment: { positions: JudgmentPosition[]; firstTime: boolean };
+  /**
+   * Guess the move: edge-drill questions first (reviews due, then new ones), then fresh middlegame positions from
+   * tournament games, every move valued.
+   */
+  judgment: { edges: EdgeDrillItem[]; positions: JudgmentPosition[]; firstTime: boolean; edgesFirstTime: boolean };
   endgame: { empties: number; boards: string[]; firstTime: boolean };
   /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
   placement: Puzzle[] | null;
@@ -431,6 +435,10 @@ export function recordEndgame(progress: Progress, correct: number, total: number
  */
 const JUDGMENT_PER_SESSION = 8;
 const JUDGMENT_MINUTES = 5;
+/** The edge drill: 4 quick questions (about a minute) before the positions; ones due for review come first. */
+const EDGE_DRILL_PER_SESSION = 4;
+const EDGE_DRILL = edgeDrillItems();
+const EDGE_DRILL_BY_ID = new Map(EDGE_DRILL.map((i) => [i.id, i]));
 const JUDGMENT_AFTER = ['corners', 'x-squares'];
 export function judgmentOpen(states: UnitState[]): boolean {
   return JUDGMENT_AFTER.every((id) => { const st = states.find((s) => s.id === id)?.status; return st === 'mastered' || st === 'done'; });
@@ -454,12 +462,18 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
     .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
   // Guess the move: positions not answered before today (so today's plan stays the same as you answer).
   const judgedEarlier = progress.judgedBefore(date);
-  const judgment = game || !judgmentOpen(states) ? []
-    : (bank.judgment ?? []).filter((j) => !judgedEarlier.has(j.board)).slice(0, JUDGMENT_PER_SESSION);
-  const judgmentMinutes = judgment.length ? JUDGMENT_MINUTES : 0;
-  // Spare review minutes go to new material. With guess the move, reviews get at most 7 minutes, so New keeps 2.
-  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(judgmentMinutes ? 7 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
-  const newCount = game ? 0 : Math.max(2, Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5)) - (judgmentMinutes ? 4 : 0));
+  const open = !game && judgmentOpen(states);
+  const judgment = open ? (bank.judgment ?? []).filter((j) => !judgedEarlier.has(j.board)).slice(0, JUDGMENT_PER_SESSION) : [];
+  // Edge drill: questions due for review, then unseen ones, commonest edges first. Reviews are of the same edge:
+  // learning what each structure is worth is the point.
+  const edgeSeen = progress.seen();
+  const edgeDue = open ? progress.due(now, -1).filter((id) => EDGE_DRILL_BY_ID.has(id)).slice(0, EDGE_DRILL_PER_SESSION) : [];
+  const edges = open ? [...edgeDue.map((id) => EDGE_DRILL_BY_ID.get(id)!),
+    ...EDGE_DRILL.filter((i) => !edgeSeen.has(i.id)).slice(0, EDGE_DRILL_PER_SESSION - edgeDue.length)] : [];
+  const judgmentMinutes = (judgment.length ? JUDGMENT_MINUTES : 0) + (edges.length ? 1 : 0);
+  // Spare review minutes go to new material. With guess the move, reviews get at most 6 minutes, so New keeps 2.
+  const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(judgmentMinutes ? 6 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
+  const newCount = game ? 0 : Math.max(2, Math.min(12, 6 + Math.floor((8 - reviewMinutes) / 1.5)) - Math.round(judgmentMinutes * 0.8));
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
   const current = states.find((s) => s.status === 'current') ?? null;
@@ -520,7 +534,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date()): S
     unit: current ? { id: current.id, title: current.title, stage: current.stage } : null,
     lesson: current && !current.lessonRead && !game ? { id: current.id, title: current.title } : null,
     fresh,
-    judgment: { positions: judgment, firstTime: progress.judgmentLosses().length === 0 },
+    judgment: { edges, positions: judgment, firstTime: progress.judgmentLosses().length === 0, edgesFirstTime: !EDGE_DRILL.some((i) => edgeSeen.has(i.id)) },
     endgame: { empties: target, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,

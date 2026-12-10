@@ -26,7 +26,7 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 ## What's here
 - **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
   review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions),
-  guess the move (once corners and X-squares are done: 8 middlegame positions from tournament games, every move's
+  guess the move (once corners and X-squares are done: 4 edge-shape questions, then 8 middlegame positions from tournament games, every move's
   value shown after you answer, with what an edge move does to its edge; your first tries give your middlegame
   level on the WOF scale), and
   exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules

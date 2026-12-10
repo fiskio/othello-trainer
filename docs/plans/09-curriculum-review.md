@@ -526,9 +526,14 @@ The six questions above stand. Three instruments make them concrete for any lear
      edge move, guess the move shows the edge before and after as a strip of 8 squares, the typical change in its
      value, and one sentence comparing the two moves. When the values point the other way from the engine, the
      sentence says the answer lies elsewhere on the board.
-     - Next: a drill on edge moves, comparing two moves on the same edge, or one edge move against staying off
-       the edges. Only such changes have meaningful values. Use the ~100 most common structures, with spaced
-       repetition.
+     - **The edge drill (done):** 4 quick questions at the start of the block (`src/core/edgedrill.ts`).
+       - Each question is one edge on its own and two choices: an edge move against leaving the edge alone, or
+         two edge moves on it. Only such changes have meaningful values.
+       - The answer is the typical value, and the two choices differ by at least 2 discs.
+       - 97 questions come from the 100 commonest structures, commonest first. Half are shown mirrored.
+       - Misses come back by spaced repetition on the same edge: the structure's value is what's being learned.
+     - Next: check that the drill transfers. Compare accuracy on edge decisions in guess the move before and after
+       a structure has been drilled, using the hold-out design of "How it gets evaluated".
      - Not as rules: verdicts on edge moves are worth almost nothing.
    - **The move profile of games:** loss per phase per game on the same scale, to check practice against play.
    - **More rated games** to tighten the scale (study 8).

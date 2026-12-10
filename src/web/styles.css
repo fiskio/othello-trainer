@@ -310,3 +310,18 @@ button:disabled { opacity: 0.6; cursor: default; }
 .edge-row .edge-value.pos { color: #1d7a45; }
 .edge-row .edge-what { flex-basis: 100%; margin-left: 30px; font-size: 12px; }
 .edge-strip { display: block; }
+
+/* The edge drill: one edge on its own, and two choices */
+.edge-board { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 24px; border-radius: 12px; background: #e9dcc0; border: 2px solid #c9a467; }
+.edge-board-title { margin: 0; font-weight: 700; color: #5a4a2a; }
+.edge-board-squares { display: grid; grid-template-columns: repeat(8, 64px); font-size: 11px; color: #5a4a2a; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
+.edge-options { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.edge-option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; background: var(--surface, #fff); border: 1px solid #d8d3c4; border-radius: 10px; cursor: pointer; }
+.edge-option:hover:not(:disabled) { border-color: var(--accent); }
+.edge-option:disabled { cursor: default; color: inherit; opacity: 1; }
+.edge-option.right { border: 2px solid #1d7a45; background: #eef6f0; }
+.edge-option.wrong { border: 2px solid var(--q-blunder); background: #fbefed; }
+.edge-option-label { flex: 1; font-size: 14px; }
+.edge-option .edge-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.edge-option .edge-value.neg { color: var(--q-blunder); }
+.edge-option .edge-value.pos { color: #1d7a45; }

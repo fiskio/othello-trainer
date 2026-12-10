@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
 import { Progress, grade } from './progress.ts';
+import { edgeDrillItems } from '../core/edgedrill.ts';
 import { checkMastery, finishPlacement, judgmentOpen, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
 
 describe('progress', () => {
@@ -210,13 +211,19 @@ describe('progress', () => {
     const noGame = (d: string) => p.setSetting('game-day', JSON.stringify({ date: `2026-12-${d}`, game: false }));
     for (const u of ['flips', 'passing', 'legal-moves', 'corners']) p.markMastered(u);
     noGame('07');
-    expect(planSession(bank, p, day('07')).judgment.positions).toEqual([]); // X-squares not done yet
+    expect(planSession(bank, p, day('07')).judgment).toMatchObject({ positions: [], edges: [] }); // X-squares not done yet
     p.markMastered('x-squares');
     expect(judgmentOpen(unitStates(bank, p))).toBe(true);
     const plan = planSession(bank, p, day('07'));
-    expect(plan.judgment).toEqual({ positions: judgment.slice(0, 8), firstTime: true });
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 9, judgment: 5, endgame: 4, game: 0 });
-    expect(plan.fresh.length).toBe(7); // four fewer: guess the move takes their time
+    expect(plan.judgment).toMatchObject({ positions: judgment.slice(0, 8), firstTime: true, edgesFirstTime: true });
+    expect(plan.judgment.edges.map((e) => e.id)).toEqual(edgeDrillItems().slice(0, 4).map((e) => e.id)); // commonest edges first
+    expect(plan.minutes).toEqual({ warmup: 2, review: 0, new: 8, judgment: 6, endgame: 4, game: 0 });
+    expect(plan.fresh.length).toBe(6); // five fewer: guess the move takes their time
+
+    // A missed edge question comes back first, on the same edge; an answered one isn't new again.
+    const [e0, e1] = plan.judgment.edges;
+    p.recordAttempt({ itemId: e0!.id, correct: false, ms: 4000, answer: 'x' }, day('07'));
+    p.recordAttempt({ itemId: e1!.id, correct: true, ms: 2000, answer: 'x' }, day('07'));
 
     // Only the first try counts; today's plan stays the same as you answer, tomorrow's moves on.
     expect(p.recordJudgment({ board: 'j0', move: 'd3', loss: 4, ms: 9000 }, day('07'))).toBe(true);
@@ -227,11 +234,15 @@ describe('progress', () => {
     const next = planSession(bank, p, day('08')).judgment;
     expect(next.positions[0]!.board).toBe('j2');
     expect(next.firstTime).toBe(false);
+    expect(next.edgesFirstTime).toBe(false);
+    expect(next.edges[0]!.id).toBe(e0!.id);
+    expect(next.edges.map((e) => e.id)).not.toContain(e1!.id);
+    expect(next.edges).toHaveLength(4);
     expect(p.activeDays().has('2026-12-07')).toBe(true);
 
     // A game day has no guess the move: the game is the middlegame practice.
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-09', game: true }));
-    expect(planSession(bank, p, day('09')).judgment.positions).toEqual([]);
+    expect(planSession(bank, p, day('09')).judgment).toMatchObject({ positions: [], edges: [] });
   });
 
   it('reports the middlegame level from guess the move once there are enough positions', () => {

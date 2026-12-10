@@ -7,6 +7,8 @@ import { GameTrend } from '../GameTrend.tsx';
 import { PlacementOffer, PlacementRun } from './Placement.tsx';
 import { EndgameItem, JudgmentItem, PuzzleItem, VisionDrillItem } from './items.tsx';
 import { LessonItem } from './LessonItem.tsx';
+import { EdgeDrillItem } from './EdgeDrill.tsx';
+import type { EdgeDrillItem as EdgeQuestion } from '../../core/edgedrill.ts';
 
 type Item =
   | { type: 'vision'; drill: VisionDrill }
@@ -14,6 +16,7 @@ type Item =
   | { type: 'lesson'; id: string; title: string }
   | { type: 'endgame'; board: string }
   | { type: 'judgment'; position: JudgmentPosition }
+  | { type: 'edge'; edge: EdgeQuestion }
   | { type: 'game' };
 
 interface Block {
@@ -39,7 +42,10 @@ function blocksFrom(plan: SessionPlan): Block[] {
       key: 'new', title: 'New', minutes: plan.minutes.new,
       items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
     },
-    { key: 'judgment', title: 'Guess the move', minutes: plan.minutes.judgment, items: plan.judgment.positions.map((position) => ({ type: 'judgment', position })) },
+    {
+      key: 'judgment', title: 'Guess the move', minutes: plan.minutes.judgment,
+      items: [...plan.judgment.edges.map((edge) => ({ type: 'edge', edge })), ...plan.judgment.positions.map((position) => ({ type: 'judgment', position }))],
+    },
     { key: 'endgame', title: 'Endgame', minutes: plan.minutes.endgame, items: plan.endgame.boards.map((board) => ({ type: 'endgame', board })) },
     { key: 'game', title: 'Coached game', minutes: plan.minutes.game, items: plan.game ? [{ type: 'game' }] : [] },
   ] as Block[]).filter((b) => b.items.length > 0);
@@ -63,6 +69,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   const blockStart = useRef(Date.now());
   const drillTally = useRef<Record<string, { correct: number; total: number }>>({});
   const judged = useRef<number[]>([]);
+  const edgeTally = useRef({ right: 0, of: 0 });
   const [report, setReport] = useState<ProgressReport | null>(null);
   const [masteredToday, setMasteredToday] = useState<string[]>([]);
   const [placing, setPlacing] = useState(false);
@@ -100,9 +107,13 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
 
   const finishBlock = async (b: Block, done: number, correct: number, skipped: number) => {
     // Guess the move has no right or wrong, only discs lost.
-    const losses = judged.current;
+    const losses = judged.current, et = edgeTally.current;
+    const parts = [
+      ...(et.of ? [`edges ${et.right} / ${et.of} right`] : []),
+      ...(losses.length ? [`${losses.length} position${losses.length === 1 ? '' : 's'} · ${(losses.reduce((a, x) => a + x, 0) / losses.length).toFixed(1)} discs lost per move`] : []),
+    ];
     setResults((r) => [...r, b.key === 'judgment'
-      ? { title: b.title, done: 0, correct: 0, skipped: 0, text: `${losses.length} position${losses.length === 1 ? '' : 's'} · ${(losses.reduce((a, x) => a + x, 0) / Math.max(1, losses.length)).toFixed(1)} discs lost per move` }
+      ? { title: b.title, done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }
       : { title: b.title, done, correct, skipped }]);
     if (b.key === 'warmup') {
       const ms = Date.now() - blockStart.current;
@@ -226,7 +237,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
             )}
           </>
         )}
-        <p className="hint">What you missed comes back sooner, and what you got right later. Reviews show a new position for the same idea, except openings and positions from your own games.</p>
+        <p className="hint">What you missed comes back sooner, and what you got right later. Reviews show a new position for the same idea, except openings, edge shapes and positions from your own games.</p>
       </main>
     );
   }
@@ -253,8 +264,10 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} />;
     case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone}
       onMastered={(t) => setMasteredToday((m) => (m.includes(t) ? m : [...m, t]))} />;
+    case 'edge': return <EdgeDrillItem key={key} item={item.edge} header={header} intro={plan.judgment.edgesFirstTime && itemIdx === 0}
+      onDone={(ok) => { edgeTally.current.of++; if (ok) edgeTally.current.right++; onItemDone(ok); }} />;
     case 'judgment': return <JudgmentItem key={key} position={item.position} header={header} onDone={onItemDone}
-      onLoss={(l) => judged.current.push(l)} intro={plan.judgment.firstTime && itemIdx === 0} />;
+      onLoss={(l) => judged.current.push(l)} intro={plan.judgment.firstTime && itemIdx === plan.judgment.edges.length} />;
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
     case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
