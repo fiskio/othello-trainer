@@ -6,6 +6,8 @@ import { Board, type Selection, type SquareMark } from '../Board.tsx';
 import { clickableFor } from '../../core/practice.ts';
 import { C_CORNER, cornersGiven } from '../../core/coach.ts';
 import { compareMoves, explainChoice, recommended } from '../../core/explain.ts';
+import { edgeComparison } from '../../core/edges.ts';
+import { EdgeRow } from './EdgeStrip.tsx';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 export const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -313,6 +315,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro }: ItemPr
   const loss = chosen === null ? null : best - (values.get(chosen) ?? best);
   const rec = recommended(legal.filter((m) => values.get(m) === best), values);
   const why = chosen !== null && loss! > 0 ? explainChoice(pos, chosen, rec, { values }).lines : [];
+  const edges = chosen === null ? null : edgeComparison(pos, chosen, rec);
   const marks: SquareMark[] = chosen === null ? [] : legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false }));
   return (
     <TrainFrame header={header} board={
@@ -337,6 +340,14 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro }: ItemPr
               : `${squareName(chosen)} loses ${discWord(loss)} against ${squareName(rec)}.`}
           </p>
           {why.length > 0 && <Why why={{ rec, lines: why }} pending={false} />}
+          {edges && edges.moves.length > 0 && (
+            <div className="edge-note">
+              <p className="why-title">Edges</p>
+              {edges.moves.map((m) => <EdgeRow key={m.sq} sq={m.sq} change={m.change} mover={pos.toMove} />)}
+              {edges.text && <p>{edges.text}</p>}
+              <p className="hint">Typical worth of the change for {side} in tournament positions, in discs: one part of judgment, to weigh against mobility.</p>
+            </div>
+          )}
           <p className="hint">The numbers are the final disc difference for {side} after each move, with best play from both sides.</p>
           <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(loss <= 2); }}>Next</button></div>
         </>

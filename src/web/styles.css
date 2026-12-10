@@ -296,3 +296,17 @@ button:disabled { opacity: 0.6; cursor: default; }
 .mistakes .mistake-head { width: 100%; text-align: left; font-size: 14px; background: var(--surface); }
 .mistakes .open .mistake-head { border-color: var(--accent); }
 .mistakes .why { margin-top: 6px; }
+
+/* Guess the move: what an edge move does to its edge */
+.edge-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f3f6f4; border-left: 3px solid #8fb9a3; }
+.edge-note p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+.edge-note p:last-child { margin-bottom: 0; }
+.edge-note .why-title { font-weight: 700; color: #2f6b4f; }
+.edge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; }
+.edge-row .edge-move { font-weight: 700; min-width: 22px; }
+.edge-row .arrow { color: var(--ink-2); }
+.edge-row .edge-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.edge-row .edge-value.neg { color: var(--q-blunder); }
+.edge-row .edge-value.pos { color: #1d7a45; }
+.edge-row .edge-what { flex-basis: 100%; margin-left: 30px; font-size: 12px; }
+.edge-strip { display: block; }

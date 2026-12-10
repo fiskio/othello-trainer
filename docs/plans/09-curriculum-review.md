@@ -280,6 +280,9 @@ What it says:
 - **Edge judgment is where the room is, and rules don't capture it.** Two rules add almost nothing. Perfect
   knowledge of when an edge move is right is worth about 900 points. That is a generous upper bound: it assumes a
   good edge move is always recognised.
+  - *Corrected by study 9.* The same oracle for the non-edge moves is worth about 670 points. Knowing the best move
+    whenever it falls in either half of the moves is worth a lot, so edges are worth somewhat more, not uniquely
+    more. Players lose 56% of their middlegame discs on edge moves, which are 52% of their moves.
 
 ### 7. Can that judgment be learned from examples?
 `scripts/lessons/learnability.ts`, with training data from `label.ts`.
@@ -385,6 +388,79 @@ comes from the learner's first tries on fresh positions, pooled over weeks:
 At 8 a day, 150 positions (about three weeks) give a middlegame level to about ±200 (90%); a few months narrow it
 further. The same moves train judgment and measure it.
 
+### 9. Can edge judgment be taught as families of edge moves?
+`scripts/lessons/edgefam.ts`.
+- **Families:** a family is an edge move described by the edge's pattern seen from the mover (empty, mine or theirs
+  on its 8 squares, mirror images merged) and the square played. There are 2,207 in the 118,000 training positions.
+  Three richer versions add:
+  - the two X-squares;
+  - "can they answer on this edge?";
+  - a comparison with the other moves: as quiet as the quietest, or leaving the fewest replies.
+- **Policy:** the rules, with the verdicts of the K most common families. Play an edge move from a family that is
+  usually good; avoid one from a family that is usually bad. The thresholds are chosen on training positions.
+- **Test set:** 7,467 middlegame positions of the 2022–2025 rated sample.
+
+| On the test positions | Discs lost per move | About WOF |
+|---|---|---|
+| Rules (S2) | 5.03 | 1220 |
+| Rules + verdicts of the 50 / 100 / all most common edge families | 4.93 / 4.86 / 4.71 | 1240 / 1260 / 1290 |
+| Rules + verdicts of all families with X-squares, or with "can they answer?" | 4.53 / 4.46 | 1330 / 1350 |
+| Rules + verdicts of all families with "as quiet as the quietest", or "fewest replies" | 4.67 / 4.66 | 1300 / 1305 |
+| Rules + perfect edge knowledge | 1.78 | 2165 |
+| … only avoiding the rules' bad edge moves | 4.37 | 1365 |
+| … only finding the good edge moves the rules miss | 2.84 | 1775 |
+| Rules + perfect knowledge of the non-edge moves (control) | 2.47 | 1890 |
+
+- **Edge moves can't be taught as verdicts.** Nearly every family is "usually bad, sometimes best":
+  - the 40 most common lose 6–24 discs on average;
+  - yet each is within a disc of the best move 1–39% of the time.
+
+  Whether this edge move is right depends on the rest of the board.
+- **The oracle's value is in finding good moves, and edges aren't unique.** Avoiding bad edge moves is worth
+  little, and never playing an edge move is worth nothing (5.05). See the correction to study 6.
+
+### 10. How many edge patterns does judgment need?
+`scripts/lessons/learnability.ts` with `TOPK`.
+- **Method:** study 7's learners are trained, then keep only the values of the K most common patterns of each kind.
+  All other patterns count as 0, and the countable features keep their weights.
+- **Why this works where study 9 didn't:** a move off the edges never changes an edge. So this judgment amounts to
+  the value of each edge move's pattern change, weighed against mobility and the rest. Study 9's verdicts skipped
+  that weighing.
+
+| Middlegame, no reading (about WOF) | Patterns known: 10 | 25 | 50 | 100 | 200 | all |
+|---|---|---|---|---|---|---|
+| Edge shapes, 10,000 positions | 4.47 (1345) | 4.17 (1415) | 3.91 (1475) | 3.72 (1520) | 3.60 (1550) | 3.60 (1550) |
+| Edge shapes, 100,000 positions | 4.46 (1350) | 4.14 (1420) | 3.92 (1470) | 3.73 (1520) | 3.58 (1555) | 3.52 (1585) |
+| Edge-with-X shapes + corner blocks, 100,000 | 4.64 (1305) | 4.16 (1420) | 3.99 (1455) | 3.80 (1505) | 3.60 (1550) | 3.19 (1665) |
+
+Countable features alone lose 4.82 (1265).
+- **50–100 edge structures carry most of it.** Knowing the values of the 50 most common gives two-thirds of the
+  gain from edge patterns, and the top 100 about four-fifths. That is a list a person can learn.
+- **What to teach is values, not verdicts.** Each structure is better or worse for its owner by about so many
+  discs, weighed against mobility. This matches how strong players talk about edges: balanced, unbalanced, wings,
+  holes. It is what the books' edge chapters describe for a handful of shapes.
+- The edge-with-X model needs many more patterns to pay off. Edge shapes alone are the teachable form.
+
+**The values the app uses** (`src/core/edge-values.ts`, exported from the edge model fitted on all 117,972
+training positions):
+- Each value covers a whole edge: its pattern plus the C-square and edge-disc terms that sit on it.
+- Only changes are meaningful. The judgment compares moves within a position, so a structure that no edge move
+  can change (such as the opponent's full balanced edge) has an arbitrary number.
+- **Checked on the held-out 2022–2025 positions** (`edgefam.ts`):
+  - a value exists for 95% of the edge moves available;
+  - of two edge moves at least 2 discs apart, the one with the higher value change is the better 72% of the time
+    (chance: 50%);
+  - used as a rule on top of the rules ("play a change of +4 or more, avoid 0 or less"), they reach only about 1300.
+
+  So they are evidence to weigh, not a rule, as study 9 found.
+- **What the same judgment prices the books' ideas at,** in discs:
+  - a move of mobility: 0.65;
+  - a corner: 5.4;
+  - an X-square with its corner empty: −7.0;
+  - a C-square with its corner empty: −3.7;
+  - a frontier disc: −0.84;
+  - a stable disc: 0.65.
+
 ## What this means for the curriculum
 The studies agree on one picture:
 - **Rules** (S1–S2) are learned quickly and are worth about WOF 1100–1200. Corner safety is most of that value.
@@ -446,9 +522,14 @@ The six questions above stand. Three instruments make them concrete for any lear
    - The progress summary gives the middlegame level over the last 150 positions, with a 90% range.
    - 18,894 positions: about six years at 8 a day.
 2. **Next for judgment:**
-   - **Edge-shape families**, from the 52–94 most common shapes: named lessons, with missed shapes coming back by
-     spaced repetition. Many feedback screens now say "no single simple idea explains this one", and edge
-     shapes are most of what is missing (studies 6 and 7).
+   - **Edge structures as values (studies 9 and 10).** Done in feedback: when the chosen or the best move is an
+     edge move, guess the move shows the edge before and after as a strip of 8 squares, the typical change in its
+     value, and one sentence comparing the two moves. When the values point the other way from the engine, the
+     sentence says the answer lies elsewhere on the board.
+     - Next: a drill on edge moves, comparing two moves on the same edge, or one edge move against staying off
+       the edges. Only such changes have meaningful values. Use the ~100 most common structures, with spaced
+       repetition.
+     - Not as rules: verdicts on edge moves are worth almost nothing.
    - **The move profile of games:** loss per phase per game on the same scale, to check practice against play.
    - **More rated games** to tighten the scale (study 8).
    - **The hold-out experiment:** train half of the edge families first, and compare.

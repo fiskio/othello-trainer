@@ -27,7 +27,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 - **Train** (opens by default): today's 20-minute session. Warm-up board-vision drills, spaced-repetition
   review (on a fresh position for the same idea), the current curriculum unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions),
   guess the move (once corners and X-squares are done: 8 middlegame positions from tournament games, every move's
-  value shown after you answer; your first tries give your middlegame level on the WOF scale), and
+  value shown after you answer, with what an edge move does to its edge; your first tries give your middlegame
+  level on the WOF scale), and
   exact endgames, then a summary with your path. A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
@@ -44,7 +45,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   worldothello.org) into `data/wthor/`, then run `scripts/lessons/humans.ts` (where players of each rating lose
   discs), `calibrate.ts` (bots, coach strengths and engine levels on the WOF scale), `ladder.ts` (skills in whole
   games), `midgame.ts` (middlegame skills), `label.ts` then `learnability.ts` (judgment learned from examples), and
-  `choice.ts` (how a learner's level can be measured).
+  `choice.ts` (how a learner's level can be measured), `edgefam.ts` (edge-move families, and checks of the edge
+  values). The edge values in `src/core/edge-values.ts` are exported by `learnability.ts` (see the file's note).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your
