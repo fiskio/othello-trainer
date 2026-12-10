@@ -526,14 +526,18 @@ The six questions above stand. Three instruments make them concrete for any lear
      edge move, guess the move shows the edge before and after as a strip of 8 squares, the typical change in its
      value, and one sentence comparing the two moves. When the values point the other way from the engine, the
      sentence says the answer lies elsewhere on the board.
-     - **The edge drill (done):** 4 quick questions at the start of the block (`src/core/edgedrill.ts`).
-       - Each question is one edge on its own and two choices: an edge move against leaving the edge alone, or
-         two edge moves on it. Only such changes have meaningful values.
-       - The answer is the typical value, and the two choices differ by at least 2 discs.
-       - 97 questions come from the 100 commonest structures, commonest first. Half are shown mirrored.
+     - **The edge drill (done; rebuilt after [10](10-review.md)):** 4 quick questions at the start of the block
+       (`src/core/edgedrill.ts`).
+       - Each question is one edge on its own and two choices: an edge move against the quietest move elsewhere,
+         or two edge moves on it.
+       - First version: the answer was the larger value change. On real boards that was right 72% of the time,
+         and only 48% when the values differed by 2–4 discs. Now the answer is the tournament record: 133
+         decisions where one choice was better in at least 3 of 4 cases, right 84% of the time on held-out games.
+       - But tournament players at every level already make these choices: following the drill saves almost no
+         discs, and costs some from 1500 up. Doc 10 plans to serve it only to learners who make its mistakes.
        - Misses come back by spaced repetition on the same edge: the structure's value is what's being learned.
-     - Next: check that the drill transfers. Compare accuracy on edge decisions in guess the move before and after
-       a structure has been drilled, using the hold-out design of "How it gets evaluated".
+     - A hold-out test of transfer can't work: players choose the drill's worse option in about 1% of decisions,
+       so a month holds about six (doc 10, §3).
      - Not as rules: verdicts on edge moves are worth almost nothing.
    - **The move profile of games:** loss per phase per game on the same scale, to check practice against play.
    - **More rated games** to tighten the scale (study 8).
