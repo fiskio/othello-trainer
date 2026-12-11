@@ -232,3 +232,14 @@ Shape B in nine vertical slices. Each ends in something you can see in the app, 
 | U29 | `Comparison` | arms, and loss against minutes per idea | render | — | — |
 | N17 | `comparison.ts` | arms with staggered starts; per-idea loss against minutes | call | → S6 | → U29, → N7 |
 | N18 | `session.ts` | own-profile check after about 500 mistakes | call | → S5 | → N1 |
+
+## Data refresh (2026-12-11)
+
+The labelling run finished at 4,000 rated games of 2022–2025 (was about 1,100).
+- **The scale** (`src/core/wof-scale.ts`) is refitted on 7,796 rated player-games and 798 players (was 1,847 and
+  499). The middlegame curve barely moved: 4.30 discs a move at 1300 (was 4.46), 1.88 at 2100 (was 1.87). The spread
+  between players with the same middlegame fell from about 180 to about 120 points.
+- **The pools.** Quick trials grew from 8,977 to 30,175 and opening positions from 1,589 to 1,970. Lenses (1,200
+  positions each) and endgames (13,000) were already at their caps: their band rates are now measured on 3.6× the
+  games.
+- **Unchanged.** The guess-the-move pool comes from its own labelled sample.

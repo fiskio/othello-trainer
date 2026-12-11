@@ -8,7 +8,7 @@ import { TEST_BOARDS } from '../core/test-boards.ts';
 import { fromEngineBoard, parseSquare, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
 import { Progress } from './progress.ts';
-import { planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
+import { discShares, planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
 
 const lessonBoard = (id: string): Position => TEST_BOARDS[id]!;
 /** Swaps the colours, so the same shape can be seen from the other side. */
@@ -188,10 +188,10 @@ describe('coach', () => {
     expect(plan(23).game).toBe(false);
     const normal = plan(23);
     expect(normal.fresh.length).toBeGreaterThan(0);
-    // The endgame's share of the flexible minutes (B9): about a quarter with no levels yet.
+    // The endgame's share of the flexible minutes (B9), read off the curves.
     expect(normal.minutes.game).toBe(0);
     expect(normal.minutes.new + normal.minutes.endgame).toBe(18 - normal.minutes.review);
-    expect(normal.minutes.endgame).toBe(Math.round((18 - normal.minutes.review) * 0.23));
+    expect(normal.minutes.endgame).toBe(Math.round((18 - normal.minutes.review) * discShares(bank, p, day(23)).endgame));
   });
 
   it('adapts the bot after each game', () => {
