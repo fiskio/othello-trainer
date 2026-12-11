@@ -44,7 +44,7 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
   first tries give your middlegame level on the WOF scale), and
   endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your
-  discs lost a move there are read against what each band loses at that depth), then a summary with your path. A first visit offers a quick check to skip the rules
+  discs lost a move there are read against what each band loses at that depth), then a summary with your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,

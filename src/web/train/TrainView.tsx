@@ -64,6 +64,11 @@ function blocksFrom(plan: SessionPlan): Block[] {
   ] as Block[]).filter((b) => b.items.length > 0);
 }
 
+/** "under a minute", "23 min", "1 h 05 min". */
+export const duration = (s: number) => {
+  const m = Math.round(s / 60);
+  return m < 1 ? 'under a minute' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+};
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 
 /**
@@ -82,6 +87,8 @@ interface SavedSession {
   judged: number[];
   endgameNote: string | null;
   mastered: string[];
+  /** Seconds spent in today's finished blocks, pauses left out ("Keep going" rounds included). */
+  spent?: number;
 }
 const SESSION_KEY = 'othello-trainer.session';
 const freshSession = (date: string): SavedSession => ({
@@ -144,6 +151,13 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   };
   // Pause: when it began (null: running). The block's clock stops while paused.
   const [paused, setPaused] = useState<number | null>(null);
+  const [spent, setSpent] = useState(0); // seconds trained today, finished blocks only
+  /** Adds the block just finished to today's time. */
+  const addSpent = () => {
+    const s = (sess.current?.spent ?? 0) + elapsed();
+    setSpent(s);
+    return s;
+  };
   const [continuing, setContinuing] = useState(false); // today's session was started before this visit
 
   const [more, setMore] = useState<'idle' | 'loading' | 'none'>('idle');
@@ -174,6 +188,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       setResults(s.results);
       setEndgameNote(s.endgameNote);
       setMasteredToday(s.mastered);
+      setSpent(s.spent ?? 0);
       if (s.finished) { setBlocks([]); setBlockIdx(0); return; }
       setContinuing(s.results.length > 0 || s.answered.length > 0);
       setBlocks(blocksFrom(p).filter((b) => !s.doneBlocks.includes(b.key))
@@ -243,7 +258,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       ? { title: b.title, done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }
       : { title: b.title, done, correct, skipped }];
     setResults(next);
-    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), b.key], current: null, tally: { done: 0, correct: 0, skipped: 0 }, drillTally: {}, judged: [] });
+    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), b.key], current: null, tally: { done: 0, correct: 0, skipped: 0 }, drillTally: {}, judged: [], spent: addSpent() });
     if (b.key === 'warmup') {
       const ms = Date.now() - blockStart.current;
       const kinds = Object.entries(drillTally.current);
@@ -300,7 +315,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     if (o.avgLoss !== null) parts.push(`${o.avgLoss} discs lost per move`);
     const next = [...results, { title: 'Coached game', done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }];
     setResults(next);
-    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), 'game'], current: null });
+    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), 'game'], current: null, spent: addSpent() });
     startBlock(blockIdx + 1);
   };
 
@@ -350,12 +365,13 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
         <h2>Done for today</h2>
         <table className="summary">
           <tbody>
-            {results.map((r) => (
-              <tr key={r.title}><td>{r.title}</td><td>{r.text}{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
+            {results.map((r, i) => (
+              <tr key={`${i}-${r.title}`}><td>{r.title}</td><td>{r.text}{r.done ? `${r.correct} / ${r.done} right` : ''}{r.skipped ? `${r.done ? ', ' : ''}${r.skipped} skipped (engine error)` : ''}</td></tr>
             ))}
             {done > 0 && <tr><td><strong>Total</strong></td><td><strong>{right} / {done}</strong></td></tr>}
           </tbody>
         </table>
+        {spent > 0 && <p className="time-today"><strong>Time today:</strong> {duration(spent)} <span className="hint">(time in today’s sessions, pauses left out)</span></p>}
         {endgameNote && <p>{endgameNote}</p>}
         {masteredToday.map((t) => <p key={t} className="mastered">Unit mastered: {t}</p>)}
         {report && (
