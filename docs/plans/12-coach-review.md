@@ -40,9 +40,13 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
   Every check still counts, now as a genuine first try, and a miss still becomes a review card. A checkbox brings
   hints back. Playing both colours equally is still up to you.
 
+- **Master games** (done): each "Keep going" round after S1 opens with the next 8 moves of a whole tournament game
+  between two players rated 2300+ (81 games, from the labelled rated games). You guess the winner's moves; after
+  each, you see the master's move, every move's value, and your move against theirs side by side. The game carries
+  on across rounds. What's kept is how often you matched, and the discs your guesses lost against the master's. None
+  of it counts towards a level: these aren't a natural sample of positions.
+
 Still open:
-- **Guess the move through whole master games** (PLAN module 8). Single positions lose the story of how a strong
-  player sets up parity or tempo.
 - **Reading in your head:** show a position, give 2–4 moves as text without updating the board, then ask a question
   about the result.
 - **From about 1500:** rated games against people, with automatic import.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { unitById } from '../../core/curriculum.ts';
-import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type OpeningLine, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
+import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type MasterSegment, type OpeningLine, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
 import { MIN_JUDGED, lossAt } from '../../core/judgment.ts';
 import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
 import { GameTrend } from '../GameTrend.tsx';
@@ -10,6 +10,7 @@ import { LessonItem } from './LessonItem.tsx';
 import { TrialItem } from './TrialItem.tsx';
 import { OpeningLineItem, lineKey } from './OpeningLine.tsx';
 import { CoachNote } from './CoachNote.tsx';
+import { MasterGameItem } from './MasterGame.tsx';
 import { ComparisonPanel, LensLessonItem, LensSummary } from './Lenses.tsx';
 
 type Item =
@@ -23,11 +24,12 @@ type Item =
   | { type: 'endgame-position'; position: EndgamePosition }
   | { type: 'opening'; position: OpeningPosition }
   | { type: 'opening-line'; line: OpeningLine }
+  | { type: 'master'; segment: MasterSegment }
   | { type: 'trial'; trial: Trial }
   | { type: 'game' };
 
 interface Block {
-  key: 'warmup' | 'review' | 'new' | 'openings' | 'lenses' | 'trials' | 'judgment' | 'endgame' | 'game';
+  key: 'master' | 'warmup' | 'review' | 'new' | 'openings' | 'lenses' | 'trials' | 'judgment' | 'endgame' | 'game';
   title: string;
   minutes: number;
   items: Item[];
@@ -43,6 +45,7 @@ interface BlockResult {
 
 function blocksFrom(plan: SessionPlan): Block[] {
   return ([
+    { key: 'master', title: 'Master game', minutes: plan.master?.minutes ?? 0, items: plan.master ? [{ type: 'master', segment: plan.master }] : [] },
     { key: 'warmup', title: 'Warm-up', minutes: plan.minutes.warmup, items: plan.warmup.map((drill) => ({ type: 'vision', drill })) },
     { key: 'review', title: 'Review', minutes: plan.minutes.review, items: plan.review.map((puzzle) => ({ type: 'puzzle', puzzle })) },
     {
@@ -123,6 +126,7 @@ function itemKey(it: Item): string {
     case 'endgame-position': return `endgame:${it.position.board}`;
     case 'opening': return `opening:${it.position.board}`;
     case 'opening-line': return lineKey(it.line);
+    case 'master': return `master:${it.segment.game.key}:${it.segment.from}`;
     case 'game': return 'game';
   }
 }
@@ -311,6 +315,14 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     void finishBlock(block, done, right, skipped);
   };
 
+  /** A master game round is over: no score, a line on how it went. */
+  const onMasterDone = (summary: string) => {
+    const next = [...results, { title: 'Master game', done: 0, correct: 0, skipped: 0, text: summary }];
+    setResults(next);
+    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), 'master'], current: null, spent: addSpent() });
+    startBlock(blockIdx + 1);
+  };
+
   /** The game block is over: no score, a line on how it went. */
   const onGameDone = (o: GameOutcome) => {
     const res = o.mine > o.theirs ? 'won' : o.mine < o.theirs ? 'lost' : 'drew';
@@ -382,7 +394,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
         {report && (
           <>
             <div className="next-game">
-              <p>Want to keep going? Another 10 minutes of new positions, split the same way by where your discs go.</p>
+              <p>Want to keep going? Another 10 minutes{report.units.every((u) => u.status === 'mastered' || u.status === 'done') ? ': the next moves of a master game, then new positions' : ' of new positions'}, split the same way by where your discs go.</p>
               <button className="primary" onClick={keepGoing} disabled={more === 'loading'}>{more === 'loading' ? 'Planning…' : 'Keep going'}</button>
               {more === 'none' && <p className="hint">Nothing more for today: you’ve answered everything there is at your level.</p>}
             </div>
@@ -463,6 +475,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
     case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
+    case 'master': return <MasterGameItem key={key} segment={item.segment} header={header} onDone={onMasterDone} />;
   }
   }
 }

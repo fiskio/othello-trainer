@@ -30,7 +30,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   each colour, the other side's moves drawn as often as players rated 2100+ choose them and the opening's name shown
   as you reach it (`src/server/openingLines.ts`); then positions from the first 8 moves, your repertoire
   of the commonest ones growing with your level, and what 2100+ players chose (`scripts/practice/openings.ts`). And
-  "Keep going" for 10 more minutes of new positions as often as you like. Pause stops a block's clock (switching
+  "Keep going" for 10 more minutes of new positions as often as you like; once S1 is done each round opens with the
+  next 8 moves of a master game, a whole game between two players rated 2300+ where you guess the winner's moves
+  and compare (`scripts/practice/masters.ts`, `src/server/masters.ts`; not part of any level). Pause stops a block's clock (switching
   tabs pauses it too), and after a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the rules units are done), spaced-repetition
   review (on a fresh position for the same idea), the current S1 unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
   once S1 is done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions

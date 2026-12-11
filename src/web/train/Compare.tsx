@@ -14,7 +14,7 @@ const odd = (n: number) => `${n} · ${n % 2 ? 'odd' : 'even'}`;
  * reply, what you have after it, how many empty squares each opens, corners, and late on the region each plays
  * into. The better count in each row is in bold; a sentence above names the difference that matters most.
  */
-export function MoveCompare({ compare, said }: { compare: Comparison; said?: Set<string> }) {
+export function MoveCompare({ compare, said, labels = ['yours', 'best'] }: { compare: Comparison; said?: Set<string>; labels?: [string, string] }) {
   const other = compare.side === BLACK ? 'White' : 'Black';
   const { chosen: x, best: y } = compare;
   const rows: [string, string, string, Better][] = [
@@ -40,7 +40,7 @@ export function MoveCompare({ compare, said }: { compare: Comparison; said?: Set
       {text && <p>{text}</p>}
       <table className="compare-table">
         <thead>
-          <tr><th /><th>{x.move} <span className="hint">yours</span></th><th>{y.move} <span className="hint">best</span></th></tr>
+          <tr><th /><th>{x.move} <span className="hint">{labels[0]}</span></th><th>{y.move} <span className="hint">{labels[1]}</span></th></tr>
         </thead>
         <tbody>
           {rows.map(([label, a, b, win]) => (

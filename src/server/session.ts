@@ -8,6 +8,7 @@ import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
 import { RECENT_JUDGED, estimate, lossAt, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
 import { lensById } from '../core/lenses.ts';
 import { repertoireLine, type OpeningLine } from './openingLines.ts';
+import { masterSegment, type MasterSegment } from './masters.ts';
 import { bandOf, openLenses, pickLensPositions, lensProgress, type LensItem, type LensProgress } from './lenses.ts';
 import { STAGES, stageOf, type Stage } from './stages.ts';
 import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile } from './comparison.ts';
@@ -67,6 +68,25 @@ export interface Bank {
   endgames?: Endgames;
   /** Opening positions, a natural sample, with the repertoire (scripts/practice/openings.ts). */
   openings?: OpeningPosition[];
+  /** Master games, strongest pairings first (scripts/practice/masters.ts). */
+  masters?: MasterGame[];
+}
+
+/**
+ * A master game (scripts/practice/masters.ts): a tournament game between two players rated 2300+, with the winner's
+ * moves to guess from ply 10, each with every legal move's value.
+ */
+export interface MasterGame {
+  key: string;
+  year: string;
+  players: [string, string]; // Black, White
+  ratings: [number, number];
+  /** The transcript, passes left out. */
+  moves: string;
+  side: 'black' | 'white';
+  score: [number, number]; // Black, White
+  /** `ply`: moves of the transcript played before it. */
+  guesses: { ply: number; board: string; values: Record<string, number> }[];
 }
 
 /**
@@ -130,7 +150,7 @@ function bookInput(p: Puzzle): Puzzle {
   return { ...p, input: 'one', targets: 'legal' };
 }
 
-export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string, trialsFile?: string, lensesFile?: string, endgamesFile?: string, openingsFile?: string): Bank {
+export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string, trialsFile?: string, lensesFile?: string, endgamesFile?: string, openingsFile?: string, mastersFile?: string): Bank {
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   const p = path.join(bookDir, 'puzzles.json');
   const d = path.join(bookDir, 'diagrams.json');
@@ -144,7 +164,8 @@ export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: s
   const lenses = lensesFile && existsSync(lensesFile) ? (read(lensesFile) as { lenses: Lens[] }).lenses : [];
   const endgames = endgamesFile && existsSync(endgamesFile) ? (read(endgamesFile) as Endgames) : undefined;
   const openings = openingsFile && existsSync(openingsFile) ? (read(openingsFile) as { positions: OpeningPosition[] }).positions : [];
-  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment, trials, lenses, endgames, openings };
+  const masters = mastersFile && existsSync(mastersFile) ? (read(mastersFile) as { games: MasterGame[] }).games : [];
+  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment, trials, lenses, endgames, openings, masters };
 }
 
 /** Positions missed in coached games are review items too (ids start with "game:"). */
@@ -379,6 +400,8 @@ export interface SessionPlan {
   placement: Puzzle[] | null;
   /** A game day: warm-up, a short review, then a coached game and its review (no new material or endgame). */
   game: boolean;
+  /** In "Keep going" after S1: the next guesses of the master game you're on (src/server/masters.ts). */
+  master: MasterSegment | null;
 }
 
 /** Units reviewed on the exact same positions: memory is the point (positions from your games are too). */
@@ -751,7 +774,9 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const rulesDone = PLACEMENT_UNITS.every((id) => { const st = states.find((x) => x.id === id); return !st || st.status === 'mastered' || st.status === 'done'; });
   const warmOn = !extra && rulesDone;
   // B9: the rest follows where your discs go.
-  const m = allocate(extra ? 10 : (warmOn ? 18 : 20) - reviewMinutes, {
+  // Keep going after S1 opens with the next moves of a master game.
+  const master = extra && s1Done && !game ? masterSegment(bank, progress) : null;
+  const m = allocate(extra ? 10 - (master?.minutes ?? 0) : (warmOn ? 18 : 20) - reviewMinutes, {
     judgment: open && !!bank.judgment?.length, trials: open && !!bank.trials?.length, lenses: lensState.open.length > 0, endgame: endgameReal.length + endgamePlain.length > 0,
     openings: openingsOn,
     shares: discShares(bank, progress, now),
@@ -840,6 +865,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     lenses: { positions: lensItems, lesson: lensLesson },
     trials: { items: trials, firstTime: progress.trialCount() === 0 },
     openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0, lines },
+    master,
     endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,

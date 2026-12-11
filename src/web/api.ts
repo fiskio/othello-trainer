@@ -78,6 +78,10 @@ export type { PositionAnswer };
 /** A guess-the-move answer, with the opponent's reply you expected (null: skipped). */
 export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; opening?: boolean } = {}) =>
   post<PositionAnswer>('/api/train/judgment', { board, move, ms, reply, ...as });
+export type { MasterAnswer, MasterSegment } from '../server/masters.ts';
+export type { MasterGame } from '../server/session.ts';
+/** A guess at a master game's move. */
+export const postMaster = (key: string, index: number, move: string) => post<import('../server/masters.ts').MasterAnswer>('/api/train/master', { key, index, move });
 /** A move in an opening line, on a repertoire position: a miss becomes a review card. */
 export const postRepertoire = (board: string, move: string) => post<{ repertoire: string; loss: number; card: boolean }>('/api/train/repertoire', { board, move });
 /** A two-choice trial's answer: one of its two moves. */

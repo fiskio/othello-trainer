@@ -12,6 +12,7 @@ import { UNITS } from '../core/curriculum.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
 import { answerPosition, answerRepertoire, bestLine } from './trace.ts';
+import { answerMaster } from './masters.ts';
 import { stageOf } from './stages.ts';
 import { progressStats } from './stats.ts';
 import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
@@ -32,7 +33,8 @@ const TRIALS_FILE = path.join(ROOT, 'data/practice/trials.json');
 const LENSES_FILE = path.join(ROOT, 'data/practice/lenses.json');
 const ENDGAMES_FILE = path.join(ROOT, 'data/practice/endgames.json');
 const OPENINGS_FILE = path.join(ROOT, 'data/practice/openings.json');
-const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE, TRIALS_FILE, LENSES_FILE, ENDGAMES_FILE, OPENINGS_FILE);
+const MASTERS_FILE = path.join(ROOT, 'data/practice/masters.json');
+const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE, TRIALS_FILE, LENSES_FILE, ENDGAMES_FILE, OPENINGS_FILE, MASTERS_FILE);
 let books = loadAll();
 /** The bank plus positions you missed in coached games (they change as you play). */
 const bankNow = () => {
@@ -224,6 +226,16 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
       : opening ? { opening: { repertoire: opening.rank <= repertoireSize(progress) ? opening.repertoire : null } }
       : { endgame: !!endgame };
     return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, coachValues, new Date(), as);
+  },
+
+  // A guess at a master game's move. Body: { key, index, move }: index is the guess's place in the game.
+  'POST /api/train/master': async (req) => {
+    const body = await readJson(req);
+    const game = typeof body.key === 'string' ? bankNow().masters?.find((g) => g.key === body.key) : undefined;
+    const index = Number(body.index);
+    if (!game || !Number.isInteger(index) || !game.guesses[index]) throw new HttpError(400, 'unknown master game or guess');
+    if (typeof body.move !== 'string' || game.guesses[index]!.values[body.move] === undefined) throw new HttpError(400, 'need a legal move');
+    return answerMaster(progress, game, index, body.move, coachValues);
   },
 
   // A move in an opening line, on your repertoire's position: a miss becomes a review card. Body: { board, move }.

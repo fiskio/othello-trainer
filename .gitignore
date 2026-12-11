@@ -34,3 +34,6 @@ data/practice/endgames.json
 
 # Opening positions and the repertoire from WTHOR games (rebuilt by scripts/practice/openings.ts)
 data/practice/openings.json
+
+# Master games from WTHOR games (rebuilt by scripts/practice/masters.ts)
+data/practice/masters.json
