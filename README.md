@@ -26,10 +26,12 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 ## What's here
 - **Train** (opens by default): today's 20-minute session, its minutes split by where your discs go (the shares of
   what you'd gain in the opening and the endgame, and this week's kinds of mistakes; `discShares()` in
-  `src/server/session.ts`). Once S1 is done it opens with openings: positions from the first 8 moves, your repertoire
+  `src/server/session.ts`). Once S1 is done it opens with openings: first two lines of your repertoire played from move 1, one as
+  each colour, the other side's moves drawn as often as players rated 2100+ choose them and the opening's name shown
+  as you reach it (`src/server/openingLines.ts`); then positions from the first 8 moves, your repertoire
   of the commonest ones growing with your level, and what 2100+ players chose (`scripts/practice/openings.ts`). And
   "Keep going" for 10 more minutes of new positions as often as you like. Pause stops a block's clock (switching
-  tabs pauses it too), and after a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills, spaced-repetition
+  tabs pauses it too), and after a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the rules units are done), spaced-repetition
   review (on a fresh position for the same idea), the current S1 unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
   once S1 is done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you; lenses alternate
@@ -47,7 +49,7 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your
   first move's discs lost are read against what each band loses at that depth). In an endgame you also count the final
   score before the values show, then play it to the end against perfect play; it counts as solved, for the ladder, only
-  when the move, the count and the finish are all perfect, then a summary with your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
+  when the move, the count and the finish are all perfect, then a summary that opens with a coach's note (what went well, the one thing to work on, what's next) above your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,

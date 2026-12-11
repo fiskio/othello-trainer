@@ -8,7 +8,7 @@ import type { Values } from '../core/coach.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
 import type { ValuesFn } from './coach.ts';
 import { Progress } from './progress.ts';
-import { answerPosition, bestLine, deservesCard, positionCard, traceMistake } from './trace.ts';
+import { answerPosition, answerRepertoire, bestLine, deservesCard, positionCard, traceMistake } from './trace.ts';
 
 const mk = (b: string[], w: string[]): Position => {
   const cells = new Uint8Array(64);
@@ -133,5 +133,14 @@ describe('answering a position', () => {
     expect(p.judgments()).toEqual([{ board: 'old', at: '2026-12-01T10:00:00.000Z', move: 'c4', loss: 1.5, reply: null, predicted: null, kind: null, idea: null }]);
     expect(p.recordJudgment({ board: 'new', move: 'd3', loss: 0, ms: 5000, reply: 'c5', predicted: false })).toBe(true);
     expect(p.judgmentLosses()).toEqual([1.5, 0]);
+  });
+
+  it('a missed repertoire move in a line becomes a card only when it\'s more than a disc off', () => {
+    const { p } = open();
+    const rep = { board: toEngineBoard(plain), values: plainValues, repertoire: 'd3' };
+    expect(answerRepertoire(p, rep, 'd3')).toEqual({ loss: 0, card: false });
+    expect(answerRepertoire(p, { ...rep, values: { ...plainValues, g3: 5 } }, 'g3')).toEqual({ loss: 1, card: false });
+    expect(answerRepertoire(p, rep, 'c3')).toEqual({ loss: 6, card: true });
+    expect(p.gameItems<{ ref: string }>().map((i) => i.ref)).toEqual([expect.stringMatching(/^your repertoire/)]);
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { unitById } from '../../core/curriculum.ts';
-import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
+import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type OpeningLine, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
 import { MIN_JUDGED, lossAt } from '../../core/judgment.ts';
 import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
 import { GameTrend } from '../GameTrend.tsx';
@@ -8,6 +8,8 @@ import { PlacementOffer, PlacementRun } from './Placement.tsx';
 import { EndgameItem, IDEA_NAMES, JudgmentItem, PuzzleItem, VisionDrillItem } from './items.tsx';
 import { LessonItem } from './LessonItem.tsx';
 import { TrialItem } from './TrialItem.tsx';
+import { OpeningLineItem, lineKey } from './OpeningLine.tsx';
+import { CoachNote } from './CoachNote.tsx';
 import { ComparisonPanel, LensLessonItem, LensSummary } from './Lenses.tsx';
 
 type Item =
@@ -20,6 +22,7 @@ type Item =
   | { type: 'lens'; item: LensItem }
   | { type: 'endgame-position'; position: EndgamePosition }
   | { type: 'opening'; position: OpeningPosition }
+  | { type: 'opening-line'; line: OpeningLine }
   | { type: 'trial'; trial: Trial }
   | { type: 'game' };
 
@@ -46,7 +49,7 @@ function blocksFrom(plan: SessionPlan): Block[] {
       key: 'new', title: 'New', minutes: plan.minutes.new,
       items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
     },
-    { key: 'openings', title: 'Openings', minutes: plan.minutes.openings, items: plan.openings.positions.map((position) => ({ type: 'opening', position })) },
+    { key: 'openings', title: 'Openings', minutes: plan.minutes.openings, items: [...(plan.openings.lines ?? []).map((line): Item => ({ type: 'opening-line', line })), ...plan.openings.positions.map((position): Item => ({ type: 'opening', position }))] },
     {
       key: 'lenses', title: 'Lenses', minutes: plan.minutes.lenses,
       items: [...(plan.lenses.lesson ? [{ type: 'lens-lesson', lesson: plan.lenses.lesson }] : []), ...plan.lenses.positions.map((item) => ({ type: 'lens', item }))],
@@ -119,6 +122,7 @@ function itemKey(it: Item): string {
     case 'lens': return `lens:${it.item.board}`;
     case 'endgame-position': return `endgame:${it.position.board}`;
     case 'opening': return `opening:${it.position.board}`;
+    case 'opening-line': return lineKey(it.line);
     case 'game': return 'game';
   }
 }
@@ -363,6 +367,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     return (
       <main className="train-message">
         <h2>Done for today</h2>
+        <CoachNote results={results} mastered={masteredToday} report={report} />
         <table className="summary">
           <tbody>
             {results.map((r, i) => (
@@ -376,16 +381,6 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
         {masteredToday.map((t) => <p key={t} className="mastered">Unit mastered: {t}</p>)}
         {report && (
           <>
-            <p>
-              {report.streak > 0 && <><strong>{report.streak}-day streak.</strong>{' '}</>}
-              {report.dueTomorrow === 0 ? 'No reviews due tomorrow.' : `${report.dueTomorrow} review${report.dueTomorrow === 1 ? '' : 's'} due by tomorrow.`}
-            </p>
-            <SkillLevels report={report} />
-            <MistakeKinds k={report.kinds} />
-            <LensSummary lenses={report.lenses} />
-            <ComparisonPanel c={report.comparison} own={report.ownProfile} />
-            <Path report={report} />
-            {report.games.length > 0 && <div className="trend-summary"><h3>Your coached games</h3><GameTrend games={report.games} /></div>}
             <div className="next-game">
               <p>Want to keep going? Another 10 minutes of new positions, split the same way by where your discs go.</p>
               <button className="primary" onClick={keepGoing} disabled={more === 'loading'}>{more === 'loading' ? 'Planning…' : 'Keep going'}</button>
@@ -397,6 +392,16 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
                 <button onClick={onPlayGame}>Play a coached game</button>
               </div>
             )}
+            {/* The numbers behind the note: levels, this week's mistakes, lenses and the comparison, the path. */}
+            <details className="session-details">
+              <summary>Details: your levels, this week’s mistakes, lenses, your path</summary>
+              <SkillLevels report={report} />
+              <MistakeKinds k={report.kinds} />
+              <LensSummary lenses={report.lenses} />
+              <ComparisonPanel c={report.comparison} own={report.ownProfile} />
+              <Path report={report} />
+              {report.games.length > 0 && <div className="trend-summary"><h3>Your coached games</h3><GameTrend games={report.games} /></div>}
+            </details>
           </>
         )}
         <p className="hint">What you missed comes back sooner, and what you got right later. Reviews show a new position for the same idea, except openings and positions from your own games and guess the move.</p>
@@ -452,7 +457,8 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     case 'judgment': return <JudgmentItem key={key} position={item.position} header={header} onDone={onItemDone}
       onLoss={(l) => judged.current.push(l)} intro={plan.judgment.firstTime && itemIdx === 0} />;
     case 'trial': return <TrialItem key={key} trial={item.trial} header={header} onDone={onItemDone} intro={plan.trials.firstTime && itemIdx === 0} />;
-    case 'opening': return <JudgmentItem key={key} position={item.position} opening={{ position: item.position, repertoire: plan.openings.repertoire }} header={header} onDone={onItemDone} onLoss={() => {}} intro={plan.openings.firstTime && itemIdx === 0} />;
+    case 'opening': return <JudgmentItem key={key} position={item.position} opening={{ position: item.position, repertoire: plan.openings.repertoire }} header={header} onDone={onItemDone} onLoss={() => {}} intro={plan.openings.firstTime && itemIdx === (plan.openings.lines ?? []).length} />;
+    case 'opening-line': return <OpeningLineItem key={key} line={item.line} header={header} onDone={onItemDone} intro={plan.openings.firstTime && itemIdx === 0} />;
     case 'endgame-position': return <JudgmentItem key={key} position={item.position} endgame header={header} onDone={onItemDone} onLoss={() => {}} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;

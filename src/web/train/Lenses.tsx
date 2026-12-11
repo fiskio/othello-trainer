@@ -51,7 +51,7 @@ export function LensLessonItem({ lesson, header, onDone }: { lesson: LensLesson;
 }
 
 /** The open lenses on the done screen (U16): found where it decides, avoided on decoys, against the next band. */
-const ARM_NAMES = { mixed: 'B’s way', themed: 'themed sets' } as const;
+const ARM_NAMES = { mixed: 'mixed practice', themed: 'themed sets' } as const;
 
 /**
  * The comparison for R7.3 (B13, U29): lenses trained B's way (unlabelled, with decoys) against themed sets (labelled,

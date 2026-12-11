@@ -11,7 +11,7 @@ import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
-import { answerPosition, bestLine } from './trace.ts';
+import { answerPosition, answerRepertoire, bestLine } from './trace.ts';
 import { stageOf } from './stages.ts';
 import { progressStats } from './stats.ts';
 import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
@@ -224,6 +224,15 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
       : opening ? { opening: { repertoire: opening.rank <= repertoireSize(progress) ? opening.repertoire : null } }
       : { endgame: !!endgame };
     return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, coachValues, new Date(), as);
+  },
+
+  // A move in an opening line, on your repertoire's position: a miss becomes a review card. Body: { board, move }.
+  'POST /api/train/repertoire': async (req) => {
+    const body = await readJson(req);
+    const position = typeof body.board === 'string' ? bankNow().openings?.find((p) => p.board === body.board) : undefined;
+    if (!position?.repertoire || position.rank > repertoireSize(progress)) throw new HttpError(400, 'not a position in your repertoire');
+    if (typeof body.move !== 'string' || lossOf(position.values, body.move) === null) throw new HttpError(400, 'need a legal move');
+    return { repertoire: position.repertoire, ...answerRepertoire(progress, position, body.move) };
   },
 
   // A two-choice trial's answer. Body: { board, picked, ms }.

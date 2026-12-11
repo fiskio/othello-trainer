@@ -33,6 +33,7 @@ export async function analyzeLine(boards: string[], level: number): Promise<Anal
 
 export type { ProgressReport, SessionPlan };
 export type { EndgameLevel, EndgamePosition, LensLesson, LensPosition, OpeningPosition, Puzzle, Trial, VisionDrill } from '../server/session.ts';
+export type { LineStep, OpeningLine } from '../server/openingLines.ts';
 export type { LensItem, LensProgress } from '../server/lenses.ts';
 export type { Comparison, OwnProfile } from '../server/comparison.ts';
 export type { Estimate, JudgmentPosition } from '../core/judgment.ts';
@@ -77,6 +78,8 @@ export type { PositionAnswer };
 /** A guess-the-move answer, with the opponent's reply you expected (null: skipped). */
 export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; opening?: boolean } = {}) =>
   post<PositionAnswer>('/api/train/judgment', { board, move, ms, reply, ...as });
+/** A move in an opening line, on a repertoire position: a miss becomes a review card. */
+export const postRepertoire = (board: string, move: string) => post<{ repertoire: string; loss: number; card: boolean }>('/api/train/repertoire', { board, move });
 /** A two-choice trial's answer: one of its two moves. */
 export const postTrial = (board: string, picked: string, ms: number) => post<{ correct: boolean; recorded: boolean }>('/api/train/trial', { board, picked, ms });
 /** The best play after a move ('pass' for a pass), to see how its loss shows. */

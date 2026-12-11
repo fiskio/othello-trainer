@@ -7,8 +7,7 @@ import {
   appendMove, formatTranscript, gameFromStart, parseSquare, parseTranscript, squareName, toEngineBoard,
   type Game,
 } from '../core/notation.ts';
-import { OpeningBook } from '../core/openings.ts';
-import openingsText from '../../data/openings-en.txt?raw';
+import { openingBook as openings } from './openingBook.ts';
 import { analyze, analyzeLine, type Analysis } from './api.ts';
 import { Board, type SquareMark } from './Board.tsx';
 import { EvalGraph, type GraphPoint } from './EvalGraph.tsx';
@@ -20,7 +19,6 @@ import { ProgressView } from './ProgressView.tsx';
 const QUICK_LEVEL = 10; // instant first numbers
 const GRAPH_LEVEL = 12; // whole-game pass for the graph and move annotations
 const DEEP_LEVELS = [12, 16, 18, 21, 24, 30, 60];
-const openings = new OpeningBook(openingsText);
 
 type Mode = 'train' | 'coach' | 'progress' | 'analysis' | 'play-black' | 'play-white';
 

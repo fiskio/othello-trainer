@@ -1,12 +1,13 @@
 import type { GameRecord } from '../core/trend.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { count, isGameOver, legalMoves } from '../core/board.ts';
+import { BLACK, WHITE, count, isGameOver, legalMoves, type Player } from '../core/board.ts';
 import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
 import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
 import { RECENT_JUDGED, estimate, lossAt, type Estimate, type JudgmentPosition } from '../core/judgment.ts';
 import { lensById } from '../core/lenses.ts';
+import { repertoireLine, type OpeningLine } from './openingLines.ts';
 import { bandOf, openLenses, pickLensPositions, lensProgress, type LensItem, type LensProgress } from './lenses.ts';
 import { STAGES, stageOf, type Stage } from './stages.ts';
 import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile } from './comparison.ts';
@@ -365,8 +366,11 @@ export interface SessionPlan {
   judgment: { positions: JudgmentPosition[]; firstTime: boolean };
   /** Lens practice (B4, B5): mixed, unlabelled positions of the open lenses, with a lesson for a lens opened today. */
   lenses: { positions: LensItem[]; lesson: LensLesson | null };
-  /** Openings (B7): positions from the first 8 moves each; `repertoire` is how many of the commonest your repertoire covers. */
-  openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean };
+  /**
+   * Openings (B7): positions from the first 8 moves each; `repertoire` is how many of the commonest your repertoire
+   * covers; `lines`, your repertoire played from the start, one as each colour (src/server/openingLines.ts).
+   */
+  openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean; lines: OpeningLine[] };
   /** Two-choice trials (B12): real mistakes by players at your level or the band above, a few seconds each. */
   trials: { items: Trial[]; firstTime: boolean };
   /** Endgame positions from rated games at the ladder's depth; without them, plain boards solved as you answer. */
@@ -742,8 +746,12 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
   const endgameReal = game ? [] : (bank.endgames?.positions ?? []).filter((p) => Math.abs(p.empties - target) <= 1 && !judgedEarlier.has(p.board));
   const endgamePlain = game || endgameReal.length || extra ? [] : shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd);
+  // The warm-up drills (find every move, which discs flip) wait until the rules units that teach them are done; until
+  // then its 2 minutes go to the rest.
+  const rulesDone = PLACEMENT_UNITS.every((id) => { const st = states.find((x) => x.id === id); return !st || st.status === 'mastered' || st.status === 'done'; });
+  const warmOn = !extra && rulesDone;
   // B9: the rest follows where your discs go.
-  const m = allocate(extra ? 10 : 18 - reviewMinutes, {
+  const m = allocate(extra ? 10 : (warmOn ? 18 : 20) - reviewMinutes, {
     judgment: open && !!bank.judgment?.length, trials: open && !!bank.trials?.length, lenses: lensState.open.length > 0, endgame: endgameReal.length + endgamePlain.length > 0,
     openings: openingsOn,
     shares: discShares(bank, progress, now),
@@ -757,6 +765,11 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const newCount = game ? 0 : Math.max(2, Math.round(m.main * 0.8));
   // About 45 s an opening position.
   const openingItems = m.openings ? (bank.openings ?? []).filter((p) => !judgedEarlier.has(p.board)).slice(0, Math.max(2, Math.round(m.openings * 1.3))) : [];
+  // Two lines first, one as each colour, the colour that starts alternating by day; not in "Keep going".
+  const lineRnd = seeded(`${date}|lines`);
+  const colours: Player[] = lineRnd() < 0.5 ? [BLACK, WHITE] : [WHITE, BLACK];
+  const lines = openingItems.length && !extra
+    ? colours.map((c) => repertoireLine(bank.openings!, repertoire, c, lineRnd)).filter((l): l is OpeningLine => l !== null) : [];
 
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
   const current = states.find((s) => s.status === 'current') ?? null;
@@ -796,7 +809,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     const discs = 64 - empties(b);
     return discs >= lo && discs <= hi && playable(b);
   }), rnd);
-  const warmup: VisionDrill[] = midgame.slice(0, extra ? 0 : 6).map((board, i) => {
+  const warmup: VisionDrill[] = midgame.slice(0, warmOn ? 6 : 0).map((board, i) => {
     if (i % 2 === 0) return { kind: 'legal-moves', board };
     const moves = legalMoves(fromEngineBoard(board));
     return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };
@@ -812,7 +825,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     bankAvailable: bank.available,
     minutes: game ? { warmup: 2, review: reviewMinutes, openings: 0, new: 0, lenses: 0, trials: 0, judgment: 0, endgame: 0, game: 18 - reviewMinutes }
       : {
-        warmup: extra ? 0 : 2, review: reviewMinutes, openings: openingItems.length ? m.openings : 0,
+        warmup: warmOn ? 2 : 0, review: reviewMinutes, openings: openingItems.length ? m.openings : 0,
         // After S1 the New block's time goes to lenses; guess the move's or the trials' unused minutes go there too.
         new: lensItems.length ? 0 : m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0),
         lenses: lensItems.length ? m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0) : 0,
@@ -826,7 +839,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     judgment: { positions: judgment, firstTime: progress.judgmentLosses().length === 0 },
     lenses: { positions: lensItems, lesson: lensLesson },
     trials: { items: trials, firstTime: progress.trialCount() === 0 },
-    openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0 },
+    openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0, lines },
     endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,

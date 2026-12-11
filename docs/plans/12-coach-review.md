@@ -20,15 +20,18 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
 |---|---|---|---|
 | 1 | About 60% of mistakes (the trace's own estimate) got only "Judgment" or "Reading" and no reason. The edge panel showed typical edge values (+0.7 discs), a number nobody plays by | Every mistake shows your move and the best one side by side, with a sentence on the difference that matters most (`src/core/compare.ts`, `src/web/train/Compare.tsx`). Typical edge values only show when they back the best move by 2+ discs | Done |
 | 2 | Endgames asked for the first move only, which can be guessed at 5 empties; counting wasn't checked; the ladder stops at 14 | You count the final score before the values show, then play it to the end against perfect play (`src/web/train/playOn.ts`). Solved, for the ladder, only when the move, the count and the finish are all perfect | Done, except raising the cap |
-| 3 | Openings are single positions with no names. "f6: the best move" followed by "your repertoire move: d6, learn it" reads as a contradiction | Show names; drill lines from move 1 against frequency-weighted replies (PLAN module 7); one sentence per line on its idea; say when a move is as good as the repertoire's | Open |
+| 3 | Openings are single positions with no names. "f6: the best move" followed by "your repertoire move: d6, learn it" reads as a contradiction | Two repertoire lines a session, played from move 1, one as each colour; their moves are drawn as often as 2100+ players choose them; the opening's name shows as you reach it; a missed move becomes a review card (`src/server/openingLines.ts`, `src/web/train/OpeningLine.tsx`). An equally good move is now called that, not a miss | Done, except one sentence per line on its idea, which needs writing by hand |
 | 4 | Lenses cover corners, mobility and quiet moves, and parity. Edge fights decide games from about 1600 up: wedges, unbalanced edges, Stoner traps, C-square swindles, free moves, tempo | Lenses for edge structures, each with a detector and decoys; say when a move gives or spends a free move | Open |
 | 5 | On a decoy, "You weren't fooled" showed in green after a move that lost 10 discs | Only a good move (within 2 discs) is praised: "You avoided it, but h2 loses 4 discs too". The lens measurement is unchanged | Done |
-| 6 | The student sees the experiment's language: "B's way", "lens", "decoy", "band", "aim 84%", the comparison table | Move it to Progress, and end each session with three lines: what went well, the one thing to fix, what's tomorrow | Open |
+| 6 | The student sees the experiment's language: "B's way", "lens", "decoy", "band", "aim 84%", the comparison table | The session ends with a coach's note: what went well, the one thing to work on (what cost the most discs this week, with the check that saves them), and what's next (`src/web/train/CoachNote.tsx`). The levels, lens tables and the comparison fold under "Details". "B's way" is now "mixed practice" | Done |
 
-### Smaller findings (all open)
-- **Day one:** after "Start from the beginning", the warm-up asks for every legal move on a board with about 20 discs,
-  before the lesson on how discs flip. Hold the warm-up until the rules units are done.
-- **The reply you expect** can be skipped. Make it required once S1 is done.
+### Smaller findings
+- **Day one** (done): after "Start from the beginning", the warm-up asked for every legal move on a board with about
+  20 discs, before the lesson on how discs flip. The warm-up now waits until the three rules units are done, and its
+  2 minutes go to the other blocks.
+- **The reply you expect** (done) could be skipped. It's now required: change your move if it changes your mind.
+
+Still open:
 - **Coached games** stop you on every miss, which is right at first. By S2 you need full games with no hints, on a
   clock, both colours equally, reviewed afterwards.
 - **Guess the move through whole master games** (PLAN module 8). Single positions lose the story of how a strong

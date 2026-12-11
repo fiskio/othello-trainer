@@ -164,11 +164,13 @@ describe('progress', () => {
     expect(plan.unit?.id).toBe('passing');
     expect(plan.lesson).toBeNull(); // already read
     expect(plan.review).toEqual([]);
-    expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 14, lenses: 0, trials: 0, judgment: 0, endgame: 4, game: 0 });
+    // No warm-up until the rules units are done: its 2 minutes go to New and the endgame.
+    expect(plan.minutes).toEqual({ warmup: 0, review: 0, openings: 0, new: 15, lenses: 0, trials: 0, judgment: 0, endgame: 5, game: 0 });
+    expect(plan.warmup).toEqual([]);
     const current = plan.fresh.filter((x) => x.unit === 'passing').length;
     const earlier = plan.fresh.filter((x) => x.unit === 'flips').length;
-    expect(plan.fresh.length).toBe(11); // no reviews due: the New block gets the spare time
-    expect(current).toBe(7);
+    expect(plan.fresh.length).toBe(12); // no reviews due: the New block gets the spare time
+    expect(current).toBe(8);
     expect(earlier).toBe(4);
     expect(plan.fresh.slice(0, 2).every((x) => x.unit === 'passing')).toBe(true);
   });
@@ -304,7 +306,7 @@ describe('progress', () => {
     const bank = { ...bankOf([puzzle('a', 'flips')]), endgames };
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
     const plan = planSession(bank, p, day('07'));
-    expect(plan.endgame.positions.map((x) => x.empties)).toEqual([3, 3, 3]); // the ladder starts at 4: 3–5 empties
+    expect(plan.endgame.positions.map((x) => x.empties)).toEqual([3, 3, 3, 3]); // the ladder starts at 4: 3–5 empties (5 minutes before the warm-up opens)
     expect(planSession({ ...bankOf([puzzle('a', 'flips')]), endgames: undefined }, p, day('07')).endgame.positions).toEqual([]); // without real endgames, the plain boards
     for (const x of plan.endgame.positions) p.recordJudgment({ board: x.board, move: 'c4', loss: 0, ms: 5000, endgame: true }, day('07'));
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
@@ -476,6 +478,7 @@ describe('progress', () => {
     const bank = bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`f${i}`, 'flips')));
     const plan = planSession(bank, p, day('07'));
     expect(plan.lesson?.id).toBe('flips');
-    expect(plan.fresh.length).toBe(11);
+    expect(plan.fresh.length).toBe(12);
+    expect(plan.minutes.warmup).toBe(0); // day one: the warm-up's drills come after the rules units
   });
 });

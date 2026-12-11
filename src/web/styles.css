@@ -289,6 +289,11 @@ button:disabled { opacity: 0.6; cursor: default; }
 .count-row .count-other { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .play-on { margin: 6px 0 10px; }
 .line-moves .dropped { color: var(--q-blunder); font-weight: 600; }
+.coach-note { padding: 12px 14px; border-radius: 10px; background: #eef5f0; border-left: 3px solid var(--accent); margin: 0 0 14px; }
+.coach-note p { margin: 0 0 6px; font-size: 15px; line-height: 1.45; }
+.coach-note p:last-child { margin-bottom: 0; }
+.session-details { margin-top: 16px; }
+.session-details > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
 .compare { margin-top: 8px; }
 .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
 .compare-table th, .compare-table td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid #d6e4da; }

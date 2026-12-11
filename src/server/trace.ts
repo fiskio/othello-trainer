@@ -155,6 +155,20 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   return { loss, recorded, reply: { best, pass: mustPass, expected: exp, predicted: exp && best ? exp === best : null }, trace, card, lens: lensAnswer, compare };
 }
 
+/**
+ * A move in an opening line (src/server/openingLines.ts): not measured, since a line isn't a natural sample, but a
+ * missed repertoire move becomes a review card, by the same rule as a repertoire position (more than a disc off it).
+ */
+export function answerRepertoire(progress: Progress, position: { board: string; values: Record<string, number>; repertoire: string | null }, move: string, now = new Date()): { loss: number; card: boolean } {
+  const loss = lossOf(position.values, move);
+  if (loss === null || !position.repertoire) throw new Error('not a legal move in a repertoire position');
+  const pos = fromEngineBoard(position.board);
+  const values: Values = new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v]));
+  const card = move !== position.repertoire && loss > 1;
+  if (card) progress.addGameItem(positionCard(pos, values, parseSquare(move), { kind: 'judgment', idea: null, reliable: false }, now, 'your repertoire', 'openings'), now);
+  return { loss, card };
+}
+
 /** `move` against the best move `rec`, each with their best reply; `known` is the reply to `move` when already found. */
 export async function comparison(pos: Position, move: number, rec: number, evaluate: ValuesFn, known?: { reply: number | null; pass: boolean }): Promise<Comparison> {
   const replyTo = async (m: number) => {

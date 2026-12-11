@@ -338,9 +338,14 @@ function OpeningNote({ opening, chosen }: { opening: { position: OpeningPosition
   const total = Object.values(p.choices).reduce((t, n) => t + n, 0);
   const top = Object.entries(p.choices).slice(0, 3).map(([m, n]) => `${m} ${Math.round((100 * n) / total)}%`);
   const mine = p.repertoire && p.rank <= repertoire;
+  // As the server decides: a repertoire miss comes back for review only when it's more than a disc off the move.
+  const best = Math.max(...Object.values(p.values));
+  const loss = best - (p.values[chosen] ?? best);
   return (
     <>
-      {mine && <p className={chosen === p.repertoire ? 'good' : 'bad'}>Your repertoire move here: {p.repertoire}.{chosen === p.repertoire ? ' You knew it.' : ' Learn it: this position comes back for review.'}</p>}
+      {mine && (chosen === p.repertoire ? <p className="good">Your repertoire move here: {p.repertoire}. You knew it.</p>
+        : loss <= 1 ? <p>{chosen} is about as good. Your repertoire plays {p.repertoire} here, which keeps you in positions you’ve learned.</p>
+        : <p className="bad">Your repertoire move here: {p.repertoire}. Learn it: this position comes back for review.</p>)}
       {total > 0 && <p className="hint">Players rated 2100+ chose {top.join(', ')} ({total} game{total === 1 ? '' : 's'}). {mine ? `It’s one of the ${repertoire} commonest positions, which your repertoire covers at your stage.` : ''}</p>}
     </>
   );
@@ -529,9 +534,9 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
       {step === 'reply' && chosen !== null && (
         <>
           <p className="status">You play {squareName(chosen)}. What do you expect {other} to reply?</p>
-          <p className="hint">Click their move. Seeing their answer before you play is half of a good move.</p>
+          {/* No skipping: naming their reply before you commit is the habit this trains (docs/plans/12-coach-review.md). */}
+          <p className="hint">Click their move. Seeing their answer before you play is half of a good move. If it changes your mind, change your move.</p>
           <div className="row">
-            <button onClick={() => next(chosen, null, took)}>Skip</button>
             <button onClick={() => { setChosen(null); setStep('move'); }}>Change my move</button>
           </div>
         </>

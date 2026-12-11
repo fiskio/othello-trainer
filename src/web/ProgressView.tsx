@@ -364,7 +364,7 @@ function LensList({ stats, report }: { stats: Stats; report: ProgressReport }) {
           <li key={l.id} className={l.status === 'mastered' ? 'mastered' : l.status === 'practising' ? 'current' : 'locked'}>
             <span className="mark">{l.level}</span>
             <span className="title">{l.title}</span>
-            <span className="nums">{LENS_STATUS[l.status]}{l.arm === 'themed' ? ' · themed sets' : l.arm === 'mixed' ? ' · B’s way' : ''}</span>
+            <span className="nums">{LENS_STATUS[l.status]}{l.arm === 'themed' ? ' · themed sets' : l.arm === 'mixed' ? ' · mixed practice' : ''}</span>
           </li>
         ))}
       </ol>
