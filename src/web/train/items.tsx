@@ -205,11 +205,14 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
     : input === 'one' ? { picked, correct: correct ? picked : [], wrong: correct ? [] : picked, missed: correct ? [] : expected }
     : undefined;
   const side = pos.toMove === BLACK ? 'Black' : 'White';
+  // When any empty square can be clicked, finding the legal moves is the exercise: the board mustn't mark them
+  // (its hover disc shows only on legal squares) until you've answered.
+  const hideLegal = targets === 'empty' && correct === null;
   const answerText = puzzle.answer.includes('pass') ? 'pass' : puzzle.answer.join(input === 'set' ? ' ' : ' or ');
 
   return (
     <TrainFrame header={header} board={
-      <Board position={pos} legal={candidates ?? legal} marks={marksFrom(engine)} showLegalDots={candidates !== null} lastMove={null}
+      <Board position={pos} legal={hideLegal ? [] : candidates ?? legal} marks={marksFrom(engine)} showLegalDots={candidates !== null} lastMove={null}
         footerLeft={`${side} to move`} footerRight={puzzle.ref === 'Practice' ? '' : puzzle.ref} onPlay={onSquare}
         clickable={correct !== null || input === 'choice' ? [] : clickableFor(pos, targets)}
         selection={sel} ghost={puzzle.ghost ? { sq: parseSquare(puzzle.ghost), player: pos.toMove } : undefined} />
