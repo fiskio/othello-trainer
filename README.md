@@ -40,11 +40,14 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   player at your level or the band above; built by `scripts/practice/trials.ts`), guess the move (once corners and X-squares are done: 8
   middlegame positions from tournament games. You pick a move
   and the reply you expect; then every move's value shows, with their best reply, what kind of mistake it was (an
-  idea, judgment or reading; `src/server/trace.ts`), what an edge move does to its edge, and "Play it out" to step
-  through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
+  idea, judgment or reading; `src/server/trace.ts`), your move and the best one side by side (their moves, their best
+  reply, your safe moves after it, open squares, late on the region; `src/core/compare.ts`; game reviews show it too),
+  what an edge move does to its edge, and "Play it out" to step through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
   first tries give your middlegame level on the WOF scale), and
   endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your
-  discs lost a move there are read against what each band loses at that depth), then a summary with your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
+  first move's discs lost are read against what each band loses at that depth). In an endgame you also count the final
+  score before the values show, then play it to the end against perfect play; it counts as solved, for the ladder, only
+  when the move, the count and the finish are all perfect, then a summary with your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. About three days a week the session is a
   game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,

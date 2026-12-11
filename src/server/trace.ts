@@ -3,6 +3,7 @@ import { BLACK, count, isGameOver, legalMoves, pass, play, type Position } from 
 import type { Values } from '../core/coach.ts';
 import { levelOf, type Concept } from '../core/concepts.ts';
 import { edgeChange } from '../core/edges.ts';
+import { moveFacts, type Comparison } from '../core/compare.ts';
 import { compareMoves, recommended } from '../core/explain.ts';
 import { lossOf, type JudgmentPosition } from '../core/judgment.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
@@ -115,6 +116,8 @@ export interface PositionAnswer {
   trace: Trace | null;
   /** The position became a review card. */
   card: boolean;
+  /** For a mistake: your move and the best one side by side, each with their best reply. */
+  compare: Comparison | null;
   /** For a lens position: was it one the lens decides, or a decoy, and did your move get that right? */
   lens: { id: string; kind: 'decides' | 'decoy'; ok: boolean; moves: string[]; labelled?: boolean } | null;
 }
@@ -136,6 +139,10 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const { reply, pass: mustPass } = await bestReply(pos, sq, evaluate);
   const best = reply === null ? null : squareName(reply);
   const trace = loss > MISTAKE ? await traceMistake(pos, sq, values, evaluate) : null;
+  // The best move as the app names it: the first of the best in board order.
+  const top = Math.max(...values.values());
+  const rec = legalMoves(pos).find((m) => values.get(m) === top)!;
+  const compare = loss > MISTAKE || (as.endgame && loss > 0) ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }) : null;
   // Where the lens decides, its moves are right; on a decoy, any other move is.
   const lensAnswer = lens ? { ...lens, ok: lens.kind === 'decides' ? lens.moves.includes(move) : !lens.moves.includes(move) } : null;
   const recorded = progress.recordJudgment({ board: position.board, move, loss, ms, reply: exp, predicted: exp && best ? exp === best : null, kind: trace?.kind ?? null, idea: trace?.idea ?? null, lens: lensAnswer ?? undefined, endgame: as.endgame, opening: !!as.opening }, now);
@@ -145,5 +152,14 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const repertoireMiss = repertoire !== null && move !== repertoire && loss > 1;
   const card = recorded && (as.opening ? repertoireMiss : deservesCard(loss, trace));
   if (card) progress.addGameItem(as.opening ? positionCard(pos, values, sq, trace ?? { kind: 'judgment', idea: null, reliable: false }, now, 'your repertoire', 'openings') : positionCard(pos, values, sq, trace!, now), now);
-  return { loss, recorded, reply: { best, pass: mustPass, expected: exp, predicted: exp && best ? exp === best : null }, trace, card, lens: lensAnswer };
+  return { loss, recorded, reply: { best, pass: mustPass, expected: exp, predicted: exp && best ? exp === best : null }, trace, card, lens: lensAnswer, compare };
+}
+
+/** `move` against the best move `rec`, each with their best reply; `known` is the reply to `move` when already found. */
+export async function comparison(pos: Position, move: number, rec: number, evaluate: ValuesFn, known?: { reply: number | null; pass: boolean }): Promise<Comparison> {
+  const replyTo = async (m: number) => {
+    const r = m === move && known ? known : await bestReply(pos, m, evaluate);
+    return r.pass ? 'pass' as const : r.reply;
+  };
+  return { side: pos.toMove, chosen: moveFacts(pos, move, await replyTo(move)), best: moveFacts(pos, rec, await replyTo(rec)) };
 }

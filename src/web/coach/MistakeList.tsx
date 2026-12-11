@@ -1,6 +1,7 @@
 import type { GameReview } from '../api.ts';
 import { NO_SIMPLE_REASON } from '../../core/explain.ts';
 import { KindNote } from '../train/items.tsx';
+import { MoveCompare } from '../train/Compare.tsx';
 
 const moveNo = (ply: number) => ply + 1;
 
@@ -23,6 +24,7 @@ export function MistakeList({ review, viewPly, onView }: { review: GameReview; v
               {/* Without a simple reason the explainer only says so; the kind of mistake says more. */}
               {m.text.filter((t) => !(m.trace && t === NO_SIMPLE_REASON)).map((t) => <p key={t}>{t}</p>)}
               {m.trace && <KindNote trace={m.trace} />}
+              {m.compare && <MoveCompare compare={m.compare} />}
               {m.idea && (
                 <p className="hint">
                   {m.idea.title}: {m.idea.status === 'learned' ? 'an idea you’ve practised' : m.idea.status === 'learning' ? 'the unit you’re on now' : `you’ll learn this in unit ${m.idea.unitNo}`}.

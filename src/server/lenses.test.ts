@@ -109,5 +109,13 @@ describe('lenses', () => {
     const decoy = lensReveal('Leave them the fewest moves', pos('m', 1, 'decoy'), 'd3');
     expect(decoy.ok).toBe(false);
     expect(decoy.text).toMatch(/^A decoy: .* d3 here, and it loses about 6 discs; c4 was right/);
+    // Avoiding a decoy counts for the lens, but only a good move is a success.
+    const values = { c4: 0, d3: -6, e6: -1, f5: -9 };
+    const avoided = lensReveal('Leave them the fewest moves', { kind: 'decoy', moves: ['d3'], values }, 'e6');
+    expect(avoided).toMatchObject({ ok: true, good: true });
+    expect(avoided.text).toMatch(/You weren’t fooled\.$/);
+    const stillBad = lensReveal('Leave them the fewest moves', { kind: 'decoy', moves: ['d3'], values }, 'f5');
+    expect(stillBad).toMatchObject({ ok: true, good: false });
+    expect(stillBad.text).toMatch(/You avoided it, but f5 loses 9 discs too\.$/);
   });
 });

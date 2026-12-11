@@ -81,6 +81,9 @@ describe('answering a position', () => {
     expect(a).toMatchObject({ loss: 6, recorded: true, trace: { kind: 'reading' }, card: true, reply: { best: theirBest, expected: theirBest, predicted: true, pass: false } });
     expect(p.judgments()).toMatchObject([{ move: 'c3', loss: 6, reply: theirBest, predicted: true, kind: 'reading', idea: null }]);
     expect(p.gameItems<{ id: string }>().map((i) => i.id)).toEqual([expect.stringMatching(/^game:pos-/)]);
+    // The mistake comes with the best move side by side, each with the stand-in engine's best reply.
+    const best = legalMoves(plain).find((m) => (plainValues as Record<string, number>)[squareName(m)] === Math.max(...Object.values(plainValues)))!;
+    expect(a.compare).toMatchObject({ side: plain.toMove, chosen: { move: 'c3', reply: theirBest }, best: { move: squareName(best), reply: squareName(legalMoves(play(plain, best))[0]!) } });
     // A second try isn't recorded, and makes no second card.
     const again = await answerPosition(p, position, 'b5', null, 9000, engine(1));
     expect(again).toMatchObject({ recorded: false, card: false });
@@ -92,7 +95,7 @@ describe('answering a position', () => {
     const { p: q } = open();
     expect(await answerPosition(q, position, 'c4', null, 9000, engine(4))).toMatchObject({ loss: 5, trace: { kind: 'judgment' }, card: false });
     const { p: r } = open();
-    expect(await answerPosition(r, position, 'd3', null, 9000, engine(4))).toMatchObject({ loss: 0, trace: null, card: false });
+    expect(await answerPosition(r, position, 'd3', null, 9000, engine(4))).toMatchObject({ loss: 0, trace: null, card: false, compare: null });
   });
 
   it('records a lens answer apart from the stream: right is its move where it decides, any other on a decoy', async () => {

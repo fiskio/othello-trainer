@@ -70,16 +70,25 @@ export const lensById = (id: string) => LENSES.find((l) => l.id === id);
 /** "a", "a and b", "a, b and c". */
 export const andList = (ms: string[]) => (ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1).join(', ')} and ${ms.at(-1)}`);
 
-/** What a lens position showed, once answered: the idea decided it, or it was a decoy. */
-export function lensReveal(title: string, p: { kind: 'decides' | 'decoy'; moves: string[]; values: Record<string, number> }, picked: string): { ok: boolean; text: string } {
+/** Up to this many discs from the best, a move is good (the app's "close"). */
+const CLOSE = 2;
+
+/**
+ * What a lens position showed, once answered: the idea decided it, or it was a decoy. `ok` is the lens judgment the
+ * bands' rates measure (on a decoy: not following it); `good` also asks for a good move, since avoiding a decoy with
+ * another bad move is no success.
+ */
+export function lensReveal(title: string, p: { kind: 'decides' | 'decoy'; moves: string[]; values: Record<string, number> }, picked: string): { ok: boolean; good: boolean; text: string } {
   const top = Math.max(...Object.values(p.values));
   const best = Object.entries(p.values).filter(([, v]) => v === top).map(([m]) => m);
   const idea = andList(p.moves), one = p.moves.length === 1;
+  const loss = top - (p.values[picked] ?? top);
   if (p.kind === 'decides') {
     const ok = p.moves.includes(picked);
-    return { ok, text: `Here “${title}” decides: ${idea} ${one ? 'was' : 'were'} the move${one ? '' : 's'}, and every other move loses more than 2 discs. ${ok ? 'You found it.' : 'You missed it.'}` };
+    return { ok, good: ok && loss <= CLOSE, text: `Here “${title}” decides: ${idea} ${one ? 'was' : 'were'} the move${one ? '' : 's'}, and every other move loses more than 2 discs. ${ok ? 'You found it.' : 'You missed it.'}` };
   }
   const ok = !p.moves.includes(picked);
   const lose = Math.round(top - p.moves.reduce((s, m) => s + p.values[m]!, 0) / p.moves.length);
-  return { ok, text: `A decoy: “${title}” pointed to ${idea} here, and ${one ? 'it loses' : 'they lose'} about ${lose} discs; ${andList(best)} ${best.length === 1 ? 'was' : 'were'} right. ${ok ? 'You weren’t fooled.' : 'It caught you.'}` };
+  const verdict = !ok ? 'It caught you.' : loss <= CLOSE ? 'You weren’t fooled.' : `You avoided it, but ${picked} loses ${loss} discs too.`;
+  return { ok, good: ok && loss <= CLOSE, text: `A decoy: “${title}” pointed to ${idea} here, and ${one ? 'it loses' : 'they lose'} about ${lose} discs; ${andList(best)} ${best.length === 1 ? 'was' : 'were'} right. ${verdict}` };
 }

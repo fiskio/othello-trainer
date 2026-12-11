@@ -285,6 +285,17 @@ button:disabled { opacity: 0.6; cursor: default; }
 .why p { margin: 0 0 6px; color: var(--ink); font-size: 14px; line-height: 1.45; }
 .why p:last-child { margin-bottom: 0; }
 .why .why-title { font-weight: 700; color: var(--accent); }
+.count-row input { width: 64px; font: inherit; font-size: 16px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.count-row .count-other { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.play-on { margin: 6px 0 10px; }
+.line-moves .dropped { color: var(--q-blunder); font-weight: 600; }
+.compare { margin-top: 8px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
+.compare-table th, .compare-table td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid #d6e4da; }
+.compare-table thead th { color: var(--ink); font-weight: 700; }
+.compare-table thead .hint { font-weight: 400; }
+.compare-table tbody th { color: var(--ink-2); font-weight: 500; }
+.compare-table td.better { font-weight: 700; }
 
 .placement { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .placement li { display: flex; gap: 8px; }
@@ -305,9 +316,6 @@ button:disabled { opacity: 0.6; cursor: default; }
 .edge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; }
 .edge-row .edge-move { font-weight: 700; min-width: 22px; }
 .edge-row .arrow { color: var(--ink-2); }
-.edge-row .edge-value { font-weight: 700; font-variant-numeric: tabular-nums; }
-.edge-row .edge-value.neg { color: var(--q-blunder); }
-.edge-row .edge-value.pos { color: #1d7a45; }
 .edge-row .edge-what { flex-basis: 100%; margin-left: 30px; font-size: 12px; }
 .edge-strip { display: block; }
 

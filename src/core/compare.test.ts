@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { BLACK, legalMoves, play } from './board.ts';
+import { cornersGiven } from './coach.ts';
+import { headline, moveFacts, type Comparison, type MoveFacts } from './compare.ts';
+import { rows } from './lessons.ts';
+import { parseSquare as sq } from './notation.ts';
+import { TEST_BOARDS } from './test-boards.ts';
+
+const facts = (over: Partial<MoveFacts>): MoveFacts => ({
+  move: 'c1', theirs: { moves: 6, safe: 6 }, reply: 'a6', yours: { moves: 6, safe: 6 }, opens: 2, flips: 2,
+  takesCorner: false, gives: [], region: null, ...over,
+});
+const vs = (chosen: Partial<MoveFacts>, best: Partial<MoveFacts>): Comparison => ({ side: BLACK, chosen: facts(chosen), best: facts({ move: 'd1', reply: 'e1', ...best }) });
+
+describe('your move against the best, side by side', () => {
+  it('counts their moves, the safe ones, and yours after their reply', () => {
+    const pos = TEST_BOARDS['x-squares']!; // White to move: g2 hands Black h1
+    const g2 = sq('g2');
+    const after = play(pos, g2);
+    const reply = legalMoves(after)[0]!;
+    const f = moveFacts(pos, g2, reply);
+    expect(f.gives).toEqual(['h1']);
+    expect(f.theirs.moves).toBe(legalMoves(after).length);
+    expect(f.theirs.safe).toBe(legalMoves(after).filter((m) => cornersGiven(after, m).length === 0).length);
+    const then = play(after, reply);
+    expect(f.yours).toEqual({ moves: legalMoves(then).length, safe: legalMoves(then).filter((m) => cornersGiven(then, m).length === 0).length });
+    expect(f.region).toBeNull(); // regions only late in the game
+  });
+
+  it('a corner taken, and the region it plays into late on', () => {
+    const pos = rows(`
+      .OOOOOOX
+      OOOOOOOX
+      OOOOOOOX
+      OOOOXOOX
+      OOOOOOOX
+      OOOOOOOX
+      OOOOOOO.
+      ........`, 'black');
+    const h7 = moveFacts(pos, sq('h7'), null);
+    expect(h7.region).toBe(9); // h7 and the bottom row
+    expect(moveFacts(pos, sq('a1'), null)).toMatchObject({ takesCorner: true, region: 1 });
+  });
+
+  it('when they must pass, your moves are counted straight away', () => {
+    // After a1 takes b1, White's only disc is h4, walled in by Black: White must pass, and Black has h3.
+    const pos = rows(`
+      .OX.....
+      ........
+      ........
+      XXXXXXXO
+      .......X
+      .......X
+      .......X
+      .......X`, 'black');
+    expect(moveFacts(pos, sq('a1'), null)).toMatchObject({ theirs: { moves: 0, safe: 0 }, reply: 'pass', yours: { moves: 1, safe: 1 } });
+  });
+
+  it('leads with what you have left after their best reply', () => {
+    expect(headline(vs({ reply: 'h4', yours: { moves: 0, safe: 0 } }, { reply: 'h4', yours: { moves: 1, safe: 1 } })))
+      .toBe('After c1 h4, you have to pass; after d1 h4, you still have 1 move.');
+    expect(headline(vs({ yours: { moves: 4, safe: 0 } }, { yours: { moves: 7, safe: 5 } })))
+      .toBe('After c1 a6, you have no safe move; after d1 e1, 5.');
+    expect(headline(vs({ reply: 'pass', yours: { moves: 3, safe: 1 } }, { yours: { moves: 7, safe: 4 } })))
+      .toBe('After c1 (White passes), you have 1 safe move; after d1 e1, 4.');
+  });
+
+  it('then their safe moves, then loudness, then parity, skipping what the reasons said', () => {
+    const c = vs({ theirs: { moves: 9, safe: 8 }, opens: 5, region: 2 }, { theirs: { moves: 5, safe: 4 }, opens: 1, region: 3 });
+    expect(headline(c)).toBe('c1 leaves White 8 safe moves; d1 leaves 4.');
+    expect(headline(c, new Set(['mobility']))).toBe('c1 opens 5 empty squares next to the discs it flips; d1 opens 1.');
+    expect(headline(c, new Set(['mobility', 'quiet']))).toBe('d1 plays into a region of 3 (odd), c1 into one of 2 (even).');
+    expect(headline(c, new Set(['mobility', 'quiet', 'regions']))).toBeNull();
+  });
+
+  it('says so when nothing simple favours the best move', () => {
+    expect(headline(vs({}, {}))).toBe('On these counts c1 looks as good as d1: the difference shows further ahead.');
+  });
+});

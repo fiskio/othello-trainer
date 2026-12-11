@@ -71,10 +71,17 @@ const discs = (v: number) => `${v} disc${v === 1 ? '' : 's'}`;
 /**
  * For feedback after a choice: the edge moves among the chosen and the best move, and a sentence comparing them by
  * typical edge value. When the values point the other way from the engine, it says the answer lies elsewhere.
+ * `favours`: by how many discs the typical edge values favour the best move (null: not comparable).
  */
-export function edgeComparison(pos: Position, chosen: number, best: number): { moves: { sq: number; change: EdgeChange }[]; text: string | null } {
+export function edgeComparison(pos: Position, chosen: number, best: number): { moves: { sq: number; change: EdgeChange }[]; text: string | null; favours: number | null } {
   const c = edgeChange(pos, chosen), b = chosen === best ? null : edgeChange(pos, best);
   const moves = [...(c ? [{ sq: chosen, change: c }] : []), ...(b ? [{ sq: best, change: b }] : [])];
+  const cv0 = c ? c.change : 0, bv0 = b ? b.change : 0;
+  const favours = chosen === best || !moves.length || cv0 === null || bv0 === null ? null : Math.round((bv0 - cv0) * 10) / 10;
+  return { ...edgeText(chosen, best, c, b, moves), favours };
+}
+
+function edgeText(chosen: number, best: number, c: EdgeChange | null, b: EdgeChange | null, moves: { sq: number; change: EdgeChange }[]): { moves: { sq: number; change: EdgeChange }[]; text: string | null } {
   if (chosen === best || !moves.length) return { moves, text: null };
   const [cn, bn] = [squareName(chosen), squareName(best)];
   const cv = c?.change ?? null, bv = b?.change ?? null;

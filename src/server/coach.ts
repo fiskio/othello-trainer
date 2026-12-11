@@ -6,7 +6,8 @@ import { UNITS, unitById } from '../core/curriculum.ts';
 import { explainChoice } from '../core/explain.ts';
 import { formatTranscript, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
 import type { Progress } from './progress.ts';
-import { deservesCard, positionCard, traceMistake, type Trace } from './trace.ts';
+import { comparison, deservesCard, positionCard, traceMistake, type Trace } from './trace.ts';
+import type { Comparison } from '../core/compare.ts';
 import { coachStrength, type Puzzle, type UnitState } from './session.ts';
 
 /** Engine values for a board, keyed by square; null if the engine couldn't answer. */
@@ -176,6 +177,8 @@ export interface Mistake {
   card: boolean; // added as a review card
   /** The kind of mistake (idea, judgment, reading; src/server/trace.ts). */
   trace: Trace | null;
+  /** Your move against the best one, side by side (src/core/compare.ts). */
+  compare: Comparison | null;
 }
 
 const REVIEW_LEVEL = 18;
@@ -216,6 +219,12 @@ export async function reviewGame(moves: string, color: Player, states: UnitState
   for (const m of mine) if (m.loss > TRACE_MISTAKE) traces.set(m.ply, await traceMistake(m.pos, m.sq, m.v, values));
   const traced = [...traces].map(([ply, t]) => ({ ply, kind: t.kind, idea: t.idea, loss: mine.find((m) => m.ply === ply)!.loss }));
 
+  // The three shown, each against the best move with both best replies (two more searches each).
+  const compares = new Map<number, Comparison>();
+  for (const m of picked) {
+    const top = Math.max(...m.v.values());
+    compares.set(m.ply, await comparison(m.pos, m.sq, [...m.v].find(([, x]) => x === top)![0], values));
+  }
   const items: Puzzle[] = [];
   const mistakes = picked.map((m): Mistake => {
     const best = Math.max(...m.v.values());
@@ -235,7 +244,7 @@ export async function reviewGame(moves: string, color: Player, states: UnitState
     if (unitCard) items.push(gameItem(m.pos, { unit: unitId!, good, explain: () => text.join(' ') }, m.sq));
     else if (card) items.push(positionCard(m.pos, m.v, m.sq, trace!, now, 'your game'));
     return {
-      ply: m.ply, move: squareName(m.sq), best: squareName(rec), loss: m.loss, text, card, trace,
+      ply: m.ply, move: squareName(m.sq), best: squareName(rec), loss: m.loss, text, card, trace, compare: compares.get(m.ply) ?? null,
       idea: state && status ? { unit: state.id, title: state.title, status, unitNo: UNITS.findIndex((u) => u.id === state.id) + 1 } : null,
     };
   });

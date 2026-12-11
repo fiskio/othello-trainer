@@ -30,9 +30,7 @@ export function EdgeStrip({ pattern, line, mover, mark, markIndex, size = 18 }: 
   );
 }
 
-const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
-
-/** An edge move: the edge before and after, and the typical change in its value for the mover. */
+/** An edge move: the edge before and after, with the structure's name when the books give it one. */
 export function EdgeRow({ sq, change, mover }: { sq: number; change: EdgeChange; mover: Player }) {
   const name = edgeName(change.after);
   return (
@@ -41,9 +39,6 @@ export function EdgeRow({ sq, change, mover }: { sq: number; change: EdgeChange;
       <EdgeStrip pattern={change.before} line={change.line} mover={mover} />
       <span className="arrow">→</span>
       <EdgeStrip pattern={change.after} line={change.line} mover={mover} mark={sq} />
-      <span className={`edge-value ${change.change === null ? '' : change.change < 0 ? 'neg' : 'pos'}`}>
-        {change.change === null ? 'rare shape' : `${signed(change.change)} discs`}
-      </span>
       <span className="hint edge-what">{change.edge} edge{name ? ` · ${name}` : ''}{change.wedge ? ' · a wedge' : ''}</span>
     </div>
   );
