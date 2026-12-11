@@ -83,7 +83,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   the rules units and every lens (`src/server/stats.ts`, `src/web/ProgressView.tsx`).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
-  try again; the positions you missed come back as review cards. The bot's strength adapts to your
+  try again; the positions you missed come back as review cards. Once S1 is done, games are played as in a
+  tournament by default: no hints and no training wheels, a 15-minute clock for your moves (it never stops you),
+  and what you spotted and missed shown only at the end (a checkbox on the start screen turns hints back on). The bot's strength adapts to your
   results. After the game it explains your three biggest mistakes, with each one's kind (idea, judgment, reading),
   and tracks your average loss per move. "Review a game from FlipSight" takes a pasted game (its "Copy Moves")
   and reviews it the same way, without moving the bot.

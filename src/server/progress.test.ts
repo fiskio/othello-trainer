@@ -398,6 +398,7 @@ describe('progress', () => {
     p.saveReview('c1', 2.1, {});
     p.saveReview('import-x', 3.4, {});
     expect(p.gameHistory().map((g) => g.id)).toEqual(['c1']);
+    expect(p.recentColours()).toEqual({ black: 1, white: 1 }); // imported games count: they're your games too
     p.addGameMistakes('import-x', [{ ply: 12, kind: 'reading', idea: null, loss: 8 }, { ply: 20, kind: 'idea', idea: 'corners', loss: 6 }], day('06'));
     p.addGameMistakes('import-x', [{ ply: 12, kind: 'reading', idea: null, loss: 8 }], day('06')); // once per game
     expect(progressReport(bank, p, day('07')).kinds).toMatchObject({ n: 2, discs: 14, ideas: [{ idea: 'corners', n: 1, discs: 6 }] });

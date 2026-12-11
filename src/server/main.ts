@@ -282,6 +282,9 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     gamesThisWeek: progress.gamesSince(new Date(Date.now() - 7 * 864e5)),
     wheels: wheelDefaults(progress.mastered()),
     games: progress.gameHistory(),
+    // Once S1 is done, games are played as in a tournament: no hints, on a clock (docs/plans/12-coach-review.md).
+    hintFree: unitStates(bankNow(), progress).every((s) => s.status === 'mastered' || s.status === 'done'),
+    colours: progress.recentColours(),
   }),
 
   // The bot's move. Body: { board, ply, lastSetupPly, setups }

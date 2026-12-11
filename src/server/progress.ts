@@ -298,6 +298,12 @@ export class Progress {
       .map((r) => ({ gameId: r.game_id, avgLoss: r.avg_loss }));
   }
 
+  /** Your colour in your last `n` games, coached or imported: Rose's "both colours equally". */
+  recentColours(n = 10): { black: number; white: number } {
+    const rows = this.db.prepare('select color from games order by finished desc limit ?').all(n) as { color: string }[];
+    return { black: rows.filter((r) => r.color === 'black').length, white: rows.filter((r) => r.color === 'white').length };
+  }
+
   gamesSince(when: Date): number {
     return (this.db.prepare('select count(*) as n from games where finished >= ?').get(when.toISOString()) as { n: number }).n;
   }

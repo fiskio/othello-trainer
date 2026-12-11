@@ -113,6 +113,10 @@ export interface CoachState {
   wheels: Record<Wheel, boolean>;
   /** Reviewed coached games, oldest first, for the trend. */
   games: GameRecord[];
+  /** S1 is done: games default to no hints, on a clock. */
+  hintFree: boolean;
+  /** Your colour in your last 10 games. */
+  colours: { black: number; white: number };
 }
 
 export async function getCoachState(): Promise<CoachState> {

@@ -15,8 +15,8 @@ interface Note {
   verdict: 'hit' | 'miss';
   title: string;
   text: string;
-  /** After a miss: found on the second try, played after being shown, or kept. */
-  then?: 'found' | 'shown' | 'kept';
+  /** After a miss: found on the second try, played after being shown, kept, or played in a game without hints. */
+  then?: 'found' | 'shown' | 'kept' | 'unprompted';
 }
 
 /** The game in progress (kept across reloads) or just finished. */
@@ -29,6 +29,10 @@ interface Saved {
   notes: Note[];
   result?: { mine: number; theirs: number; strength: number; previous: number; date?: string }; // date: UTC day finished
   review?: GameReview;
+  /** The coach stops you on a miss (false: as in a tournament, no hints, and a clock). Missing: an older game, with hints. */
+  hints?: boolean;
+  /** Your thinking time so far, in ms (games without hints). */
+  myMs?: number;
 }
 
 /** A miss waiting for your second try. */
@@ -67,6 +71,38 @@ function loadWheels(): Partial<Record<Wheel, boolean>> {
   }
 }
 const WHEEL_LABEL: Record<Wheel, string> = { corners: 'Corners it gives away', replies: 'Replies it leaves' };
+
+/** Whether you asked for hints in games, overriding the coach's default (hints until S1 is done). */
+const HINTS_KEY = 'othello-trainer.coach-hints';
+function loadHints(): boolean | null {
+  try {
+    const v = localStorage.getItem(HINTS_KEY);
+    return v === null ? null : v === '1';
+  } catch {
+    return null;
+  }
+}
+
+/** A game without hints gives you this much thinking time; the clock shows it and never stops you. */
+const CLOCK_MS = 15 * 60_000;
+const clockText = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/** Your time left in a game without hints, ticking while it's your move. */
+function GameClock({ usedMs, since }: { usedMs: number; since: number | null }) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    if (since === null) return;
+    const t = setInterval(() => setNow(performance.now()), 1000);
+    return () => clearInterval(t);
+  }, [since]);
+  const used = usedMs + (since === null ? 0 : Math.max(0, now - since));
+  const left = CLOCK_MS - used;
+  return (
+    <p className={`game-clock${left < 0 ? ' late' : ''}`}>
+      Your clock: <strong>{left >= 0 ? clockText(left) : `−${clockText(-left)}`}</strong> {left >= 0 ? 'left' : 'over'} of {clockText(CLOCK_MS)}
+    </p>
+  );
+}
 
 const effective = (pos: Position) => (mustPass(pos) ? pass(pos) : pos);
 const STRENGTH = ['gentle', 'relaxed', 'steady', 'firm', 'sharp'];
@@ -107,6 +143,8 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   const [chosenWheels, setChosenWheels] = useState(loadWheels);
   const [hover, setHover] = useState<number | null>(null);
   const [pasting, setPasting] = useState(false); // reviewing a game from elsewhere
+  const [hintsChoice, setHintsChoice] = useState(loadHints);
+  const [turnStart, setTurnStart] = useState<number | null>(null); // when your current move's thinking started
   const gameId = useRef<string | null>(null); // the game on screen, for answers that arrive late
   gameId.current = g?.id ?? null;
 
@@ -175,24 +213,40 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
       .catch((e) => setError(`Couldn’t review the game: ${e instanceof Error ? e.message : e}`));
   }, [g?.result, g?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Hints by default until S1 is done; after that, games as in a tournament. Your own choice wins.
+  const hintsDefault = info ? !info.hintFree : true;
+  const wantHints = hintsChoice ?? hintsDefault;
+  const chooseHints = (on: boolean) => {
+    setHintsChoice(on);
+    try { localStorage.setItem(HINTS_KEY, on ? '1' : '0'); } catch { /* not remembered */ }
+  };
   const start = (c: 'black' | 'white') => {
     setPending(null);
+    setTurnStart(null);
     setBusy(null);
     setViewPly(null);
     setError(null);
-    update({ id: `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, color: c, moves: '', lastSetupPly: -99, setups: [], notes: [] });
+    update({ id: `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, color: c, moves: '', lastSetupPly: -99, setups: [], notes: [], hints: wantHints, myMs: 0 });
   };
+  const hints = g?.hints ?? true;
 
   const missNote = (p: Pending, then: Note['then']): Note => ({ ply, verdict: 'miss', title: p.first.title ?? '', text: p.first.explain ?? '', then });
 
   const playMine = (sq: number, note?: Note) => {
     if (!g) return;
     setPending(null);
-    update({ ...g, moves: g.moves + squareName(sq), notes: note ? [...g.notes, note] : g.notes });
+    const spent = !hints && turnStart !== null ? performance.now() - turnStart : 0;
+    setTurnStart(null);
+    update({ ...g, moves: g.moves + squareName(sq), notes: note ? [...g.notes, note] : g.notes, ...(hints ? {} : { myMs: (g.myMs ?? 0) + spent }) });
   };
 
-  // Training wheels: on until the unit teaching each is mastered, unless you chose otherwise.
-  const wheelOn = (w: Wheel) => chosenWheels[w] ?? info?.wheels[w] ?? false;
+  // The clock runs while it's your move (games without hints).
+  useEffect(() => {
+    if (!hints && myTurn && !busy && !over && turnStart === null) setTurnStart(performance.now());
+  }, [hints, myTurn, busy, over, turnStart, g?.moves]);
+
+  // Training wheels: on until the unit teaching each is mastered, unless you chose otherwise; never without hints.
+  const wheelOn = (w: Wheel) => hints && (chosenWheels[w] ?? info?.wheels[w] ?? false);
   const shownWheels = WHEELS.filter(wheelOn);
   const toggleWheel = (w: Wheel) => {
     const next = { ...chosenWheels, [w]: !wheelOn(w) };
@@ -223,6 +277,11 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     if (gameId.current !== g.id) return;
     setBusy(null);
     if (failed) setError(`The coach couldn’t check that move, so it was played: ${failed instanceof Error ? failed.message : failed}`);
+    // Without hints a miss is played like any move; it's recorded, and shown after the game.
+    if (j.verdict === 'miss' && !hints) {
+      playMine(sq, { ply, verdict: 'miss', title: j.title ?? '', text: j.explain ?? '', then: 'unprompted' });
+      return;
+    }
     if (j.verdict === 'miss') {
       setPending(pending ? { ...pending, sq, second: j, revealed: true } : { sq, first: j, revealed: false });
       return;
@@ -236,13 +295,10 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
       <main className="train-message">
         {session.header}
         <h2>Today’s coached game</h2>
-        <p>Play a full game against the coach bot. It steers towards positions where what you’ve learned decides the move, and stops you with a hint if you miss one. Afterwards it explains your biggest mistakes.</p>
+        <p>Play a full game against the coach bot. It steers towards positions where what you’ve learned decides the move, {wantHints ? 'and stops you with a hint if you miss one' : 'and plays it as a tournament would: no hints, and a clock'}. Afterwards it shows what you spotted and missed, and explains your biggest mistakes.</p>
         {info && info.active.length > 0 && <p>Testing: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>}
-        <p className="hint">No time limit: take the time to look before each move.</p>
-        <div className="row">
-          <button className="primary big" onClick={() => start('black')}>Play Black</button>
-          <button className="big" onClick={() => start('white')}>Play White</button>
-        </div>
+        <HintsChoice on={wantHints} onChange={chooseHints} recommended={hintsDefault} />
+        <ColourButtons colours={info?.colours} onStart={start} />
         {error && <p className="error">{error}</p>}
       </main>
     );
@@ -253,15 +309,13 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     return (
       <main className="train-message">
         <h2>Coached game</h2>
-        <p>A full game against a bot that coaches you. It steers the game towards positions where what you’ve learned decides the move, and watches whether you use it. If you miss one, it stops you before the move is played and gives you a hint.</p>
+        <p>A full game against a bot that coaches you. It steers the game towards positions where what you’ve learned decides the move, and watches whether you use it. {wantHints ? 'If you miss one, it stops you before the move is played and gives you a hint.' : 'With hints off it doesn’t stop you, as in a tournament: what you spotted and missed shows at the end, with a clock for your moves.'}</p>
         {info && (info.active.length
           ? <p>Testing now: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>
           : <p>Nothing to test yet: coaching starts once you’ve read the Corners lesson and practised it a little. Until then this is a plain game.</p>)}
         {info && <p className="hint">The bot is {STRENGTH[info.strength - 1]} ({info.strength} of 5). It gets stronger when you win by more than 10, and gentler when you lose by more than 20.</p>}
-        <div className="row">
-          <button className="primary big" onClick={() => start('black')}>Play Black</button>
-          <button className="big" onClick={() => start('white')}>Play White</button>
-        </div>
+        <HintsChoice on={wantHints} onChange={chooseHints} recommended={hintsDefault} />
+        <ColourButtons colours={info?.colours} onStart={start} />
         {info && info.games.length > 0 && <div className="mode-card trend-card"><GameTrend games={info.games} /></div>}
         <div className="mode-card">
           <p>Played a game on FlipSight? Paste its moves to have it reviewed the same way: its mistakes and their kinds, and review cards for the ones worth it.</p>
@@ -323,8 +377,9 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {session?.header}
         <div className="mode-card play">
           <p className="status" aria-live="polite">{status}</p>
-          {!over && <p className="hint">Testing: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.</p>}
-          {!over && info && (
+          {!hints && !over && <GameClock usedMs={g.myMs ?? 0} since={myTurn && !busy ? turnStart : null} />}
+          {!over && <p className="hint">{hints ? 'Testing' : 'Watching for'}: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.{!hints && ' No hints this game: what you spotted and missed shows at the end.'}</p>}
+          {!over && info && hints && (
             <>
               <div className="wheels" title="Training wheels: hover a move to see what it gives. The coach doesn't count its checks for ideas a wheel shows.">
                 <span>Show:</span>
@@ -381,6 +436,9 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {over && g.result && (
           <div className="mode-card">
             <p><strong>{spotted} spotted, {missed} missed.</strong> {missed > 0 && 'The positions you missed come back in your reviews.'}</p>
+            {!hints && g.myMs !== undefined && (
+              <p className="hint">You used {clockText(g.myMs)} of your {clockText(CLOCK_MS)}.{g.myMs > CLOCK_MS ? ' In a tournament you’d have lost on time: bank time in the opening, and spend it where the game turns.' : ''}</p>
+            )}
             <p className="hint">
               {g.result.strength > g.result.previous ? `The bot steps up to ${STRENGTH[g.result.strength - 1]}.`
                 : g.result.strength < g.result.previous ? `The bot steps down to ${STRENGTH[g.result.strength - 1]}.`
@@ -403,7 +461,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
           </div>
         )}
 
-        {g.notes.length > 0 && (
+        {g.notes.length > 0 && (hints || over) && (
           <ol className="coach-notes">
             {[...g.notes].reverse().map((n) => (
               <li key={n.ply} className={n.verdict}>
@@ -412,7 +470,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
                   <strong>Move {moveNo(n.ply)} · {n.title}</strong>
                   <span className="note-text">
                     {n.verdict === 'hit' ? cap(n.text)
-                      : `${n.then === 'found' ? 'Found on the second try.' : n.then === 'shown' ? 'Played after being shown.' : 'You kept your move.'} ${n.text}`}
+                      : `${n.then === 'found' ? 'Found on the second try.' : n.then === 'shown' ? 'Played after being shown.' : n.then === 'unprompted' ? 'Missed.' : 'You kept your move.'} ${n.text}`}
                   </span>
                 </span>
               </li>
@@ -438,5 +496,36 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {error && <p className="error">{error}</p>}
       </aside>
     </main>
+  );
+}
+
+/** Hints during the game, or play it as a tournament would. */
+function HintsChoice({ on, onChange, recommended }: { on: boolean; onChange: (on: boolean) => void; recommended: boolean }) {
+  return (
+    <p className="hints-choice">
+      <label><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} /> Stop me with a hint when I miss an idea</label>
+      <span className="hint">
+        {recommended ? ' Recommended while you learn the rules units.' : ' Off is recommended now: tournaments don’t stop you, and a game without hints shows what you use unprompted. It comes with a 15-minute clock for your moves.'}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * Play Black or White, the colour you've played less lately first (Rose: play both colours equally, since each
+ * needs its own openings and its own defence).
+ */
+function ColourButtons({ colours, onStart }: { colours?: { black: number; white: number }; onStart: (c: 'black' | 'white') => void }) {
+  const lean = colours && Math.abs(colours.black - colours.white) >= 2 ? (colours.black > colours.white ? 'white' : 'black') : null;
+  const first = lean ?? 'black';
+  const name = (c: 'black' | 'white') => (c === 'black' ? 'Black' : 'White');
+  return (
+    <>
+      <div className="row">
+        <button className="primary big" onClick={() => onStart(first)}>Play {name(first)}</button>
+        <button className="big" onClick={() => onStart(first === 'black' ? 'white' : 'black')}>Play {name(first === 'black' ? 'white' : 'black')}</button>
+      </div>
+      {lean && colours && <p className="hint">Your last {colours.black + colours.white} games: {colours.black} as Black, {colours.white} as White. Play {name(lean)} to keep both colours even.</p>}
+    </>
   );
 }

@@ -31,9 +31,16 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
   2 minutes go to the other blocks.
 - **The reply you expect** (done) could be skipped. It's now required: change your move if it changes your mind.
 
+- **Coached games** (done) stopped you on every miss, which is right at first. Once S1 is done they're played as in a
+  tournament by default:
+  - no hints and no training wheels;
+  - a 15-minute clock for your moves, which never stops you;
+  - what you spotted and missed shown at the end.
+
+  Every check still counts, now as a genuine first try, and a miss still becomes a review card. A checkbox brings
+  hints back. Playing both colours equally is still up to you.
+
 Still open:
-- **Coached games** stop you on every miss, which is right at first. By S2 you need full games with no hints, on a
-  clock, both colours equally, reviewed afterwards.
 - **Guess the move through whole master games** (PLAN module 8). Single positions lose the story of how a strong
   player sets up parity or tempo.
 - **Reading in your head:** show a position, give 2–4 moves as text without updating the board, then ask a question
