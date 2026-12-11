@@ -8,7 +8,7 @@ import { TEST_BOARDS } from './test-boards.ts';
 
 const facts = (over: Partial<MoveFacts>): MoveFacts => ({
   move: 'c1', theirs: { moves: 6, safe: 6 }, reply: 'a6', yours: { moves: 6, safe: 6 }, opens: 2, flips: 2,
-  takesCorner: false, gives: [], region: null, ...over,
+  takesCorner: false, gives: [], region: null, free: false, takesEdge: false, ...over,
 });
 const vs = (chosen: Partial<MoveFacts>, best: Partial<MoveFacts>): Comparison => ({ side: BLACK, chosen: facts(chosen), best: facts({ move: 'd1', reply: 'e1', ...best }) });
 
@@ -71,6 +71,11 @@ describe('your move against the best, side by side', () => {
     expect(headline(c, new Set(['mobility']))).toBe('c1 opens 5 empty squares next to the discs it flips; d1 opens 1.');
     expect(headline(c, new Set(['mobility', 'quiet']))).toBe('d1 plays into a region of 3 (odd), c1 into one of 2 (even).');
     expect(headline(c, new Set(['mobility', 'quiet', 'regions']))).toBeNull();
+  });
+
+  it('names a free move when the best move is one and yours isn’t', () => {
+    expect(headline(vs({ theirs: { moves: 9, safe: 8 } }, { free: true, theirs: { moves: 5, safe: 4 } })))
+      .toBe('d1 is a free move: White can’t play there, and it opens nothing for them.');
   });
 
   it('says so when nothing simple favours the best move', () => {

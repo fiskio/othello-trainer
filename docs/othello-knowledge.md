@@ -101,6 +101,9 @@ exceptions the books stress, sources, and drills the app can generate.
 - The constant trade-off is **tempo vs position**.
 - Edges as shapes (R ch12): good for tempo in the midgame, liabilities later. Adjacent edges beat opposite edges. Losers average more edge discs (Kierulf), partly because desperate players grab edges.
 - *Drills*: "gain a tempo" (F p.53), "which edge move", "attack or not attack this wing", free-move spotting, pair recognition.
+- *Measured (2026-12-11, [plan 12](plans/12-coach-review.md)):* as lenses on rated games, **free moves** are worth 0.15
+  discs a move at 1500–1799 and 0.11 at 1800–2099; **taking over an edge** (an edge move flipping their edge discs,
+  giving no corner) 0.14 and 0.10. Wedges, balanced edges and "leave them no safe move" are worth 0.03 or less.
 
 ### L5 · Defense and access
 - Three defenses (R ch7, L #11): **deny access** (flip the disc they need), **take the square yourself**, **poison it**. Pick by side effects. Even a loud defensive move beats letting the opponent make a great quiet move (R 7-10, 7-12).

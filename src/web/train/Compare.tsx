@@ -27,6 +27,10 @@ export function MoveCompare({ compare, said }: { compare: Comparison; said?: Set
     const score = (f: MoveFacts) => (f.takesCorner ? 1 : 0) - f.gives.length;
     rows.push(['Corners', corners(x), corners(y), better(score(x), score(y), false)]);
   }
+  if (x.free || y.free || x.takesEdge || y.takesEdge) {
+    const kind = (f: MoveFacts) => [f.free ? 'a free move' : '', f.takesEdge ? 'takes over the edge' : ''].filter(Boolean).join(', ') || '–';
+    rows.push(['Kind of move', kind(x), kind(y), null]);
+  }
   if (x.region !== null && y.region !== null) {
     rows.push(['Region it plays into', odd(x.region), odd(y.region), x.region % 2 === y.region % 2 ? null : x.region % 2 ? 'x' : 'y']);
   }

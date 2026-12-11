@@ -1,7 +1,7 @@
 import type { Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
 import { openness } from './features.ts';
-import { fewest, givesNewCorner, oddRegionMoves, regionMoves, replies } from './ideas.ts';
+import { edgeTakeovers, fewest, freeMoves, givesNewCorner, oddRegionMoves, regionMoves, replies } from './ideas.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
 /**
@@ -52,6 +52,16 @@ export const LENSES: LensDef[] = [
     id: 'pqm', level: 'L2', title: 'Perfectly quiet moves', phase: 'both',
     allowed: (p, l) => some(l.filter((m) => isPerfectlyQuiet(p, m))),
     lesson: 'A perfectly quiet move flips one disc and gives them no new move. When one exists it is often right, but it can still be wrong: what else changes on the board decides.',
+  },
+  {
+    id: 'free-move', level: 'L4', title: 'Free moves: take one, or keep it', phase: 'both',
+    allowed: (p, l) => some(freeMoves(p, l)),
+    lesson: 'A free move is a square they can’t play themselves, where your move opens nothing new for them and gives no corner. The books call free moves money in the bank. In tournament games a free move decides thousands of positions, and misleads in about five times as many in the middlegame, where something else matters more. Learn which is which.',
+  },
+  {
+    id: 'edge-takeover', level: 'L4', title: 'Take over the edge, or leave it', phase: 'both',
+    allowed: (p, l) => some(edgeTakeovers(p, l)),
+    lesson: 'An edge move that flips their discs along the edge takes that edge over, without opening a corner. It decides many tournament positions, and misleads in about two and a half times as many in the middlegame: the edge can become a target, or the flips open the board. Judge each one.',
   },
   {
     id: 'regions', level: 'L7', title: 'Late: fewest replies, then parity', phase: 'end',

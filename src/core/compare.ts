@@ -1,6 +1,7 @@
 import { BLACK, count, flipsFor, isGameOver, legalMoves, pass, play, type Position } from './board.ts';
 import { cornersGiven } from './coach.ts';
 import { openness, regions } from './features.ts';
+import { edgeTakeovers, freeMoves } from './ideas.ts';
 import { squareName } from './notation.ts';
 import { CORNERS } from './tactics.ts';
 
@@ -29,6 +30,10 @@ export interface MoveFacts {
   gives: string[];
   /** Late in the game: the size of the region it plays into. */
   region: number | null;
+  /** A free move: they can't play there, and it opens nothing for them (src/core/ideas.ts, the free-move lens). */
+  free: boolean;
+  /** It flips their discs along an edge, giving no corner (the edge-takeover lens). */
+  takesEdge: boolean;
 }
 
 export interface Comparison {
@@ -62,6 +67,8 @@ export function moveFacts(pos: Position, move: number, reply: number | 'pass' | 
     takesCorner: CORNERS.includes(move),
     gives: cornersGiven(pos, move).map(squareName),
     region: late ? regions(pos.cells).find((r) => r.includes(move))?.length ?? null : null,
+    free: freeMoves(pos, [move]).length > 0,
+    takesEdge: edgeTakeovers(pos, [move]).length > 0,
   };
 }
 
@@ -82,6 +89,9 @@ export function headline(c: Comparison, said: Set<string> = new Set()): string |
   }
   if (x.yours && y.yours && y.yours.safe - x.yours.safe >= 2) {
     return `After ${line(x)}, you have ${safeMoves(x.yours.safe)}; after ${line(y)}, ${y.yours.safe}.`;
+  }
+  if (y.free && !x.free) {
+    return `${y.move} is a free move: ${other} can’t play there, and it opens nothing for them.`;
   }
   if (!said.has('mobility') && x.theirs.safe - y.theirs.safe >= 2) {
     return `${x.move} leaves ${other} ${safeMoves(x.theirs.safe)}; ${y.move} leaves ${y.theirs.safe}.`;

@@ -21,7 +21,7 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
 | 1 | About 60% of mistakes (the trace's own estimate) got only "Judgment" or "Reading" and no reason. The edge panel showed typical edge values (+0.7 discs), a number nobody plays by | Every mistake shows your move and the best one side by side, with a sentence on the difference that matters most (`src/core/compare.ts`, `src/web/train/Compare.tsx`). Typical edge values only show when they back the best move by 2+ discs | Done |
 | 2 | Endgames asked for the first move only, which can be guessed at 5 empties; counting wasn't checked; the ladder stops at 14 | You count the final score before the values show, then play it to the end against perfect play (`src/web/train/playOn.ts`). Solved, for the ladder, only when the move, the count and the finish are all perfect | Done, except raising the cap |
 | 3 | Openings are single positions with no names. "f6: the best move" followed by "your repertoire move: d6, learn it" reads as a contradiction | Two repertoire lines a session, played from move 1, one as each colour; their moves are drawn as often as 2100+ players choose them; the opening's name shows as you reach it; a missed move becomes a review card (`src/server/openingLines.ts`, `src/web/train/OpeningLine.tsx`). An equally good move is now called that, not a miss | Done, except one sentence per line on its idea, which needs writing by hand |
-| 4 | Lenses cover corners, mobility and quiet moves, and parity. Edge fights decide games from about 1600 up: wedges, unbalanced edges, Stoner traps, C-square swindles, free moves, tempo | Lenses for edge structures, each with a detector and decoys; say when a move gives or spends a free move | Open |
+| 4 | Lenses cover corners, mobility and quiet moves, and parity. Edge fights decide games from about 1600 up: wedges, unbalanced edges, Stoner traps, C-square swindles, free moves, tempo | Two L4 lenses admitted after measuring six candidates (below): free moves, and taking over an edge. The comparison under "Why" names a free move when the best move is one | Done for these two; Stoner traps and swindles need detectors |
 | 5 | On a decoy, "You weren't fooled" showed in green after a move that lost 10 discs | Only a good move (within 2 discs) is praised: "You avoided it, but h2 loses 4 discs too". The lens measurement is unchanged | Done |
 | 6 | The student sees the experiment's language: "B's way", "lens", "decoy", "band", "aim 84%", the comparison table | The session ends with a coach's note: what went well, the one thing to work on (what cost the most discs this week, with the check that saves them), and what's next (`src/web/train/CoachNote.tsx`). The levels, lens tables and the comparison fold under "Details". "B's way" is now "mixed practice" | Done |
 
@@ -39,6 +39,32 @@ Still open:
 - **Reading in your head:** show a position, give 2–4 moves as text without updating the board, then ask a question
   about the result.
 - **From about 1500:** rated games against people, with automatic import.
+
+## Edge and tempo lenses, measured
+Candidates were measured as `scripts/practice/lenses.ts` measures the admitted lenses, on the 4,000 labelled rated
+games: the positions where the idea decides (its moves within a disc of best on average, every other move more than
+2 worse) and where it misleads, and its worth. Worth is the discs a move a band would save by finding the idea's move
+wherever it decides. The measuring script reproduced the builder's numbers for mobility and parity exactly.
+
+| Candidate (discs a move) | <1200 | 1200–1499 | 1500–1799 | 1800–2099 | 2100+ | |
+|---|---|---|---|---|---|---|
+| Free move: they can't play there, it opens nothing for them, gives no corner | 0.37 | 0.25 | 0.15 | 0.11 | 0.07 | admitted |
+| … of which with no perfectly quiet move among them | 0.23 | 0.17 | 0.10 | 0.07 | 0.05 | so it isn't PQM again |
+| Taking over an edge: flips their discs along an edge, gives no corner | 0.32 | 0.19 | 0.14 | 0.10 | 0.05 | admitted |
+| Edge move improving the typical edge value by 2+ | 0.21 | 0.14 | 0.10 | 0.07 | 0.04 | same moves, can't be seen at the board |
+| Wedge between two of their edge discs | 0.06 | 0.03 | 0.02 | 0.02 | 0.02 | not admitted |
+| Making a balanced edge | 0.02 | 0.03 | 0.01 | 0.01 | 0.01 | not admitted |
+| Leaving them no safe move | 0.06 | 0.04 | 0.03 | 0.02 | 0.01 | not admitted |
+| *Admitted for comparison: perfectly quiet* | 0.38 | 0.21 | 0.13 | 0.09 | 0.05 | |
+| *Regions (endgame)* | 0.19 | 0.13 | 0.10 | 0.07 | 0.04 | |
+
+- **Where they fit.** Both new lenses sit in the books' order at L4, between the L2 lenses (mobility, quiet,
+  perfectly quiet) and the L7 ones (regions, parity).
+- **Supply.** Each has 600 positions where it decides and 600 where it misleads. It misleads about five times as often
+  as it decides for free moves, and two and a half times for edge takeovers, in the middlegame.
+- **The rebuild left the existing lenses alone.** Their rates and worth came out unchanged.
+- **Wedges are still weak.** This confirms spike B4. Edge *structure* by itself is worth little; taking an edge over,
+  and keeping a free move, are what pay.
 
 ## Keep as it is
 - Real positions valued in discs, and the WOF level.

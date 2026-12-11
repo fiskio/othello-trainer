@@ -1,4 +1,5 @@
 import { EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
+import { EDGES } from './edges.ts';
 import { openness, regions } from './features.ts';
 import { CORNERS } from './tactics.ts';
 
@@ -63,6 +64,29 @@ export function regionMoves(pos: Position): number[] {
 export function oddRegionMoves(pos: Position): number[] {
   const odd = new Set(regions(pos.cells).filter((r) => r.length % 2 === 1).flat());
   return legalMoves(pos).filter((m) => odd.has(m));
+}
+
+/**
+ * Free moves (L4; Landau D29, Rose 5-3…5-6): squares they can't play themselves, where your move opens nothing new for
+ * them and gives no corner. The books call them money in the bank. Measured as a lens on rated games: worth 0.15
+ * discs a move at 1500–1799 and 0.11 at 1800–2099, 0.10 and 0.07 of it where no perfectly quiet move is among them.
+ */
+export function freeMoves(pos: Position, legal = legalMoves(pos)): number[] {
+  const opp = opponent(pos.toMove);
+  const theirs = new Set(legalMovesFor(pos.cells, opp));
+  return legal.filter((m) => !theirs.has(m) && !givesNewCorner(pos, m) && legalMovesFor(play(pos, m).cells, opp).every((r) => theirs.has(r)));
+}
+
+/**
+ * Taking an edge over (L4): a move on an edge (not a corner) that flips some of their discs on that edge, without
+ * giving a corner. As a lens worth 0.14 discs a move at 1500–1799 and 0.10 at 1800–2099; the typical edge values
+ * pointed at much the same moves (+2 or more: 0.10 and 0.07) but can't be seen at the board.
+ */
+export function edgeTakeovers(pos: Position, legal = legalMoves(pos)): number[] {
+  return legal.filter((m) => {
+    const on = EDGES.filter((e) => (e.line as readonly number[]).includes(m));
+    return on.length === 1 && !givesNewCorner(pos, m) && flipsFor(pos.cells, pos.toMove, m).some((f) => (on[0]!.line as readonly number[]).includes(f));
+  });
 }
 
 /** The moves the unit's idea points to, or null for units without a single-move idea. */
