@@ -43,6 +43,13 @@ export async function getSession(): Promise<SessionPlan> {
   return res.json();
 }
 
+export type { Stats } from '../server/stats.ts';
+export async function getStats(): Promise<import('../server/stats.ts').Stats> {
+  const res = await fetch('/api/progress/stats');
+  if (!res.ok) throw new Error(`stats: ${res.status}`);
+  return res.json();
+}
+
 /** Another 10 minutes after today's session (R1). */
 export async function getMore(): Promise<SessionPlan> {
   const res = await fetch('/api/train/more');

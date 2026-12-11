@@ -28,7 +28,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   what you'd gain in the opening and the endgame, and this week's kinds of mistakes; `discShares()` in
   `src/server/session.ts`). Once S1 is done it opens with openings: positions from the first 8 moves, your repertoire
   of the commonest ones growing with your level, and what 2100+ players chose (`scripts/practice/openings.ts`). And
-  "Keep going" for 10 more minutes of new positions as often as you like. Warm-up board-vision drills, spaced-repetition
+  "Keep going" for 10 more minutes of new positions as often as you like. Pause stops a block's clock (switching
+  tabs pauses it too), and after a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills, spaced-repetition
   review (on a fresh position for the same idea), the current S1 unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
   once S1 is done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you; lenses alternate
@@ -70,6 +71,11 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   `difficulty.ts` (is the guess-the-move pool as hard as each band's own positions?), `challenge.ts` (discs or
   expected score; countries), `holdout.ts` and `drillvalue.ts` (what following the edge drill is worth to players
   and to the rules).
+- **Progress**: streak, days trained, exercises and minutes; your level and stage in each skill, with the
+  middlegame's history as a chart (WOF with its 90% range, against the 2150 goal and the 1300 floor); minutes a day
+  over the last 30 days; where your discs go by skill, your mistakes by kind against your band's typical mix, how often
+  you name their best reply, quick-trial accuracy and each lens's progress; and what's unlocked: practice blocks,
+  the rules units and every lens (`src/server/stats.ts`, `src/web/ProgressView.tsx`).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
   try again; the positions you missed come back as review cards. The bot's strength adapts to your

@@ -72,8 +72,11 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
   );
   const [picked, setPicked] = useState<number[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
+  const [first, setFirst] = useState<boolean | null>(null); // the first try: it's the one that counts
   const [start] = useState(() => performance.now());
   const clickable = [...pos.cells.keys()].filter((i) => (move === null ? pos.cells[i] === EMPTY : pos.cells[i] !== EMPTY));
+  const check = () => { const ok = sameSet(picked, expected); setResult(ok); if (first === null) setFirst(ok); };
+  const retry = () => { setPicked([]); setResult(null); };
   const toggle = (sq: number) => {
     if (result !== null) return;
     setPicked((p) => (p.includes(sq) ? p.filter((x) => x !== sq) : [...p, sq]));
@@ -93,15 +96,19 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
       </p>
       {result === null ? (
         <div className="row">
-          <button className="primary" onClick={() => setResult(sameSet(picked, expected))}>Check</button>
+          <button className="primary" onClick={check}>Check</button>
           <span>{picked.length} selected</span>
         </div>
       ) : (
         <>
           <p className={result ? 'good' : 'bad'}>
-            {result ? `Right: all ${expected.length} found.` : `${missed ? `Missed ${missed}` : ''}${missed && wrong ? ', ' : ''}${wrong ? `${wrong} wrong` : ''} (green right, amber missed, red wrong).`}
+            {result ? `Right${first === false ? ' this time' : ''}: all ${expected.length} found.` : `${missed ? `Missed ${missed}` : ''}${missed && wrong ? ', ' : ''}${wrong ? `${wrong} wrong` : ''} (green right, amber missed, red wrong).`}
           </p>
-          <div className="row"><button className="primary" onClick={() => onDone(result)}>Next</button></div>
+          {first === false && result && <p className="hint">Your first try is the one that counts.</p>}
+          <div className="row">
+            {!result && <button onClick={retry}>Retry</button>}
+            <button className="primary" onClick={() => onDone(first ?? result)}>Next</button>
+          </div>
         </>
       )}
       {result === null && <p className="hint">Took {Math.round((performance.now() - start) / 1000)} s so far.</p>}
@@ -126,6 +133,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
   const [given, setGiven] = useState<string | null>(null);
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [mastered, setMastered] = useState<string | null>(null);
+  const [first, setFirst] = useState<boolean | null>(null); // the first try: recorded, and the one that counts
   const [engine, setEngine] = useState<Analysis | null>(null);
   const [engineLoading, setEngineLoading] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -164,6 +172,8 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
     setGiven(answer);
     setCorrect(ok);
     if (!ok && ((isMove && /^[a-h][1-8]$/.test(answer)) || puzzle.task === 'c-square')) void explain(answer);
+    if (first !== null) return; // a retry: practice only
+    setFirst(ok);
     postAttempt(puzzle.id, ok, performance.now() - start, answer, puzzle.reviewOf).then((r) => {
       if (r.mastered) {
         setMastered(r.mastered);
@@ -222,14 +232,16 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
       {correct !== null && (
         <>
           <p className={correct ? 'good' : 'bad'}>
-            {correct ? 'Right.' : input === 'set' ? 'Not quite: green right, amber missed, red wrong.' : `Not quite: you chose ${given || 'nothing'}. The answer: ${answerText}.`}
+            {correct ? (first === false ? 'Right this time.' : 'Right.') : input === 'set' ? 'Not quite: green right, amber missed, red wrong.' : `Not quite: you chose ${given || 'nothing'}. The answer: ${answerText}.`}
           </p>
+          {first === false && correct && <p className="hint">Your first try is the one that counts.</p>}
           {!correct && <Why why={why} pending={explaining} />}
           {puzzle.note && <p className={why ? 'hint' : 'note-box'}>{puzzle.note}</p>}
           {mastered && <p className="mastered">Unit mastered: {mastered}. The next unit opens in your next session.</p>}
           <div className="row">
             {isMove && !engine && <button onClick={showEngine} disabled={engineLoading}>{engineLoading ? 'Thinking…' : 'Show the engine’s view'}</button>}
-            <button className="primary" onClick={() => onDone(correct)}>Next</button>
+            {!correct && <button onClick={() => { setPicked([]); setGiven(null); setCorrect(null); setWhy(null); }}>Retry</button>}
+            <button className="primary" onClick={() => onDone(first ?? correct)}>Next</button>
           </div>
         </>
       )}

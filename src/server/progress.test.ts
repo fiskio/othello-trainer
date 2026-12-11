@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
 import { Progress, grade } from './progress.ts';
 import { STAGES, stageOf } from './stages.ts';
+import { progressStats } from './stats.ts';
 import { wofFromLoss } from '../core/judgment.ts';
 import { allocate, checkMastery, discShares, endgameLevel, finishPlacement, judgmentOpen, pickTrials, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
 
@@ -422,6 +423,32 @@ describe('progress', () => {
     expect(progressReport(bank, p, day('08')).openingLevel).toBeNull(); // too few yet
     for (let i = 0; i < 40; i++) p.recordJudgment({ board: `x${i}`, move: 'c4', loss: i % 2 ? 0.5 : 1.5, ms: 5000, opening: true }, day('08'));
     expect(progressReport(bank, p, day('08')).openingLevel).toMatchObject({ loss: expect.closeTo(1, 1) }); // about 1 disc a move
+  });
+
+  it('gathers the progress page: activity by day, the level history, strengths and what\u2019s unlocked', () => {
+    const p = open();
+    const bank = bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check')));
+    p.recordAttempt({ itemId: 't0', correct: true, ms: 60000, answer: 'x' }, day('05'));
+    p.recordDrill('legal-moves', 5, 6, 120000, day('05'));
+    for (let i = 0; i < 80; i++) p.recordJudgment({ board: `m${i}`, move: 'c4', loss: i % 2 ? 2 : 4, ms: 30000, reply: 'c5', predicted: i % 4 === 0 }, day('06'));
+    p.recordTrial({ board: 'tr', picked: 'c4', correct: true, ms: 5000 }, day('06'));
+    p.recordGame({ id: 'g1', color: 'black', strength: 2, moves: 'f5', mine: 30, theirs: 34 }, day('06'));
+    const s = progressStats(bank, p, day('07'));
+    expect(s.days).toHaveLength(30);
+    expect(s.days.at(-1)!.day).toBe('2026-12-07');
+    expect(s.days.find((d) => d.day === '2026-12-05')).toEqual({ day: '2026-12-05', minutes: 3, exercises: 7, games: 0 }); // 1 + 6 drill questions
+    expect(s.days.find((d) => d.day === '2026-12-06')).toMatchObject({ minutes: 40, exercises: 81, games: 1 });
+    expect(s.totals).toEqual({ exercises: 88, minutes: 43, daysTrained: 2, games: 1 });
+    expect(s.history.map((h) => h.n)).toEqual([30, 55, 80]);
+    p.recordJudgment({ board: 'm80', move: 'c4', loss: 30, ms: 30000 }, day('07'));
+    expect(progressStats(bank, p, day('07')).history.map((h) => h.n)).toEqual([30, 55, 80, 81]); // ends at the latest
+    expect(progressStats(bank, p, day('07')).byType.find((x) => x.type === 'coached or pasted game')).toEqual({ type: 'coached or pasted game', n: 1 });
+    expect(s.history[0]).toMatchObject({ loss: 3 });
+    expect(s.reading).toEqual({ given: 80, right: 20 });
+    expect(s.trials).toEqual({ n: 1, right: 1 });
+    expect(s.gains.map((g) => g.skill)).toEqual(['opening', 'middlegame', 'endgame']);
+    expect(s.unlocks.find((u) => u.name === 'Guess the move')).toMatchObject({ open: false, detail: 'after Corners and X-squares' });
+    expect(s.unlocks.find((u) => u.name === 'Rules units (S1)')!.detail).toBe('0 of 11 done');
   });
 
   it('fills quick trials from the nearest ratings when too few are near your level', () => {

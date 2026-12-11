@@ -15,13 +15,14 @@ import { EvalGraph, type GraphPoint } from './EvalGraph.tsx';
 import { MoveList, annotate, type MoveQuality } from './MoveList.tsx';
 import { CoachView } from './coach/CoachView.tsx';
 import { TrainView } from './train/TrainView.tsx';
+import { ProgressView } from './ProgressView.tsx';
 
 const QUICK_LEVEL = 10; // instant first numbers
 const GRAPH_LEVEL = 12; // whole-game pass for the graph and move annotations
 const DEEP_LEVELS = [12, 16, 18, 21, 24, 30, 60];
 const openings = new OpeningBook(openingsText);
 
-type Mode = 'train' | 'coach' | 'analysis' | 'play-black' | 'play-white';
+type Mode = 'train' | 'coach' | 'progress' | 'analysis' | 'play-black' | 'play-white';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 const keyOf = (level: number, board: string) => `${level}|${board}`;
@@ -84,8 +85,11 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     // A shared game link opens in analysis; otherwise the last mode used, and Train on a first visit.
     const m = params.get('mode') ?? (params.has('moves') ? 'analysis' : readPref('mode') ?? 'train');
-    return m === 'play-black' || m === 'play-white' || m === 'analysis' || m === 'coach' ? m : 'train';
+    return m === 'play-black' || m === 'play-white' || m === 'analysis' || m === 'coach' || m === 'progress' ? m : 'train';
   });
+  // Training is mounted the first time you open it, and then kept (hidden) while you use the other tabs.
+  const [trainSeen, setTrainSeen] = useState(mode === 'train');
+  useEffect(() => { if (mode === 'train') setTrainSeen(true); }, [mode]);
   const [playLevel, setPlayLevel] = useState(() => Number(readPref('playLevel') ?? 2));
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -323,6 +327,8 @@ export function App() {
             onClick={() => mode !== 'train' && newGame('train')}>Train</button>
           <button className={mode === 'coach' ? 'active' : ''} aria-pressed={mode === 'coach'}
             onClick={() => mode !== 'coach' && newGame('coach')}>Coached game</button>
+          <button className={mode === 'progress' ? 'active' : ''} aria-pressed={mode === 'progress'}
+            onClick={() => mode !== 'progress' && newGame('progress')}>Progress</button>
           <button className={mode === 'analysis' ? 'active' : ''} aria-pressed={mode === 'analysis'}
             onClick={() => mode !== 'analysis' && newGame('analysis')}>Analyse</button>
           <button className={userColor !== null ? 'active' : ''} aria-pressed={userColor !== null}
@@ -332,7 +338,11 @@ export function App() {
         </nav>
       </header>
 
-      {mode === 'train' ? <TrainView onPlayGame={() => newGame('coach')} />
+      {/* Training stays open in the background once started, paused while you're on another tab, so you come back
+          to the same lesson step or position. */}
+      {trainSeen && <div hidden={mode !== 'train'}><TrainView active={mode === 'train'} onPlayGame={() => newGame('coach')} /></div>}
+      {mode === 'train' ? null
+        : mode === 'progress' ? <ProgressView />
         : mode === 'coach' ? <CoachView onTrain={() => newGame('train')} /> : (
       <main>
         <section className="board-column">

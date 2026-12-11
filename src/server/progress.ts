@@ -350,6 +350,35 @@ export class Progress {
       union all select kind, idea, loss, at from game_mistakes where at >= ? order by at`).all(since, since) as { kind: 'idea' | 'judgment' | 'reading'; idea: string | null; loss: number }[];
   }
 
+  /** Guess-the-move stream losses with their time, in order: the middlegame level's history. */
+  streamLosses(): { loss: number; at: string }[] {
+    return this.db.prepare('select loss, at from judgments where source is null order by at, rowid').all() as { loss: number; at: string }[];
+  }
+
+  /**
+   * What you've done since `since` (an ISO time), by day and type: exercises answered and the time spent on them.
+   * Types: unit practice, guess the move, lenses, endgames, openings, quick trials, warm-up drills (each drill counts
+   * its questions). Coached games are counted apart: their length isn't recorded.
+   */
+  activityByType(since: string): { day: string; type: string; n: number; ms: number }[] {
+    return this.db.prepare(`
+      select substr(at, 1, 10) as day, 'practice' as type, count(*) as n, sum(ms) as ms from attempts where at >= ? group by day
+      union all select substr(at, 1, 10), coalesce(source, 'guess'), count(*), sum(ms) from judgments where at >= ? group by 1, 2
+      union all select substr(at, 1, 10), 'trial', count(*), sum(ms) from trials where at >= ? group by 1
+      union all select substr(at, 1, 10), 'warm-up', sum(total), sum(ms) from drills where kind != 'endgame' and at >= ? group by 1
+      union all select substr(finished, 1, 10), 'game', count(*), 0 from games where finished >= ? group by 1`).all(since, since, since, since, since) as { day: string; type: string; n: number; ms: number }[];
+  }
+
+  /** Replies you said you expected in guess the move, and how many were their best. */
+  replyPredictions(): { given: number; right: number } {
+    return this.db.prepare('select count(*) as given, coalesce(sum(predicted), 0) as right from judgments where reply is not null').get() as { given: number; right: number };
+  }
+
+  /** Quick trials answered, and right. */
+  trialRecord(): { n: number; right: number } {
+    return this.db.prepare('select count(*) as n, coalesce(sum(correct), 0) as right from trials').get() as { n: number; right: number };
+  }
+
   /** Losses on opening positions (a natural sample), in order: the opening level's reading. */
   openingLosses(): number[] {
     return (this.db.prepare("select loss from judgments where source = 'opening' order by at, rowid").all() as { loss: number }[]).map((r) => r.loss);

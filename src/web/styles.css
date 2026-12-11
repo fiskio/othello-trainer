@@ -333,3 +333,42 @@ button:disabled { opacity: 0.6; cursor: default; }
 /* Review a game from FlipSight */
 .paste-moves { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .train-message label { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Pausing a session */
+.block-header .pause { margin-left: 10px; padding: 2px 10px; font-size: 13px; }
+.paused-overlay { position: fixed; inset: 0; background: rgba(244, 241, 234, 0.92); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.paused-card { max-width: 420px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+
+/* The progress page */
+.progress-page { display: block; max-width: 920px; margin: 0 auto; padding: 24px 24px 48px; }
+.progress-page h2 { margin: 0 0 16px; font-size: 24px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.tile-value { font-size: 28px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile-label { font-size: 13px; color: var(--ink-3); }
+.pg-section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; margin-bottom: 18px; }
+.pg-section h3 { margin: 0 0 12px; font-size: 18px; }
+.pg-section h4 { margin: 20px 0 8px; font-size: 14px; color: var(--ink-2); }
+.pg-section p { margin: 6px 0; font-size: 14px; }
+.pg-chart { position: relative; }
+.pg-chart > svg { display: block; overflow: visible; }
+.pg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pg-table th { text-align: left; font-weight: 600; color: var(--ink-3); font-size: 12px; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+.pg-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.pg-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pg-table td.hint { font-size: 12px; }
+.gain-bars { display: flex; flex-direction: column; gap: 8px; max-width: 620px; }
+.gain-row { display: grid; grid-template-columns: 100px 1fr 80px; align-items: center; gap: 10px; font-size: 14px; }
+.gain-track { height: 12px; background: #f1ede4; border-radius: 4px; overflow: hidden; }
+.gain-bar { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.gain-value { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.habits { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.unlocks { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.unlocks li { display: grid; grid-template-columns: 18px 180px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.unlocks .mark { color: var(--accent); }
+.unlocks .locked { color: var(--ink-3); }
+.unlocks .locked .mark { color: var(--ink-3); }
+.unlocks .detail { color: var(--ink-3); font-size: 13px; }
+.unlocks .open .name { font-weight: 600; }
+.pg-path h3 { display: none; }
+.lens-list .mark { width: 24px; font-size: 11px; }

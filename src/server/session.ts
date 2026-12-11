@@ -318,15 +318,15 @@ function endgameStage(bank: Bank, progress: Progress): Stage | null {
 }
 
 const KIND_DAYS = 7;
-function mistakeKinds(progress: Progress, now: Date): ProgressReport['kinds'] {
-  const ms = progress.mistakesSince(new Date(now.getTime() - KIND_DAYS * DAY).toISOString());
+export function mistakeKinds(progress: Progress, now: Date, days = KIND_DAYS): ProgressReport['kinds'] {
+  const ms = progress.mistakesSince(new Date(now.getTime() - days * DAY).toISOString());
   const sum = <K extends string>(key: (m: (typeof ms)[number]) => K | null) => {
     const by = new Map<K, { n: number; discs: number }>();
     for (const m of ms) { const k = key(m); if (k === null) continue; const x = by.get(k) ?? { n: 0, discs: 0 }; x.n++; x.discs += m.loss; by.set(k, x); }
     return [...by].map(([k, x]) => ({ k, n: x.n, discs: Math.round(x.discs) })).sort((a, b) => b.discs - a.discs);
   };
   return {
-    days: KIND_DAYS, n: ms.length, discs: Math.round(ms.reduce((t, m) => t + m.loss, 0)),
+    days, n: ms.length, discs: Math.round(ms.reduce((t, m) => t + m.loss, 0)),
     byKind: sum((m) => m.kind).map(({ k, n, discs }) => ({ kind: k, n, discs })),
     ideas: sum((m) => m.idea).map(({ k, n, discs }) => ({ idea: k, n, discs })).slice(0, 3),
   };
@@ -651,7 +651,12 @@ export const judgmentOpen = (states: UnitState[]) => passed(states, JUDGMENT_AFT
  * game), so a lagging skill gets more time; and this week's share of mistake discs that were idea mistakes, which
  * lenses train. Without data: your middlegame level for the endgame too, and an even split of kinds.
  */
-export function discShares(bank: Bank, progress: Progress, now = new Date()): { endgame: number; opening: number; ideas: number } {
+/**
+ * The discs a game you'd gain in each skill by bringing it to one band (300 points) above your best skill, read on
+ * the curves at your level in each (8 opening, 15 middlegame and 7 endgame moves a game). Without a level, your
+ * middlegame's (or a beginner's).
+ */
+export function skillGains(bank: Bank, progress: Progress): { target: number; opening: number; middlegame: number; endgame: number } {
   const mid = middlegameLevel(progress) ?? BEGINNER_LEVEL;
   const o = openingLevel(progress);
   const open = o && !o.below ? o.wof : mid;
@@ -659,7 +664,12 @@ export function discShares(bank: Bank, progress: Progress, now = new Date()): { 
   const end = !e ? mid : e.beyond === 'below' ? 1000 : e.beyond === 'above' ? 2300 : e.wof!;
   const target = Math.max(mid, end, open) + 300;
   const gain = (level: number, phase: 'middlegame' | 'endgame' | 'opening', moves: number) => Math.max(0, lossAt(level, phase) - lossAt(target, phase)) * moves;
-  const gm = gain(mid, 'middlegame', 15), ge = gain(end, 'endgame', 7), go = gain(open, 'opening', 8);
+  return { target, opening: gain(open, 'opening', 8), middlegame: gain(mid, 'middlegame', 15), endgame: gain(end, 'endgame', 7) };
+}
+
+export function discShares(bank: Bank, progress: Progress, now = new Date()): { endgame: number; opening: number; ideas: number } {
+  const mid = middlegameLevel(progress) ?? BEGINNER_LEVEL;
+  const { opening: go, middlegame: gm, endgame: ge } = skillGains(bank, progress);
   const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
   // Your own mix steers only once it predicts your mistakes better than your band's (B9); until then, the band's.
   const k = mistakeKinds(progress, now);

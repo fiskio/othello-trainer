@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { unitById } from '../../core/curriculum.ts';
 import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
 import { MIN_JUDGED, lossAt } from '../../core/judgment.ts';
@@ -24,7 +24,7 @@ type Item =
   | { type: 'game' };
 
 interface Block {
-  key: 'warmup' | 'review' | 'new' | 'judgment' | 'endgame' | 'game';
+  key: 'warmup' | 'review' | 'new' | 'openings' | 'lenses' | 'trials' | 'judgment' | 'endgame' | 'game';
   title: string;
   minutes: number;
   items: Item[];
@@ -67,10 +67,60 @@ function blocksFrom(plan: SessionPlan): Block[] {
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 
 /**
+ * Today's progress, kept in the browser so a reload or a closed tab continues where you stopped: finished blocks and
+ * their results, the items already answered, the current block's elapsed time and its running tallies.
+ */
+interface SavedSession {
+  date: string;
+  finished: boolean;
+  results: BlockResult[];
+  doneBlocks: string[];
+  answered: string[];
+  current: { key: string; elapsed: number } | null; // seconds into the block you stopped in
+  tally: { done: number; correct: number; skipped: number };
+  drillTally: Record<string, { correct: number; total: number }>;
+  judged: number[];
+  endgameNote: string | null;
+  mastered: string[];
+}
+const SESSION_KEY = 'othello-trainer.session';
+const freshSession = (date: string): SavedSession => ({
+  date, finished: false, results: [], doneBlocks: [], answered: [], current: null,
+  tally: { done: 0, correct: 0, skipped: 0 }, drillTally: {}, judged: [], endgameNote: null, mastered: [],
+});
+function loadSaved(date: string): SavedSession | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as SavedSession | null;
+    return s?.date === date ? s : null;
+  } catch {
+    return null;
+  }
+}
+function writeSaved(s: SavedSession) {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* the session just won't survive a reload */ }
+}
+/** An item's identity within a day, to skip what's been answered when you continue. */
+function itemKey(it: Item): string {
+  switch (it.type) {
+    case 'vision': return `vision:${it.drill.kind}:${it.drill.board}:${it.drill.move ?? ''}`;
+    case 'puzzle': return `puzzle:${it.puzzle.id}`;
+    case 'lesson': return `lesson:${it.id}`;
+    case 'endgame': return `endgame:${it.board}`;
+    case 'judgment': return `judgment:${it.position.board}`;
+    case 'trial': return `trial:${it.trial.board}`;
+    case 'lens-lesson': return `lens-lesson:${it.lesson.id}`;
+    case 'lens': return `lens:${it.item.board}`;
+    case 'endgame-position': return `endgame:${it.position.board}`;
+    case 'opening': return `opening:${it.position.board}`;
+    case 'game': return 'game';
+  }
+}
+
+/**
  * Today's 20 minutes: warm-up, review, new material, guess the move, endgame (or, on a game day, a coached game),
  * then a summary.
  */
-export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
+export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => void; active?: boolean }) {
   const [plan, setPlan] = useState<SessionPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -85,6 +135,16 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   const [report, setReport] = useState<ProgressReport | null>(null);
   const [masteredToday, setMasteredToday] = useState<string[]>([]);
   const [placing, setPlacing] = useState(false);
+  const tally = useRef({ done: 0, correct: 0, skipped: 0 });
+  const sess = useRef<SavedSession | null>(null);
+  const persist = (patch: Partial<SavedSession>) => {
+    if (!sess.current) return;
+    sess.current = { ...sess.current, ...patch };
+    writeSaved(sess.current);
+  };
+  // Pause: when it began (null: running). The block's clock stops while paused.
+  const [paused, setPaused] = useState<number | null>(null);
+  const [continuing, setContinuing] = useState(false); // today's session was started before this visit
 
   const [more, setMore] = useState<'idle' | 'loading' | 'none'>('idle');
   /** Keep going (R1): another 10 minutes of positions never answered, after today's. Results add to today's. */
@@ -97,12 +157,28 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
       judged.current = []; // the summary's guess-the-move row counts each chunk's positions
       setPlan(p);
       setBlocks(bs);
-      startBlock(0);
+      startBlock(0, bs);
     }).catch(() => setMore('none'));
   };
 
   const load = () => {
-    getSession().then((p) => { setPlan(p); setBlocks(blocksFrom(p)); }).catch((e) => setError(String(e)));
+    getSession().then((p) => {
+      setPlan(p);
+      const s = loadSaved(p.date);
+      sess.current = s ?? freshSession(p.date);
+      if (!s) { setBlocks(blocksFrom(p)); return; }
+      // Continue today's session: its results so far, and only what's left.
+      tally.current = s.tally;
+      drillTally.current = s.drillTally;
+      judged.current = s.judged;
+      setResults(s.results);
+      setEndgameNote(s.endgameNote);
+      setMasteredToday(s.mastered);
+      if (s.finished) { setBlocks([]); setBlockIdx(0); return; }
+      setContinuing(s.results.length > 0 || s.answered.length > 0);
+      setBlocks(blocksFrom(p).filter((b) => !s.doneBlocks.includes(b.key))
+        .map((b) => ({ ...b, items: b.items.filter((it) => !s.answered.includes(itemKey(it))) })).filter((b) => b.items.length > 0));
+    }).catch((e) => setError(String(e)));
     getProgress().then(setReport).catch(() => {});
   };
   useEffect(load, []);
@@ -122,11 +198,38 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   // Progress at the start, and again once today's answers are in.
   useEffect(() => {
     if (blockIdx === -1 || finished) getProgress().then(setReport).catch(() => {});
-  }, [blockIdx === -1, finished]);
-  const remaining = block ? block.minutes * 60 - (now - blockStart.current) / 1000 : 0;
+    if (finished) persist({ finished: true, current: null });
+  }, [blockIdx === -1, finished]); // eslint-disable-line react-hooks/exhaustive-deps
+  const elapsed = () => ((paused ?? Date.now()) - blockStart.current) / 1000;
+  const remaining = block ? block.minutes * 60 - ((paused ?? now) - blockStart.current) / 1000 : 0;
 
-  const startBlock = (i: number) => {
-    blockStart.current = Date.now();
+  const pause = () => {
+    if (paused !== null || !block || block.key === 'game') return;
+    setPaused(Date.now());
+    persist({ current: { key: block.key, elapsed: elapsed() } });
+  };
+  const resume = () => {
+    if (paused === null) return;
+    blockStart.current += Date.now() - paused;
+    setPaused(null);
+    setNow(Date.now());
+  };
+  // Switching to another tab or window pauses the clock.
+  const pauseRef = useRef(pause);
+  pauseRef.current = pause;
+  // So does leaving for another of the app's tabs: training stays where it is, clock stopped.
+  useEffect(() => { if (!active) pauseRef.current(); }, [active]);
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') pauseRef.current(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
+  /** Starts block `i` of `list`; the block you stopped in continues its clock where it was. */
+  const startBlock = (i: number, list = blocks) => {
+    const saved = sess.current?.current;
+    blockStart.current = Date.now() - (saved && saved.key === list[i]?.key ? saved.elapsed * 1000 : 0);
+    setPaused(null);
     setNow(Date.now());
     setBlockIdx(i);
     setItemIdx(0);
@@ -136,9 +239,11 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     // Guess the move has no right or wrong, only discs lost.
     const losses = judged.current;
     const parts = losses.length ? [`${losses.length} position${losses.length === 1 ? '' : 's'} · ${(losses.reduce((a, x) => a + x, 0) / losses.length).toFixed(1)} discs lost per move`] : [];
-    setResults((r) => [...r, b.key === 'judgment'
+    const next = [...results, b.key === 'judgment'
       ? { title: b.title, done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }
-      : { title: b.title, done, correct, skipped }]);
+      : { title: b.title, done, correct, skipped }];
+    setResults(next);
+    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), b.key], current: null, tally: { done: 0, correct: 0, skipped: 0 }, drillTally: {}, judged: [] });
     if (b.key === 'warmup') {
       const ms = Date.now() - blockStart.current;
       const kinds = Object.entries(drillTally.current);
@@ -149,15 +254,16 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     if (b.key === 'endgame' && done > 0) { // all skipped: the ladder stays where it is
       const r = await postDrill('endgame', correct, done, Date.now() - blockStart.current).catch(() => null);
       if (r?.empties !== undefined && plan) {
-        setEndgameNote(r.empties > plan.endgame.empties ? `Endgame level up: ${r.empties} empty squares from next time.`
+        const note = r.empties > plan.endgame.empties ? `Endgame level up: ${r.empties} empty squares from next time.`
           : r.empties < plan.endgame.empties ? `Endgame steps back to ${r.empties} empty squares next time.`
-          : `Endgame stays at ${r.empties} empty squares.`);
+          : `Endgame stays at ${r.empties} empty squares.`;
+        setEndgameNote(note);
+        persist({ endgameNote: note });
       }
     }
     startBlock(blockIdx + 1);
   };
 
-  const tally = useRef({ done: 0, correct: 0, skipped: 0 });
   const onItemDone = (correct: boolean | null) => {
     if (!block) return;
     const item = block.items[itemIdx]!;
@@ -171,7 +277,12 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
       t.total++;
       if (correct) t.correct++;
     }
-    const timeUp = (Date.now() - blockStart.current) / 1000 >= block.minutes * 60;
+    // Saved as you go: a reload continues after this item, with this block's clock and tallies.
+    persist({
+      answered: [...(sess.current?.answered ?? []), itemKey(item)], current: { key: block.key, elapsed: elapsed() },
+      tally: { ...tally.current }, drillTally: { ...drillTally.current }, judged: [...judged.current],
+    });
+    const timeUp = elapsed() >= block.minutes * 60;
     if (itemIdx + 1 < block.items.length && !timeUp) {
       setItemIdx(itemIdx + 1);
       return;
@@ -187,7 +298,9 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     const parts = [`You ${res} ${o.mine}–${o.theirs}`];
     if (o.spotted + o.missed > 0) parts.push(`${o.spotted} spotted, ${o.missed} missed`);
     if (o.avgLoss !== null) parts.push(`${o.avgLoss} discs lost per move`);
-    setResults((r) => [...r, { title: 'Coached game', done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }]);
+    const next = [...results, { title: 'Coached game', done: 0, correct: 0, skipped: 0, text: parts.join(' · ') }];
+    setResults(next);
+    persist({ results: next, doneBlocks: [...(sess.current?.doneBlocks ?? []), 'game'], current: null });
     startBlock(blockIdx + 1);
   };
 
@@ -212,7 +325,8 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
   if (blockIdx === -1) {
     return (
       <main className="train-message">
-        <h2>Today’s session</h2>
+        <h2>{continuing ? 'Continue today’s session' : 'Today’s session'}</h2>
+        {continuing && <p>Your answers so far are saved; here’s what’s left.</p>}
         {plan.unit && <p className="unit-line">{plan.lesson ? 'New unit' : 'Working on'}: <strong>{plan.unit.title}</strong> <span className="hint">({plan.unit.stage})</span></p>}
         <ol className="plan">
           {blocks.map((b) => (
@@ -222,7 +336,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
         </ol>
         {plan.game && <p>Today is a game day: put what you’ve learned into a real game, then see your biggest mistakes explained.</p>}
         <p className="hint">Each block has a time budget; when it runs out, you finish the item you’re on and move on.{plan.game && ' The game has no time limit.'}</p>
-        <button className="primary big" onClick={() => startBlock(0)}>Start</button>
+        <button className="primary big" onClick={() => startBlock(0)}>{continuing ? 'Continue' : 'Start'}</button>
         {report && <Standing report={report} />}
       </main>
     );
@@ -289,13 +403,34 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
       <span className="block-title">{block.title}{unitTitle && <span className="unit-sub"> · {unitTitle}</span>}</span>
       <span>{itemIdx + 1} / {block.items.length}</span>
       <span className={remaining < 30 ? 'time low' : 'time'}>{clock(remaining)}</span>
+      <button className="pause" onClick={pause} title="Stop the clock">Pause</button>
     </div>
   );
   const key = `${blockIdx}-${itemIdx}`;
+  // A coached game in the session isn't kept open in the background: the Coached game tab has the same game (it's
+  // saved, and continues when you come back).
+  if (item.type === 'game' && !active) return null;
+  const view = renderItem(item, key, header, plan);
+  return (
+    <>
+      {view}
+      {paused !== null && (
+        <div className="paused-overlay">
+          <div className="paused-card">
+            <h2>Paused</h2>
+            <p>The block’s clock is stopped, and your answers so far are saved. You can also close the tab: today’s session continues where you left it.</p>
+            <button className="primary big" onClick={resume}>Resume</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  function renderItem(item: Item, key: string, header: ReactNode, plan: SessionPlan) {
   switch (item.type) {
     case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} />;
     case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone}
-      onMastered={(t) => setMasteredToday((m) => (m.includes(t) ? m : [...m, t]))} />;
+      onMastered={(t) => { const m = masteredToday.includes(t) ? masteredToday : [...masteredToday, t]; setMasteredToday(m); persist({ mastered: m }); }} />;
     case 'lens-lesson': return <LensLessonItem key={key} lesson={item.lesson} header={header} onDone={onItemDone} />;
     case 'lens': return <JudgmentItem key={key} position={item.item} lens={item.item} header={header} onDone={onItemDone} onLoss={() => {}} />;
     case 'judgment': return <JudgmentItem key={key} position={item.position} header={header} onDone={onItemDone}
@@ -306,6 +441,7 @@ export function TrainView({ onPlayGame }: { onPlayGame?: () => void }) {
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
     case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
+  }
   }
 }
 
@@ -394,7 +530,7 @@ function JudgmentLevel({ j }: { j: ProgressReport['judgment'] }) {
 const MARK: Record<string, string> = { mastered: '✓', done: '✓', current: '●', locked: '○' };
 
 /** The learning path: every unit with its status. */
-function Path({ report }: { report: ProgressReport }) {
+export function Path({ report }: { report: ProgressReport }) {
   const stages = [...new Set(report.units.map((u) => u.stage))];
   return (
     <>
@@ -412,7 +548,7 @@ function Path({ report }: { report: ProgressReport }) {
                   <span className="title">{u.title}</span>
                   <span className="nums">
                     {u.status === 'current' && u.recent.of > 0 && `${u.recent.right}/${u.recent.of} recent · need ${u.recent.pass}/${u.recent.window}`}
-                    {(u.status === 'mastered' || u.status === 'done') && `${u.right}/${u.tried} first tries`}
+                    {(u.status === 'mastered' || u.status === 'done') && (u.tried ? `${u.right}/${u.tried} first tries` : 'known already')}
                     {u.games?.active && u.games.recent.of > 0 && ` · in games ${u.games.recent.right}/${u.games.recent.of}`}
                   </span>
                 </li>

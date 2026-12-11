@@ -13,6 +13,7 @@ import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
 import { answerPosition, bestLine } from './trace.ts';
 import { stageOf } from './stages.ts';
+import { progressStats } from './stats.ts';
 import { assistedUnits, wheelDefaults } from '../core/wheels.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -173,6 +174,8 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
 
   // Streak, reviews due, lessons and per-concept puzzle progress.
   'GET /api/train/progress': async () => progressReport(bankNow(), progress),
+  // The progress page: activity by day, the level's history, strengths and weaknesses.
+  'GET /api/progress/stats': async () => progressStats(bankNow(), progress),
   // Keep going (R1): another 10 minutes of positions never answered.
   'GET /api/train/more': async () => planSession(bankNow(), progress, new Date(), { extra: true }),
 
