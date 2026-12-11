@@ -1,7 +1,7 @@
 import { BLACK, count, flipsFor, isGameOver, legalMoves, pass, play, type Position } from './board.ts';
 import { cornersGiven } from './coach.ts';
 import { openness, regions } from './features.ts';
-import { edgeTakeovers, freeMoves } from './ideas.ts';
+import { edgeTakeovers, freeMoves, stonerMoves } from './ideas.ts';
 import { squareName } from './notation.ts';
 import { CORNERS } from './tactics.ts';
 
@@ -34,6 +34,8 @@ export interface MoveFacts {
   free: boolean;
   /** It flips their discs along an edge, giving no corner (the edge-takeover lens). */
   takesEdge: boolean;
+  /** An X-square attack that forces a corner within 3 (the Stoner lens). */
+  xAttack: boolean;
 }
 
 export interface Comparison {
@@ -69,6 +71,7 @@ export function moveFacts(pos: Position, move: number, reply: number | 'pass' | 
     region: late ? regions(pos.cells).find((r) => r.includes(move))?.length ?? null : null,
     free: freeMoves(pos, [move]).length > 0,
     takesEdge: edgeTakeovers(pos, [move]).length > 0,
+    xAttack: stonerMoves(pos, [move]).length > 0,
   };
 }
 

@@ -8,7 +8,7 @@ import { TEST_BOARDS } from './test-boards.ts';
 
 const facts = (over: Partial<MoveFacts>): MoveFacts => ({
   move: 'c1', theirs: { moves: 6, safe: 6 }, reply: 'a6', yours: { moves: 6, safe: 6 }, opens: 2, flips: 2,
-  takesCorner: false, gives: [], region: null, free: false, takesEdge: false, ...over,
+  takesCorner: false, gives: [], region: null, free: false, takesEdge: false, xAttack: false, ...over,
 });
 const vs = (chosen: Partial<MoveFacts>, best: Partial<MoveFacts>): Comparison => ({ side: BLACK, chosen: facts(chosen), best: facts({ move: 'd1', reply: 'e1', ...best }) });
 

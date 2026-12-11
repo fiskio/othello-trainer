@@ -1,7 +1,7 @@
 import type { Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
 import { openness } from './features.ts';
-import { edgeTakeovers, fewest, freeMoves, givesNewCorner, oddRegionMoves, regionMoves, replies } from './ideas.ts';
+import { edgeTakeovers, fewest, freeMoves, givesNewCorner, oddRegionMoves, regionMoves, replies, stonerMoves } from './ideas.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
 /**
@@ -72,6 +72,11 @@ export const LENSES: LensDef[] = [
     id: 'parity', level: 'L7', title: 'Late: play into an odd region', phase: 'end',
     allowed: (p) => some(oddRegionMoves(p)),
     lesson: 'In the endgame, you want the last move in each region: move into the odd ones, and leave the even ones to them. It’s a guide, not a law: running them out of moves comes first.',
+  },
+  {
+    id: 'stoner', level: 'L8', title: 'X-square attacks: the Stoner trap', phase: 'both',
+    allowed: (p, l) => some(stonerMoves(p, l)),
+    lesson: 'An X-square next to an empty corner that, whatever they reply, gets you a corner within three of your moves. In the classic Stoner trap the X-square is safe because you hold the diagonal, and an attack along the edge does the rest. Where it decides, middlegame players rated 1500–1799 find it only half the time, and even 2100+ players miss it one time in four. It misleads about twelve times as often as it decides: most X-squares that force a corner cost more than they win. Read the line before you play it.',
   },
 ];
 

@@ -21,7 +21,7 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
 | 1 | About 60% of mistakes (the trace's own estimate) got only "Judgment" or "Reading" and no reason. The edge panel showed typical edge values (+0.7 discs), a number nobody plays by | Every mistake shows your move and the best one side by side, with a sentence on the difference that matters most (`src/core/compare.ts`, `src/web/train/Compare.tsx`). Typical edge values only show when they back the best move by 2+ discs | Done |
 | 2 | Endgames asked for the first move only, which can be guessed at 5 empties; counting wasn't checked; the ladder stops at 14 | You count the final score before the values show, then play it to the end against perfect play (`src/web/train/playOn.ts`). Solved, for the ladder, only when the move, the count and the finish are all perfect | Done, except raising the cap |
 | 3 | Openings are single positions with no names. "f6: the best move" followed by "your repertoire move: d6, learn it" reads as a contradiction | Two repertoire lines a session, played from move 1, one as each colour; their moves are drawn as often as 2100+ players choose them; the opening's name shows as you reach it; a missed move becomes a review card (`src/server/openingLines.ts`, `src/web/train/OpeningLine.tsx`). An equally good move is now called that, not a miss | Done, except one sentence per line on its idea, which needs writing by hand |
-| 4 | Lenses cover corners, mobility and quiet moves, and parity. Edge fights decide games from about 1600 up: wedges, unbalanced edges, Stoner traps, C-square swindles, free moves, tempo | Two L4 lenses admitted after measuring six candidates (below): free moves, and taking over an edge. The comparison under "Why" names a free move when the best move is one | Done for these two; Stoner traps and swindles need detectors |
+| 4 | Lenses cover corners, mobility and quiet moves, and parity. Edge fights decide games from about 1600 up: wedges, unbalanced edges, Stoner traps, C-square swindles, free moves, tempo | Two L4 lenses admitted after measuring six candidates (below): free moves, and taking over an edge. The comparison under "Why" names a free move when the best move is one. Then the Stoner trap, at L8; swindles measured too small | Done |
 | 5 | On a decoy, "You weren't fooled" showed in green after a move that lost 10 discs | Only a good move (within 2 discs) is praised: "You avoided it, but h2 loses 4 discs too". The lens measurement is unchanged | Done |
 | 6 | The student sees the experiment's language: "B's way", "lens", "decoy", "band", "aim 84%", the comparison table | The session ends with a coach's note: what went well, the one thing to work on (what cost the most discs this week, with the check that saves them), and what's next (`src/web/train/CoachNote.tsx`). The levels, lens tables and the comparison fold under "Details". "B's way" is now "mixed practice" | Done |
 
@@ -79,6 +79,27 @@ wherever it decides. The measuring script reproduced the builder's numbers for m
 - **The rebuild left the existing lenses alone.** Their rates and worth came out unchanged.
 - **Wedges are still weak.** This confirms spike B4. Edge *structure* by itself is worth little; taking an edge over,
   and keeping a free move, are what pay.
+
+## Tesuji: the Stoner trap and swindles, measured
+Measured the same way, after the edge lenses. The script reproduced the builder's corner-in-2 numbers to within
+0.001.
+
+| Candidate (discs a move) | <1200 | 1200–1499 | 1500–1799 | 1800–2099 | 2100+ | |
+|---|---|---|---|---|---|---|
+| Stoner trap: an X-square next to an empty corner that forces you a corner within 3 of your moves | 0.07 | 0.09 | 0.05 | 0.03 | 0.02 | admitted below 1800 |
+| Swindle: into a two-square region whose other square they then can't reach, but you can | 0.03 | 0.01 | 0.01 | 0.01 | 0.01 | not admitted |
+| *Corner in 2 (admitted)* | 0.10 | 0.07 | 0.04 | 0.03 | 0.02 | |
+
+- **Players miss the Stoner trap where it decides.** Middlegame players rated 1500–1799 find it 49% of the time;
+  2100+ players 76%.
+- **It misleads about twelve times as often as it decides.** Players reject it there 96% of the time, so the lens is
+  mostly about finding it.
+- **Where it sits.** It's the last lens, at L8, after parity.
+- **Who gets it.** The lens builder gives it 0.029 at 1800–2099, just under the 0.03 bar, so it opens only for
+  players below 1800, by the same per-band rule as every lens.
+- **What the detector doesn't check.** It doesn't check that you hold the diagonal, as the book's trap does. It asks
+  whether a corner follows whatever they reply, even if they take one too.
+- **Swindles are rare and found easily.** In the endgame, players find them 86–93% of the time from 1200 up.
 
 ## Keep as it is
 - Real positions valued in discs, and the WOF level.

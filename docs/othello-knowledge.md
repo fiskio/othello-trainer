@@ -154,6 +154,10 @@ Other:
 16. Isolated C-square trap (L #6) and edge traps (L #20).
 
 - *Drills*: pattern recognition ("is a tesuji available?"), "will this Stoner trap work?" (yes/no plus the refutation), and Rose's 99 take-a-corner puzzles (R ch15: "in 2", "in 3", "in 4").
+- *Measured (2026-12-11, [plan 12](plans/12-coach-review.md)):* as a lens, an X-square attack that forces a corner
+  within 3 (the Stoner trap's result) is worth 0.05 discs a move at 1500–1799 and 0.029 at 1800–2099 (just under the lens bar), and players miss
+  it where it decides (1500–1799: found 49% of the time in the middlegame). Swindles (both squares of a pair) are
+  worth 0.01, since players already find them.
 
 ### L9 · Advanced midgame judgment
 - **Good shape vs bad shape** (R ch12). Good-shape moves need little reading. Bad-shape moves must be read out, at least far enough to have an answer to the natural reply (R 12-11…12-19).

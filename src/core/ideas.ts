@@ -1,7 +1,7 @@
 import { EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { EDGES } from './edges.ts';
 import { openness, regions } from './features.ts';
-import { CORNERS } from './tactics.ts';
+import { CORNERS, cornerForcingMoves } from './tactics.ts';
 
 /**
  * What a unit teaches, as moves: the moves a learner who has taken the unit (and the ones before it)
@@ -87,6 +87,17 @@ export function edgeTakeovers(pos: Position, legal = legalMoves(pos)): number[] 
     const on = EDGES.filter((e) => (e.line as readonly number[]).includes(m));
     return on.length === 1 && !givesNewCorner(pos, m) && flipsFor(pos.cells, pos.toMove, m).some((f) => (on[0]!.line as readonly number[]).includes(f));
   });
+}
+
+/**
+ * The Stoner trap, as a move choice (L8; Rose 9-25…9-48, Landau #8): an X-square move next to an empty corner that
+ * forces you a corner within 3 of your own moves, whatever they reply. As a lens on rated games: worth 0.05 discs a
+ * move at 1500–1799 and 0.029 at 1800–2099 (just under the lens bar). Where it decides, middlegame players rated 1500–1799 find it 49% of the time
+ * (2100+: 76%). The search doesn't check the diagonal: the corner may come after they take one too.
+ */
+export function stonerMoves(pos: Position, legal = legalMoves(pos)): number[] {
+  const xs = legal.filter((m) => m in X_CORNER && pos.cells[X_CORNER[m]!] === EMPTY);
+  return xs.length ? cornerForcingMoves(pos, { inMoves: 3, only: xs }) : [];
 }
 
 /** The moves the unit's idea points to, or null for units without a single-move idea. */

@@ -27,8 +27,8 @@ export function MoveCompare({ compare, said, labels = ['yours', 'best'] }: { com
     const score = (f: MoveFacts) => (f.takesCorner ? 1 : 0) - f.gives.length;
     rows.push(['Corners', corners(x), corners(y), better(score(x), score(y), false)]);
   }
-  if (x.free || y.free || x.takesEdge || y.takesEdge) {
-    const kind = (f: MoveFacts) => [f.free ? 'a free move' : '', f.takesEdge ? 'takes over the edge' : ''].filter(Boolean).join(', ') || '–';
+  if (x.free || y.free || x.takesEdge || y.takesEdge || x.xAttack || y.xAttack) {
+    const kind = (f: MoveFacts) => [f.free ? 'a free move' : '', f.takesEdge ? 'takes over the edge' : '', f.xAttack ? 'an X-square attack' : ''].filter(Boolean).join(', ') || '–';
     rows.push(['Kind of move', kind(x), kind(y), null]);
   }
   if (x.region !== null && y.region !== null) {

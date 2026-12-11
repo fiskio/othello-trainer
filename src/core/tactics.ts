@@ -9,6 +9,8 @@ export interface CornerGoal {
   corners?: number[];
   /** Winning the game within the move limit also counts (Rose's "Black or win in 2"). */
   orWin?: boolean;
+  /** Only these first moves are tried (the search is the same; it's just cheaper). */
+  only?: number[];
 }
 
 /**
@@ -42,5 +44,5 @@ export function cornerForcingMoves(pos: Position, goal: CornerGoal): number[] {
   }
 
   if (goal.inMoves < 1) return [];
-  return legalMoves(pos).filter((m) => corners.includes(m) || defenderTurn(play(pos, m), goal.inMoves - 1));
+  return legalMoves(pos).filter((m) => (!goal.only || goal.only.includes(m)) && (corners.includes(m) || defenderTurn(play(pos, m), goal.inMoves - 1)));
 }
