@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BLACK, EMPTY, count, flipsFor, isGameOver, legalMoves, pass, play } from '../../core/board.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts';
-import { analyze, getLine, postAttempt, postJudgment, type Analysis, type JudgmentPosition, type LensItem, type OpeningPosition, type PositionAnswer, type Puzzle, type VisionDrill } from '../api.ts';
+import { analyze, getLine, postAttempt, postJudgment, postVision, type Analysis, type JudgmentPosition, type LensItem, type OpeningPosition, type PositionAnswer, type Puzzle, type VisionDrill } from '../api.ts';
 import { lensById, lensReveal } from '../../core/lenses.ts';
 import { Board, type Selection, type SquareMark } from '../Board.tsx';
 import { clickableFor } from '../../core/practice.ts';
@@ -11,6 +11,8 @@ import { edgeComparison } from '../../core/edges.ts';
 import { EdgeRow } from './EdgeStrip.tsx';
 import { MoveCompare } from './Compare.tsx';
 import { usePlayOn } from './playOn.ts';
+import { findsEveryMove, type VisionFocus } from '../../core/vision.ts';
+import { LegalMovesWhy, SideDisc, VisionFocusNote, firstFocus, whyLines } from './Vision.tsx';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 export const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -58,6 +60,14 @@ export function outcome(picked: number[], expected: number[]): Selection {
   };
 }
 
+/** The verdict on "click every legal move": what was found, and what wasn't a move. */
+function foundText(expected: number[], picked: number[]): string {
+  const found = picked.filter((s) => expected.includes(s)).length;
+  const wrong = picked.length - found;
+  const extra = wrong ? `, and ${wrong} square${wrong === 1 ? ' that isn’t a move' : 's that aren’t moves'}` : '';
+  return `Found ${found} of ${expected.length}${extra} (green found, amber missed, red not a move).`;
+}
+
 interface ItemProps {
   header: ReactNode;
   /** null: skipped (the engine failed), so it doesn't count either way. */
@@ -68,7 +78,7 @@ interface ItemProps {
  * "Click every legal move", "click every disc this move flips", or, read in your head, "after these moves, click
  * every legal move": the moves are listed and numbered on the board but not played, so you picture the flips.
  */
-export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: VisionDrill }) {
+export function VisionDrillItem({ drill, header, onDone, vision }: ItemProps & { drill: VisionDrill; vision?: VisionFocus[] }) {
   const start0 = useMemo(() => fromEngineBoard(drill.board), [drill.board]);
   const line = useMemo(() => (drill.kind === 'reading' ? (drill.line ?? []).map(parseSquare) : []), [drill]);
   // The position the question is about: after the line, for a reading drill.
@@ -82,12 +92,23 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
   const [picked, setPicked] = useState<number[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
   const [first, setFirst] = useState<boolean | null>(null); // the first try: it's the one that counts
+  // After checking "click every legal move": the square explained, its line drawn.
+  const [focus, setFocus] = useState<number | null>(null);
   const [start] = useState(() => performance.now());
+  const everyMove = move === null;
   const clickable = [...pos.cells.keys()].filter((i) => (move === null ? pos.cells[i] === EMPTY : pos.cells[i] !== EMPTY));
-  const check = () => { const ok = sameSet(picked, expected); setResult(ok); if (first === null) setFirst(ok); };
-  const retry = () => { setPicked([]); setResult(null); };
+  const check = () => {
+    const ok = sameSet(picked, expected);
+    setResult(ok);
+    if (everyMove) setFocus(ok ? null : firstFocus(pos, picked));
+    if (first !== null) return;
+    setFirst(ok);
+    // Kept for the board-vision focus; a reading drill's misses may be misreadings instead.
+    if (drill.kind === 'legal-moves') postVision(drill.board, picked.map(squareName)).catch(() => {});
+  };
+  const retry = () => { setPicked([]); setResult(null); setFocus(null); };
   const toggle = (sq: number) => {
-    if (result !== null) return;
+    if (result !== null) { if (everyMove) setFocus(sq); return; }
     setPicked((p) => (p.includes(sq) ? p.filter((x) => x !== sq) : [...p, sq]));
   };
   const side = pos.toMove === BLACK ? 'Black' : 'White';
@@ -103,16 +124,18 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
       <Board position={shownPos} legal={lineMarks.map((m) => m.sq)} marks={lineMarks} showLegalDots={false} lastMove={reading && result !== null ? line.at(-1)! : null}
         footerLeft={reading && result === null ? `${start0.toMove === BLACK ? 'Black' : 'White'} to move, before the move${line.length === 1 ? '' : 's'}` : `${side} to move`} footerRight=""
         onPlay={toggle} clickable={clickable} selection={sel}
-        ghost={move === null ? undefined : { sq: move, player: pos.toMove }} />
+        ghost={move === null ? undefined : { sq: move, player: pos.toMove }}
+        lines={result !== null && everyMove ? whyLines(pos, focus) : undefined} />
     }>
       {reading && (
         <p className="status">
-          Read it in your head: {line.map((m, i) => `${i + 1}. ${mover(i)} ${squareName(m)}`).join(', ')}. Then {side} is to move: click every legal move.
+          <SideDisc player={pos.toMove} />Read it in your head: {line.map((m, i) => `${i + 1}. ${mover(i)} ${squareName(m)}`).join(', ')}. Then {side} is to move: click every legal move.
         </p>
       )}
       {!reading && <p className="status">
-        {move === null ? `${side} to move: click every legal move.` : `If ${side} plays ${squareName(move)}, which discs flip? Click them.`}
+        <SideDisc player={pos.toMove} />{move === null ? `${side} to move: click every legal move.` : `If ${side} plays ${squareName(move)}, which discs flip? Click them.`}
       </p>}
+      {everyMove && result === null && <VisionFocusNote focus={vision} />}
       {reading && result === null && <p className="hint">{line.length === 1 ? 'The board shows the position before the move, with its square numbered. Picture its flips' : 'The board shows the position before the moves, with their squares numbered. Picture each move’s flips'}; the board shows the result when you check.</p>}
       {result === null ? (
         <div className="row">
@@ -122,9 +145,12 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
       ) : (
         <>
           <p className={result ? 'good' : 'bad'}>
-            {result ? `Right${first === false ? ' this time' : ''}: all ${expected.length} found.` : `${missed ? `Missed ${missed}` : ''}${missed && wrong ? ', ' : ''}${wrong ? `${wrong} wrong` : ''} (green right, amber missed, red wrong).`}
+            {result ? `Right${first === false ? ' this time' : ''}: all ${expected.length} found.`
+              : everyMove ? foundText(expected, picked)
+              : `${missed ? `Missed ${missed}` : ''}${missed && wrong ? ', ' : ''}${wrong ? `${wrong} wrong` : ''} (green right, amber missed, red wrong).`}
           </p>
           {first === false && result && <p className="hint">Your first try is the one that counts.</p>}
+          {everyMove && <LegalMovesWhy pos={pos} picked={picked} focus={focus} />}
           <div className="row">
             {!result && <button onClick={retry}>Retry</button>}
             <button className="primary" onClick={() => onDone(first ?? result)}>Next</button>
@@ -140,7 +166,7 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
  * A practice item: a book puzzle or a generated one. Answered by one click (a move, a square, or Pass),
  * by a set of squares, or by a choice.
  */
-export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & { puzzle: Puzzle; onMastered?: (unit: string) => void }) {
+export function PuzzleItem({ puzzle, header, onDone, onMastered, vision }: ItemProps & { puzzle: Puzzle; onMastered?: (unit: string) => void; vision?: VisionFocus[] }) {
   const pos = useMemo(() => fromEngineBoard(puzzle.board), [puzzle.board]);
   const legal = useMemo(() => legalMoves(pos), [pos]);
   const input = puzzle.input ?? 'one';
@@ -159,6 +185,9 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [why, setWhy] = useState<{ rec: number | null; lines: string[] } | null>(null);
   const [explaining, setExplaining] = useState(false);
+  // "Click every legal move": after checking, the square explained, its line drawn.
+  const everyMove = findsEveryMove(puzzle);
+  const [focus, setFocus] = useState<number | null>(null);
 
   /** After a wrong answer: why the right move is better, in words. */
   const explain = async (answer: string) => {
@@ -191,6 +220,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
   const submit = (answer: string, ok: boolean) => {
     setGiven(answer);
     setCorrect(ok);
+    if (everyMove) setFocus(ok ? null : firstFocus(pos, picked));
     if (!ok && ((isMove && /^[a-h][1-8]$/.test(answer)) || puzzle.task === 'c-square')) void explain(answer);
     if (first !== null) return; // a retry: practice only
     setFirst(ok);
@@ -202,7 +232,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
     }).catch(() => {});
   };
   const onSquare = (sq: number) => {
-    if (correct !== null) return;
+    if (correct !== null) { if (everyMove) setFocus(sq); return; }
     if (input === 'set') {
       setPicked((p) => (p.includes(sq) ? p.filter((x) => x !== sq) : [...p, sq]));
       return;
@@ -234,10 +264,12 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
     <TrainFrame header={header} board={
       <Board position={pos} legal={hideLegal ? [] : candidates ?? legal} marks={marksFrom(engine)} showLegalDots={candidates !== null} lastMove={null}
         footerLeft={`${side} to move`} footerRight={puzzle.ref === 'Practice' ? '' : puzzle.ref} onPlay={onSquare}
-        clickable={correct !== null || input === 'choice' ? [] : clickableFor(pos, targets)}
-        selection={sel} ghost={puzzle.ghost ? { sq: parseSquare(puzzle.ghost), player: pos.toMove } : undefined} />
+        clickable={correct !== null ? (everyMove ? clickableFor(pos, 'empty') : []) : input === 'choice' ? [] : clickableFor(pos, targets)}
+        selection={sel} ghost={puzzle.ghost ? { sq: parseSquare(puzzle.ghost), player: pos.toMove } : undefined}
+        lines={correct !== null && everyMove ? whyLines(pos, focus) : undefined} />
     }>
-      <p className="status">{puzzle.prompt}</p>
+      <p className="status"><SideDisc player={pos.toMove} />{puzzle.prompt}</p>
+      {everyMove && correct === null && <VisionFocusNote focus={vision} />}
       {correct === null && input === 'set' && (
         <div className="row">
           <button className="primary" onClick={() => submit(picked.map(squareName).join(' '), sameSet(picked, expected))}>Check</button>
@@ -255,15 +287,16 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered }: ItemProps & {
       {correct !== null && (
         <>
           <p className={correct ? 'good' : 'bad'}>
-            {correct ? (first === false ? 'Right this time.' : 'Right.') : input === 'set' ? 'Not quite: green right, amber missed, red wrong.' : `Not quite: you chose ${given || 'nothing'}. The answer: ${answerText}.`}
+            {correct ? (first === false ? 'Right this time.' : 'Right.') : everyMove ? foundText(expected, picked) : input === 'set' ? 'Not quite: green right, amber missed, red wrong.' : `Not quite: you chose ${given || 'nothing'}. The answer: ${answerText}.`}
           </p>
           {first === false && correct && <p className="hint">Your first try is the one that counts.</p>}
+          {everyMove && <LegalMovesWhy pos={pos} picked={picked} focus={focus} />}
           {!correct && <Why why={why} pending={explaining} />}
           {puzzle.note && <p className={why ? 'hint' : 'note-box'}>{puzzle.note}</p>}
           {mastered && <p className="mastered">Unit mastered: {mastered}. The next unit opens in your next session.</p>}
           <div className="row">
             {isMove && !engine && <button onClick={showEngine} disabled={engineLoading}>{engineLoading ? 'Thinking…' : 'Show the engine’s view'}</button>}
-            {!correct && <button onClick={() => { setPicked([]); setGiven(null); setCorrect(null); setWhy(null); }}>Retry</button>}
+            {!correct && <button onClick={() => { setPicked([]); setGiven(null); setCorrect(null); setWhy(null); setFocus(null); }}>Retry</button>}
             <button className="primary" onClick={() => onDone(first ?? correct)}>Next</button>
           </div>
         </>

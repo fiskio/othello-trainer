@@ -15,6 +15,8 @@ import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile }
 import type { Targets } from '../core/practice.ts';
 import { fromEngineBoard, squareName } from '../core/notation.ts';
 import type { Progress } from './progress.ts';
+import type { VisionFocus } from '../core/vision.ts';
+import { boardVisionFocus, diagonalRich } from './vision.ts';
 
 /**
  * A practice item: a book puzzle (scripts/books/export.ts) or a generated one (scripts/practice/build.ts).
@@ -224,6 +226,8 @@ export interface ProgressReport {
   ownProfile: OwnProfile;
   /** This week's traced mistakes (B3): discs lost by kind, and the ideas named most. */
   kinds: { days: number; n: number; discs: number; byKind: { kind: 'idea' | 'judgment' | 'reading'; n: number; discs: number }[]; ideas: { idea: string; n: number; discs: number }[] };
+  /** What your last answers to "click every legal move" show to work on, if anything (docs/plans/13-coach-review.md). */
+  vision: VisionFocus[];
 }
 
 /** A question with two answers (yes/no, good/bad): guessing gets half of them right. */
@@ -316,6 +320,7 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     kinds: mistakeKinds(progress, now),
     comparison: compareArms(progress),
     ownProfile: ownProfile(progress.mistakesSince('').map((x) => x.kind), middlegameLevel(progress) ?? BEGINNER_LEVEL),
+    vision: boardVisionFocus(bank, progress),
   };
 }
 
@@ -404,6 +409,8 @@ export interface SessionPlan {
   game: boolean;
   /** In "Keep going" after S1: the next guesses of the master game you're on (src/server/masters.ts). */
   master: MasterSegment | null;
+  /** What your last answers to "click every legal move" show to work on: shown with those questions. */
+  vision: VisionFocus[];
 }
 
 /** Units reviewed on the exact same positions: memory is the point (positions from your games are too). */
@@ -417,13 +424,15 @@ const STAND_IN_REST = 14 * 864e5;
  * one answered longest ago (at least two weeks back). Openings, positions from your games, and book
  * puzzles outside the curriculum are shown as they are.
  */
-function standIns(cards: Puzzle[], bank: Bank, progress: Progress, taken: Set<string>, seen: Set<string>, now: Date, rnd: () => number): Puzzle[] {
+function standIns(cards: Puzzle[], bank: Bank, progress: Progress, taken: Set<string>, seen: Set<string>, now: Date, rnd: () => number, diagonals = false): Puzzle[] {
   const own = progress.cardIds();
   const answered = progress.lastAnswered();
   const used = new Set([...taken, ...cards.map((c) => c.id)]);
   return cards.map((card) => {
     if (!card.unit || EXACT_REVIEW_UNITS.has(card.unit) || isGameItem(card)) return card;
-    const pool = bank.puzzles.filter((p) => p.unit === card.unit && !isGameItem(p) && !used.has(p.id) && !own.has(p.id));
+    const all = bank.puzzles.filter((p) => p.unit === card.unit && !isGameItem(p) && !used.has(p.id) && !own.has(p.id));
+    // Diagonals to work on: a stand-in rich in moves along them.
+    const pool = diagonals && card.unit === 'legal-moves' ? diagonalRich(all, (p) => p.board, 1) : all;
     const rested = (p: Puzzle) => now.getTime() - Date.parse(answered.get(p.id)!) >= STAND_IN_REST;
     const pick = shuffle(pool.filter((p) => !seen.has(p.id)), rnd)[0]
       ?? pool.filter((p) => answered.has(p.id) && rested(p)).sort((a, b) => answered.get(a.id)!.localeCompare(answered.get(b.id)!))[0];
@@ -469,7 +478,8 @@ const GAME_DAY_MAX = 2;
 const GAME_DAY_WINDOW = 6;
 
 /**
- * Three sessions in seven are a coached game, once some idea is active in games: not when your last
+ * Three sessions in seven are a coached game, once the rules units are done (a plain game, where finding your own
+ * moves is the practice: docs/plans/13-coach-review.md) or some idea is active in games: not when your last
  * session had one, and not when three of your last six did. Counting sessions rather than calendar days
  * means days off don't turn most sessions into games: daily training gets three a week, five days a
  * week about two. Decided at the day's first plan and kept for the day, so finishing the game doesn't
@@ -480,7 +490,8 @@ export function gameDay(progress: Progress, states: UnitState[], date: string): 
   if (kept?.date === date) return kept.game;
   const games = progress.gameDays();
   const recent = [...progress.activeDays()].filter((d) => d < date).sort().slice(-GAME_DAY_WINDOW);
-  const game = states.some((s) => s.games?.active)
+  const rulesDone = PLACEMENT_UNITS.every((id) => { const st = states.find((x) => x.id === id); return !st || st.status === 'mastered' || st.status === 'done'; });
+  const game = (rulesDone || states.some((s) => s.games?.active))
     && !games.has(date) // already played one today
     && !(recent.length > 0 && games.has(recent.at(-1)!))
     && recent.filter((d) => games.has(d)).length <= GAME_DAY_MAX;
@@ -845,6 +856,9 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
   const current = states.find((s) => s.status === 'current') ?? null;
   const seen = progress.seen();
+  // Board vision: with diagonals to work on, the positions richest in moves along them, until the gap closes.
+  const vision = boardVisionFocus(bank, progress);
+  const diagonals = vision.some((f) => f.kind === 'diagonals');
   const unseen = (pred: (p: Puzzle) => boolean) => shuffle(bank.puzzles.filter((p) => !seen.has(p.id) && pred(p)), rnd);
   let fresh: Puzzle[];
   if (game) {
@@ -855,7 +869,9 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     const earlierIds = new Set(states.slice(0, states.indexOf(current)).map((s) => s.id).filter((id) => !placed.has(id)));
     const earlierAll = unseen((p) => p.unit !== undefined && earlierIds.has(p.unit));
     // ~40% from earlier units when there are enough; the current unit fills the rest.
-    const mine = ramp(unseen((p) => p.unit === current.id), current.tried, newCount - Math.min(earlierAll.length, Math.floor(newCount * 0.4)));
+    const mineAll = unseen((p) => p.unit === current.id);
+    const mine = ramp(diagonals && current.id === 'legal-moves' ? diagonalRich(mineAll, (p) => p.board, newCount) : mineAll,
+      current.tried, newCount - Math.min(earlierAll.length, Math.floor(newCount * 0.4)));
     const earlier = earlierAll.slice(0, newCount - mine.length);
     // Two from the current unit first (right after its lesson), then alternate.
     const total = mine.length + earlier.length;
@@ -871,7 +887,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   }
 
   // Each review on a fresh position for the same idea (chosen after New, so the two don't overlap).
-  const review = standIns(dueCards, bank, progress, new Set(fresh.map((p) => p.id)), seen, now, seeded(`${date}|review`));
+  const review = standIns(dueCards, bank, progress, new Set(fresh.map((p) => p.id)), seen, now, seeded(`${date}|review`), diagonals);
 
   // Warm-up: real midgame positions. Busier boards once accuracy is high.
   const accuracy = Math.min(progress.drillAccuracy('legal-moves') ?? 0, progress.drillAccuracy('flips') ?? 0);
@@ -882,10 +898,12 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   }), rnd);
   // Every third drill is read in your head: a few moves to picture, at the reading ladder's depth.
   const plies = readingPlies(progress);
+  // "Click every legal move" on the boards richest in diagonal moves while those are the focus.
+  const rich = warmOn && diagonals ? diagonalRich(midgame.slice(0, 40), (b) => b, 6) : [];
   const warmup: VisionDrill[] = midgame.slice(0, warmOn ? 6 : 0).map((board, i) => {
     const line = i % 3 === 2 ? readingLine(fromEngineBoard(board), plies, rnd) : null;
     if (line) return { kind: 'reading', board, line };
-    if (i % 2 === 0) return { kind: 'legal-moves', board };
+    if (i % 2 === 0) return { kind: 'legal-moves', board: rich[i] ?? board };
     const moves = legalMoves(fromEngineBoard(board));
     return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };
   });
@@ -919,5 +937,6 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
     placement,
     game,
+    vision,
   };
 }

@@ -472,8 +472,8 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
 
   function renderItem(item: Item, key: string, header: ReactNode, plan: SessionPlan) {
   switch (item.type) {
-    case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} />;
-    case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone}
+    case 'vision': return <VisionDrillItem key={key} drill={item.drill} header={header} onDone={onItemDone} vision={plan?.vision} />;
+    case 'puzzle': return <PuzzleItem key={key} puzzle={item.puzzle} header={header} onDone={onItemDone} vision={plan?.vision}
       onMastered={(t) => { const m = masteredToday.includes(t) ? masteredToday : [...masteredToday, t]; setMasteredToday(m); persist({ mastered: m }); }} />;
     case 'lens-lesson': return <LensLessonItem key={key} lesson={item.lesson} header={header} onDone={onItemDone} />;
     case 'lens': return <JudgmentItem key={key} position={item.item} lens={item.item} header={header} onDone={onItemDone} onLoss={() => {}} />;

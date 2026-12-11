@@ -49,11 +49,14 @@ export function CoachNote({ results, mastered, report }: { results: { title: str
     : best ? `${best.title}: ${best.correct} of ${best.done} right.`
     : 'You put the time in. Every answer is measured, and what you missed comes back.';
   const leak = report ? biggestLeak(report.kinds) : null;
+  // Seeing every move comes first: a move you don't see can't be judged.
+  const vision = report?.vision?.[0];
   const next = report && (report.dueTomorrow > 0 ? `${plural(report.dueTomorrow, 'review')} tomorrow, then new positions.` : 'New positions tomorrow.');
   return (
     <div className="coach-note">
       <p><strong>Went well:</strong> {well}</p>
-      {leak && <p><strong>Work on:</strong> {leak.name} cost you {leak.discs} discs this week ({plural(leak.n, 'mistake')}). {leak.tip}</p>}
+      {vision ? <p><strong>Work on:</strong> {vision.kind === 'diagonals' ? 'Seeing moves along diagonals.' : 'Whose turn it is.'} {vision.text}</p>
+        : leak && <p><strong>Work on:</strong> {leak.name} cost you {leak.discs} discs this week ({plural(leak.n, 'mistake')}). {leak.tip}</p>}
       {next && <p><strong>Next:</strong> {next}{report!.streak > 1 ? ` A ${report!.streak}-day streak: keep it going.` : ''}</p>}
     </div>
   );

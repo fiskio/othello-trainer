@@ -52,8 +52,12 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   first move's discs lost are read against what each band loses at that depth). In an endgame you also count the final
   score before the values show, then play it to the end against perfect play; it counts as solved, for the ladder, only
   when the move, the count and the finish are all perfect, then a summary that opens with a coach's note (what went well, the one thing to work on, what's next) above your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
-  units, and every wrong move answer is explained in words. About three days a week the session is a
-  game day: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
+  units, and every wrong move answer is explained in words. After "click every legal move", a click on any empty square
+  says why it is or isn't a move and draws the line it flips (`src/core/vision.ts`); the answer's pattern is named (the
+  other side's moves given, moves missed along diagonals), and while your last 10 answers show one it's named before
+  each such question and in the coach's note, and the next ones are those richest in diagonal moves
+  (`src/server/vision.ts`). About three days a week the session is a
+  game day, once the rules units are done: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
   if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Guess-the-move
   positions come from `data/practice/judgment.json`, built by `scripts/practice/judgment.ts` from the WTHOR study
@@ -91,6 +95,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   results. After the game it explains your three biggest mistakes, with each one's kind (idea, judgment, reading),
   and tracks your average loss per move. "Review a game from FlipSight" takes a pasted game (its "Copy Moves")
   and reviews it the same way, without moving the bot.
+  Once the legal-moves unit is done there are no dots on your legal moves: you find them, and a click on a square
+  that isn't a move says why (a checkbox brings the dots back). With a training wheel on, a first click shows what the
+  move gives and a second plays it, since a preview on hover would show which squares are moves.
   Training wheels: hover a move to see the replies it leaves and any corner it gives away. Each is on
   until you master the unit that teaches it (the threat check, mobility); checks they give away don't count.
   Strength trend: the engine's average discs lost per move in each coached game, with a 5-game average and

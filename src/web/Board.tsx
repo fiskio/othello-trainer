@@ -43,9 +43,14 @@ interface BoardProps {
   onHover?: (sq: number | null) => void;
   /** What the hovered move gives: the opponent's replies (small discs in their colour), corners ringed red. */
   preview?: { replies: number[]; corners: number[] };
+  /**
+   * Why a square is a move: each line it flips along, from the square to the disc that closes it, with the discs it
+   * flips dotted. `theirs`: the line is the other side's (the square is their move, not yours).
+   */
+  lines?: { from: number; to: number; flips: number[]; theirs?: boolean }[];
 }
 
-export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost, onHover, preview }: BoardProps) {
+export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost, onHover, preview, lines }: BoardProps) {
   const [hover, setHoverState] = useState<number | null>(null);
   const setHover = (sq: number | null) => {
     setHoverState(sq);
@@ -146,6 +151,12 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
       ))}
       {preview?.corners.map((sq) => (
         <circle key={`gives-${sq}`} className="sel ring-wrong" cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.46} />
+      ))}
+      {lines?.map((l) => (
+        <g key={`line-${l.from}-${l.to}`} className={`flip${l.theirs ? ' theirs' : ''}`}>
+          <line x1={x(l.from) + SQ / 2} y1={y(l.from) + SQ / 2} x2={x(l.to) + SQ / 2} y2={y(l.to) + SQ / 2} />
+          {l.flips.map((f) => <circle key={f} cx={x(f) + SQ / 2} cy={y(f) + SQ / 2} r={SQ * 0.12} />)}
+        </g>
       ))}
       {Array.from({ length: 64 }, (_, sq) => {
         const cls = ring(sq);

@@ -137,7 +137,7 @@ describe('coach', () => {
     expect(() => readGame('F5A1', 'black')).toThrow();
   });
 
-  it('makes three sessions in seven a coached game, once an idea is active', () => {
+  it('makes three sessions in seven a coached game, once the rules are done', () => {
     const p = open();
     const items = (unit: string) => Array.from({ length: 6 }, (_, i): Puzzle => ({
       id: `gen:${unit}:${i}`, ref: 'Practice', board: toEngineBoard(lessonBoard('corners')), task: 't', prompt: '', answer: ['a1'],
@@ -158,8 +158,9 @@ describe('coach', () => {
     expect(plan(1).placement).not.toBeNull(); // first visit: the placement check comes first
     expect(plan(1).game).toBe(false);
     p.setSetting('placement', 'done');
+    expect(plan(2).game).toBe(false); // the rules units still to learn
     for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
-    expect(plan(2).game).toBe(false); // nothing active in games yet
+    expect(plan(3).game).toBe(true); // the rules done: a plain game, where finding your own moves is the practice
     p.completeLesson('corners');
     for (let i = 0; i < 4; i++) p.recordAttempt({ itemId: `gen:corners:${i}`, correct: true, ms: 3000, answer: 'a1' }, day(2));
 

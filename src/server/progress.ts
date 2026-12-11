@@ -117,6 +117,12 @@ export class Progress {
         correct integer not null,
         ms integer not null
       );
+      create table if not exists vision (
+        id integer primary key,     -- a warm-up "click every legal move": the first try (docs/plans/13-coach-review.md)
+        at text not null,
+        board text not null,
+        picked text not null        -- the squares given, e.g. "c3 d6"
+      );
       create table if not exists judgments (
         board text primary key,     -- a guess-the-move position; only the first try is kept
         at text not null,
@@ -319,6 +325,23 @@ export class Progress {
   recordDrill(kind: string, correct: number, total: number, ms: number, now = new Date()) {
     this.db.prepare('insert into drills (kind, at, correct, total, ms) values (?, ?, ?, ?, ?)')
       .run(kind, now.toISOString(), correct, total, Math.round(ms));
+  }
+
+  /** A first try at a warm-up "click every legal move". */
+  recordVision(board: string, picked: string[], now = new Date()) {
+    this.db.prepare('insert into vision (at, board, picked) values (?, ?, ?)').run(now.toISOString(), board, picked.join(' '));
+  }
+
+  /** The last `n` warm-up answers to "click every legal move", newest first. */
+  visionAnswers(n = 10): { at: string; board: string; picked: string[] }[] {
+    return (this.db.prepare('select at, board, picked from vision order by id desc limit ?').all(n) as { at: string; board: string; picked: string }[])
+      .map((r) => ({ at: r.at, board: r.board, picked: r.picked.split(' ').filter(Boolean) }));
+  }
+
+  /** The last `n` first tries at any item, newest first. */
+  recentAttempts(n: number): { itemId: string; at: string; answer: string }[] {
+    return (this.db.prepare('select item_id, at, answer from attempts order by id desc limit ?').all(n) as { item_id: string; at: string; answer: string }[])
+      .map((r) => ({ itemId: r.item_id, at: r.at, answer: r.answer }));
   }
 
   /** Accuracy of the last `n` drills of a kind, or null if there are none yet. */

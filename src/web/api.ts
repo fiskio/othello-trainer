@@ -71,6 +71,9 @@ export const postAttempt = (itemId: string, correct: boolean, ms: number, answer
 export const postDrill = (kind: 'legal-moves' | 'flips' | 'reading' | 'endgame', correct: number, total: number, ms: number) =>
   post<{ ok?: boolean; empties?: number; plies?: number }>('/api/train/drill', { kind, correct, total, ms });
 
+/** A first try at a warm-up "click every legal move": the squares given. */
+export const postVision = (board: string, picked: string[]) => post<{ ok: boolean }>('/api/train/vision', { board, picked });
+
 export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/train/lesson', { lessonId });
 
 /** A first try at a guess-the-move position: the discs it lost, and whether it counted (only the first try does). */
@@ -119,6 +122,8 @@ export interface CoachState {
   games: GameRecord[];
   /** S1 is done: games default to no hints, on a clock. */
   hintFree: boolean;
+  /** The legal-moves unit is done: no dots on your legal moves by default, you find them. */
+  findMoves: boolean;
   /** Your colour in your last 10 games. */
   colours: { black: number; white: number };
 }

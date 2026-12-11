@@ -53,6 +53,10 @@ exceptions the books stress, sources, and drills the app can generate.
 - **Board vision is the core skill of strong players.** "At the highest levels nearly all thinking is visual" (R ch14).
 - *Drills*: find all legal moves (F p.12 answers), predict which discs flip, replay a transcript and check the final position (F p.11), blindfold "what does the board look like after these 4 moves".
   *Built (2026-12-11):* the blindfold drill is in the warm-up: after 1–6 listed moves, find every legal move.
+- *Observed (2026-12-11, [plan 13](plans/13-coach-review.md)):* a beginner's first answers found every move that flips
+  along a row or column (26 of 26), but only 15 of 22 that flip only along diagonals; every square given that wasn't a
+  move was the other side's. Feedback now says why each square is or isn't a move, and the diagonal-richest positions
+  come next while the gap lasts.
 
 ### L1 · Corners and stability
 - Corners can't be flipped; build stable discs out from them (R ch2, F "Corners are good", L #1–2).

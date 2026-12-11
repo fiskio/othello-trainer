@@ -193,6 +193,15 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     return { ...r, mastered: checkMastery(bankNow(), progress, body.itemId) };
   },
 
+  // A first try at a warm-up "click every legal move", for the board-vision focus. Body: { board, picked: ['c3', …] }
+  'POST /api/train/vision': async (req) => {
+    const body = await readJson(req);
+    const board = validBoard(body.board);
+    if (!Array.isArray(body.picked) || !body.picked.every((s: unknown) => typeof s === 'string' && /^[a-h][1-8]$/.test(s))) throw new HttpError(400, 'picked must be squares');
+    progress.recordVision(board, body.picked as string[]);
+    return { ok: true };
+  },
+
   // A finished drill set. Body: { kind: 'legal-moves' | 'flips' | 'endgame', correct, total, ms }
   'POST /api/train/drill': async (req) => {
     const body = await readJson(req);
@@ -297,6 +306,8 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     games: progress.gameHistory(),
     // Once S1 is done, games are played as in a tournament: no hints, on a clock (docs/plans/12-coach-review.md).
     hintFree: unitStates(bankNow(), progress).every((s) => s.status === 'mastered' || s.status === 'done'),
+    // Once the legal-moves unit is done, no dots: finding your moves is the practice (docs/plans/13-coach-review.md).
+    findMoves: unitStates(bankNow(), progress).some((s) => s.id === 'legal-moves' && (s.status === 'mastered' || s.status === 'done')),
     colours: progress.recentColours(),
   }),
 

@@ -8,6 +8,8 @@ import { MistakeList } from './MistakeList.tsx';
 import { PasteGame } from './PasteGame.tsx';
 import { WHEELS, WHEEL_UNTIL, preview, type Wheel } from '../../core/wheels.ts';
 import { unitById } from '../../core/curriculum.ts';
+import { squareWhy, type SquareWhy } from '../../core/vision.ts';
+import { whyLines } from '../train/Vision.tsx';
 
 /** What the coach said about one of your moves. */
 interface Note {
@@ -33,6 +35,8 @@ interface Saved {
   hints?: boolean;
   /** Your thinking time so far, in ms (games without hints). */
   myMs?: number;
+  /** Clicks on squares that weren't moves (games where you find your own moves). */
+  notMoves?: number;
 }
 
 /** A miss waiting for your second try. */
@@ -77,6 +81,17 @@ const HINTS_KEY = 'othello-trainer.coach-hints';
 function loadHints(): boolean | null {
   try {
     const v = localStorage.getItem(HINTS_KEY);
+    return v === null ? null : v === '1';
+  } catch {
+    return null;
+  }
+}
+
+/** Whether you asked for the legal-move dots, overriding the coach's default (dots until the legal-moves unit is done). */
+const DOTS_KEY = 'othello-trainer.coach-dots';
+function loadDots(): boolean | null {
+  try {
+    const v = localStorage.getItem(DOTS_KEY);
     return v === null ? null : v === '1';
   } catch {
     return null;
@@ -145,6 +160,11 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   const [pasting, setPasting] = useState(false); // reviewing a game from elsewhere
   const [hintsChoice, setHintsChoice] = useState(loadHints);
   const [turnStart, setTurnStart] = useState<number | null>(null); // when your current move's thinking started
+  const [dotsChoice, setDotsChoice] = useState(loadDots);
+  // Finding your own moves: a square you clicked that isn't one, explained; and, with wheels on, the move picked
+  // (a second click plays it), since showing what a hovered move gives would show which squares are moves.
+  const [notMove, setNotMove] = useState<SquareWhy | null>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
   const gameId = useRef<string | null>(null); // the game on screen, for answers that arrive late
   gameId.current = g?.id ?? null;
 
@@ -153,7 +173,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   }, [g?.result, g?.review]);
 
   // A hover from the previous turn shouldn't preview a move in the new position.
-  useEffect(() => setHover(null), [g?.moves]);
+  useEffect(() => { setHover(null); setNotMove(null); setChosen(null); }, [g?.moves]);
 
   const update = (next: Saved | null) => {
     setG(next);
@@ -229,6 +249,15 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     update({ id: `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, color: c, moves: '', lastSetupPly: -99, setups: [], notes: [], hints: wantHints, myMs: 0 });
   };
   const hints = g?.hints ?? true;
+  // Legal-move dots until the legal-moves unit is done; after that you find your moves, as at a real board.
+  const dotsDefault = info ? !info.findMoves : true;
+  const dots = dotsChoice ?? dotsDefault;
+  const chooseDots = (on: boolean) => {
+    setDotsChoice(on);
+    setNotMove(null);
+    setChosen(null);
+    try { localStorage.setItem(DOTS_KEY, on ? '1' : '0'); } catch { /* not remembered */ }
+  };
 
   const missNote = (p: Pending, then: Note['then']): Note => ({ ply, verdict: 'miss', title: p.first.title ?? '', text: p.first.explain ?? '', then });
 
@@ -260,6 +289,19 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
 
   const onSquare = async (sq: number) => {
     if (!g || !pos || !myTurn || busy) return;
+    if (!dots && !pending?.revealed) {
+      if (!legalMoves(pos).includes(sq)) {
+        // Not a move: say why, and count it.
+        setNotMove(squareWhy(pos, sq));
+        setChosen(null);
+        update({ ...g, notMoves: (g.notMoves ?? 0) + 1 });
+        return;
+      }
+      setNotMove(null);
+      // With a wheel on, the first click shows what the move gives; a second click plays it.
+      if (shownWheels.length && chosen !== sq) { setChosen(sq); return; }
+      setChosen(null);
+    }
     if (pending?.revealed) {
       playMine(sq, missNote(pending, pending.first.answer?.includes(squareName(sq)) ? 'shown' : 'kept'));
       return;
@@ -296,8 +338,12 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {session.header}
         <h2>Today’s coached game</h2>
         <p>Play a full game against the coach bot. It steers towards positions where what you’ve learned decides the move, {wantHints ? 'and stops you with a hint if you miss one' : 'and plays it as a tournament would: no hints, and a clock'}. Afterwards it shows what you spotted and missed, and explains your biggest mistakes.</p>
-        {info && info.active.length > 0 && <p>Testing: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>}
+        {info && (info.active.length > 0
+          ? <p>Testing: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>
+          : <p>Nothing to test yet, so it’s a plain game{dots ? '' : ': finding your own moves is the practice'}.</p>)}
+        {!dots && <p>No dots on your legal moves: find them yourself. A click on a square that isn’t a move says why.</p>}
         <HintsChoice on={wantHints} onChange={chooseHints} recommended={hintsDefault} />
+        {info && <DotsChoice on={dots} onChange={chooseDots} recommended={dotsDefault} />}
         <ColourButtons colours={info?.colours} onStart={start} />
         {error && <p className="error">{error}</p>}
       </main>
@@ -313,6 +359,8 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {info && (info.active.length
           ? <p>Testing now: <strong>{info.active.map((a) => a.title).join(' · ')}</strong>.</p>
           : <p>Nothing to test yet: coaching starts once you’ve read the Corners lesson and practised it a little. Until then this is a plain game.</p>)}
+        {!dots && <p>No dots on your legal moves: find them yourself. A click on a square that isn’t a move says why.</p>}
+        {info && <DotsChoice on={dots} onChange={chooseDots} recommended={dotsDefault} />}
         {info && <p className="hint">The bot is {STRENGTH[info.strength - 1]} ({info.strength} of 5). It gets stronger when you win by more than 10, and gentler when you lose by more than 20.</p>}
         <HintsChoice on={wantHints} onChange={chooseHints} recommended={hintsDefault} />
         <ColourButtons colours={info?.colours} onStart={start} />
@@ -344,10 +392,12 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   );
   // What the hovered move gives, when a wheel is on and it's your move.
   const canPreview = myTurn && !busy && !pending?.revealed && pos !== null && shownWheels.length > 0;
-  const hovered = canPreview && hover !== null && legalMoves(pos!).includes(hover) ? preview(pos!, hover) : null;
+  // Without dots, only a move you picked is previewed: previewing on hover would show which squares are moves.
+  const looked = dots ? hover : chosen;
+  const hovered = canPreview && looked !== null && legalMoves(pos!).includes(looked) ? preview(pos!, looked) : null;
   const shown = hovered && { replies: wheelOn('replies') ? hovered.replies : [], corners: wheelOn('corners') ? hovered.corners : [] };
   const otherName = color === BLACK ? 'White' : 'Black';
-  const previewText = hovered && hover !== null ? [
+  const previewText = hovered && looked !== null ? [
     wheelOn('replies') && `leaves ${otherName} ${hovered.replies.length} move${hovered.replies.length === 1 ? '' : 's'}`,
     wheelOn('corners') && (hovered.corners.length ? `gives away ${hovered.corners.map(squareName).join(' and ')}` : 'gives no corner'),
   ].filter(Boolean).join(' · ') : null;
@@ -364,11 +414,14 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
             onPlay={() => {}} clickable={[]}
             selection={{ picked: [], wrong: [parseSquare(viewing.mistake.move)], correct: [parseSquare(viewing.mistake.best)] }} />
         ) : (
-          <Board position={pos ?? last!} legal={myTurn && !busy ? legalMoves(pos!) : []} marks={[]} showLegalDots lastMove={lastPly?.sq ?? null}
+          <Board position={pos ?? last!} legal={myTurn && !busy && (dots || pending?.revealed) ? legalMoves(pos!) : []} marks={[]} showLegalDots={dots} lastMove={lastPly?.sq ?? null}
             footerLeft={lastPly ? `${plies}. ${squareName(lastPly.sq!).toUpperCase()}` : 'Start'} footerRight={`You play ${g.color === 'black' ? 'Black' : 'White'}`}
+            // Without dots every empty square takes a click: finding the moves is yours to do.
+            clickable={myTurn && !busy && !dots && !pending?.revealed ? [...pos!.cells.keys()].filter((i) => pos!.cells[i] === 0) : undefined}
             onPlay={onSquare} onHover={setHover} preview={shown ?? undefined}
-            ghost={pending && !pending.revealed ? { sq: pending.sq, player: color } : undefined}
-            selection={pending?.revealed ? { picked: [], correct: answer, wrong: [pending.sq] } : undefined} />
+            ghost={pending && !pending.revealed ? { sq: pending.sq, player: color } : chosen !== null ? { sq: chosen, player: color } : undefined}
+            selection={pending?.revealed ? { picked: [], correct: answer, wrong: [pending.sq] } : notMove ? { picked: [], wrong: [notMove.sq] } : undefined}
+            lines={notMove ? whyLines(pos!, notMove.sq) : undefined} />
         )}
         {card(color)}
       </section>
@@ -377,6 +430,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {session?.header}
         <div className="mode-card play">
           <p className="status" aria-live="polite">{status}</p>
+          {notMove && !over && <p className="not-move">{notMove.text.replace(/ Black is to play\.| White is to play\./, '')}</p>}
           {!hints && !over && <GameClock usedMs={g.myMs ?? 0} since={myTurn && !busy ? turnStart : null} />}
           {!over && <p className="hint">{hints ? 'Testing' : 'Watching for'}: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.{!hints && ' No hints this game: what you spotted and missed shows at the end.'}</p>}
           {!over && info && hints && (
@@ -388,12 +442,13 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
                 ))}
               </div>
               <p className="hint wheel-note">
-                {previewText ? `${squareName(hover!)}: ${previewText}.`
-                  : shownWheels.length ? 'Hover a move to see what it gives. Checks for what’s shown don’t count.'
+                {previewText ? `${squareName(looked!)}: ${previewText}.${dots ? '' : ` Click ${squareName(looked!)} again to play it.`}`
+                  : shownWheels.length ? (dots ? 'Hover a move to see what it gives. Checks for what’s shown don’t count.' : 'Click a move to see what it gives, and again to play it. Checks for what’s shown don’t count.')
                   : `Training wheels are off${WHEELS.some((w) => info.wheels[w]) ? '' : ` now that you’ve mastered ${WHEELS.map((w) => unitById(WHEEL_UNTIL[w])?.title ?? WHEEL_UNTIL[w]).join(' and ')}`}.`}
               </p>
             </>
           )}
+          {!over && info && <DotsChoice on={dots} onChange={chooseDots} recommended={dotsDefault} brief />}
         </div>
 
         {pending && !pending.revealed && (
@@ -436,6 +491,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {over && g.result && (
           <div className="mode-card">
             <p><strong>{spotted} spotted, {missed} missed.</strong> {missed > 0 && 'The positions you missed come back in your reviews.'}</p>
+            {g.notMoves !== undefined && g.notMoves > 0 && <p className="hint">You clicked {g.notMoves} square{g.notMoves === 1 ? '' : 's'} that {g.notMoves === 1 ? 'wasn’t a move' : 'weren’t moves'}. Before you move, check whose turn it is, and look along the diagonals too.</p>}
             {!hints && g.myMs !== undefined && (
               <p className="hint">You used {clockText(g.myMs)} of your {clockText(CLOCK_MS)}.{g.myMs > CLOCK_MS ? ' In a tournament you’d have lost on time: bank time in the opening, and spend it where the game turns.' : ''}</p>
             )}
@@ -496,6 +552,16 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
         {error && <p className="error">{error}</p>}
       </aside>
     </main>
+  );
+}
+
+/** The dots on your legal moves, or find them yourself. */
+function DotsChoice({ on, onChange, recommended, brief }: { on: boolean; onChange: (on: boolean) => void; recommended: boolean; brief?: boolean }) {
+  return (
+    <p className="hints-choice">
+      <label><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} /> Show my legal moves</label>
+      {!recommended && !brief && <span className="hint"> Off is recommended now that you’ve passed Finding every move: finding them is the practice.</span>}
+    </p>
   );
 }
 
