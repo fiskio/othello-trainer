@@ -52,6 +52,7 @@ exceptions the books stress, sources, and drills the app can generate.
 - Legal moves, flips in all 8 directions, no chain reactions, mandatory passes, game end, scoring (in tournaments a wipeout counts 64-0 and empty squares go to the winner). R ch1, F pp.5–12, L rules.
 - **Board vision is the core skill of strong players.** "At the highest levels nearly all thinking is visual" (R ch14).
 - *Drills*: find all legal moves (F p.12 answers), predict which discs flip, replay a transcript and check the final position (F p.11), blindfold "what does the board look like after these 4 moves".
+  *Built (2026-12-11):* the blindfold drill is in the warm-up: after 1–6 listed moves, find every legal move.
 
 ### L1 · Corners and stability
 - Corners can't be flipped; build stable discs out from them (R ch2, F "Corners are good", L #1–2).

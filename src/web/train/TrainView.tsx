@@ -92,6 +92,8 @@ interface SavedSession {
   drillTally: Record<string, { correct: number; total: number }>;
   judged: number[];
   endgameNote: string | null;
+  /** The reading ladder's change after today's warm-up, if any. */
+  readingNote?: string | null;
   mastered: string[];
   /** Seconds spent in today's finished blocks, pauses left out ("Keep going" rounds included). */
   spent?: number;
@@ -143,6 +145,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   const [itemIdx, setItemIdx] = useState(0);
   const [results, setResults] = useState<BlockResult[]>([]);
   const [endgameNote, setEndgameNote] = useState<string | null>(null);
+  const [readingNote, setReadingNote] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const blockStart = useRef(Date.now());
   const drillTally = useRef<Record<string, { correct: number; total: number }>>({});
@@ -195,6 +198,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       judged.current = s.judged;
       setResults(s.results);
       setEndgameNote(s.endgameNote);
+      setReadingNote(s.readingNote ?? null);
       setMasteredToday(s.mastered);
       setSpent(s.spent ?? 0);
       if (s.finished) { setBlocks([]); setBlockIdx(0); return; }
@@ -271,7 +275,13 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       const ms = Date.now() - blockStart.current;
       const kinds = Object.entries(drillTally.current);
       for (const [kind, t] of kinds) {
-        await postDrill(kind as 'legal-moves' | 'flips', t.correct, t.total, ms / kinds.length).catch(() => {});
+        const r = await postDrill(kind as 'legal-moves' | 'flips' | 'reading', t.correct, t.total, ms / kinds.length).catch(() => null);
+        // The reading ladder: how many moves to picture next time.
+        if (kind === 'reading' && r?.plies !== undefined) {
+          const shown = plan?.warmup.find((d) => d.kind === 'reading')?.line?.length ?? r.plies;
+          const note = r.plies > shown ? `Reading in your head: ${r.plies} moves from next time.` : r.plies < shown ? `Reading in your head steps back to ${r.plies} move${r.plies === 1 ? '' : 's'} next time.` : '';
+          if (note) { setReadingNote(note); persist({ readingNote: note }); }
+        }
       }
     }
     if (b.key === 'endgame' && done > 0) { // all skipped: the ladder stays where it is
@@ -390,6 +400,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
         </table>
         {spent > 0 && <p className="time-today"><strong>Time today:</strong> {duration(spent)} <span className="hint">(time in today’s sessions, pauses left out)</span></p>}
         {endgameNote && <p>{endgameNote}</p>}
+        {readingNote && <p>{readingNote}</p>}
         {masteredToday.map((t) => <p key={t} className="mastered">Unit mastered: {t}</p>)}
         {report && (
           <>

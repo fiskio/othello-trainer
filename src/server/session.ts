@@ -1,7 +1,7 @@
 import type { GameRecord } from '../core/trend.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { BLACK, WHITE, count, isGameOver, legalMoves, type Player } from '../core/board.ts';
+import { BLACK, WHITE, count, isGameOver, legalMoves, play, type Player, type Position } from '../core/board.ts';
 import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
 import { MASTERY, UNITS, unitForBook } from '../core/curriculum.ts';
@@ -176,9 +176,11 @@ export function withGameItems(bank: Bank, progress: Progress): Bank {
 }
 
 export interface VisionDrill {
-  kind: 'legal-moves' | 'flips';
+  kind: 'legal-moves' | 'flips' | 'reading';
   board: string;
   move?: string; // for 'flips': the move whose flipped discs must be found
+  /** For 'reading': moves to play in your head, from `board`; then find every legal move. */
+  line?: string[];
 }
 
 export interface UnitState {
@@ -605,6 +607,50 @@ export function endgameLevel(e: Endgames, answers: { loss: number; empties: numb
   return { empties: depth, n: near.length, loss: round(loss), wof: Math.round(wof / 10) * 10, beyond: null };
 }
 export const coachStrength = (progress: Progress) => Number(progress.getSetting('coach-strength') ?? 2);
+
+/**
+ * Reading in your head (docs/plans/12-coach-review.md): the moves of a reading drill, played at random from `pos`, with
+ * no passes on the way and a choice of at least two moves at the end; null if no such line turns up.
+ */
+export function readingLine(pos: Position, plies: number, rnd: () => number): string[] | null {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let p = pos;
+    const line: string[] = [];
+    while (line.length < plies) {
+      const ms = legalMoves(p);
+      if (!ms.length) break;
+      const m = ms[Math.floor(rnd() * ms.length)]!;
+      line.push(squareName(m));
+      p = play(p, m);
+    }
+    if (line.length === plies && legalMoves(p).length >= 2) return line;
+  }
+  return null;
+}
+
+export const DEFAULT_READING_PLIES = 2;
+const MAX_READING_PLIES = 6;
+export const readingPlies = (progress: Progress) => Number(progress.getSetting('reading-plies') ?? DEFAULT_READING_PLIES);
+
+/**
+ * The reading ladder, like the endgame's: after two warm-ups in a row with every reading drill right, a move more to
+ * picture; after one with none right, a move fewer.
+ */
+export function recordReading(progress: Progress, correct: number, total: number, ms: number): number {
+  progress.recordDrill('reading', correct, total, ms);
+  const current = readingPlies(progress);
+  const streak = Number(progress.getSetting('reading-streak') ?? 0);
+  let next = current;
+  if (total > 0 && correct === total) {
+    if (streak + 1 >= 2) { next = Math.min(MAX_READING_PLIES, current + 1); progress.setSetting('reading-streak', '0'); }
+    else progress.setSetting('reading-streak', String(streak + 1));
+  } else {
+    progress.setSetting('reading-streak', '0');
+    if (total > 0 && correct === 0) next = Math.max(1, current - 1);
+  }
+  progress.setSetting('reading-plies', String(next));
+  return next;
+}
 const MAX_ENDGAME_EMPTIES = 14;
 
 /**
@@ -834,7 +880,11 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     const discs = 64 - empties(b);
     return discs >= lo && discs <= hi && playable(b);
   }), rnd);
+  // Every third drill is read in your head: a few moves to picture, at the reading ladder's depth.
+  const plies = readingPlies(progress);
   const warmup: VisionDrill[] = midgame.slice(0, warmOn ? 6 : 0).map((board, i) => {
+    const line = i % 3 === 2 ? readingLine(fromEngineBoard(board), plies, rnd) : null;
+    if (line) return { kind: 'reading', board, line };
     if (i % 2 === 0) return { kind: 'legal-moves', board };
     const moves = legalMoves(fromEngineBoard(board));
     return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };

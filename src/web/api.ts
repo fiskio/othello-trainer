@@ -68,8 +68,8 @@ export async function getProgress(): Promise<ProgressReport> {
 export const postAttempt = (itemId: string, correct: boolean, ms: number, answer: string, cardId?: string) =>
   post<{ due: string; mastered: string | null }>('/api/train/attempt', { itemId, correct, ms, answer, cardId });
 
-export const postDrill = (kind: 'legal-moves' | 'flips' | 'endgame', correct: number, total: number, ms: number) =>
-  post<{ ok?: boolean; empties?: number }>('/api/train/drill', { kind, correct, total, ms });
+export const postDrill = (kind: 'legal-moves' | 'flips' | 'reading' | 'endgame', correct: number, total: number, ms: number) =>
+  post<{ ok?: boolean; empties?: number; plies?: number }>('/api/train/drill', { kind, correct, total, ms });
 
 export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/train/lesson', { lessonId });
 

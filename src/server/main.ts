@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine, type Analysis } from './engine.ts';
 import { Progress } from './progress.ts';
-import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, unitStates, withGameItems } from './session.ts';
+import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, recordReading, unitStates, withGameItems } from './session.ts';
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
@@ -201,6 +201,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     const ms = Number(body.ms);
     if (![correct, total, ms].every(Number.isFinite) || total < 0 || correct < 0 || correct > total) throw new HttpError(400, 'bad counts');
     if (body.kind === 'endgame') return { empties: recordEndgame(progress, correct, total, ms) };
+    if (body.kind === 'reading') return { plies: recordReading(progress, correct, total, ms) };
     if (body.kind !== 'legal-moves' && body.kind !== 'flips') throw new HttpError(400, 'unknown drill');
     progress.recordDrill(body.kind, correct, total, ms);
     return { ok: true };

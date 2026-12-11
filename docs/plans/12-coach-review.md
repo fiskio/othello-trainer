@@ -46,9 +46,12 @@ moves were played, to read the feedback on mistakes. It was reviewed the way a s
   on across rounds. What's kept is how often you matched, and the discs your guesses lost against the master's. None
   of it counts towards a level: these aren't a natural sample of positions.
 
+- **Reading in your head** (done): every third warm-up drill lists a few moves and numbers their squares on the board
+  without playing them; you click every legal move in the position they reach, and the board then shows it. The
+  depth starts at 2 moves, goes up one after two warm-ups with every one right, down one after a warm-up with none
+  right, from 1 to 6.
+
 Still open:
-- **Reading in your head:** show a position, give 2–4 moves as text without updating the board, then ask a question
-  about the result.
 - **From about 1500:** rated games against people, with automatic import.
 
 ## Edge and tempo lenses, measured

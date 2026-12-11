@@ -64,14 +64,21 @@ interface ItemProps {
   onDone: (correct: boolean | null) => void;
 }
 
-/** "Click every legal move" or "click every disc this move flips". */
+/**
+ * "Click every legal move", "click every disc this move flips", or, read in your head, "after these moves, click
+ * every legal move": the moves are listed and numbered on the board but not played, so you picture the flips.
+ */
 export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: VisionDrill }) {
-  const pos = useMemo(() => fromEngineBoard(drill.board), [drill.board]);
+  const start0 = useMemo(() => fromEngineBoard(drill.board), [drill.board]);
+  const line = useMemo(() => (drill.kind === 'reading' ? (drill.line ?? []).map(parseSquare) : []), [drill]);
+  // The position the question is about: after the line, for a reading drill.
+  const pos = useMemo(() => line.reduce((p, m) => play(p, m), start0), [start0, line]);
   const move = drill.move ? parseSquare(drill.move) : null;
   const expected = useMemo(
     () => (move === null ? legalMoves(pos) : flipsFor(pos.cells, pos.toMove, move)),
     [pos, move],
   );
+  const reading = line.length > 0;
   const [picked, setPicked] = useState<number[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
   const [first, setFirst] = useState<boolean | null>(null); // the first try: it's the one that counts
@@ -87,15 +94,26 @@ export function VisionDrillItem({ drill, header, onDone }: ItemProps & { drill: 
   const sel = result === null ? { picked } : outcome(picked, expected);
   const missed = expected.filter((s) => !picked.includes(s)).length;
   const wrong = picked.filter((s) => !expected.includes(s)).length;
+  // A reading drill shows the start with the line's squares numbered until you check; then the position it reaches.
+  const shownPos = reading && result === null ? start0 : pos;
+  const lineMarks: SquareMark[] = reading && result === null ? line.map((sq, i) => ({ sq, text: String(i + 1), best: false, provisional: false })) : [];
+  const mover = (i: number) => ((start0.toMove === BLACK) === (i % 2 === 0) ? 'Black' : 'White');
   return (
     <TrainFrame header={header} board={
-      <Board position={pos} legal={[]} marks={[]} showLegalDots={false} lastMove={null}
-        footerLeft={`${side} to move`} footerRight="" onPlay={toggle} clickable={clickable} selection={sel}
+      <Board position={shownPos} legal={lineMarks.map((m) => m.sq)} marks={lineMarks} showLegalDots={false} lastMove={reading && result !== null ? line.at(-1)! : null}
+        footerLeft={reading && result === null ? `${start0.toMove === BLACK ? 'Black' : 'White'} to move, before the move${line.length === 1 ? '' : 's'}` : `${side} to move`} footerRight=""
+        onPlay={toggle} clickable={clickable} selection={sel}
         ghost={move === null ? undefined : { sq: move, player: pos.toMove }} />
     }>
-      <p className="status">
+      {reading && (
+        <p className="status">
+          Read it in your head: {line.map((m, i) => `${i + 1}. ${mover(i)} ${squareName(m)}`).join(', ')}. Then {side} is to move: click every legal move.
+        </p>
+      )}
+      {!reading && <p className="status">
         {move === null ? `${side} to move: click every legal move.` : `If ${side} plays ${squareName(move)}, which discs flip? Click them.`}
-      </p>
+      </p>}
+      {reading && result === null && <p className="hint">{line.length === 1 ? 'The board shows the position before the move, with its square numbered. Picture its flips' : 'The board shows the position before the moves, with their squares numbered. Picture each move’s flips'}; the board shows the result when you check.</p>}
       {result === null ? (
         <div className="row">
           <button className="primary" onClick={check}>Check</button>
