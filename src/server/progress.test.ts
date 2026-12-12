@@ -51,8 +51,10 @@ describe('progress', () => {
     id, ref: id, board: '---------------------------OX------XO--------------------------- X', task: 'best-move', prompt: '',
     answer: ['f5'], concepts: ['rules'], level: 'L0', input: 'one', unit,
   });
+  // A board with `e` empty squares (none playable, so no counting lesson's example among them); `i` tells them apart.
+  const egBoard = (e: number, i: number) => `${'O'.repeat(i)}${'X'.repeat(64 - e - i)}${'-'.repeat(e)} X`;
   // A few endgames at the ladder's first depth, as a real bank has (the planner only gives the endgame time when it can fill it).
-  const someEndgames = { positions: [3, 4, 5].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: `eg${e}-${i}`, values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
+  const someEndgames = { positions: [1, 2, 3].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: egBoard(e, i), values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
   const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles, endgames: someEndgames });
   const day = (d: string) => new Date(`2026-12-${d}T10:00:00Z`);
 
@@ -299,14 +301,15 @@ describe('progress', () => {
 
   it('serves endgames from rated games at the ladder\u2019s depth, each once, and reads the endgame level there', () => {
     const p = open();
-    const at = (e: number, i: number) => ({ board: `e${e}-${i}`, values: { c4: 0, d3: -4 }, empties: e });
-    const positions = [3, 4, 5, 6, 8].flatMap((e) => Array.from({ length: 20 }, (_, i) => at(e, i)));
+    const at = (e: number, i: number) => ({ board: egBoard(e, i), values: { c4: 0, d3: -4 }, empties: e });
+    const positions = [1, 2, 3, 4, 5].flatMap((e) => Array.from({ length: 20 }, (_, i) => at(e, i)));
     // Bands lose 4, 3, 2, 1, 0.5 discs a move at every depth; their mean ratings 1000…2200.
     const endgames = { positions, bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: Array.from({ length: 15 }, () => [4, 3, 2, 1, 0.5]) };
     const bank = { ...bankOf([puzzle('a', 'flips')]), endgames };
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
     const plan = planSession(bank, p, day('07'));
-    expect(plan.endgame.positions.map((x) => x.empties)).toEqual([3, 3, 3, 3]); // the ladder starts at 4: 3–5 empties (5 minutes before the warm-up opens)
+    // The ladder starts at one empty square: about 35 s a position, so 9 in the 5 minutes before the warm-up opens.
+    expect(plan.endgame.positions.map((x) => x.empties)).toEqual(Array(9).fill(1));
     expect(planSession({ ...bankOf([puzzle('a', 'flips')]), endgames: undefined }, p, day('07')).endgame.positions).toEqual([]); // without real endgames, the plain boards
     for (const x of plan.endgame.positions) p.recordJudgment({ board: x.board, move: 'c4', loss: 0, ms: 5000, endgame: true }, day('07'));
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
@@ -348,6 +351,7 @@ describe('progress', () => {
     const bank = bankOf([puzzle('a', 'flips')]);
     expect(discShares(bank, p, day('07'))).toEqual({ endgame: expect.closeTo(0.23, 2), opening: expect.closeTo(0.25, 1), ideas: 0.46 }); // no data: your middlegame level everywhere, your band's mix
     // A 1900-level middlegame, and an endgame at 4 empties losing more than players under 1200 do.
+    p.setSetting('endgame-depth', '4');
     for (let i = 0; i < 150; i++) p.recordJudgment({ board: `m${i}`, move: 'c4', loss: i % 2 ? 1.5 : 3.3, ms: 9000 }, day('06'));
     const endgames = { ...someEndgames, bandLoss: Array.from({ length: 15 }, () => [2, 1.5, 1, 0.5, 0.3]) };
     const fourEmpty = (i: number) => `${[...'X'.repeat(60)].map((c, k) => (k === i ? 'O' : c)).join('')}---- X`; // a board string with 4 empties

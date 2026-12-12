@@ -13,7 +13,10 @@ import { bandOf, openLenses, pickLensPositions, lensProgress, type LensItem, typ
 import { STAGES, stageOf, type Stage } from './stages.ts';
 import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile } from './comparison.ts';
 import type { Targets } from '../core/practice.ts';
-import { fromEngineBoard, squareName } from '../core/notation.ts';
+import { fromEngineBoard, squareName, toEngineBoard } from '../core/notation.ts';
+import { COUNTING_LESSONS, exactValues, oneEmptyFrom, pickExample } from '../core/endgame.ts';
+/** Depths of the endgame ladder that open with a counting lesson. */
+const COUNTING_DEPTHS = new Set(COUNTING_LESSONS.map((l) => l.depth));
 import type { Progress } from './progress.ts';
 import type { VisionFocus } from '../core/vision.ts';
 import { boardVisionFocus, diagonalRich } from './vision.ts';
@@ -152,6 +155,23 @@ function bookInput(p: Puzzle): Puzzle {
   return { ...p, input: 'one', targets: 'legal' };
 }
 
+/**
+ * The endgame ladder starts at one empty square (docs/plans/13-coach-review.md, finding 6): those positions come from
+ * the two-square ones, one move on, valued by the exact solver.
+ */
+export function withOneEmpty(e: Endgames): Endgames {
+  if (e.positions.some((p) => p.empties === 1)) return e;
+  const seen = new Set<string>();
+  const ones: EndgamePosition[] = [];
+  for (const q of oneEmptyFrom(e.positions.filter((p) => p.empties === 2).map((p) => fromEngineBoard(p.board)))) {
+    const board = toEngineBoard(q);
+    if (seen.has(board)) continue;
+    seen.add(board);
+    ones.push({ board, values: exactValues(q), empties: 1 });
+  }
+  return { ...e, positions: [...ones, ...e.positions] };
+}
+
 export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string, trialsFile?: string, lensesFile?: string, endgamesFile?: string, openingsFile?: string, mastersFile?: string): Bank {
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   const p = path.join(bookDir, 'puzzles.json');
@@ -164,7 +184,7 @@ export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: s
   const judgment = judgmentFile && existsSync(judgmentFile) ? (read(judgmentFile) as { positions: JudgmentPosition[] }).positions : [];
   const trials = trialsFile && existsSync(trialsFile) ? (read(trialsFile) as { trials: Trial[] }).trials : [];
   const lenses = lensesFile && existsSync(lensesFile) ? (read(lensesFile) as { lenses: Lens[] }).lenses : [];
-  const endgames = endgamesFile && existsSync(endgamesFile) ? (read(endgamesFile) as Endgames) : undefined;
+  const endgames = endgamesFile && existsSync(endgamesFile) ? withOneEmpty(read(endgamesFile) as Endgames) : undefined;
   const openings = openingsFile && existsSync(openingsFile) ? (read(openingsFile) as { positions: OpeningPosition[] }).positions : [];
   const masters = mastersFile && existsSync(mastersFile) ? (read(mastersFile) as { games: MasterGame[] }).games : [];
   return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment, trials, lenses, endgames, openings, masters };
@@ -308,8 +328,8 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     streak,
     // Only cards a session can serve: items dropped from the bank or the edge drill keep their cards.
     dueTomorrow: progress.due(endOfTomorrow, -1).filter((id) => items.has(id)).length,
-    endgameEmpties: Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES),
-    endgameLevel: bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null,
+    endgameEmpties: endgameDepth(progress),
+    endgameLevel: bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), endgameDepth(progress)) : null,
     units: unitStates(bank, progress),
     coach: { strength: coachStrength(progress), gamesThisWeek: progress.gamesSince(new Date(now.getTime() - 7 * DAY)) },
     games: progress.gameHistory(),
@@ -342,7 +362,7 @@ export function middlegameLevel(progress: Progress): number | null {
 }
 
 function endgameStage(bank: Bank, progress: Progress): Stage | null {
-  const l = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null;
+  const l = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), endgameDepth(progress)) : null;
   return !l ? null : l.beyond === 'below' ? STAGES[0]! : l.beyond === 'above' ? STAGES.at(-1)! : stageOf(l.wof);
 }
 
@@ -401,8 +421,11 @@ export interface SessionPlan {
   openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean; lines: OpeningLine[] };
   /** Two-choice trials (B12): real mistakes by players at your level or the band above, a few seconds each. */
   trials: { items: Trial[]; firstTime: boolean };
-  /** Endgame positions from rated games at the ladder's depth; without them, plain boards solved as you answer. */
-  endgame: { empties: number; positions: EndgamePosition[]; boards: string[]; firstTime: boolean };
+  /**
+   * Endgame positions from rated games at the ladder's depth; without them, plain boards solved as you answer. On
+   * reaching a depth with a counting lesson not seen yet, `lesson` is its worked example (src/core/endgame.ts).
+   */
+  endgame: { empties: number; positions: EndgamePosition[]; boards: string[]; firstTime: boolean; lesson: { depth: number; board: string } | null };
   /** For a first visit: a quick check that skips the rules units you already know (null otherwise). */
   placement: Puzzle[] | null;
   /** A game day: warm-up, a short review, then a coached game and its review (no new material or endgame). */
@@ -581,7 +604,15 @@ const playable = (board: string) => {
   return !isGameOver(pos) && legalMoves(pos).length > 0;
 };
 
-export const DEFAULT_ENDGAME_EMPTIES = 4;
+export const DEFAULT_ENDGAME_EMPTIES = 1;
+/**
+ * The ladder's depth. A new key: the old ladder ('endgame-empties') started at 4 empty squares with no lesson, and
+ * everyone restarts at 1 with the counting lessons.
+ */
+const DEPTH_KEY = 'endgame-depth';
+export const endgameDepth = (progress: Progress) => Number(progress.getSetting(DEPTH_KEY) ?? DEFAULT_ENDGAME_EMPTIES);
+/** The deepest counting lesson you've seen (0: none). */
+export const endgameTaught = (progress: Progress) => Number(progress.getSetting('endgame-taught') ?? 0);
 const ENDGAMES_PER_SESSION = 3;
 /** The endgame level reads your last answers near the ladder's depth, once there are enough. */
 const ENDGAME_WINDOW = 30;
@@ -601,7 +632,8 @@ export interface EndgameLevel {
  * each band lose at those depths (scripts/practice/endgames.ts). Between two bands, the rating is interpolated.
  */
 export function endgameLevel(e: Endgames, answers: { loss: number; empties: number }[], depth: number): EndgameLevel | null {
-  const near = answers.filter((a) => Math.abs(a.empties - depth) <= 1).slice(-ENDGAME_WINDOW);
+  // Depths the bands have data for (none at one empty square).
+  const near = answers.filter((a) => Math.abs(a.empties - depth) <= 1 && e.bandLoss[a.empties]?.some((x) => x !== null)).slice(-ENDGAME_WINDOW);
   if (near.length < ENDGAME_MIN) return null;
   const loss = near.reduce((t, a) => t + a.loss, 0) / near.length;
   // Each band's loss over the same depths, weighted as your answers are.
@@ -663,30 +695,33 @@ export function recordReading(progress: Progress, correct: number, total: number
   return next;
 }
 const MAX_ENDGAME_EMPTIES = 14;
+/** The ladder reads your last answers at its depth, since you reached it: up after 8 of 10 right, down below half. */
+const LADDER_WINDOW = 10;
+const LADDER_UP = 8;
+const LADDER_DOWN_MIN = 6;
 
 /**
- * The endgame ladder: after three sessions in a row with every position solved, add two empty squares;
- * after a session with most of them wrong, step back two.
+ * The endgame ladder (docs/plans/13-coach-review.md, finding 6), after each endgame block: an answer is right when the
+ * move is the best and your count of it is right. With 8 of your last 10 right at this depth, one empty square
+ * more; with fewer than half of at least 6 right, one fewer.
  */
-export function recordEndgame(progress: Progress, correct: number, total: number, ms: number): number {
-  progress.recordDrill('endgame', correct, total, ms);
-  const current = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
-  const streak = Number(progress.getSetting('endgame-streak') ?? 0);
+export function recordEndgame(progress: Progress, correct: number, total: number, ms: number, now = new Date()): number {
+  progress.recordDrill('endgame', correct, total, ms, now);
+  const current = endgameDepth(progress);
+  const since = progress.getSetting('endgame-depth-since') ?? '';
+  const window = progress.endgameAnswers().filter((a) => a.empties === current && a.at >= since).slice(-LADDER_WINDOW);
+  const right = window.filter((a) => a.loss === 0 && a.counted === true).length;
   let next = current;
-  if (total > 0 && correct === total) {
-    const s = streak + 1;
-    if (s >= 3) {
-      next = Math.min(MAX_ENDGAME_EMPTIES, current + 2);
-      progress.setSetting('endgame-streak', '0');
-    } else {
-      progress.setSetting('endgame-streak', String(s));
-    }
-  } else {
-    progress.setSetting('endgame-streak', '0');
-    if (total > 0 && correct * 3 < total * 2) next = Math.max(DEFAULT_ENDGAME_EMPTIES, current - 2);
-  }
-  progress.setSetting('endgame-empties', String(next));
+  if (window.length >= LADDER_WINDOW && right >= LADDER_UP) next = Math.min(MAX_ENDGAME_EMPTIES, current + 1);
+  else if (window.length >= LADDER_DOWN_MIN && right * 2 < window.length) next = Math.max(DEFAULT_ENDGAME_EMPTIES, current - 1);
+  if (next !== current) progress.setSetting('endgame-depth-since', now.toISOString());
+  progress.setSetting(DEPTH_KEY, String(next));
   return next;
+}
+
+/** A counting lesson seen: the ladder won't show it again. */
+export function recordEndgameTaught(progress: Progress, depth: number) {
+  if (depth > endgameTaught(progress)) progress.setSetting('endgame-taught', String(depth));
 }
 
 /**
@@ -744,7 +779,7 @@ export function skillGains(bank: Bank, progress: Progress): { target: number; op
   const mid = middlegameLevel(progress) ?? BEGINNER_LEVEL;
   const o = openingLevel(progress);
   const open = o && !o.below ? o.wof : mid;
-  const e = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)) : null;
+  const e = bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), endgameDepth(progress)) : null;
   const end = !e ? mid : e.beyond === 'below' ? 1000 : e.beyond === 'above' ? 2300 : e.wof!;
   const target = Math.max(mid, end, open) + 300;
   const gain = (level: number, phase: 'middlegame' | 'endgame' | 'opening', moves: number) => Math.max(0, lossAt(level, phase) - lossAt(target, phase)) * moves;
@@ -821,10 +856,14 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   // Openings (B7): after S1, positions from the first 8 moves each, never answered, in their natural-sample order.
   const openingsOn = lensesOn && !!bank.openings?.length;
   const repertoire = repertoireSize(progress);
-  // Endgame (B6): unseen last-14 positions of rated games within one empty square of the ladder; without those, plain
-  // boards solved as you answer. A game day has no endgame block: the game ends in one.
-  const target = Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES);
-  const endgameReal = game ? [] : (bank.endgames?.positions ?? []).filter((p) => Math.abs(p.empties - target) <= 1 && !judgedEarlier.has(p.board));
+  // Endgame (B6): unseen last-14 positions of rated games at the ladder's depth; without those, plain boards within
+  // one empty square of it, solved as you answer. A game day has no endgame block: the game ends in one.
+  const target = endgameDepth(progress);
+  const atDepth = (bank.endgames?.positions ?? []).filter((p) => p.empties === target);
+  // A depth with a counting lesson you haven't seen: the lesson first, on a worked example kept out of the items.
+  const lessonBoard = game || extra || target <= endgameTaught(progress) || !COUNTING_DEPTHS.has(target) ? null
+    : (() => { const ex = pickExample(atDepth.slice(0, 200).map((p) => fromEngineBoard(p.board)), target); return ex ? toEngineBoard(ex) : null; })();
+  const endgameReal = game ? [] : atDepth.filter((p) => !judgedEarlier.has(p.board) && p.board !== lessonBoard);
   const endgamePlain = game || endgameReal.length || extra ? [] : shuffle(bank.boards.filter((b) => Math.abs(empties(b) - target) <= 1 && playable(b)), rnd);
   // The warm-up drills (find every move, which discs flip) wait until the rules units that teach them are done; until
   // then its 2 minutes go to the rest.
@@ -908,8 +947,8 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     return { kind: 'flips', board, move: squareName(moves[Math.floor(rnd() * moves.length)]!) };
   });
 
-  // About 3 endgame positions in 4 minutes.
-  const endgameCount = Math.max(2, Math.round(m.endgame * 0.75));
+  // About 35 s a position at one empty square, 12 s more for each square after that.
+  const endgameCount = Math.min(10, Math.max(2, Math.round((m.endgame * 60) / (23 + 12 * target))));
   const endgamePositions = m.endgame ? endgameReal.slice(0, endgameCount) : [];
   const endgameBoards = m.endgame ? endgamePlain.slice(0, endgameCount) : [];
 
@@ -934,7 +973,8 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     trials: { items: trials, firstTime: progress.trialCount() === 0 },
     openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0, lines },
     master,
-    endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null },
+    endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null,
+      lesson: m.endgame && lessonBoard ? { depth: target, board: lessonBoard } : null },
     placement,
     game,
     vision,

@@ -23,8 +23,10 @@ const cornerLover: ValuesFn = async (board) => {
 };
 const flat: ValuesFn = async (board) => new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, 0]));
 
+// A board with `e` empty squares (none playable, so no counting lesson's example among them); `i` tells them apart.
+const egBoard = (e: number, i: number) => `${'O'.repeat(i)}${'X'.repeat(64 - e - i)}${'-'.repeat(e)} X`;
 // A few endgames at the ladder's first depth, as a real bank has (the planner only gives the endgame time when it can fill it).
-const someEndgames = { positions: [3, 4, 5].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: `eg${e}-${i}`, values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
+const someEndgames = { positions: [1, 2, 3].flatMap((e) => Array.from({ length: 6 }, (_, i) => ({ board: egBoard(e, i), values: { c4: 0 }, empties: e }))), bandRatings: [1000, 1400, 1700, 1950, 2200], bandLoss: [] };
 
 describe('coach', () => {
   const dirs: string[] = [];

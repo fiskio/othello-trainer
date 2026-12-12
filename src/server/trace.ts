@@ -125,9 +125,11 @@ export interface PositionAnswer {
 /**
  * A guess-the-move answer (B2, B3, B10): the move's loss, their best reply against the one you expected, the
  * mistake's trace, and a review card when the cap allows. Only a first try is recorded, and only it can make a card.
+ * An endgame is all counting (docs/plans/13-coach-review.md, finding 6): no trace, comparison or card, and with
+ * `count` (the discs you counted for yourself after your move), whether that count was right.
  */
 export async function answerPosition(progress: Progress, position: JudgmentPosition, move: string, expected: string | null, ms: number, evaluate: ValuesFn, now = new Date(),
-  as: { lens?: { id: string; kind: 'decides' | 'decoy'; moves: string[]; labelled?: boolean }; endgame?: boolean; opening?: { repertoire: string | null } } = {}): Promise<PositionAnswer> {
+  as: { lens?: { id: string; kind: 'decides' | 'decoy'; moves: string[]; labelled?: boolean }; endgame?: boolean; count?: number | null; opening?: { repertoire: string | null } } = {}): Promise<PositionAnswer> {
   const { lens } = as;
   const loss = lossOf(position.values, move);
   if (loss === null) throw new Error('not a legal move here');
@@ -138,14 +140,15 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const exp = expected !== null && theirs.includes(parseSquare(expected)) ? expected : null;
   const { reply, pass: mustPass } = await bestReply(pos, sq, evaluate);
   const best = reply === null ? null : squareName(reply);
-  const trace = loss > MISTAKE ? await traceMistake(pos, sq, values, evaluate) : null;
+  const trace = loss > MISTAKE && !as.endgame ? await traceMistake(pos, sq, values, evaluate) : null;
   // The best move as the app names it: the first of the best in board order.
   const top = Math.max(...values.values());
   const rec = legalMoves(pos).find((m) => values.get(m) === top)!;
-  const compare = loss > MISTAKE || (as.endgame && loss > 0) ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }) : null;
+  const compare = loss > MISTAKE && !as.endgame ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }) : null;
+  const counted = as.endgame && typeof as.count === 'number' ? as.count === 32 + position.values[move]! / 2 : null;
   // Where the lens decides, its moves are right; on a decoy, any other move is.
   const lensAnswer = lens ? { ...lens, ok: lens.kind === 'decides' ? lens.moves.includes(move) : !lens.moves.includes(move) } : null;
-  const recorded = progress.recordJudgment({ board: position.board, move, loss, ms, reply: exp, predicted: exp && best ? exp === best : null, kind: trace?.kind ?? null, idea: trace?.idea ?? null, lens: lensAnswer ?? undefined, endgame: as.endgame, opening: !!as.opening }, now);
+  const recorded = progress.recordJudgment({ board: position.board, move, loss, ms, reply: exp, predicted: exp && best ? exp === best : null, kind: trace?.kind ?? null, idea: trace?.idea ?? null, lens: lensAnswer ?? undefined, endgame: as.endgame, opening: !!as.opening, counted }, now);
   // A repertoire position (B7) is learned by heart: missing its move (by more than a disc) makes a card. Elsewhere,
   // the review cap (B10).
   const repertoire = as.opening?.repertoire ?? null;

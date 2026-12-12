@@ -11,6 +11,7 @@ import { TrialItem } from './TrialItem.tsx';
 import { OpeningLineItem, lineKey } from './OpeningLine.tsx';
 import { CoachNote } from './CoachNote.tsx';
 import { MasterGameItem } from './MasterGame.tsx';
+import { CountingLessonItem, EndgameCountItem } from './Counting.tsx';
 import { ComparisonPanel, LensLessonItem, LensSummary } from './Lenses.tsx';
 
 type Item =
@@ -22,6 +23,7 @@ type Item =
   | { type: 'lens-lesson'; lesson: LensLesson }
   | { type: 'lens'; item: LensItem }
   | { type: 'endgame-position'; position: EndgamePosition }
+  | { type: 'endgame-lesson'; depth: number; board: string }
   | { type: 'opening'; position: OpeningPosition }
   | { type: 'opening-line'; line: OpeningLine }
   | { type: 'master'; segment: MasterSegment }
@@ -64,11 +66,17 @@ function blocksFrom(plan: SessionPlan): Block[] {
     },
     {
       key: 'endgame', title: 'Endgame', minutes: plan.minutes.endgame,
-      items: [...plan.endgame.positions.map((position) => ({ type: 'endgame-position', position })), ...plan.endgame.boards.map((board) => ({ type: 'endgame', board }))],
+      items: [
+        ...(plan.endgame.lesson ? [{ type: 'endgame-lesson', ...plan.endgame.lesson }] : []),
+        ...plan.endgame.positions.map((position) => ({ type: 'endgame-position', position })), ...plan.endgame.boards.map((board) => ({ type: 'endgame', board })),
+      ],
     },
     { key: 'game', title: 'Coached game', minutes: plan.minutes.game, items: plan.game ? [{ type: 'game' }] : [] },
   ] as Block[]).filter((b) => b.items.length > 0);
 }
+
+/** "1 empty square", "4 empty squares". */
+export const emptySquares = (n: number) => `${n} empty square${n === 1 ? '' : 's'}`;
 
 /** "under a minute", "23 min", "1 h 05 min". */
 export const duration = (s: number) => {
@@ -126,6 +134,7 @@ function itemKey(it: Item): string {
     case 'lens-lesson': return `lens-lesson:${it.lesson.id}`;
     case 'lens': return `lens:${it.item.board}`;
     case 'endgame-position': return `endgame:${it.position.board}`;
+    case 'endgame-lesson': return `endgame-lesson:${it.depth}`;
     case 'opening': return `opening:${it.position.board}`;
     case 'opening-line': return lineKey(it.line);
     case 'master': return `master:${it.segment.game.key}:${it.segment.from}`;
@@ -287,9 +296,9 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     if (b.key === 'endgame' && done > 0) { // all skipped: the ladder stays where it is
       const r = await postDrill('endgame', correct, done, Date.now() - blockStart.current).catch(() => null);
       if (r?.empties !== undefined && plan) {
-        const note = r.empties > plan.endgame.empties ? `Endgame level up: ${r.empties} empty squares from next time.`
-          : r.empties < plan.endgame.empties ? `Endgame steps back to ${r.empties} empty squares next time.`
-          : `Endgame stays at ${r.empties} empty squares.`;
+        const note = r.empties > plan.endgame.empties ? `Endgame level up: ${emptySquares(r.empties)} from next time.`
+          : r.empties < plan.endgame.empties ? `Endgame steps back to ${emptySquares(r.empties)} next time.`
+          : `Endgame stays at ${emptySquares(r.empties)}.`;
         setEndgameNote(note);
         persist({ endgameNote: note });
       }
@@ -301,7 +310,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     if (!block) return;
     const item = block.items[itemIdx]!;
     if (correct === null) tally.current.skipped++;
-    else if (item.type !== 'lesson' && item.type !== 'lens-lesson') {
+    else if (item.type !== 'lesson' && item.type !== 'lens-lesson' && item.type !== 'endgame-lesson') {
       tally.current.done++;
       if (correct) tally.current.correct++;
     }
@@ -315,6 +324,16 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       answered: [...(sess.current?.answered ?? []), itemKey(item)], current: { key: block.key, elapsed: elapsed() },
       tally: { ...tally.current }, drillTally: { ...drillTally.current }, judged: [...judged.current],
     });
+    // A counting lesson doesn't eat the block's time: its clock starts after it (the lesson's time still counts today).
+    if (item.type === 'endgame-lesson' && itemIdx + 1 < block.items.length) {
+      const s = (sess.current?.spent ?? 0) + elapsed();
+      setSpent(s);
+      persist({ spent: s, current: null });
+      blockStart.current = Date.now();
+      setNow(Date.now());
+      setItemIdx(itemIdx + 1);
+      return;
+    }
     const timeUp = elapsed() >= block.minutes * 60;
     if (itemIdx + 1 < block.items.length && !timeUp) {
       setItemIdx(itemIdx + 1);
@@ -482,7 +501,8 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     case 'trial': return <TrialItem key={key} trial={item.trial} header={header} onDone={onItemDone} intro={plan.trials.firstTime && itemIdx === 0} />;
     case 'opening': return <JudgmentItem key={key} position={item.position} opening={{ position: item.position, repertoire: plan.openings.repertoire }} header={header} onDone={onItemDone} onLoss={() => {}} intro={plan.openings.firstTime && itemIdx === (plan.openings.lines ?? []).length} />;
     case 'opening-line': return <OpeningLineItem key={key} line={item.line} header={header} onDone={onItemDone} intro={plan.openings.firstTime && itemIdx === 0} />;
-    case 'endgame-position': return <JudgmentItem key={key} position={item.position} endgame header={header} onDone={onItemDone} onLoss={() => {}} intro={plan.endgame.firstTime && itemIdx === 0} />;
+    case 'endgame-position': return <EndgameCountItem key={key} position={item.position} header={header} onDone={onItemDone} />;
+    case 'endgame-lesson': return <CountingLessonItem key={key} depth={item.depth} board={item.board} header={header} onDone={onItemDone} />;
     case 'endgame': return <EndgameItem key={key} board={item.board} header={header} onDone={onItemDone} intro={plan.endgame.firstTime && itemIdx === 0} />;
     case 'lesson': return <LessonItem key={key} lessonId={item.id} title={item.title} header={header} onDone={onItemDone} />;
     case 'game': return <CoachView key={key} session={{ header, onDone: onGameDone }} />;
@@ -494,8 +514,8 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
 /** Streak, the current unit's mastery check, and the endgame level. */
 /** Your endgame level at the ladder's depth, in words (B6). */
 const endgameNote = (l: ProgressReport['endgameLevel'], empties: number) => !l
-  ? `your level shows after 15 positions near your ladder’s depth (now ${empties} empty squares).`
-  : `at about ${l.empties} empty squares you lose ${l.loss} discs a move, ${l.beyond === 'below' ? 'more than players under 1200 do' : l.beyond === 'above' ? 'less than players rated 2100+ do' : `like players rated about ${l.wof}`}.`;
+  ? `your level shows after 15 positions near your ladder’s depth (now ${emptySquares(empties)}).`
+  : `at about ${emptySquares(l.empties)} you lose ${l.loss} discs a move, ${l.beyond === 'below' ? 'more than players under 1200 do' : l.beyond === 'above' ? 'less than players rated 2100+ do' : `like players rated about ${l.wof}`}.`;
 
 /** Your level and stage in each skill (B9, B11): middlegame, endgame, openings. */
 function SkillLevels({ report }: { report: ProgressReport }) {
@@ -535,7 +555,7 @@ function Standing({ report }: { report: ProgressReport }) {
     <p className="hint standing">
       {report.streak > 0 ? `${report.streak}-day streak. ` : ''}
       {cur && cur.recent.of > 0 && `${cur.title}: ${cur.recent.right} of your last ${cur.recent.of} first tries right (mastered at ${cur.recent.pass} of ${cur.recent.window}). `}
-      Endgames at {report.endgameEmpties} empty squares.
+      Endgames at {emptySquares(report.endgameEmpties)}.
       {report.judgment.recent && (report.judgment.recent.below
         ? ` Middlegame judgment: ${report.judgment.recent.loss} discs lost a move (below WOF ${report.judgment.recent.below}).`
         : ` Middlegame judgment: about WOF ${report.judgment.recent.wof}.`)}

@@ -3,7 +3,7 @@ import { LENSES } from '../core/lenses.ts';
 import { BAND_KINDS } from './comparison.ts';
 import { ADMIT, bandOf, lensProgress } from './lenses.ts';
 import type { Progress } from './progress.ts';
-import { DEFAULT_ENDGAME_EMPTIES, judgmentOpen, middlegameLevel, mistakeKinds, repertoireSize, skillGains, unitStates, type Bank, type ProgressReport } from './session.ts';
+import { endgameDepth, judgmentOpen, middlegameLevel, mistakeKinds, repertoireSize, skillGains, unitStates, type Bank, type ProgressReport } from './session.ts';
 import { stageOf } from './stages.ts';
 
 /**
@@ -80,7 +80,7 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
   const stage = stageOf(mid);
   const unlocks = [
     { name: 'Rules units (S1)', open: true, detail: `${s1} of ${states.length} done` },
-    { name: 'Endgames', open: true, detail: `at ${Number(progress.getSetting('endgame-empties') ?? DEFAULT_ENDGAME_EMPTIES)} empty squares; 2 more after three perfect sessions` },
+    { name: 'Endgames', open: true, detail: `at ${endgameDepth(progress)} empty square${endgameDepth(progress) === 1 ? '' : 's'}; one more after 8 of your last 10 right (the best move, counted right)` },
     { name: 'Coached games', open: states.some((s) => s.games?.active), detail: states.some((s) => s.games?.active) ? 'the bot tests the units you’ve practised' : 'after the Corners lesson and a little practice' },
     { name: 'Guess the move', open, detail: open ? 'tournament positions; your middlegame level' : 'after Corners and X-squares' },
     { name: 'Quick trials', open, detail: open ? 'real mistakes by players at your level' : 'after Corners and X-squares' },

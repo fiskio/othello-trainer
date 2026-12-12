@@ -143,9 +143,10 @@ export class Progress {
     }
     // Guess-the-move answers keep the reply you expected and the mistake's trace (docs/plans/11-slices.md, V1).
     const jcols = new Set((this.db.prepare('pragma table_info(judgments)').all() as { name: string }[]).map((c) => c.name));
+    // Endgames (docs/plans/13-coach-review.md, finding 6) keep whether your count was right: 1, 0, or null (not given).
     // Lens answers (V3) are kept apart from the stream that measures the level: source 'lens', with the lens, whether
     // the position was one it decides or a decoy, and whether the answer got that right.
-    for (const [name, type] of [['reply', 'text'], ['predicted', 'integer'], ['kind', 'text'], ['idea', 'text'], ['source', 'text'], ['lens', 'text'], ['lens_kind', 'text'], ['lens_ok', 'integer'], ['lens_labelled', 'integer']] as const) {
+    for (const [name, type] of [['reply', 'text'], ['predicted', 'integer'], ['kind', 'text'], ['idea', 'text'], ['source', 'text'], ['lens', 'text'], ['lens_kind', 'text'], ['lens_ok', 'integer'], ['lens_labelled', 'integer'], ['counted', 'integer']] as const) {
       if (!jcols.has(name)) this.db.exec(`alter table judgments add column ${name} ${type}`);
     }
   }
@@ -356,11 +357,11 @@ export class Progress {
    * A guess-the-move answer, first try only. With it: the reply you expected (null: skipped), whether it was their
    * best, and a mistake's kind (idea, judgment, reading) and idea.
    */
-  recordJudgment(j: { board: string; move: string; loss: number; ms: number; reply?: string | null; predicted?: boolean | null; kind?: string | null; idea?: string | null; lens?: { id: string; kind: 'decides' | 'decoy'; ok: boolean; labelled?: boolean }; endgame?: boolean; opening?: boolean }, now = new Date()): boolean {
+  recordJudgment(j: { board: string; move: string; loss: number; ms: number; reply?: string | null; predicted?: boolean | null; kind?: string | null; idea?: string | null; lens?: { id: string; kind: 'decides' | 'decoy'; ok: boolean; labelled?: boolean }; endgame?: boolean; opening?: boolean; counted?: boolean | null }, now = new Date()): boolean {
     const bool = (b: boolean | null | undefined) => (b === undefined || b === null ? null : Number(b));
-    return this.db.prepare('insert or ignore into judgments (board, at, move, loss, ms, reply, predicted, kind, idea, source, lens, lens_kind, lens_ok, lens_labelled) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    return this.db.prepare('insert or ignore into judgments (board, at, move, loss, ms, reply, predicted, kind, idea, source, lens, lens_kind, lens_ok, lens_labelled, counted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .run(j.board, now.toISOString(), j.move, j.loss, Math.round(j.ms), j.reply ?? null, bool(j.predicted), j.kind ?? null, j.idea ?? null,
-        j.lens ? 'lens' : j.endgame ? 'endgame' : j.opening ? 'opening' : null, j.lens?.id ?? null, j.lens?.kind ?? null, bool(j.lens?.ok), j.lens ? Number(!!j.lens.labelled) : null).changes > 0;
+        j.lens ? 'lens' : j.endgame ? 'endgame' : j.opening ? 'opening' : null, j.lens?.id ?? null, j.lens?.kind ?? null, bool(j.lens?.ok), j.lens ? Number(!!j.lens.labelled) : null, bool(j.counted)).changes > 0;
   }
 
   /** Opens a lens (once), in an arm of the comparison: B's way ('mixed') or labelled themed sets ('themed'). */
@@ -413,10 +414,10 @@ export class Progress {
     return (this.db.prepare("select loss from judgments where source = 'opening' order by at, rowid").all() as { loss: number }[]).map((r) => r.loss);
   }
 
-  /** Answers to endgame positions in order, with the empties left. */
-  endgameAnswers(): { board: string; loss: number; empties: number; at: string }[] {
-    return (this.db.prepare("select board, loss, at from judgments where source = 'endgame' order by at, rowid").all() as { board: string; loss: number; at: string }[])
-      .map((r) => ({ ...r, empties: [...r.board.slice(0, 64)].filter((c) => c === '-').length }));
+  /** Answers to endgame positions in order, with the empties left and whether your count was right (null: not given). */
+  endgameAnswers(): { board: string; loss: number; empties: number; at: string; counted: boolean | null }[] {
+    return (this.db.prepare("select board, loss, at, counted from judgments where source = 'endgame' order by at, rowid").all() as { board: string; loss: number; at: string; counted: number | null }[])
+      .map((r) => ({ ...r, counted: r.counted === null ? null : r.counted === 1, empties: [...r.board.slice(0, 64)].filter((c) => c === '-').length }));
   }
 
   /** Answers to lens positions in order: which lens, a deciding position or a decoy, and whether it was got right. */

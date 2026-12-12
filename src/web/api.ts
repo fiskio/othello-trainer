@@ -79,8 +79,10 @@ export const postLesson = (lessonId: string) => post<{ ok: boolean }>('/api/trai
 /** A first try at a guess-the-move position: the discs it lost, and whether it counted (only the first try does). */
 export type { PositionAnswer };
 /** A guess-the-move answer, with the opponent's reply you expected (null: skipped). */
-export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; opening?: boolean } = {}) =>
+export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; count?: number | null; opening?: boolean } = {}) =>
   post<PositionAnswer>('/api/train/judgment', { board, move, ms, reply, ...as });
+/** A counting lesson seen: the endgame ladder won't show it again. */
+export const postEndgameLesson = (depth: number) => post<{ ok: true }>('/api/train/endgame-lesson', { depth });
 export type { MasterAnswer, MasterSegment } from '../server/masters.ts';
 export type { MasterGame } from '../server/session.ts';
 /** A guess at a master game's move. */

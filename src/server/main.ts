@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine, type Analysis } from './engine.ts';
 import { Progress } from './progress.ts';
-import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, recordReading, unitStates, withGameItems } from './session.ts';
+import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, recordEndgameTaught, recordReading, unitStates, withGameItems } from './session.ts';
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
@@ -202,6 +202,15 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     return { ok: true };
   },
 
+  // A counting lesson seen (src/core/endgame.ts). Body: { depth }
+  'POST /api/train/endgame-lesson': async (req) => {
+    const body = await readJson(req);
+    const depth = Number(body.depth);
+    if (!Number.isInteger(depth) || depth < 1 || depth > 64) throw new HttpError(400, 'need a depth');
+    recordEndgameTaught(progress, depth);
+    return { ok: true };
+  },
+
   // A finished drill set. Body: { kind: 'legal-moves' | 'flips' | 'endgame', correct, total, ms }
   'POST /api/train/drill': async (req) => {
     const body = await readJson(req);
@@ -217,9 +226,9 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   },
 
   // A first try at a guess-the-move position, scored from the pool's values. Body: { board, move, ms }
-  // A guess-the-move, lens, endgame or opening answer. Body: { board, move, ms, reply?, lens?, endgame?, opening? }: reply is the
-  // opponent's move you expected (or null); lens is the lens a lens position came from; endgame marks an endgame
-  // position.
+  // A guess-the-move, lens, endgame or opening answer. Body: { board, move, ms, reply?, lens?, endgame?, count?, opening? }: reply
+  // is the opponent's move you expected (or null); lens is the lens a lens position came from; endgame marks an endgame
+  // position, and count is the discs you counted for yourself after your move.
   'POST /api/train/judgment': async (req) => {
     const body = await readJson(req);
     const ms = Number(body.ms);
@@ -234,7 +243,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     if (lossOf(position.values, move) === null || !Number.isFinite(ms)) throw new HttpError(400, 'need a legal move and ms');
     const as = lensPosition ? { lens: { id: lens!.id, kind: lensPosition.kind, moves: lensPosition.moves, labelled: body.labelled === true } }
       : opening ? { opening: { repertoire: opening.rank <= repertoireSize(progress) ? opening.repertoire : null } }
-      : { endgame: !!endgame };
+      : { endgame: !!endgame, count: typeof body.count === 'number' && Number.isInteger(body.count) && body.count >= 0 && body.count <= 64 ? body.count : null };
     return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, coachValues, new Date(), as);
   },
 

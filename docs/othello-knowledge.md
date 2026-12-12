@@ -133,6 +133,7 @@ exceptions the books stress, sources, and drills the app can generate.
 - **Counting** (R ch13): count your discs by column. Count in one step (skip discs that will be re-flipped) rather than two. Use *disc count* for long sequences and *plus/minus* for 2 empties. Use *cancellation* for nearby gains and losses. *Branching* is minimax: once a line wins you only need to check refutations, and parity tells you which lines to count first. Experts look for lines with no branches.
 - With 2 empties, a move that swindles is always better (R Ex 13-3).
 - *Drills*: count the last 2/3/4… empties (R Ex 13-1…13-6, F p.63). Play out an endgame perfectly against the engine (Icare / Happy End style, 6–12 empties, stepping up). Parity quizzes ("which region first?").
+- *Observed (2026-12-12, [plan 13](plans/13-coach-review.md) finding 6)*: started cold at 3–5 empties, a beginner clicked in 15–40 s without counting and lost 2.9 discs a move. Teach the counting step first (a move gains 1 plus its flips; follow only what changes, from the score), start at one empty square, and ask for the count after the learner's own move so it can always be answered.
 
 ### L8 · Tesuji catalog
 Corner attacks (R ch9). Each threatens a corner so both defenses are bad. Always check whether the opponent can simply give up the corner.

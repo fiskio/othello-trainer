@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getProgress, getStats, type ProgressReport, type Stats } from './api.ts';
 import { GameTrend } from './GameTrend.tsx';
 import { IDEA_NAMES } from './train/items.tsx';
-import { Path } from './train/TrainView.tsx';
+import { Path, emptySquares } from './train/TrainView.tsx';
 
 // One series per chart, in the app's accent; reference lines and the range band are recessive greys and tints, and
 // every value is also in a table view.
@@ -119,7 +119,7 @@ function Levels({ report }: { report: ProgressReport }) {
     {
       skill: 'Endgame',
       level: !e ? '–' : e.beyond === 'below' ? 'below 1200' : e.beyond === 'above' ? '2100+' : `about ${e.wof}`,
-      detail: !e ? `shows after 15 positions near your ladder’s depth (${report.endgameEmpties} empty squares)` : `${e.loss} discs lost a move at about ${e.empties} empty squares`,
+      detail: !e ? `shows after 15 positions near your ladder’s depth (${emptySquares(report.endgameEmpties)})` : `${e.loss} discs lost a move at about ${emptySquares(e.empties)}`,
       stage: stage(s.endgame),
     },
     {

@@ -49,9 +49,13 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   what an edge move does to its edge, and "Play it out" to step through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
   first tries give your middlegame level on the WOF scale), and
   endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your
-  first move's discs lost are read against what each band loses at that depth). In an endgame you also count the final
-  score before the values show, then play it to the end against perfect play; it counts as solved, for the ladder, only
-  when the move, the count and the finish are all perfect, then a summary that opens with a coach's note (what went well, the one thing to work on, what's next) above your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
+  first move's discs lost are read against what each band loses at that depth). The endgame ladder starts at one empty
+  square and climbs one at a time; each new depth up to 5 opens with a counting lesson stepped through on a real
+  position (follow only the discs that change; their best reply; from 4, one refuting reply rules a move out;
+  `src/core/endgame.ts`, `src/web/train/Counting.tsx`). You pick the move, then count the discs you finish with after
+  it (the score is under the board); then your line and the best one are counted out move by move, and from 4 empty
+  squares you can play it to the end. An answer is right when the move is best and the count is right; 8 of your last
+  10 right moves you up a square, fewer than half moves you down, then a summary that opens with a coach's note (what went well, the one thing to work on, what's next) above your path and the time trained today (pauses left out, "Keep going" rounds included). A first visit offers a quick check to skip the rules
   units, and every wrong move answer is explained in words. After "click every legal move", a click on any empty square
   says why it is or isn't a move and draws the line it flips (`src/core/vision.ts`); the answer's pattern is named (the
   other side's moves given, moves missed along diagonals), and while your last 10 answers show one it's named before

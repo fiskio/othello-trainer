@@ -10,7 +10,6 @@ import { compareMoves, explainChoice, recommended } from '../../core/explain.ts'
 import { edgeComparison } from '../../core/edges.ts';
 import { EdgeRow } from './EdgeStrip.tsx';
 import { MoveCompare } from './Compare.tsx';
-import { usePlayOn } from './playOn.ts';
 import { findsEveryMove, type VisionFocus } from '../../core/vision.ts';
 import { LegalMovesWhy, SideDisc, VisionFocusNote, firstFocus, whyLines } from './Vision.tsx';
 
@@ -402,46 +401,6 @@ function OpeningNote({ opening, chosen }: { opening: { position: OpeningPosition
   );
 }
 
-/**
- * An endgame played out after its first move: the button to start, the moves so far (yours that dropped discs
- * marked), what a dropped move should have been, and how it finished against perfect play from the start.
- */
-function PlayOnNote({ playOn, first, side, perfect }: { playOn: ReturnType<typeof usePlayOn>; first: number; side: string; perfect: number }) {
-  const other = side === 'Black' ? 'White' : 'Black';
-  if (!playOn.active) {
-    return (
-      <>
-        <div className="row"><button className="primary" onClick={playOn.begin}>Play it to the end</button></div>
-        <p className="hint">Their moves are the engine’s best; each of yours is checked as you play it. It counts as solved only with a perfect finish.</p>
-      </>
-    );
-  }
-  const lastMine = [...playOn.log].reverse().find((m) => m.mine && m.sq !== null);
-  return (
-    <div className="play-on">
-      <p className="line-moves">
-        <span>You {squareName(first)}</span>
-        {playOn.log.map((m, i) => (
-          <span key={i} className={m.mine && m.loss > 0 ? 'dropped' : ''}>
-            {m.mine ? 'You' : other} {m.sq === null ? 'pass' : squareName(m.sq)}{m.mine && m.loss > 0 ? ` (−${m.loss})` : ''}
-          </span>
-        ))}
-      </p>
-      {lastMine && lastMine.loss > 0 && lastMine.best !== null && (
-        <p className="bad">{squareName(lastMine.sq!)} drops {discWord(lastMine.loss)}: {squareName(lastMine.best)} was perfect.</p>
-      )}
-      {playOn.failed ? <p className="bad">The engine couldn’t solve this position, so the finish isn’t checked.</p>
-        : playOn.over && playOn.final ? (
-          <p className={playOn.lost === 0 && playOn.final[0] === perfect ? 'good' : 'bad'}>
-            You finished {playOn.final[0]}–{playOn.final[1]}.
-            {playOn.lost === 0 ? ' Every move of the finish was perfect.' : ` Your moves in the finish dropped ${discWord(playOn.lost)}.`}
-            {playOn.final[0] !== perfect ? ` Perfect play from the start: ${perfect}–${64 - perfect}.` : ''}
-          </p>
-        ) : <p className="status">{playOn.myTurn ? 'Your move.' : `${other} replies…`}</p>}
-    </div>
-  );
-}
-
 const SOFT_CLOCK = 'soft-clock';
 /** About a minute a move: a tournament's 30 minutes for a game's 30 moves. It only shows the time; it never stops you. */
 function SoftClock({ start }: { start: number }) {
@@ -456,18 +415,14 @@ function SoftClock({ start }: { start: number }) {
  * expect; then every move's value shows, with their best reply, what kind of mistake it was (idea, judgment or
  * reading), why the best move is better, and the line that shows a loss. Only the first try at a position counts.
  */
-export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, endgame, opening }: ItemProps & { position: JudgmentPosition; onLoss: (loss: number) => void; intro?: boolean; lens?: LensItem; endgame?: boolean; opening?: { position: OpeningPosition; repertoire: number } }) {
+export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, opening }: ItemProps & { position: JudgmentPosition; onLoss: (loss: number) => void; intro?: boolean; lens?: LensItem; opening?: { position: OpeningPosition; repertoire: number } }) {
   const pos = useMemo(() => fromEngineBoard(position.board), [position.board]);
   const legal = useMemo(() => legalMoves(pos), [pos]);
   const values = useMemo(() => new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v])), [position]);
   const best = Math.max(...values.values());
   const [chosen, setChosen] = useState<number | null>(null);
-  const [step, setStep] = useState<'move' | 'reply' | 'count' | 'done'>('move');
+  const [step, setStep] = useState<'move' | 'reply' | 'done'>('move');
   const [took, setTook] = useState(0);
-  // Endgames: the reply you expected, kept while you count; your count of your final discs (null: skipped).
-  const [expected, setExpected] = useState<number | null>(null);
-  const [countText, setCountText] = useState('');
-  const [counted, setCounted] = useState<number | null>(null);
   const [answer, setAnswer] = useState<PositionAnswer | null>(null);
   const [failed, setFailed] = useState(false);
   const [line, setLine] = useState<{ moves: (number | null)[]; at: number } | null>(null);
@@ -478,16 +433,10 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
   const other = side === 'Black' ? 'White' : 'Black';
   const after = useMemo(() => (chosen === null ? null : play(pos, chosen)), [pos, chosen]);
   const theirs = useMemo(() => (after ? legalMoves(after) : []), [after]);
-  // An endgame is played out to the end after its first move, against perfect play.
-  const playOn = usePlayOn(endgame && step === 'done' ? after : null, pos.toMove);
 
   const submit = (move: number, reply: number | null, ms: number) => {
     setStep('done');
-    postJudgment(position.board, squareName(move), ms, reply === null ? null : squareName(reply), { lens: lens?.lens, labelled: lens?.labelled, endgame, opening: !!opening }).then(setAnswer, () => setFailed(true));
-  };
-  // An endgame asks for the count before its values show.
-  const next = (move: number, reply: number | null, ms: number) => {
-    if (endgame) { setExpected(reply); setStep('count'); } else submit(move, reply, ms);
+    postJudgment(position.board, squareName(move), ms, reply === null ? null : squareName(reply), { lens: lens?.lens, labelled: lens?.labelled, opening: !!opening }).then(setAnswer, () => setFailed(true));
   };
   const pick = (sq: number) => {
     if (step === 'move') {
@@ -495,14 +444,13 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
       setChosen(sq);
       setTook(ms);
       if (legalMoves(play(pos, sq)).length) setStep('reply');
-      else next(sq, null, ms); // they must pass: nothing to expect
-    } else if (step === 'reply' && chosen !== null) next(chosen, sq, took);
+      else submit(sq, null, ms); // they must pass: nothing to expect
+    } else if (step === 'reply' && chosen !== null) submit(chosen, sq, took);
   };
-  const countValue = /^\d{1,2}$/.test(countText.trim()) && Number(countText) <= 64 ? Number(countText) : null;
   const playItOut = () => {
     if (chosen === null) return;
     setLineBusy(true);
-    getLine(position.board, squareName(chosen), endgame ? count(pos.cells).empty : undefined)
+    getLine(position.board, squareName(chosen))
       .then((r) => setLine({ moves: r.line.map((m) => (m === 'pass' ? null : parseSquare(m))), at: 1 }), () => {})
       .finally(() => setLineBusy(false));
   };
@@ -517,39 +465,30 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
   // A lens position: did the idea decide it, or was it a decoy? Right means judging that, not only the discs.
   const reveal = done && lens ? lensReveal(lensById(lens.lens)?.title ?? lens.lens, lens, squareName(chosen)) : null;
 
-  // Endgames: your final discs with perfect play, and whether the whole item is solved (a perfect first move, the right
-  // count, and a perfect finish when there's one to play).
-  const perfectMine = 32 + best / 2;
-  const countRight = counted !== null && counted === perfectMine;
-  const finishToPlay = !!after && !isGameOver(after);
-  const solved = loss === 0 && countRight && (!finishToPlay || (playOn.over && playOn.lost === 0));
 
-  // The board: the position; after your move while you pick their reply; a step along the line; or the ending played out.
+  // The board: the position; after your move while you pick their reply; or a step along the line.
   let shown = pos, lastMove: number | null = null, clickable: number[] = [], shownLegal = legal;
   if (step === 'move') clickable = legal;
   else if (step === 'reply' && after) { shown = after; lastMove = chosen; clickable = theirs; shownLegal = theirs; }
-  else if (playOn.active && playOn.pos) {
-    shown = playOn.pos; clickable = playOn.clickable; shownLegal = playOn.clickable;
-    lastMove = [...playOn.log].reverse().find((m) => m.sq !== null)?.sq ?? chosen;
-  } else if (line && after) {
+  else if (line && after) {
     shown = after; lastMove = chosen; shownLegal = [];
     for (const m of line.moves.slice(0, line.at)) {
       if (m === null) shown = pass(shown);
       else { shown = play(shown, m); lastMove = m; }
     }
   }
-  const marks: SquareMark[] = done && !line && !playOn.active ? legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false })) : [];
+  const marks: SquareMark[] = done && !line ? legal.map((sq) => ({ sq, text: fmt(values.get(sq) ?? 0), best: values.get(sq) === best, provisional: false })) : [];
   const toMove = shown.toMove === BLACK ? 'Black' : 'White';
   return (
     <TrainFrame header={header} board={
       <Board position={shown} legal={shownLegal} marks={marks} showLegalDots={false} lastMove={lastMove}
         footerLeft={`${count(shown.cells).empty} empty`} footerRight={isGameOver(shown) ? 'Game over' : `${toMove} to move`}
-        onPlay={playOn.active ? playOn.pick : pick} clickable={clickable}
-        selection={!done || line || playOn.active ? undefined : { picked: [chosen], correct: loss === 0 ? [chosen] : [], wrong: loss! > 2 || (endgame && loss! > 0) ? [chosen] : [] }} />
+        onPlay={pick} clickable={clickable}
+        selection={!done || line ? undefined : { picked: [chosen], correct: loss === 0 ? [chosen] : [], wrong: loss! > 2 ? [chosen] : [] }} />
     }>
       {step === 'move' && (
         <>
-          <p className="status">{endgame ? `${side} to move: find the best move. Count it out before you click.` : `${side} to move: what would you play?`}</p>
+          <p className="status">{side} to move: what would you play?</p>
           {lens && (lens.labelled
             ? <p className="hint">Theme: <strong>{lensById(lens.lens)?.title ?? lens.lens}</strong>{(lensById(lens.lens)?.title ?? '').endsWith('?') ? '' : '.'} Find the move where this idea decides.</p>
             : <p className="hint">Lens practice: an idea you know decides this position, or misleads in it. Judge which.</p>)}
@@ -560,15 +499,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
               in guess the move. Your first tries give your opening level.
             </p>
           )}
-          {intro && endgame && (
-            <p className="note-box">
-              Endgames from tournament games, valued exactly. Try one of your moves in your head, then their best reply, and
-              so on to the end; count the discs and compare with your other moves. Then say the reply you expect, and the
-              final score you counted. Last, play it to the end against perfect play. It counts as solved when the move,
-              the count and the finish are all perfect.
-            </p>
-          )}
-          {intro && !endgame && !opening && (
+          {intro && !opening && (
             <p className="note-box">
               Guess the move: positions from tournament games. There’s no rule to apply: pick the move you’d play and the
               reply you expect, then see what every move is worth, how they would answer, and why the best one is better.
@@ -592,30 +523,14 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
           </div>
         </>
       )}
-      {step === 'count' && chosen !== null && (
-        <>
-          <p className="status">You play {squareName(chosen)}. Now count it: with perfect play from both sides, how many discs does {side} finish with?</p>
-          <form className="row count-row" onSubmit={(e) => { e.preventDefault(); if (countValue !== null) { setCounted(countValue); submit(chosen, expected, took); } }}>
-            <input type="number" min={0} max={64} inputMode="numeric" autoFocus aria-label={`${side}’s discs at the end`}
-              value={countText} onChange={(e) => setCountText(e.target.value)} />
-            <span className="count-other">– {countValue === null ? '?' : 64 - countValue}</span>
-            <button className="primary" type="submit" disabled={countValue === null}>Check</button>
-            <button type="button" onClick={() => { setCounted(null); submit(chosen, expected, took); }}>Skip</button>
-          </form>
-          <p className="hint">Count the line where both sides play their best from this position, not only after your move. Empty squares at the end go to the winner, as in tournaments.</p>
-        </>
-      )}
       {done && loss !== null && (
         <>
-          <p className={loss === 0 || (loss <= 2 && !endgame) ? 'good' : 'bad'}>
+          <p className={loss <= 2 ? 'good' : 'bad'}>
             {loss === 0 ? `${squareName(chosen)}: the best move.`
               : loss <= 2 ? `Close: ${squareName(chosen)} is ${discWord(loss)} worse than ${squareName(rec)}.`
               : `${squareName(chosen)} loses ${discWord(loss)} against ${squareName(rec)}.`}
           </p>
           {reveal && <p className={reveal.good ? 'good' : 'bad'}>{reveal.text}</p>}
-          {endgame && (counted === null
-            ? <p>With perfect play {side} finishes {perfectMine}–{64 - perfectMine}.</p>
-            : <p className={countRight ? 'good' : 'bad'}>Your count: {counted}–{64 - counted}.{countRight ? ' Right.' : ` With perfect play ${side} finishes ${perfectMine}–${64 - perfectMine}.`}</p>)}
           {opening && <OpeningNote opening={opening} chosen={squareName(chosen)} />}
           {answer ? (
             <p className="reply-note">
@@ -633,8 +548,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
             </div>
           )}
           {answer?.card && !opening && <p className="hint">This position comes back for review.</p>}
-          {endgame && finishToPlay && <PlayOnNote playOn={playOn} first={chosen} side={side} perfect={perfectMine} />}
-          {!endgame && loss > 2 && !line && <div className="row"><button onClick={playItOut} disabled={lineBusy}>{lineBusy ? 'Working it out…' : 'Play it out'}</button></div>}
+          {loss > 2 && !line && <div className="row"><button onClick={playItOut} disabled={lineBusy}>{lineBusy ? 'Working it out…' : 'Play it out'}</button></div>}
           {line && (
             <>
               <p className="line-moves">
@@ -658,9 +572,8 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, en
               {edges.text && edges.favours !== null && edges.favours >= 2 && <p>{edges.text}</p>}
             </div>
           )}
-          {!playOn.active && <p className="hint">{endgame ? `The numbers are the final disc difference for ${side} after each move, with perfect play from both sides.`
-            : `The numbers are the engine’s estimate of the final disc difference for ${side} after each move, with best play from both sides.`}</p>}
-          <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(reveal ? reveal.good : endgame ? solved : opening ? loss <= 1 || squareName(chosen) === opening.position.repertoire : loss <= 2); }}>Next</button></div>
+          <p className="hint">The numbers are the engine’s estimate of the final disc difference for {side} after each move, with best play from both sides.</p>
+          <div className="row"><button className="primary" onClick={() => { onLoss(loss); onDone(reveal ? reveal.good : opening ? loss <= 1 || squareName(chosen) === opening.position.repertoire : loss <= 2); }}>Next</button></div>
         </>
       )}
     </TrainFrame>
