@@ -160,20 +160,32 @@ export class Progress {
 
   /**
    * Records an answer and reschedules its card: the item's own, or with `cardId`, the card it stood in
-   * for (the stand-in gets no card of its own). Returns when it's due next.
+   * for (the stand-in gets no card of its own). Returns when it's due next. With `schedule` false (a unit's
+   * question answered in practice: its unit's card is what's reviewed) no card is made or moved.
    */
-  recordAttempt(a: Attempt, now = new Date()): { due: string; grade: Grade } {
-    const cardId = a.cardId ?? a.itemId;
-    const row = this.db.prepare('select card from cards where item_id = ?').get(cardId) as { card: string } | undefined;
-    const card: Card = row ? reviveCard(JSON.parse(row.card)) : createEmptyCard(now);
+  recordAttempt(a: Attempt, now = new Date(), schedule = true): { due: string | null; grade: Grade } {
     const g = grade(a.correct, a.ms, a.fastMs ?? 8000);
-    const next = scheduler.next(card, now, g).card;
-    this.db.prepare(`insert into cards (item_id, card, due, created) values (?, ?, ?, ?)
-      on conflict(item_id) do update set card = excluded.card, due = excluded.due`)
-      .run(cardId, JSON.stringify(next), next.due.toISOString(), now.toISOString());
+    let due: string | null = null;
+    if (schedule) {
+      const cardId = a.cardId ?? a.itemId;
+      const row = this.db.prepare('select card from cards where item_id = ?').get(cardId) as { card: string } | undefined;
+      const card: Card = row ? reviveCard(JSON.parse(row.card)) : createEmptyCard(now);
+      const next = scheduler.next(card, now, g).card;
+      this.db.prepare(`insert into cards (item_id, card, due, created) values (?, ?, ?, ?)
+        on conflict(item_id) do update set card = excluded.card, due = excluded.due`)
+        .run(cardId, JSON.stringify(next), next.due.toISOString(), now.toISOString());
+      due = next.due.toISOString();
+    }
     this.db.prepare('insert into attempts (item_id, at, correct, ms, answer, card_id) values (?, ?, ?, ?, ?, ?)')
       .run(a.itemId, now.toISOString(), a.correct ? 1 : 0, Math.round(a.ms), a.answer, a.cardId ?? null);
-    return { due: next.due.toISOString(), grade: g };
+    return { due, grade: g };
+  }
+
+  /** A new card, due at `due`, unless one with this id exists. */
+  seedCard(id: string, due: Date, now = new Date()) {
+    const card = createEmptyCard(due);
+    this.db.prepare('insert or ignore into cards (item_id, card, due, created) values (?, ?, ?, ?)')
+      .run(id, JSON.stringify(card), card.due.toISOString(), now.toISOString());
   }
 
   /** Items due for review, most overdue first (a negative limit means all). */
@@ -236,6 +248,11 @@ export class Progress {
 
   markMastered(unitId: string, now = new Date()) {
     this.db.prepare('insert or ignore into mastered (unit_id, at) values (?, ?)').run(unitId, now.toISOString());
+  }
+
+  /** When each mastered unit was mastered (ISO time). */
+  masteredAt(): Map<string, string> {
+    return new Map((this.db.prepare('select unit_id, at from mastered').all() as { unit_id: string; at: string }[]).map((r) => [r.unit_id, r.at]));
   }
 
   mastered(): Set<string> {

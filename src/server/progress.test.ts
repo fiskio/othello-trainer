@@ -7,7 +7,7 @@ import { Progress, grade } from './progress.ts';
 import { STAGES, stageOf } from './stages.ts';
 import { progressStats } from './stats.ts';
 import { wofFromLoss } from '../core/judgment.ts';
-import { allocate, checkMastery, discShares, endgameLevel, finishPlacement, judgmentOpen, pickTrials, planSession, progressReport, ramp, unitStates, type Bank, type Puzzle } from './session.ts';
+import { allocate, checkMastery, discShares, endgameLevel, finishPlacement, judgmentOpen, pickTrials, planSession, progressReport, ramp, recordAnswer, unitStates, type Bank, type Puzzle } from './session.ts';
 
 describe('progress', () => {
   const dirs: string[] = [];
@@ -30,7 +30,7 @@ describe('progress', () => {
     const now = new Date('2026-12-07T10:00:00Z');
     const wrong = p.recordAttempt({ itemId: 'a', correct: false, ms: 9000, answer: 'c4' }, now);
     const right = p.recordAttempt({ itemId: 'b', correct: true, ms: 9000, answer: 'c4' }, now);
-    expect(new Date(wrong.due) < new Date(right.due)).toBe(true);
+    expect(new Date(wrong.due!) < new Date(right.due!)).toBe(true);
     expect(p.seen()).toEqual(new Set(['a', 'b']));
     expect(p.lastWrong()).toEqual(new Set(['a']));
     expect(p.due(new Date('2026-12-08T10:00:00Z'))).toContain('a');
@@ -58,40 +58,42 @@ describe('progress', () => {
   const bankOf = (puzzles: Puzzle[]): Bank => ({ available: true, hasBooks: false, diagrams: [], boards: [], puzzles, endgames: someEndgames });
   const day = (d: string) => new Date(`2026-12-${d}T10:00:00Z`);
 
-  it('reviews an idea on a fresh position, and the answer reschedules the original card', () => {
+  it('reviews a unit, not each question: one card a unit, shown as a fresh position, from the day after it is mastered', () => {
     const p = open();
     const corners = Array.from({ length: 20 }, (_, i) => puzzle(`c${i}`, 'corners'));
     const bank = bankOf([...corners, puzzle('o0', 'opening-f5'), puzzle('o1', 'opening-f5'), puzzle('b0'),
       puzzle('x0', 'x-squares'), puzzle('x1', 'x-squares'), puzzle('x2', 'x-squares')]);
     for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
-    for (const id of ['c0', 'o0', 'b0', 'x0']) p.recordAttempt({ itemId: id, correct: false, ms: 3000, answer: 'a1' }, day('07'));
-    p.recordAttempt({ itemId: 'x1', correct: true, ms: 3000, answer: 'a1' }, day('07')); // x1 has a card of its own
+    p.markMastered('corners', day('06'));
+    // Practice: a unit's questions make no card; an opening and a book puzzle outside the curriculum keep their own.
+    for (const id of ['c0', 'o0', 'b0']) recordAnswer(bank, p, { itemId: id, correct: false, ms: 3000, answer: 'a1' }, day('07'));
+    expect(p.cardIds()).toEqual(new Set(['o0', 'b0']));
+    // A card of a unit's question from before reviews were per unit is never served.
+    p.recordAttempt({ itemId: 'x0', correct: false, ms: 3000, answer: 'a1' }, day('07'));
 
     const plan = planSession(bank, p, day('08'));
-    const shown = (pl: typeof plan, card: string) => pl.review.find((r) => (r.reviewOf ?? r.id) === card)!;
-    const c = shown(plan, 'c0');
-    expect(c.id).not.toBe('c0');
-    expect(c).toMatchObject({ unit: 'corners', reviewOf: 'c0' });
+    const shown = (pl: typeof plan, card: string) => pl.review.find((r) => (r.reviewOf ?? r.id) === card);
+    const c = shown(plan, 'unit:corners')!;
+    expect(c).toMatchObject({ unit: 'corners', reviewOf: 'unit:corners' });
+    expect(c.id).not.toBe('c0'); // one never answered first
     expect(plan.fresh.map((f) => f.id)).not.toContain(c.id); // not also in New
     expect(shown(plan, 'o0')).toMatchObject({ id: 'o0' }); // openings: memory is the point
-    expect(shown(plan, 'o0').reviewOf).toBeUndefined();
-    expect(shown(plan, 'b0').reviewOf).toBeUndefined(); // a book puzzle outside the curriculum
-    expect(shown(plan, 'x0')).toMatchObject({ id: 'x2', reviewOf: 'x0' }); // never x1: it has its own card
+    expect(shown(plan, 'o0')!.reviewOf).toBeUndefined();
+    expect(shown(plan, 'b0')!.reviewOf).toBeUndefined();
+    expect(plan.review.map((r) => r.reviewOf ?? r.id).sort()).toEqual(['b0', 'o0', 'unit:corners']); // no x0, no unit:flips (no questions)
 
-    // Answers go to the card they stood in for; the stand-in gets no card of its own.
-    const before = p.due(day('08'), -1);
-    p.recordAttempt({ itemId: c.id, correct: true, ms: 3000, answer: 'a1', cardId: 'c0' }, day('08'));
-    p.recordAttempt({ itemId: 'x2', correct: false, ms: 3000, answer: 'b2', cardId: 'x0' }, day('08'));
-    expect(before).toContain('c0');
-    expect(p.due(day('08'), -1)).not.toContain('c0');
+    // The answer goes to the unit's card; the stand-in gets no card of its own.
+    recordAnswer(bank, p, { itemId: c.id, correct: true, ms: 3000, answer: 'a1', cardId: 'unit:corners' }, day('08'));
+    expect(p.due(day('08'), -1)).not.toContain('unit:corners');
     expect(p.cardIds().has(c.id)).toBe(false);
     expect(p.seen().has(c.id)).toBe(true); // so it won't come up in New either
-    expect([...p.lastWrong()].sort()).toEqual(['b0', 'o0', 'x0']); // c0 now right, x0 wrong on its stand-in
 
-    // x0 again the next day: x2 was answered yesterday and x1 has a card, so x0 itself comes back.
-    expect(shown(planSession(bank, p, day('09')), 'x0')).toMatchObject({ id: 'x0' });
-    // Two weeks on, x2 has rested long enough to stand in again.
-    expect(shown(planSession(bank, p, new Date('2026-12-23T10:00:00Z')), 'x0')).toMatchObject({ id: 'x2', reviewOf: 'x0' });
+    // A unit with nothing to show (x0 has its old card, x1 and x2 were answered yesterday) is skipped until two
+    // weeks have rested them.
+    p.markMastered('x-squares', day('07'));
+    for (const id of ['x1', 'x2']) recordAnswer(bank, p, { itemId: id, correct: true, ms: 3000, answer: 'a1' }, day('08'));
+    expect(shown(planSession(bank, p, day('09')), 'unit:x-squares')).toBeUndefined();
+    expect(shown(planSession(bank, p, new Date('2026-12-23T10:00:00Z')), 'unit:x-squares')).toMatchObject({ unit: 'x-squares', reviewOf: 'unit:x-squares' });
   });
 
   it('serves a unit’s new questions from easy to harder', () => {
@@ -105,16 +107,20 @@ describe('progress', () => {
 
   it('reports the streak and reviews due', () => {
     const p = open();
-    const bank = bankOf([puzzle('a', 'flips'), puzzle('b', 'flips')]);
-    p.recordAttempt({ itemId: 'a', correct: true, ms: 3000, answer: 'f5' }, day('05'));
-    p.recordAttempt({ itemId: 'b', correct: false, ms: 3000, answer: 'd3' }, day('06'));
+    const bank = bankOf([puzzle('a', 'flips'), puzzle('b', 'flips'), puzzle('o', 'opening-f5')]);
+    recordAnswer(bank, p, { itemId: 'a', correct: true, ms: 3000, answer: 'f5' }, day('05'));
+    recordAnswer(bank, p, { itemId: 'b', correct: false, ms: 3000, answer: 'd3' }, day('06'));
     const r = progressReport(bank, p, day('07'));
     expect(r.streak).toBe(2); // not trained yet today: yesterday's streak still counts
-    expect(r.dueTomorrow).toBe(1); // the wrong answer comes back soon
+    expect(r.dueTomorrow).toBe(0); // practice on a unit schedules nothing
+    recordAnswer(bank, p, { itemId: 'o', correct: false, ms: 3000, answer: 'd3' }, day('06'));
+    p.markMastered('flips', day('06'));
+    expect(progressReport(bank, p, day('07')).dueTomorrow).toBe(2); // the opening, and flips' card
     expect(progressReport(bank, p, day('09')).streak).toBe(0); // a gap breaks it
-    // A card for an item no longer served (a dropped puzzle or drill question) isn't counted as due.
+    // Cards no session serves aren't counted: an item no longer in the bank, a unit's question's old card.
     p.recordAttempt({ itemId: 'gone', correct: false, ms: 3000, answer: 'd3' }, day('06'));
-    expect(progressReport(bank, p, day('07')).dueTomorrow).toBe(1);
+    p.recordAttempt({ itemId: 'b', correct: false, ms: 3000, answer: 'd3' }, day('06'));
+    expect(progressReport(bank, p, day('07')).dueTomorrow).toBe(2);
   });
 
   it('masters a unit at 8 of the last 10 first tries, and opens the next', () => {
@@ -368,12 +374,16 @@ describe('progress', () => {
     expect(discShares({ ...bank, endgames }, p, day('07')).ideas).toBe(0.7); // capped
   });
 
-  it('splits the flexible minutes: openings, endgame, guess the move, then lenses before trials when time is short', () => {
+  it('splits the flexible minutes: openings, endgame, guess the move, then the curriculum, at least 6 minutes where it can', () => {
     const shares = { endgame: 0.23, opening: 0.25, ideas: 0.46 };
     const all = { judgment: true, trials: true, lenses: true, endgame: true, openings: true, shares };
-    expect(allocate(18, all)).toEqual({ openings: 5, endgame: 3, judgment: 5, trials: 3, main: 2 });
-    expect(allocate(12, all)).toEqual({ openings: 3, endgame: 2, judgment: 5, trials: 0, main: 2 }); // 6 review minutes: lenses keep theirs
-    expect(allocate(18, { ...all, openings: false, lenses: false })).toEqual({ openings: 0, endgame: 4, judgment: 5, trials: 2, main: 7 });
+    // Lenses would get 2 and trials 3: the floor takes the trials', then a minute from openings, the larger.
+    expect(allocate(18, all)).toEqual({ openings: 4, endgame: 3, judgment: 5, trials: 0, main: 6 });
+    // 6 review minutes: openings and the endgame go down to 2 each, and the curriculum still falls short of 6.
+    expect(allocate(12, all)).toEqual({ openings: 2, endgame: 2, judgment: 5, trials: 0, main: 3 });
+    expect(allocate(18, { ...all, openings: false, lenses: false })).toEqual({ openings: 0, endgame: 4, judgment: 5, trials: 2, main: 7 }); // above the floor
+    // New units, short of time: the trials' 2 minutes, then the endgame's third.
+    expect(allocate(12, { ...all, openings: false, lenses: false })).toEqual({ openings: 0, endgame: 2, judgment: 5, trials: 0, main: 5 });
   });
 
   it('keeps going after the session: only positions never answered, no warm-up or reviews', () => {

@@ -66,7 +66,7 @@ export async function getProgress(): Promise<ProgressReport> {
 
 /** `cardId`: the review card a fresh position stood in for. */
 export const postAttempt = (itemId: string, correct: boolean, ms: number, answer: string, cardId?: string) =>
-  post<{ due: string; mastered: string | null }>('/api/train/attempt', { itemId, correct, ms, answer, cardId });
+  post<{ due: string | null; mastered: string | null }>('/api/train/attempt', { itemId, correct, ms, answer, cardId });
 
 export const postDrill = (kind: 'legal-moves' | 'flips' | 'reading' | 'endgame', correct: number, total: number, ms: number) =>
   post<{ ok?: boolean; empties?: number; plies?: number }>('/api/train/drill', { kind, correct, total, ms });

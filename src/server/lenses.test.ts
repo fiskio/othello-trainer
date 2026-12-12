@@ -93,11 +93,11 @@ describe('lenses', () => {
     }
     openLenses(lenses, p, 1100);
     expect(p.openedLenses().map((o) => [o.id, o.arm])).toEqual([['no-corner-gift', 'mixed'], ['mobility', 'themed']]);
-    const themed = pickLensPositions(lenses, ['mobility'], new Set(), 1100, [], 9, { mobility: 'themed' });
-    // Every third a probe (the session's order is then shuffled): 6 labelled positions the idea decides, 3 probes.
-    expect(themed.filter((x) => x.labelled)).toHaveLength(6);
+    const themed = pickLensPositions(lenses, ['mobility'], new Set(), 1100, [], 8, { mobility: 'themed' });
+    // Every second a probe (the session's order is then shuffled): 4 labelled positions the idea decides, 4 probes.
+    expect(themed.filter((x) => x.labelled)).toHaveLength(4);
     expect(themed.filter((x) => x.labelled).every((x) => x.kind === 'decides')).toBe(true);
-    expect(themed.filter((x) => !x.labelled).map((x) => x.kind).sort()).toEqual(['decides', 'decoy', 'decoy']); // probes of both kinds
+    expect(themed.filter((x) => !x.labelled).map((x) => x.kind).sort()).toEqual(['decides', 'decides', 'decoy', 'decoy']); // probes of both kinds
     // Labelled answers don't count towards mastery: the idea was named.
     const named = answers('mobility', 'decides', 20, 20).map((a) => ({ ...a, labelled: true }));
     expect(lensProgress(lens('mobility'), [...named, ...answers('mobility', 'decoy', 20, 20)], 1100).found.of).toBe(0);

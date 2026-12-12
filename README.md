@@ -24,7 +24,8 @@ Links open a game directly:
 Keyboard: ← → step through moves, Home / End jump to the start / end.
 
 ## What's here
-- **Train** (opens by default): today's 20-minute session, its minutes split by where your discs go (the shares of
+- **Train** (opens by default): today's 20-minute session, at least 6 minutes of it for new units or lenses (the
+  curriculum; `CURRICULUM_MINUTES`), the rest split by where your discs go (the shares of
   what you'd gain in the opening and the endgame, and this week's kinds of mistakes; `discShares()` in
   `src/server/session.ts`). Once the Foundations are done it opens with openings: first two lines of your repertoire played from move 1, one as
   each colour, the other side's moves drawn as often as players rated 2100+ choose them and the opening's name shown
@@ -36,7 +37,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   tabs or windows pauses it too, and so do 5 minutes without input, counted from your last; answer times stop with
   it, `src/web/train/clock.ts`). Today's session time goes to the server as one total for the day (when a block ends, and whenever Train or Progress opens), and the Progress page's minutes for a
   day are that time, or the answers' own times (each capped at 5 minutes) where those add up to more. After a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the Foundations are done; every third is read in your head: a few moves listed and numbered on the board but not played, then find every legal move, with a ladder from 2 moves up to 6), spaced-repetition
-  review (on a fresh position for the same idea), the current Foundations unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
+  review (one card per unit, due the day after you master it, each time on a fresh position from the unit; openings and
+  positions from your games keep a card each), the current Foundations unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
   once the Foundations are done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you; lenses alternate
   between that way and labelled themed sets, and the summary compares how fast each cuts your losses

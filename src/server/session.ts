@@ -17,7 +17,7 @@ import { fromEngineBoard, squareName, toEngineBoard } from '../core/notation.ts'
 import { COUNTING_LESSONS, exactValues, oneEmptyFrom, pickExample } from '../core/endgame.ts';
 /** Depths of the endgame ladder that open with a counting lesson. */
 const COUNTING_DEPTHS = new Set(COUNTING_LESSONS.map((l) => l.depth));
-import type { Progress } from './progress.ts';
+import type { Attempt, Progress } from './progress.ts';
 import type { VisionFocus } from '../core/vision.ts';
 import { boardVisionFocus, diagonalRich } from './vision.ts';
 
@@ -323,11 +323,13 @@ export function progressReport(bank: Bank, progress: Progress, now = new Date())
     d = new Date(d.getTime() - DAY);
   }
   const endOfTomorrow = new Date(`${isoDay(new Date(now.getTime() + DAY))}T23:59:59.999Z`);
-  const items = new Set(bank.puzzles.map((p) => p.id));
+  seedUnitCards(bank, progress, now);
+  const canServe = servable(bank, new Map(bank.puzzles.map((p) => [p.id, p])));
   return {
     streak,
-    // Only cards a session can serve: items dropped from the bank or the edge drill keep their cards.
-    dueTomorrow: progress.due(endOfTomorrow, -1).filter((id) => items.has(id)).length,
+    // Only cards a session can serve: items dropped from the bank or the edge drill keep their cards, and so do a
+    // unit's questions from before reviews were per unit.
+    dueTomorrow: progress.due(endOfTomorrow, -1).filter(canServe).length,
     endgameEmpties: endgameDepth(progress),
     endgameLevel: bank.endgames ? endgameLevel(bank.endgames, progress.endgameAnswers(), endgameDepth(progress)) : null,
     units: unitStates(bank, progress),
@@ -438,30 +440,62 @@ export interface SessionPlan {
 
 /** Units reviewed on the exact same positions: memory is the point (positions from your games are too). */
 const EXACT_REVIEW_UNITS = new Set(['opening-f5']);
+
+/**
+ * Reviews keep one card per unit (`unit:<id>`), due the day after the unit is mastered; each review shows a fresh
+ * position from the unit. A unit's questions answered in practice schedule nothing. With a card per question, three
+ * days' practice left 87 reviews due, an hour's worth, 36 of them of one unit, and 25–57 more a day. Openings,
+ * positions from your games and book puzzles outside the curriculum keep a card each.
+ */
+const UNIT_CARD = 'unit:';
+export const unitCard = (unit: string) => `${UNIT_CARD}${unit}`;
+const cardUnit = (id: string) => (id.startsWith(UNIT_CARD) ? id.slice(UNIT_CARD.length) : null);
+/** Whether a question's reviews go to its unit's card. */
+export const reviewedByUnit = (p: Puzzle | undefined): boolean => !!p?.unit && !EXACT_REVIEW_UNITS.has(p.unit) && !isGameItem(p);
+
+/** Records an answer to a puzzle: a unit's question moves a card only as a review (its unit's card). */
+export function recordAnswer(bank: Bank, progress: Progress, a: Attempt, now = new Date()) {
+  return progress.recordAttempt(a, now, !!a.cardId || !reviewedByUnit(bank.puzzles.find((p) => p.id === a.itemId)));
+}
+
+/** A card for each mastered unit, due the day after it was mastered (so a unit mastered before cards were per unit is due now). */
+export function seedUnitCards(bank: Bank, progress: Progress, now = new Date()) {
+  const units = new Set(bank.puzzles.filter(reviewedByUnit).map((p) => p.unit!));
+  for (const [unit, at] of progress.masteredAt()) if (units.has(unit)) progress.seedCard(unitCard(unit), new Date(Date.parse(at) + DAY), now);
+}
+
+/** The cards a session can serve: unit cards with questions, and items still in the bank that keep their own card. */
+function servable(bank: Bank, byId: Map<string, Puzzle>): (id: string) => boolean {
+  const units = new Set(bank.puzzles.filter(reviewedByUnit).map((p) => p.unit!));
+  return (id) => { const u = cardUnit(id); return u !== null ? units.has(u) : byId.has(id) && !reviewedByUnit(byId.get(id)); };
+}
 /** A position answered at least this long ago can stand in for another card again. */
 const STAND_IN_REST = 14 * 864e5;
 
 /**
- * Reviews test the idea, not the board: a due card is shown as another position from the same unit
- * that has no card of its own and isn't in today's plan, preferably one never answered, otherwise the
- * one answered longest ago (at least two weeks back). Openings, positions from your games, and book
- * puzzles outside the curriculum are shown as they are.
+ * Reviews test the idea, not the board: a unit's card (or an old card of one of its questions) is shown as
+ * a position from the unit that has no card of its own and isn't in today's plan, preferably one never
+ * answered, otherwise the one answered longest ago (at least two weeks back); a unit's card with none to
+ * show is skipped. Openings, positions from your games, and book puzzles outside the curriculum are shown
+ * as they are.
  */
-function standIns(cards: Puzzle[], bank: Bank, progress: Progress, taken: Set<string>, seen: Set<string>, now: Date, rnd: () => number, diagonals = false): Puzzle[] {
+function standIns(cards: (Puzzle | string)[], bank: Bank, progress: Progress, taken: Set<string>, seen: Set<string>, now: Date, rnd: () => number, diagonals = false): Puzzle[] {
   const own = progress.cardIds();
   const answered = progress.lastAnswered();
-  const used = new Set([...taken, ...cards.map((c) => c.id)]);
-  return cards.map((card) => {
-    if (!card.unit || EXACT_REVIEW_UNITS.has(card.unit) || isGameItem(card)) return card;
+  const used = new Set([...taken, ...cards.map((c) => (typeof c === 'string' ? c : c.id))]);
+  return cards.flatMap((c) => {
+    // A unit's card: any of its questions. An item with its own card: itself, or another from its unit.
+    const card = typeof c === 'string' ? { id: c, unit: cardUnit(c)! } : c;
+    if (typeof c !== 'string' && (!c.unit || EXACT_REVIEW_UNITS.has(c.unit) || isGameItem(c))) return [c];
     const all = bank.puzzles.filter((p) => p.unit === card.unit && !isGameItem(p) && !used.has(p.id) && !own.has(p.id));
     // Diagonals to work on: a stand-in rich in moves along them.
     const pool = diagonals && card.unit === 'legal-moves' ? diagonalRich(all, (p) => p.board, 1) : all;
     const rested = (p: Puzzle) => now.getTime() - Date.parse(answered.get(p.id)!) >= STAND_IN_REST;
     const pick = shuffle(pool.filter((p) => !seen.has(p.id)), rnd)[0]
       ?? pool.filter((p) => answered.has(p.id) && rested(p)).sort((a, b) => answered.get(a.id)!.localeCompare(answered.get(b.id)!))[0];
-    if (!pick) return card;
+    if (!pick) return typeof c === 'string' ? [] : [c];
     used.add(pick.id);
-    return { ...pick, reviewOf: card.id };
+    return [{ ...pick, reviewOf: card.id }];
   });
 }
 
@@ -801,20 +835,33 @@ export function discShares(bank: Bank, progress: Progress, now = new Date()): { 
   };
 }
 
+/**
+ * New units, or lenses after the Foundations, get at least this many minutes: they are the curriculum. Left to what
+ * the other blocks didn't take, they got 2 of 20, and the curriculum would have taken over a year at a session a day.
+ */
+export const CURRICULUM_MINUTES = 6;
+
 /** The flexible minutes (after warm-up and reviews) by block: the endgame by its share, guess the move fixed, the rest
- * to new units or lenses and quick trials, split by kinds after S1. */
+ * to new units or lenses and quick trials, split by kinds after the Foundations. The curriculum's floor comes from
+ * the trials first, then a minute at a time from the larger of the endgame and openings, down to 2 each. */
 export function allocate(flexible: number, o: { judgment: boolean; trials: boolean; lenses: boolean; endgame: boolean; openings: boolean; shares: { endgame: number; opening: number; ideas: number } }) {
   const openings = o.openings ? Math.min(5, Math.max(2, Math.round(flexible * o.shares.opening))) : 0;
   const after = flexible - openings;
   const endgame = o.endgame ? Math.min(8, Math.max(2, Math.round(after * o.shares.endgame))) : 0;
   const judgment = o.judgment ? JUDGMENT_MINUTES : 0;
   const rest = Math.max(0, after - endgame - judgment);
-  if (!o.trials) return { openings, endgame, judgment, trials: 0, main: rest };
-  if (!o.lenses) return { openings, endgame, judgment, trials: Math.min(rest, TRIALS_MINUTES), main: Math.max(0, rest - TRIALS_MINUTES) };
-  // Short of time, lenses first: after S1 they are the curriculum.
-  if (rest < 4) return { openings, endgame, judgment, trials: 0, main: rest };
-  const lens = Math.min(rest - 2, Math.max(2, Math.round(rest * o.shares.ideas)));
-  return { openings, endgame, judgment, trials: rest - lens, main: lens };
+  const a = { openings, endgame, judgment, trials: 0, main: rest };
+  if (o.trials && !o.lenses) { a.trials = Math.min(rest, TRIALS_MINUTES); a.main = Math.max(0, rest - TRIALS_MINUTES); }
+  // Short of time, lenses first: after the Foundations they are the curriculum.
+  else if (o.trials && rest >= 4) { a.main = Math.min(rest - 2, Math.max(2, Math.round(rest * o.shares.ideas))); a.trials = rest - a.main; }
+  const fromTrials = Math.min(a.trials, Math.max(0, CURRICULUM_MINUTES - a.main));
+  a.trials -= fromTrials; a.main += fromTrials;
+  while (a.main < CURRICULUM_MINUTES) {
+    const k = a.endgame >= a.openings ? 'endgame' : 'openings';
+    if (a[k] <= 2) break;
+    a[k]--; a.main++;
+  }
+  return a;
 }
 
 /**
@@ -831,13 +878,14 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const wrong = progress.lastWrong();
   // No limit before the filter: cards for items no longer in the bank stay due forever and would
   // otherwise crowd out the real reviews.
-  const due = progress.due(now, -1).filter((id) => byId.has(id));
+  seedUnitCards(bank, progress, now);
+  const due = progress.due(now, -1).filter(servable(bank, byId));
   const states = unitStates(bank, progress);
   // Not while the first-visit placement check is pending: it decides which units are known.
   const placement = extra ? null : placementItems(bank, progress, seeded(`${date}|placement`));
   const game = !extra && placement === null && gameDay(progress, states, date);
   const dueCards = extra ? [] : [...due.filter((id) => wrong.has(id)), ...due.filter((id) => !wrong.has(id))]
-    .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id)!);
+    .slice(0, game ? GAME_DAY_REVIEWS : 12).map((id) => byId.get(id) ?? id);
   // Positions not answered before today, so today's plan stays the same as you answer; for more, never answered.
   const until = extra ? '9999-12-31' : date;
   const judgedEarlier = progress.judgedBefore(until);

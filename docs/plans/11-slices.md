@@ -215,7 +215,8 @@ Shape B in nine vertical slices. Each ends in something you can see in the app, 
 **Built.**
 - **Two arms.** As lenses open they alternate between B's way (unlabelled, mixed with decoys) and themed sets
   (FlipSight's style: positions the idea decides, the theme named), so the starts are staggered.
-- **Equal measurement.** Themed sets get an unlabelled probe every third position. Mastery and the comparison read
+- **Equal measurement.** Themed sets get an unlabelled probe every second position (every third until 2026-12-12,
+  when a themed lens needed three times a mixed one's positions to be mastered). Mastery and the comparison read
   only unlabelled answers.
 - **The comparison.** `src/server/comparison.ts` gives each lens's minutes and the fall in discs lost from its first 10
   to its last 10 unlabelled answers per hour, and each arm's mean. It's on the done screen ("Which way of training

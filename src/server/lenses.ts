@@ -76,7 +76,8 @@ export function pickLensPositions(lenses: Lens[], open: string[], seen: Set<stri
   if (!open.length) return [];
   const byId = new Map(lenses.map((l) => [l.id, l]));
   // B's way: deciding positions and decoys alternate, unlabelled, so a session tests both. Themed: positions the idea
-  // decides, labelled, and every third an unlabelled probe of either kind, so both arms are measured alike.
+  // decides, labelled, and every second an unlabelled probe of either kind, so both arms are measured alike. (Every
+  // third, a themed lens needed three times a mixed one's positions to be mastered.)
   const fresh = (id: string): LensItem[] => {
     const ps = byId.get(id)!.positions.filter((p) => !seen.has(p.board));
     const d = ps.filter((p) => p.kind === 'decides'), x = ps.filter((p) => p.kind === 'decoy');
@@ -84,7 +85,7 @@ export function pickLensPositions(lenses: Lens[], open: string[], seen: Set<stri
     const out: LensItem[] = [];
     let di = 0, xi = 0, probe = 0;
     while (di < d.length) {
-      if (out.length % 3 === 2) {
+      if (out.length % 2 === 1) {
         const p = probe++ % 2 === 0 ? x[xi++] ?? d[di++] : d[di++];
         if (p) out.push({ ...p, lens: id, labelled: false });
       } else out.push({ ...d[di++]!, lens: id, labelled: true });

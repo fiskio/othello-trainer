@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine, type Analysis } from './engine.ts';
 import { Progress } from './progress.ts';
-import { checkMastery, coachStrength, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, recordEndgameTaught, recordReading, unitStates, withGameItems } from './session.ts';
+import { checkMastery, coachStrength, recordAnswer, finishPlacement, loadBank, middlegameLevel, planSession, repertoireSize, progressReport, recordEndgame, recordEndgameTaught, recordReading, unitStates, withGameItems } from './session.ts';
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
@@ -189,7 +189,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     }
     if (body.cardId !== undefined && typeof body.cardId !== 'string') throw new HttpError(400, 'cardId must be a string');
     // cardId: the review card this fresh position stood in for.
-    const r = progress.recordAttempt({ itemId: body.itemId, correct: body.correct, ms: body.ms, answer: String(body.answer ?? ''), cardId: body.cardId });
+    const r = recordAnswer(bankNow(), progress, { itemId: body.itemId, correct: body.correct, ms: body.ms, answer: String(body.answer ?? ''), cardId: body.cardId });
     return { ...r, mastered: checkMastery(bankNow(), progress, body.itemId) };
   },
 
