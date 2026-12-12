@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getProgress, getStats, type ProgressReport, type Stats } from './api.ts';
 import { GameTrend } from './GameTrend.tsx';
 import { IDEA_NAMES } from './train/items.tsx';
-import { Path, emptySquares } from './train/TrainView.tsx';
+import { Path, emptySquares, sendSessionTime } from './train/TrainView.tsx';
 
 // One series per chart, in the app's accent; reference lines and the range band are recessive greys and tints, and
 // every value is also in a table view.
@@ -42,7 +42,8 @@ export function ProgressView() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     getProgress().then(setReport, (e) => setError(String(e)));
-    getStats().then(setStats, (e) => setError(String(e)));
+    // The day's minutes come from the session clock: send the saved total first, then read the stats.
+    sendSessionTime().then(getStats).then(setStats, (e) => setError(String(e)));
   }, []);
   if (error) return <main className="progress-page"><p className="error">Couldn’t load your progress: {error}</p></main>;
   if (!report || !stats) return <main className="progress-page"><p>Loading your progress…</p></main>;
@@ -87,7 +88,7 @@ export function ProgressView() {
             </li>
           ))}
         </ul>
-        <h4>Concepts: the rules units</h4>
+        <h4>Concepts: Foundations</h4>
         <div className="pg-path"><Path report={report} /></div>
         <h4>Concepts: lenses</h4>
         <LensList stats={stats} report={report} />
@@ -125,7 +126,7 @@ function Levels({ report }: { report: ProgressReport }) {
     {
       skill: 'Openings',
       level: !o ? '–' : o.below ? `below ${o.below}` : `WOF ${o.wof}`,
-      detail: !o ? 'shows after 30 opening positions; openings come once S1 is done' : `${o.loss} discs lost a move over your last ${o.n}`,
+      detail: !o ? 'shows after 30 opening positions; openings come once the Foundations are done' : `${o.loss} discs lost a move over your last ${o.n}`,
       stage: stage(s.opening),
     },
   ];
@@ -358,7 +359,7 @@ function LensList({ stats, report }: { stats: Stats; report: ProgressReport }) {
   const s1Done = report.units.every((u) => u.status === 'mastered' || u.status === 'done');
   return (
     <>
-      {!s1Done && <p className="hint">Lenses open once S1 is done, one at a time in the books’ order; each opens when the one before is mastered.</p>}
+      {!s1Done && <p className="hint">Lenses open once the Foundations are done, one at a time in the books’ order; each opens when the one before is mastered.</p>}
       <ol className="units lens-list">
         {stats.lenses.map((l) => (
           <li key={l.id} className={l.status === 'mastered' ? 'mastered' : l.status === 'practising' ? 'current' : 'locked'}>

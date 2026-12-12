@@ -202,6 +202,16 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
     return { ok: true };
   },
 
+  // A day's training so far on the session's clock (pauses left out), as the browser keeps it. Body: { day, ms }
+  'POST /api/train/time': async (req) => {
+    const body = await readJson(req);
+    const ms = Number(body.ms);
+    const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    if (typeof body.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.day) || body.day > tomorrow || !Number.isFinite(ms) || ms < 0 || ms > 12 * 3600_000) throw new HttpError(400, 'need a day and ms');
+    progress.recordSessionDay(body.day, ms);
+    return { ok: true };
+  },
+
   // A counting lesson seen (src/core/endgame.ts). Body: { depth }
   'POST /api/train/endgame-lesson': async (req) => {
     const body = await readJson(req);

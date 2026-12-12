@@ -26,16 +26,18 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
 ## What's here
 - **Train** (opens by default): today's 20-minute session, its minutes split by where your discs go (the shares of
   what you'd gain in the opening and the endgame, and this week's kinds of mistakes; `discShares()` in
-  `src/server/session.ts`). Once S1 is done it opens with openings: first two lines of your repertoire played from move 1, one as
+  `src/server/session.ts`). Once the Foundations are done it opens with openings: first two lines of your repertoire played from move 1, one as
   each colour, the other side's moves drawn as often as players rated 2100+ choose them and the opening's name shown
   as you reach it (`src/server/openingLines.ts`); then positions from the first 8 moves, your repertoire
   of the commonest ones growing with your level, and what 2100+ players chose (`scripts/practice/openings.ts`). And
-  "Keep going" for 10 more minutes of new positions as often as you like; once S1 is done each round opens with the
+  "Keep going" for 10 more minutes of new positions as often as you like; once the Foundations are done each round opens with the
   next 8 moves of a master game, a whole game between two players rated 2300+ where you guess the winner's moves
   and compare (`scripts/practice/masters.ts`, `src/server/masters.ts`; not part of any level). Pause stops a block's clock (switching
-  tabs pauses it too), and after a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the rules units are done; every third is read in your head: a few moves listed and numbered on the board but not played, then find every legal move, with a ladder from 2 moves up to 6), spaced-repetition
-  review (on a fresh position for the same idea), the current S1 unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
-  once S1 is done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
+  tabs or windows pauses it too, and so do 5 minutes without input, counted from your last; answer times stop with
+  it, `src/web/train/clock.ts`). Today's session time goes to the server as one total for the day (when a block ends, and whenever Train or Progress opens), and the Progress page's minutes for a
+  day are that time, or the answers' own times (each capped at 5 minutes) where those add up to more. After a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the Foundations are done; every third is read in your head: a few moves listed and numbered on the board but not played, then find every legal move, with a ladder from 2 moves up to 6), spaced-repetition
+  review (on a fresh position for the same idea), the current Foundations unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
+  once the Foundations are done, lenses take its place: the books' ideas, one at a time, practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you; lenses alternate
   between that way and labelled themed sets, and the summary compares how fast each cuts your losses
   (`src/server/comparison.ts`); `src/server/lenses.ts`,
@@ -61,7 +63,7 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   other side's moves given, moves missed along diagonals), and while your last 10 answers show one it's named before
   each such question and in the coach's note, and the next ones are those richest in diagonal moves
   (`src/server/vision.ts`). About three days a week the session is a
-  game day, once the rules units are done: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
+  game day, once the Foundations are done: warm-up, a few reviews, then a coached game and its review. Practice comes from `data/practice/items.json` (generated
   from engine self-play: `npx tsx scripts/practice/selfplay.ts && npx tsx scripts/practice/build.ts`) and,
   if you have the books, the private book bank (`data/private/bank`, built by `scripts/books/`). Guess-the-move
   positions come from `data/practice/judgment.json`, built by `scripts/practice/judgment.ts` from the WTHOR study
@@ -90,10 +92,10 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   middlegame's history as a chart (WOF with its 90% range, against the 2150 goal and the 1300 floor); minutes a day
   over the last 30 days; where your discs go by skill, your mistakes by kind against your band's typical mix, how often
   you name their best reply, quick-trial accuracy and each lens's progress; and what's unlocked: practice blocks,
-  the rules units and every lens (`src/server/stats.ts`, `src/web/ProgressView.tsx`).
+  the Foundations and every lens (`src/server/stats.ts`, `src/web/ProgressView.tsx`).
 - **Coached game**: a game against a bot that steers towards positions where the units you've practised
   decide the move. When you miss one it stops you before the move is played, gives a hint and lets you
-  try again; the positions you missed come back as review cards. Once S1 is done, games are played as in a
+  try again; the positions you missed come back as review cards. Once the Foundations are done, games are played as in a
   tournament by default: no hints and no training wheels, a 15-minute clock for your moves (it never stops you),
   and what you spotted and missed shown only at the end (a checkbox on the start screen turns hints back on). The bot's strength adapts to your
   results. After the game it explains your three biggest mistakes, with each one's kind (idea, judgment, reading),

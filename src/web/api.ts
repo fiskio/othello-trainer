@@ -81,6 +81,8 @@ export type { PositionAnswer };
 /** A guess-the-move answer, with the opponent's reply you expected (null: skipped). */
 export const postJudgment = (board: string, move: string, ms: number, reply: string | null, as: { lens?: string; labelled?: boolean; endgame?: boolean; count?: number | null; opening?: boolean } = {}) =>
   post<PositionAnswer>('/api/train/judgment', { board, move, ms, reply, ...as });
+/** A day's training so far on the session clock, pauses left out: the Progress page's minutes. */
+export const postSessionDay = (day: string, ms: number) => post<{ ok: true }>('/api/train/time', { day, ms: Math.round(ms) });
 /** A counting lesson seen: the endgame ladder won't show it again. */
 export const postEndgameLesson = (depth: number) => post<{ ok: true }>('/api/train/endgame-lesson', { depth });
 export type { MasterAnswer, MasterSegment } from '../server/masters.ts';

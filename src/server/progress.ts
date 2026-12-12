@@ -25,6 +25,9 @@ export interface Attempt {
 const scheduler = fsrs({ enable_fuzz: true });
 
 /** Your training history, in one SQLite file. */
+/** The most one answer's time can count for (5 minutes). */
+export const ANSWER_CAP_MS = 5 * 60_000;
+
 export class Progress {
   private db: DatabaseSync;
 
@@ -122,6 +125,10 @@ export class Progress {
         at text not null,
         board text not null,
         picked text not null        -- the squares given, e.g. "c3 d6"
+      );
+      create table if not exists session_days (
+        day text primary key,       -- a day's training on the session's clock (pauses out), as the browser keeps it
+        ms integer not null
       );
       create table if not exists judgments (
         board text primary key,     -- a guess-the-move position; only the first try is kept
@@ -328,6 +335,19 @@ export class Progress {
       .run(kind, now.toISOString(), correct, total, Math.round(ms));
   }
 
+  /**
+   * A day's total on the session clock, as the browser has it. Totals only grow through a day, so the larger is kept:
+   * sending the same total again changes nothing.
+   */
+  recordSessionDay(day: string, ms: number) {
+    this.db.prepare('insert into session_days (day, ms) values (?, ?) on conflict(day) do update set ms = max(ms, excluded.ms)').run(day, Math.round(ms));
+  }
+
+  /** Time on the session clock by day, from `since` (a day, YYYY-MM-DD). */
+  sessionTimeByDay(since: string): { day: string; ms: number }[] {
+    return this.db.prepare('select day, ms from session_days where day >= ? order by day').all(since) as { day: string; ms: number }[];
+  }
+
   /** A first try at a warm-up "click every legal move". */
   recordVision(board: string, picked: string[], now = new Date()) {
     this.db.prepare('insert into vision (at, board, picked) values (?, ?, ?)').run(now.toISOString(), board, picked.join(' '));
@@ -388,13 +408,15 @@ export class Progress {
   /**
    * What you've done since `since` (an ISO time), by day and type: exercises answered and the time spent on them.
    * Types: unit practice, guess the move, lenses, endgames, openings, quick trials, warm-up drills (each drill counts
-   * its questions). Coached games are counted apart: their length isn't recorded.
+   * its questions). Coached games are counted apart: their length isn't recorded. An answer counts at most
+   * ANSWER_CAP_MS: before answer timers stopped with the session's pause, a question left open counted hours.
    */
   activityByType(since: string): { day: string; type: string; n: number; ms: number }[] {
+    const cap = ANSWER_CAP_MS;
     return this.db.prepare(`
-      select substr(at, 1, 10) as day, 'practice' as type, count(*) as n, sum(ms) as ms from attempts where at >= ? group by day
-      union all select substr(at, 1, 10), coalesce(source, 'guess'), count(*), sum(ms) from judgments where at >= ? group by 1, 2
-      union all select substr(at, 1, 10), 'trial', count(*), sum(ms) from trials where at >= ? group by 1
+      select substr(at, 1, 10) as day, 'practice' as type, count(*) as n, sum(min(ms, ${cap})) as ms from attempts where at >= ? group by day
+      union all select substr(at, 1, 10), coalesce(source, 'guess'), count(*), sum(min(ms, ${cap})) from judgments where at >= ? group by 1, 2
+      union all select substr(at, 1, 10), 'trial', count(*), sum(min(ms, ${cap})) from trials where at >= ? group by 1
       union all select substr(at, 1, 10), 'warm-up', sum(total), sum(ms) from drills where kind != 'endgame' and at >= ? group by 1
       union all select substr(finished, 1, 10), 'game', count(*), 0 from games where finished >= ? group by 1`).all(since, since, since, since, since) as { day: string; type: string; n: number; ms: number }[];
   }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { unitById } from '../../core/curriculum.ts';
-import { getMore, getProgress, getSession, postDrill, postPlacement, type EndgamePosition, type JudgmentPosition, type MasterSegment, type OpeningLine, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
+import { getMore, getProgress, getSession, postDrill, postPlacement, postSessionDay, type EndgamePosition, type JudgmentPosition, type MasterSegment, type OpeningLine, type OpeningPosition, type LensItem, type LensLesson, type ProgressReport, type Puzzle, type SessionPlan, type Trial, type VisionDrill } from '../api.ts';
 import { MIN_JUDGED, lossAt } from '../../core/judgment.ts';
 import { CoachView, type GameOutcome } from '../coach/CoachView.tsx';
 import { GameTrend } from '../GameTrend.tsx';
@@ -12,6 +12,7 @@ import { OpeningLineItem, lineKey } from './OpeningLine.tsx';
 import { CoachNote } from './CoachNote.tsx';
 import { MasterGameItem } from './MasterGame.tsx';
 import { CountingLessonItem, EndgameCountItem } from './Counting.tsx';
+import { pauseActive, resumeActive } from './clock.ts';
 import { ComparisonPanel, LensLessonItem, LensSummary } from './Lenses.tsx';
 
 type Item =
@@ -107,6 +108,8 @@ interface SavedSession {
   spent?: number;
 }
 const SESSION_KEY = 'othello-trainer.session';
+/** No input for this long pauses the session (from your last input): you've stepped away. */
+const IDLE_MS = 5 * 60_000;
 const freshSession = (date: string): SavedSession => ({
   date, finished: false, results: [], doneBlocks: [], answered: [], current: null,
   tally: { done: 0, correct: 0, skipped: 0 }, drillTally: {}, judged: [], endgameNote: null, mastered: [],
@@ -122,6 +125,17 @@ function loadSaved(date: string): SavedSession | null {
 function writeSaved(s: SavedSession) {
   try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* the session just won't survive a reload */ }
 }
+/**
+ * Sends the server the saved session's total time for its day: the Progress page's minutes. The server keeps the
+ * larger total, so sending it again is harmless, and a total that didn't get through (or one kept before the server
+ * asked for it) arrives on the next visit to Train or Progress.
+ */
+export async function sendSessionTime(): Promise<void> {
+  let s: SavedSession | null = null;
+  try { s = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as SavedSession | null; } catch { return; }
+  if (s?.date && (s.spent ?? 0) >= 1) await postSessionDay(s.date, s.spent! * 1000).catch(() => {});
+}
+
 /** An item's identity within a day, to skip what's been answered when you continue. */
 function itemKey(it: Item): string {
   switch (it.type) {
@@ -171,11 +185,13 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   };
   // Pause: when it began (null: running). The block's clock stops while paused.
   const [paused, setPaused] = useState<number | null>(null);
+  const [pausedWhy, setPausedWhy] = useState<string | null>(null);
   const [spent, setSpent] = useState(0); // seconds trained today, finished blocks only
-  /** Adds the block just finished to today's time. */
+  /** Adds the block just finished (or a part of it) to today's time, and sends the server the new total. */
   const addSpent = () => {
     const s = (sess.current?.spent ?? 0) + elapsed();
     setSpent(s);
+    if (sess.current) postSessionDay(sess.current.date, s * 1000).catch(() => {});
     return s;
   };
   const [continuing, setContinuing] = useState(false); // today's session was started before this visit
@@ -200,6 +216,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       setPlan(p);
       const s = loadSaved(p.date);
       sess.current = s ?? freshSession(p.date);
+      void sendSessionTime();
       if (!s) { setBlocks(blocksFrom(p)); return; }
       // Continue today's session: its results so far, and only what's left.
       tally.current = s.tally;
@@ -239,14 +256,21 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   const elapsed = () => ((paused ?? Date.now()) - blockStart.current) / 1000;
   const remaining = block ? block.minutes * 60 - ((paused ?? now) - blockStart.current) / 1000 : 0;
 
-  const pause = () => {
+  /**
+   * Stops the block's clock and the one answers are timed by (src/web/train/clock.ts). `at` back-dates the pause:
+   * after a while with no input, to your last input.
+   */
+  const pause = (at = Date.now(), why: string | null = null) => {
     if (paused !== null || !block || block.key === 'game') return;
-    setPaused(Date.now());
-    persist({ current: { key: block.key, elapsed: elapsed() } });
+    setPaused(at);
+    setPausedWhy(why);
+    pauseActive(performance.now() - (Date.now() - at));
+    persist({ current: { key: block.key, elapsed: (at - blockStart.current) / 1000 } });
   };
   const resume = () => {
     if (paused === null) return;
     blockStart.current += Date.now() - paused;
+    resumeActive();
     setPaused(null);
     setNow(Date.now());
   };
@@ -257,14 +281,28 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   useEffect(() => { if (!active) pauseRef.current(); }, [active]);
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') pauseRef.current(); };
+    const onBlur = () => pauseRef.current();
     document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
+    window.addEventListener('blur', onBlur);
+    // Away with the window still in front: no input for IDLE_MS pauses from your last input.
+    let last = Date.now();
+    const touch = () => { last = Date.now(); };
+    const inputs = ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const;
+    for (const e of inputs) window.addEventListener(e, touch, { passive: true });
+    const idle = setInterval(() => { if (Date.now() - last > IDLE_MS) pauseRef.current(last, `No input for ${IDLE_MS / 60_000} minutes, so the clock stopped at your last one.`); }, 15_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('blur', onBlur);
+      for (const e of inputs) window.removeEventListener(e, touch);
+      clearInterval(idle);
+    };
   }, []);
 
   /** Starts block `i` of `list`; the block you stopped in continues its clock where it was. */
   const startBlock = (i: number, list = blocks) => {
     const saved = sess.current?.current;
     blockStart.current = Date.now() - (saved && saved.key === list[i]?.key ? saved.elapsed * 1000 : 0);
+    resumeActive();
     setPaused(null);
     setNow(Date.now());
     setBlockIdx(i);
@@ -326,9 +364,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
     });
     // A counting lesson doesn't eat the block's time: its clock starts after it (the lesson's time still counts today).
     if (item.type === 'endgame-lesson' && itemIdx + 1 < block.items.length) {
-      const s = (sess.current?.spent ?? 0) + elapsed();
-      setSpent(s);
-      persist({ spent: s, current: null });
+      persist({ spent: addSpent(), current: null });
       blockStart.current = Date.now();
       setNow(Date.now());
       setItemIdx(itemIdx + 1);
@@ -466,7 +502,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
       <span className="block-title">{block.title}{unitTitle && <span className="unit-sub"> · {unitTitle}</span>}</span>
       <span>{itemIdx + 1} / {block.items.length}</span>
       <span className={remaining < 30 ? 'time low' : 'time'}>{clock(remaining)}</span>
-      <button className="pause" onClick={pause} title="Stop the clock">Pause</button>
+      <button className="pause" onClick={() => pause()} title="Stop the clock">Pause</button>
     </div>
   );
   const key = `${blockIdx}-${itemIdx}`;
@@ -481,6 +517,7 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
         <div className="paused-overlay">
           <div className="paused-card">
             <h2>Paused</h2>
+            {pausedWhy && <p>{pausedWhy}</p>}
             <p>The block’s clock is stopped, and your answers so far are saved. You can also close the tab: today’s session continues where you left it.</p>
             <button className="primary big" onClick={resume}>Resume</button>
           </div>
@@ -527,7 +564,7 @@ function SkillLevels({ report }: { report: ProgressReport }) {
       {report.judgment.recent && <p className="hint">Middlegame: {stage(stages.middlegame)}.</p>}
       <p><strong>Endgame:</strong> {endgameNote(report.endgameLevel, report.endgameEmpties)}{stages.endgame && <span className="hint"> Endgame: {stage(stages.endgame)}.</span>}</p>
       <p><strong>Openings:</strong> {!report.openingLevel ? (report.units.every((u) => u.status === 'mastered' || u.status === 'done')
-        ? 'your level shows after 30 opening positions.' : 'they come once S1 is done.')
+        ? 'your level shows after 30 opening positions.' : 'they come once the Foundations are done.')
         : report.openingLevel.below ? `${report.openingLevel.loss} discs lost a move, below WOF ${report.openingLevel.below}.`
         : `your last ${report.openingLevel.n} opening positions play like a WOF ${report.openingLevel.wof} player (90% range ${report.openingLevel.low}–${report.openingLevel.high}).`}
         {stages.opening && <span className="hint"> Openings: {stage(stages.opening)}.</span>}</p>

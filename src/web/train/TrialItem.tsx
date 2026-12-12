@@ -5,6 +5,7 @@ import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts
 import { postTrial, type Trial } from '../api.ts';
 import { Board, type SquareMark } from '../Board.tsx';
 import { TrainFrame } from './items.tsx';
+import { activeNow } from './clock.ts';
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 5);
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
@@ -19,7 +20,7 @@ export function TrialItem({ trial, header, onDone, intro }: { trial: Trial; head
   // Which move is A is fixed per position, so the better one isn't always first.
   const [a, b] = hash(trial.board) & 1 ? [mistake, best] : [best, mistake];
   const [picked, setPicked] = useState<number | null>(null);
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   const side = pos.toMove === BLACK ? 'Black' : 'White';
   useEffect(() => {
     if (picked !== best) return;
@@ -29,7 +30,7 @@ export function TrialItem({ trial, header, onDone, intro }: { trial: Trial; head
   const pick = (sq: number) => {
     if (picked !== null) return;
     setPicked(sq);
-    void postTrial(trial.board, squareName(sq), performance.now() - start).catch(() => {});
+    void postTrial(trial.board, squareName(sq), activeNow() - start).catch(() => {});
   };
   const value = (sq: number) => (sq === best ? trial.values[0] : trial.values[1]);
   const marks: SquareMark[] = [a, b].map((sq, i) => ({ sq, text: picked === null ? (i === 0 ? 'A' : 'B') : fmt(value(sq)), best: picked !== null && sq === best, provisional: false }));

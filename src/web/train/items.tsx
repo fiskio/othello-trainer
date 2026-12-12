@@ -12,6 +12,7 @@ import { EdgeRow } from './EdgeStrip.tsx';
 import { MoveCompare } from './Compare.tsx';
 import { findsEveryMove, type VisionFocus } from '../../core/vision.ts';
 import { LegalMovesWhy, SideDisc, VisionFocusNote, firstFocus, whyLines } from './Vision.tsx';
+import { activeNow } from './clock.ts';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 export const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -93,7 +94,7 @@ export function VisionDrillItem({ drill, header, onDone, vision }: ItemProps & {
   const [first, setFirst] = useState<boolean | null>(null); // the first try: it's the one that counts
   // After checking "click every legal move": the square explained, its line drawn.
   const [focus, setFocus] = useState<number | null>(null);
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   const everyMove = move === null;
   const clickable = [...pos.cells.keys()].filter((i) => (move === null ? pos.cells[i] === EMPTY : pos.cells[i] !== EMPTY));
   const check = () => {
@@ -156,7 +157,7 @@ export function VisionDrillItem({ drill, header, onDone, vision }: ItemProps & {
           </div>
         </>
       )}
-      {result === null && <p className="hint">Took {Math.round((performance.now() - start) / 1000)} s so far.</p>}
+      {result === null && <p className="hint">Took {Math.round((activeNow() - start) / 1000)} s so far.</p>}
     </TrainFrame>
   );
 }
@@ -173,7 +174,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered, vision }: ItemP
   const isMove = input === 'one' && targets === 'legal';
   // A question about a few named moves shows them on the board.
   const candidates = Array.isArray(targets) ? targets.map(parseSquare) : null;
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   const [picked, setPicked] = useState<number[]>([]);
   const [given, setGiven] = useState<string | null>(null);
   const [correct, setCorrect] = useState<boolean | null>(null);
@@ -223,7 +224,7 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered, vision }: ItemP
     if (!ok && ((isMove && /^[a-h][1-8]$/.test(answer)) || puzzle.task === 'c-square')) void explain(answer);
     if (first !== null) return; // a retry: practice only
     setFirst(ok);
-    postAttempt(puzzle.id, ok, performance.now() - start, answer, puzzle.reviewOf).then((r) => {
+    postAttempt(puzzle.id, ok, activeNow() - start, answer, puzzle.reviewOf).then((r) => {
       if (r.mastered) {
         setMastered(r.mastered);
         onMastered?.(r.mastered);
@@ -312,7 +313,7 @@ export function EndgameItem({ board, header, onDone, intro }: ItemProps & { boar
   const [solve, setSolve] = useState<Analysis | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   useEffect(() => {
     let cancelled = false;
     analyze(board, 60, 'endgame')
@@ -358,7 +359,7 @@ export function EndgameItem({ board, header, onDone, intro }: ItemProps & { boar
           <div className="row"><button className="primary" onClick={() => onDone(correct)}>Next</button></div>
         </>
       )}
-      {chosen === null && <p className="hint">Started {Math.round((performance.now() - start) / 1000)} s ago.</p>}
+      {chosen === null && <p className="hint">Started {Math.round((activeNow() - start) / 1000)} s ago.</p>}
     </TrainFrame>
   );
 }
@@ -404,8 +405,8 @@ function OpeningNote({ opening, chosen }: { opening: { position: OpeningPosition
 const SOFT_CLOCK = 'soft-clock';
 /** About a minute a move: a tournament's 30 minutes for a game's 30 moves. It only shows the time; it never stops you. */
 function SoftClock({ start }: { start: number }) {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => { const t = setInterval(() => setNow(performance.now()), 1000); return () => clearInterval(t); }, []);
+  const [now, setNow] = useState(() => activeNow());
+  useEffect(() => { const t = setInterval(() => setNow(activeNow()), 1000); return () => clearInterval(t); }, []);
   const s = Math.floor((now - start) / 1000);
   return <span className={`soft-clock${s > 60 ? ' late' : ''}`}>{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')} of about 1:00</span>;
 }
@@ -427,7 +428,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
   const [failed, setFailed] = useState(false);
   const [line, setLine] = useState<{ moves: (number | null)[]; at: number } | null>(null);
   const [lineBusy, setLineBusy] = useState(false);
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   const [clockOn, setClockOn] = useState(() => localStorage.getItem(SOFT_CLOCK) === '1');
   const side = pos.toMove === BLACK ? 'Black' : 'White';
   const other = side === 'Black' ? 'White' : 'Black';
@@ -440,7 +441,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
   };
   const pick = (sq: number) => {
     if (step === 'move') {
-      const ms = performance.now() - start;
+      const ms = activeNow() - start;
       setChosen(sq);
       setTook(ms);
       if (legalMoves(play(pos, sq)).length) setStep('reply');

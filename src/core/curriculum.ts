@@ -7,6 +7,7 @@ import type { Concept } from './concepts.ts';
  * first tries (MASTERY.passTwoWay when most of its questions have two answers); then the next unit opens.
  * Ids carry no stage, so a unit can move between stages.
  */
+/** S1 is shown as "Foundations"; S2's ideas come back as lenses. */
 export type Stage = 'S1' | 'S2';
 
 /** What a book puzzle exposes to the unit filters. */

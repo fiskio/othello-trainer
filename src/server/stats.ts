@@ -45,12 +45,16 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
   const since = new Date(now.getTime() - (DAYS - 1) * 864e5);
   const recent = progress.activityByType(`${iso(since)}T00:00:00.000Z`);
   const all = progress.activityByType('');
+  // A day's time: the session clock's (pauses left out, lessons and reading feedback in), or the answers' own times
+  // where those add up to more (a block left unfinished isn't on the session clock; days before it was kept).
+  const clock = new Map(progress.sessionTimeByDay('').map((r) => [r.day, r.ms]));
+  const dayMs = (day: string, rows: { day: string; ms: number }[]) => Math.max(clock.get(day) ?? 0, rows.filter((r) => r.day === day).reduce((t, r) => t + r.ms, 0));
   const days = Array.from({ length: DAYS }, (_, i): DayActivity => {
     const day = iso(new Date(since.getTime() + i * 864e5));
     const rows = recent.filter((r) => r.day === day);
     return {
       day,
-      minutes: Math.round(rows.reduce((t, r) => t + r.ms, 0) / 60000),
+      minutes: Math.round(dayMs(day, rows) / 60000),
       exercises: rows.filter((r) => r.type !== 'game').reduce((t, r) => t + r.n, 0),
       games: rows.filter((r) => r.type === 'game').reduce((t, r) => t + r.n, 0),
     };
@@ -79,13 +83,13 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
   const level = mid ?? 1150;
   const stage = stageOf(mid);
   const unlocks = [
-    { name: 'Rules units (S1)', open: true, detail: `${s1} of ${states.length} done` },
+    { name: 'Foundations', open: true, detail: `${s1} of ${states.length} done` },
     { name: 'Endgames', open: true, detail: `at ${endgameDepth(progress)} empty square${endgameDepth(progress) === 1 ? '' : 's'}; one more after 8 of your last 10 right (the best move, counted right)` },
     { name: 'Coached games', open: states.some((s) => s.games?.active), detail: states.some((s) => s.games?.active) ? 'the bot tests the units you’ve practised' : 'after the Corners lesson and a little practice' },
     { name: 'Guess the move', open, detail: open ? 'tournament positions; your middlegame level' : 'after Corners and X-squares' },
     { name: 'Quick trials', open, detail: open ? 'real mistakes by players at your level' : 'after Corners and X-squares' },
-    { name: 'Lenses', open: s1Done, detail: s1Done ? 'the books’ ideas, one at a time' : 'after all of S1' },
-    { name: 'Openings', open: s1Done, detail: s1Done ? `a repertoire of the ${repertoireSize(progress)} commonest positions` : 'after all of S1' },
+    { name: 'Lenses', open: s1Done, detail: s1Done ? 'the books’ ideas, one at a time' : 'after the Foundations' },
+    { name: 'Openings', open: s1Done, detail: s1Done ? `a repertoire of the ${repertoireSize(progress)} commonest positions` : 'after the Foundations' },
     { name: '“Play it out” depth', open: true, detail: `${stage.replyPlies} moves at stage ${stage.n}; deeper from 1500 and 1800` },
   ];
   const opened = progress.openedLenses();
@@ -109,7 +113,7 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
     days,
     totals: {
       exercises: all.filter((r) => r.type !== 'game').reduce((t, r) => t + r.n, 0),
-      minutes: Math.round(all.reduce((t, r) => t + r.ms, 0) / 60000),
+      minutes: Math.round([...new Set([...all.map((r) => r.day), ...clock.keys()])].reduce((t, d) => t + dayMs(d, all), 0) / 60000),
       daysTrained: trained.size,
       games: byTypeMap.get('game') ?? 0,
     },

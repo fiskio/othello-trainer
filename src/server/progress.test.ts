@@ -455,7 +455,25 @@ describe('progress', () => {
     expect(s.trials).toEqual({ n: 1, right: 1 });
     expect(s.gains.map((g) => g.skill)).toEqual(['opening', 'middlegame', 'endgame']);
     expect(s.unlocks.find((u) => u.name === 'Guess the move')).toMatchObject({ open: false, detail: 'after Corners and X-squares' });
-    expect(s.unlocks.find((u) => u.name === 'Rules units (S1)')!.detail).toBe('0 of 11 done');
+    expect(s.unlocks.find((u) => u.name === 'Foundations')!.detail).toBe('0 of 11 done');
+  });
+
+  it('times a day by the session clock, and caps an answer left open', () => {
+    const p = open();
+    const bank = bankOf([puzzle('a', 'flips')]);
+    const at = (h: number) => new Date(`2026-12-06T${String(h).padStart(2, '0')}:00:00Z`);
+    // Before the session clock was kept: one answer left open for 2 h 35 min counts 5 minutes.
+    p.recordAttempt({ itemId: 'a', correct: true, ms: 60_000, answer: 'c4' }, at(9));
+    p.recordJudgment({ board: 'e1', move: 'c4', loss: 0, ms: 9_295_000, endgame: true }, at(10));
+    expect(progressStats(bank, p, day('07')).days.find((d) => d.day === '2026-12-06')!.minutes).toBe(6);
+    // The session clock (lessons and feedback in, pauses out) counts when it's more than the answers' own times.
+    p.recordSessionDay('2026-12-06', 12 * 60_000);
+    p.recordSessionDay('2026-12-06', 20 * 60_000);
+    p.recordSessionDay('2026-12-06', 20 * 60_000); // the same total again
+    p.recordSessionDay('2026-12-06', 15 * 60_000); // an older total from another tab
+    const s = progressStats(bank, p, day('07'));
+    expect(s.days.find((d) => d.day === '2026-12-06')!.minutes).toBe(20);
+    expect(s.totals.minutes).toBe(20);
   });
 
   it('fills quick trials from the nearest ratings when too few are near your level', () => {

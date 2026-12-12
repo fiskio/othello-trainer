@@ -6,6 +6,7 @@ import { getLine, postEndgameLesson, postJudgment, type EndgamePosition } from '
 import { Board, type SquareMark } from '../Board.tsx';
 import { TrainFrame } from './items.tsx';
 import { usePlayOn } from './playOn.ts';
+import { activeNow } from './clock.ts';
 
 /**
  * Counting endgames (docs/plans/13-coach-review.md, finding 6): the lesson for a new depth of the endgame ladder,
@@ -19,6 +20,8 @@ const footer = (p: Position) => {
   const c = count(p.cells);
   return { left: scoreText(c.black, c.white), right: isGameOver(p) ? 'Game over' : `${c.empty} empty · ${sideName(p.toMove)} to move` };
 };
+/** "g1", "g1 and h1", "a1, g1 and h1". */
+const orAnd = (sqs: number[]) => { const n = sqs.map(squareName); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
 const mineOf = (p: Position, me: Player) => { const c = count(p.cells); return me === BLACK ? c.black : c.white; };
 
 /** The lesson for a depth of the ladder: how to count, then a worked example on a real position, one step at a time. */
@@ -95,14 +98,16 @@ export function EndgameCountItem({ position, header, onDone }: { position: Endga
   const legal = useMemo(() => legalMoves(pos), [pos]);
   const values = useMemo(() => new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v])), [position]);
   const best = Math.max(...values.values());
-  const rec = legal.find((m) => values.get(m) === best)!;
+  // Often two moves finish the same (about 3 positions in 10): every one of them is best.
+  const bests = legal.filter((m) => values.get(m) === best);
+  const rec = bests[0]!;
   const me = pos.toMove;
   const side = sideName(me);
   const empties = count(pos.cells).empty;
   const mineNow = mineOf(pos, me);
   const [chosen, setChosen] = useState<number | null>(null);
   const [step, setStep] = useState<'move' | 'count' | 'done'>('move');
-  const [start] = useState(() => performance.now());
+  const [start] = useState(() => activeNow());
   const [took, setTook] = useState(0);
   const [countText, setCountText] = useState('');
   const [counted, setCounted] = useState<number | null>(null);
@@ -126,7 +131,7 @@ export function EndgameCountItem({ position, header, onDone }: { position: Endga
   useEffect(() => {
     if (step !== 'done' || chosen === null) return;
     let live = true;
-    const moves = chosen === rec ? [chosen] : [chosen, rec];
+    const moves = bests.includes(chosen) ? [chosen] : [chosen, rec];
     Promise.all(moves.map(async (m) => {
       const rest = empties <= LOCAL_SOLVE ? perfectLine(play(pos, m))
         : (await getLine(position.board, squareName(m), 14)).line.map((x) => (x === 'pass' ? null : parseSquare(x)));
@@ -158,7 +163,7 @@ export function EndgameCountItem({ position, header, onDone }: { position: Endga
     if (playOn.active) return playOn.pick(sq);
     if (step !== 'move') return;
     setChosen(sq);
-    setTook(performance.now() - start);
+    setTook(activeNow() - start);
     setStep('count');
   };
 
@@ -193,8 +198,10 @@ export function EndgameCountItem({ position, header, onDone }: { position: Endga
       {done && mineAfter !== null && (
         <>
           <p className={values.get(chosen) === best ? 'good' : 'bad'}>
-            {values.get(chosen) === best ? `${squareName(chosen)}: the best move.`
-              : `${squareName(chosen)} isn’t the best: ${squareName(rec)} finishes ${finishWith(rec)}–${64 - finishWith(rec)}, ${squareName(chosen)} ${mineAfter}–${64 - mineAfter}.`}
+            {values.get(chosen) === best
+              ? (bests.length === 1 ? `${squareName(chosen)}: the best move.`
+                : `${squareName(chosen)}: the best move, tied with ${orAnd(bests.filter((m) => m !== chosen))}: ${bests.length === 2 ? 'both' : 'all'} finish ${mineAfter}–${64 - mineAfter}.`)
+              : `${squareName(chosen)} isn’t the best: ${orAnd(bests)} finish${bests.length === 1 ? 'es' : ''} ${finishWith(rec)}–${64 - finishWith(rec)}, ${squareName(chosen)} ${mineAfter}–${64 - mineAfter}.`}
           </p>
           <p className={counted === null ? '' : counted === mineAfter ? 'good' : 'bad'}>
             {counted === null ? `After ${squareName(chosen)}, with best play from both sides, ${side} finishes ${mineAfter}–${64 - mineAfter}.`
@@ -202,7 +209,7 @@ export function EndgameCountItem({ position, header, onDone }: { position: Endga
               : `You counted ${counted}–${64 - counted}. After ${squareName(chosen)}, ${side} finishes ${mineAfter}–${64 - mineAfter}.`}
           </p>
           {!playOn.active && (lines ? lines.map((l, i) => (
-            <LineCount key={l.sq} title={i === 0 ? `${squareName(l.sq)}, counted out` : `${squareName(l.sq)}, the best move, counted out`} line={l} mineBefore={mineNow} me={me}
+            <LineCount key={l.sq} title={i === 0 ? `${squareName(l.sq)}, counted out` : `${squareName(l.sq)}, ${bests.length === 1 ? 'the best move' : `the best move (tied with ${orAnd(bests.filter((m) => m !== l.sq))})`}, counted out`} line={l} mineBefore={mineNow} me={me}
               viewing={view?.line === i ? view.at : null} onView={(at) => setView(view?.line === i && view.at === at ? null : { line: i, at })} />
           )) : linesFailed ? <p className="hint">Couldn’t work the lines out.</p> : <p className="hint">Counting the lines…</p>)}
           {!playOn.active && lines && <p className="hint">Click a move in a line to see the board after it{view ? '; click it again for the position' : ''}. The numbers on the board are the discs {side} finishes with after each move.</p>}

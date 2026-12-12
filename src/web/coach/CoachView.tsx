@@ -571,7 +571,7 @@ function HintsChoice({ on, onChange, recommended }: { on: boolean; onChange: (on
     <p className="hints-choice">
       <label><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} /> Stop me with a hint when I miss an idea</label>
       <span className="hint">
-        {recommended ? ' Recommended while you learn the rules units.' : ' Off is recommended now: tournaments don’t stop you, and a game without hints shows what you use unprompted. It comes with a 15-minute clock for your moves.'}
+        {recommended ? ' Recommended while you learn the Foundations.' : ' Off is recommended now: tournaments don’t stop you, and a game without hints shows what you use unprompted. It comes with a 15-minute clock for your moves.'}
       </span>
     </p>
   );
