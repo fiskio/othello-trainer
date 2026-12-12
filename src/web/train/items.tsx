@@ -254,8 +254,8 @@ export function PuzzleItem({ puzzle, header, onDone, onMastered, vision }: ItemP
     : input === 'one' ? { picked, correct: correct ? picked : [], wrong: correct ? [] : picked, missed: correct ? [] : expected }
     : undefined;
   const side = pos.toMove === BLACK ? 'Black' : 'White';
-  // When any empty square can be clicked, finding the legal moves is the exercise: the board mustn't mark them
-  // (its hover disc shows only on legal squares) until you've answered.
+  // When any empty square can be clicked, finding the legal moves is the exercise: the board mustn't mark them until
+  // you've answered (the board also drops its hover disc then).
   const hideLegal = targets === 'empty' && correct === null;
   const answerText = puzzle.answer.includes('pass') ? 'pass' : puzzle.answer.join(input === 'set' ? ' ' : ' or ');
 

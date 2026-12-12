@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BLACK, WHITE, type Position } from '../core/board.ts';
+import { BLACK, EMPTY, WHITE, type Position } from '../core/board.ts';
 
 // Classic tournament board: green felt in a light wood frame, coordinates on the frame,
 // star points at the corners of the central 4x4, evaluations written on the legal squares.
@@ -58,6 +58,9 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
   };
   const replier = position.toMove === BLACK ? 'white' : 'black';
   const legalSet = new Set(legal);
+  // The hover disc shows only on moves, so where an empty square that isn't a move takes a click, finding the moves is
+  // the exercise and the disc would give them away: none then.
+  const hoverDisc = (clickable ?? legal).every((sq) => position.cells[sq] !== EMPTY || legalSet.has(sq));
   const ring = (sq: number): string | null => {
     if (!selection) return null;
     if (selection.wrong?.includes(sq)) return 'ring-wrong';
@@ -128,7 +131,7 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
         const mark = markBySq.get(sq);
         return (
           <g key={sq}>
-            {hover === sq && (
+            {hover === sq && hoverDisc && (
               <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.42}
                 fill={`url(#disc-${position.toMove === BLACK ? 'black' : 'white'})`} opacity="0.4" />
             )}
