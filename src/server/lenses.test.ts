@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { lensReveal } from '../core/lenses.ts';
-import { LENS_WINDOW, bandOf, lensProgress, openLenses, pickLensPositions } from './lenses.ts';
+import { bandOf, LENS_WINDOW, lensOrder, lensProgress, openLenses, pickLensPositions } from './lenses.ts';
 import { compareArms, ownProfile } from './comparison.ts';
 import { Progress } from './progress.ts';
 import type { Lens, LensPosition } from './session.ts';
@@ -59,7 +59,7 @@ describe('lenses', () => {
     expect(LENS_WINDOW).toBe(20);
   });
 
-  it('opens lenses one at a time in the books’ order, skipping ones not worth practising at your level', () => {
+  it('opens lenses one at a time (equal worth: the books’ order), skipping ones not worth practising at your level', () => {
     const p = open();
     const lenses = [lens('take-corner', 0.01), lens('no-corner-gift'), lens('mobility')];
     expect(openLenses(lenses, p, 1100)).toEqual({ open: ['no-corner-gift'], opened: 'no-corner-gift' }); // take-corner isn't worth it
@@ -69,6 +69,18 @@ describe('lenses', () => {
     }
     expect(openLenses(lenses, p, 1100)).toEqual({ open: ['no-corner-gift', 'mobility'], opened: 'mobility' });
     expect(p.judgmentLosses()).toEqual([]); // lens answers don't count towards the level
+  });
+
+  it('opens the lens worth most at your level first, and waits for its Foundations unit rather than open a lesser one', () => {
+    const p = open();
+    // Below 1200: mobility 0.89 discs a move, quiet 0.64, take-corner 0.08 (the books' order is the reverse).
+    const lenses = [lens('take-corner', 0.08), lens('mobility', 0.89), lens('quiet', 0.64)];
+    expect(lensOrder(lenses, 1100).map((l) => l.id)).toEqual(['mobility', 'quiet', 'take-corner']);
+    // Corners passed but not Mobility: nothing opens, not even the corner lens.
+    expect(openLenses(lenses, p, 1100, new Date(), { passed: new Set(['corners']), foundations: false })).toEqual({ open: [], opened: null });
+    expect(openLenses(lenses, p, 1100, new Date(), { passed: new Set(['corners', 'mobility']), foundations: false })).toEqual({ open: ['mobility'], opened: 'mobility' });
+    // Equal worth keeps the books' order.
+    expect(lensOrder([lens('quiet'), lens('mobility'), lens('take-corner')], 1100).map((l) => l.id)).toEqual(['take-corner', 'mobility', 'quiet']);
   });
 
   it('serves half from the newest lens and the rest from older ones, unseen only', () => {

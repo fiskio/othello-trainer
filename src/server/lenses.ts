@@ -3,8 +3,8 @@ import type { Progress } from './progress.ts';
 import type { Lens, LensPosition } from './session.ts';
 
 /**
- * Lens practice (docs/plans/11-shaping.md, B4 and B5): the lenses open one at a time in the books'
- * order, each once the Foundations unit it builds on is mastered, skipping any not worth practising at your level. Practice mixes the open lenses' deciding positions and
+ * Lens practice (docs/plans/11-shaping.md, B4 and B5): the lenses open one at a time, most valuable at your level
+ * first, each once the Foundations unit it builds on is mastered, skipping any not worth practising at your level. Practice mixes the open lenses' deciding positions and
  * decoys, unlabelled. A lens is mastered when you find its move where it decides, and avoid it on decoys, as often as
  * players a band above you do.
  */
@@ -49,15 +49,28 @@ export function lensProgress(lens: Lens, answers: Answer[], level: number): Lens
 }
 
 /**
- * The open lenses, oldest first, after opening the first one, or the next one once the newest is mastered. Lenses not
- * worth practising at `level` are skipped. The next waits, in the books' order, until the Foundations units it builds
- * on are passed (`units`: mastered or done; `foundations`: all of them; without `units`, no waiting). Returns the lens
- * opened now, if any, for its lesson.
+ * The order lenses open in at `level`: the ones worth practising there, most valuable first (the discs a move that
+ * recognising their positions saves at your band), ties in the books' order. Below 1200, mobility is worth 0.89 discs a
+ * move and the corner lenses 0.08–0.10: in the books' order the three corner lenses, worth about a tenth of mobility
+ * each, would have to be mastered first, five or six weeks at a session a day.
+ */
+export function lensOrder(lenses: Lens[], level: number): Lens[] {
+  const byId = new Map(lenses.map((l) => [l.id, l]));
+  const band = bandOf(level);
+  const worth = (l: Lens) => l.worth[band] ?? 0;
+  return LENSES.map((d) => byId.get(d.id)).filter((l): l is Lens => !!l && worth(l) >= ADMIT && l.positions.length > 0)
+    .map((l, i) => ({ l, i })).sort((a, b) => worth(b.l) - worth(a.l) || a.i - b.i).map(({ l }) => l);
+}
+
+/**
+ * The open lenses, oldest first, after opening the first one, or the next one once the newest is mastered: the next
+ * in `lensOrder`. It waits until the Foundations units it builds on are passed (`units`: mastered or done;
+ * `foundations`: all of them; without `units`, no waiting), rather than letting a less valuable lens go first.
+ * Returns the lens opened now, if any, for its lesson.
  */
 export function openLenses(lenses: Lens[], progress: Progress, level: number, now = new Date(), units?: { passed: Set<string>; foundations: boolean }): { open: string[]; opened: string | null } {
   const byId = new Map(lenses.map((l) => [l.id, l]));
-  const band = bandOf(level);
-  const admitted = LENSES.map((d) => byId.get(d.id)).filter((l): l is Lens => !!l && (l.worth[band] ?? 0) >= ADMIT && l.positions.length > 0);
+  const admitted = lensOrder(lenses, level);
   const open = progress.openedLenses().map((o) => o.id).filter((id) => byId.has(id));
   const newest = open.at(-1);
   const answers = progress.lensAnswers();

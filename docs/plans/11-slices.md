@@ -74,7 +74,9 @@ Shape B in nine vertical slices. Each ends in something you can see in the app, 
 - **Opening and mastery.** `src/server/lenses.ts` opens them once S1 is done, skipping any worth under 0.03 discs a
   move at your band. (Since 2026-12-13 each opens once the S1 unit it builds on is mastered, corners after Corners,
   mobility after Mobility, taking the earlier units' share of New until S1 is done; on a decoy the idea's move is
-  compared with the best, so the reveal shows why it misleads.) A lens is mastered at the next band's rates over the last 20 positions of each kind. Practice
+  compared with the best, so the reveal shows why it misleads. Since the same day they open most valuable at your band
+  first, not in the books' order: below 1200 mobility is worth 0.89 discs a move and the corner lenses 0.08–0.10, and
+  in the books' order the three corner lenses stood five or six weeks in front of mobility.) A lens is mastered at the next band's rates over the last 20 positions of each kind. Practice
   mixes half from the newest lens with the older ones, and alternates the two kinds.
 - **Screens.** Lens answers are kept apart from the stream that measures the level. The lesson card shows a position
   the lens decides and a decoy; the done screen shows each lens against its aims.

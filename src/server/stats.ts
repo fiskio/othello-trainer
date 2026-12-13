@@ -1,7 +1,7 @@
 import { MIN_JUDGED, RECENT_JUDGED, estimate } from '../core/judgment.ts';
 import { LENSES } from '../core/lenses.ts';
 import { BAND_KINDS } from './comparison.ts';
-import { ADMIT, bandOf, lensProgress } from './lenses.ts';
+import { ADMIT, bandOf, lensOrder, lensProgress } from './lenses.ts';
 import type { Progress } from './progress.ts';
 import { endgameDepth, judgmentOpen, middlegameLevel, mistakeKinds, repertoireSize, skillGains, unitStates, type Bank, type ProgressReport } from './session.ts';
 import { stageOf } from './stages.ts';
@@ -30,8 +30,10 @@ export interface Stats {
   trials: { n: number; right: number };
   /** What the path has opened for you so far, and what opens the rest. */
   unlocks: { name: string; open: boolean; detail: string }[];
-  /** Every lens, in the books' order: mastered, being practised, next, later, or not worth practising at your level;
-   * `after`: for one not open yet, the Foundations units it waits for (titles), if any are still to pass. */
+  /**
+   * Every lens, in the order they open (most valuable at your level first): mastered, being practised, next, later, or
+   * not worth practising at your level; `after`: for one not open yet, the Foundations units it still waits for.
+   */
   lenses: { id: string; title: string; level: string; status: 'mastered' | 'practising' | 'next' | 'later' | 'skipped'; arm: 'mixed' | 'themed' | null; after: string | null }[];
 }
 
@@ -97,7 +99,10 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
   const answers = progress.lensAnswers();
   const band = bandOf(level);
   let nextFound = false;
-  const lenses = LENSES.map((d) => {
+  // The order they open in: the opened ones as they opened, then the rest most valuable first, then the skipped.
+  const order = lensOrder(bank.lenses ?? [], level).map((l) => l.id);
+  const rank = (id: string) => { const o = opened.findIndex((x) => x.id === id); return o >= 0 ? o : order.includes(id) ? opened.length + order.indexOf(id) : 1000 + LENSES.findIndex((d) => d.id === id); };
+  const lenses = [...LENSES].sort((a, b) => rank(a.id) - rank(b.id)).map((d) => {
     const l = bank.lenses?.find((x) => x.id === d.id);
     const o = opened.find((x) => x.id === d.id);
     let status: Stats['lenses'][number]['status'];

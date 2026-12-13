@@ -7,7 +7,8 @@ import { CORNERS, cornerForcingMoves } from './tactics.ts';
 /**
  * Lenses (docs/plans/11-shaping.md, B4 and B5): the books' ideas, taught as recognising the positions where they
  * decide the move, never as rules. As rules every idea costs discs from 1500 up; as recognition these are worth up
- * to a disc a move (docs/plans/11-spike-b4-ideas.md). In the books' order; each opens when the one before is mastered
+ * to a disc a move (docs/plans/11-spike-b4-ideas.md). Listed in the books' order; they open most valuable at your
+ * level first (src/server/lenses.ts, `lensOrder`), each when the one before is mastered
  * and the Foundations unit it builds on is mastered (`after`), so the first open while the Foundations are learned.
  */
 export interface LensDef {
@@ -34,7 +35,7 @@ export const LENSES: LensDef[] = [
     lesson: 'A disc in a corner can never be flipped, but an available corner is the best move less than half the time: it usually won’t run away, and taking it can open the board for them. In these positions, decide whether the corner is the move now or can wait.',
   },
   {
-    id: 'no-corner-gift', level: 'L1', title: 'What does your move give?', phase: 'both', after: ['threat-check'], reading: ['c-squares', 'defence'],
+    id: 'no-corner-gift', level: 'L1', title: 'What does your move give?', phase: 'both', after: ['threat-check'], reading: ['c-squares'],
     allowed: (p, l) => some(l.filter((m) => !givesNewCorner(p, m))),
     lesson: 'A move that lets them take a corner they couldn’t before usually loses. Not always: late in the game a corner can be worth giving for the last move or a region. Tell the two apart.',
   },
@@ -44,7 +45,7 @@ export const LENSES: LensDef[] = [
     lesson: 'A move that forces a corner within two moves, whatever they reply, is often winning. But forcing a corner can cost more than the corner is worth. Read the line, then judge the result.',
   },
   {
-    id: 'mobility', level: 'L2', title: 'Leave them the fewest moves', phase: 'both', after: ['mobility'], reading: ['wipeouts'],
+    id: 'mobility', level: 'L2', title: 'Leave them the fewest moves', phase: 'both', after: ['mobility'], reading: ['wipeouts', 'defence'],
     allowed: (p, l) => fewest(l, (m) => replies(p, m)),
     lesson: 'Taking away their options is the strongest single idea below about 1500: in tournament games it decides thousands of positions. In the middlegame it also misleads in about four times as many, where the fewest-replies move hands over something worse. Learn which is which.',
   },

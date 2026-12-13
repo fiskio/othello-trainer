@@ -39,7 +39,8 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   day are that time, or the answers' own times (each capped at 5 minutes) where those add up to more. After a reload or a closed tab today's session continues where you left it. Warm-up board-vision drills (once the Foundations are done; every third is read in your head: a few moves listed and numbered on the board but not played, then find every legal move, with a ladder from 2 moves up to 6), spaced-repetition
   review (one card per unit, due the day after you master it, each time on a fresh position from the unit; openings and
   positions from your games keep a card each), the current Foundations unit (a lesson, then practice until you get 8 of the last 10 right, 9 for yes/no questions;
-  lenses: the books' ideas, one at a time, practised on unlabelled tournament positions
+  lenses: the books' ideas, one at a time and the one worth most at your level first (below 1200, mobility at 0.89 discs a
+  move, the corner lenses at 0.08–0.10; `lensOrder` in `src/server/lenses.ts`), practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you. Each opens once the
   Foundations unit it builds on is mastered (corners after Corners, mobility after Mobility), taking the earlier units'
   share of New; once the Foundations are done they take all of it. A lens opens with its fuller lessons (`reading` in
