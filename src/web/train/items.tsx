@@ -464,7 +464,11 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
   const said = new Set(reasons.flatMap((r) => (r.unit ? [r.unit] : [])));
   const edges = done ? edgeComparison(pos, chosen, rec) : null;
   // A lens position: did the idea decide it, or was it a decoy? Right means judging that, not only the discs.
-  const reveal = done && lens ? lensReveal(lensById(lens.lens)?.title ?? lens.lens, lens, squareName(chosen)) : null;
+  const lensTitle = lens ? lensById(lens.lens)?.title ?? lens.lens : '';
+  const reveal = done && lens ? lensReveal(lensTitle, lens, squareName(chosen)) : null;
+  // A decoy: why the idea's move loses here, in the same words and side-by-side as a mistake of your own.
+  const decoyReasons = done && answer?.decoy ? compareMoves(pos, parseSquare(answer.decoy.chosen.move), rec).slice(0, 2) : [];
+  const decoySaid = new Set(decoyReasons.flatMap((r) => (r.unit ? [r.unit] : [])));
 
 
   // The board: the position; after your move while you pick their reply; or a step along the line.
@@ -532,6 +536,13 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
               : `${squareName(chosen)} loses ${discWord(loss)} against ${squareName(rec)}.`}
           </p>
           {reveal && <p className={reveal.good ? 'good' : 'bad'}>{reveal.text}</p>}
+          {answer?.decoy && (
+            <div className="why">
+              <p className="why-title">Why “{lensTitle.replace(/\?$/, '')}” misleads here</p>
+              {decoyReasons.map((r) => <p key={r.text}>{r.text}</p>)}
+              <MoveCompare compare={answer.decoy} said={decoySaid} labels={['the idea’s', 'best']} />
+            </div>
+          )}
           {opening && <OpeningNote opening={opening} chosen={squareName(chosen)} />}
           {answer ? (
             <p className="reply-note">

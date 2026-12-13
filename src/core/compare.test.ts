@@ -78,6 +78,14 @@ describe('your move against the best, side by side', () => {
       .toBe('d1 is a free move: White can’t play there, and it opens nothing for them.');
   });
 
+  it('then an X-square attack, then an edge takeover, when the best move is one and yours isn’t', () => {
+    expect(headline(vs({ takesEdge: true }, { xAttack: true, takesEdge: true })))
+      .toBe('d1 is an X-square attack: whatever White replies, you get a corner within three moves.');
+    expect(headline(vs({ takesCorner: true }, { takesEdge: true })))
+      .toBe('d1 takes over the edge: it flips White’s discs along it without opening a corner.');
+    expect(headline(vs({ takesEdge: true }, { takesEdge: true }))).toBe('On these counts c1 looks as good as d1: the difference shows further ahead.');
+  });
+
   it('says so when nothing simple favours the best move', () => {
     expect(headline(vs({}, {}))).toBe('On these counts c1 looks as good as d1: the difference shows further ahead.');
   });

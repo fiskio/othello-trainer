@@ -359,13 +359,13 @@ function LensList({ stats, report }: { stats: Stats; report: ProgressReport }) {
   const s1Done = report.units.every((u) => u.status === 'mastered' || u.status === 'done');
   return (
     <>
-      {!s1Done && <p className="hint">Lenses open once the Foundations are done, one at a time in the books’ order; each opens when the one before is mastered.</p>}
+      {!s1Done && <p className="hint">Lenses open one at a time in the books’ order: each once the one before is mastered and the Foundations unit it builds on is done.</p>}
       <ol className="units lens-list">
         {stats.lenses.map((l) => (
           <li key={l.id} className={l.status === 'mastered' ? 'mastered' : l.status === 'practising' ? 'current' : 'locked'}>
             <span className="mark">{l.level}</span>
             <span className="title">{l.title}</span>
-            <span className="nums">{LENS_STATUS[l.status]}{l.arm === 'themed' ? ' · themed sets' : l.arm === 'mixed' ? ' · mixed practice' : ''}</span>
+            <span className="nums">{LENS_STATUS[l.status]}{l.after ? ` · after ${l.after}` : ''}{l.arm === 'themed' ? ' · themed sets' : l.arm === 'mixed' ? ' · mixed practice' : ''}</span>
           </li>
         ))}
       </ol>

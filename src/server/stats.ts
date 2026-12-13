@@ -30,8 +30,9 @@ export interface Stats {
   trials: { n: number; right: number };
   /** What the path has opened for you so far, and what opens the rest. */
   unlocks: { name: string; open: boolean; detail: string }[];
-  /** Every lens, in the books' order: mastered, being practised, next, later, or not worth practising at your level. */
-  lenses: { id: string; title: string; level: string; status: 'mastered' | 'practising' | 'next' | 'later' | 'skipped'; arm: 'mixed' | 'themed' | null }[];
+  /** Every lens, in the books' order: mastered, being practised, next, later, or not worth practising at your level;
+   * `after`: for one not open yet, the Foundations units it waits for (titles), if any are still to pass. */
+  lenses: { id: string; title: string; level: string; status: 'mastered' | 'practising' | 'next' | 'later' | 'skipped'; arm: 'mixed' | 'themed' | null; after: string | null }[];
 }
 
 const TYPE_NAMES: Record<string, [one: string, many: string]> = {
@@ -88,7 +89,7 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
     { name: 'Coached games', open: states.some((s) => s.games?.active), detail: states.some((s) => s.games?.active) ? 'the bot tests the units you’ve practised' : 'after the Corners lesson and a little practice' },
     { name: 'Guess the move', open, detail: open ? 'tournament positions; your middlegame level' : 'after Corners and X-squares' },
     { name: 'Quick trials', open, detail: open ? 'real mistakes by players at your level' : 'after Corners and X-squares' },
-    { name: 'Lenses', open: s1Done, detail: s1Done ? 'the books’ ideas, one at a time' : 'after the Foundations' },
+    { name: 'Lenses', open: progress.openedLenses().length > 0, detail: progress.openedLenses().length > 0 ? 'the books’ ideas, one at a time' : 'one at a time, each after the Foundations unit it builds on' },
     { name: 'Openings', open: s1Done, detail: s1Done ? `a repertoire of the ${repertoireSize(progress)} commonest positions` : 'after the Foundations' },
     { name: '“Play it out” depth', open: true, detail: `${stage.replyPlies} moves at stage ${stage.n}; deeper from 1500 and 1800` },
   ];
@@ -103,7 +104,9 @@ export function progressStats(bank: Bank, progress: Progress, now = new Date()):
     if (o && l) status = lensProgress(l, answers, level).mastered ? 'mastered' : 'practising';
     else if (!l || (l.worth[band] ?? 0) < ADMIT) status = 'skipped';
     else if (!nextFound) { status = 'next'; nextFound = true; } else status = 'later';
-    return { id: d.id, title: d.title, level: d.level, status, arm: o?.arm ?? null };
+    const waits = o || status === 'skipped' ? [] : (d.after ?? states.map((s) => s.id)).filter((u) => !states.some((s) => s.id === u && passedUnit(s)));
+    const after = !waits.length ? null : d.after ? waits.map((u) => states.find((s) => s.id === u)?.title ?? u).join(', ') : 'the Foundations';
+    return { id: d.id, title: d.title, level: d.level, status, arm: o?.arm ?? null, after };
   });
 
   const g = skillGains(bank, progress);

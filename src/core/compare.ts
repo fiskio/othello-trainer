@@ -96,6 +96,12 @@ export function headline(c: Comparison, said: Set<string> = new Set()): string |
   if (y.free && !x.free) {
     return `${y.move} is a free move: ${other} can’t play there, and it opens nothing for them.`;
   }
+  if (y.xAttack && !x.xAttack) {
+    return `${y.move} is an X-square attack: whatever ${other} replies, you get a corner within three moves.`;
+  }
+  if (y.takesEdge && !x.takesEdge) {
+    return `${y.move} takes over the edge: it flips ${other}’s discs along it without opening a corner.`;
+  }
   if (!said.has('mobility') && x.theirs.safe - y.theirs.safe >= 2) {
     return `${x.move} leaves ${other} ${safeMoves(x.theirs.safe)}; ${y.move} leaves ${y.theirs.safe}.`;
   }

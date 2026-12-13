@@ -277,29 +277,41 @@ describe('progress', () => {
     expect(next.firstTime).toBe(false);
   });
 
-  it('opens lenses after S1 in place of new units, with a lesson for the one opened today', () => {
+  it('opens each lens once its Foundations unit is mastered, beside the units, then in place of them', () => {
     const p = open();
     const judgment = Array.from({ length: 20 }, (_, i) => ({ board: `j${i}`, values: { c4: 0, d3: -4 } }));
     const lensOf = (id: string) => ({
       id, worth: [0.5, 0.5, 0.5, 0.5, 0.5], find: [0.5, 0.6, 0.7, 0.8, 0.9], reject: [0.5, 0.6, 0.7, 0.8, 0.9],
       positions: Array.from({ length: 30 }, (_, i) => ({ board: `${id}${i}`, values: { c4: 0, d3: -6 }, kind: (i % 2 ? 'decoy' : 'decides') as 'decides' | 'decoy', moves: [i % 2 ? 'd3' : 'c4'] })),
     });
-    const bank = { ...bankOf(Array.from({ length: 20 }, (_, i) => puzzle(`t${i}`, 'threat-check'))), judgment, lenses: [lensOf('quiet'), lensOf('mobility')] };
+    const units = ['mobility', 'quiet'].flatMap((u) => Array.from({ length: 10 }, (_, i) => puzzle(`${u}${i}`, u)));
+    const bank = { ...bankOf(units), judgment, lenses: [lensOf('quiet'), lensOf('mobility')] };
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-07', game: false }));
-    const s1 = ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility', 'quiet', 'corner-in-2', 'opening-f5'];
-    for (const u of s1) p.markMastered(u);
-    expect(planSession(bank, p, day('07')).lenses).toEqual({ positions: [], lesson: null }); // the checklist unit is still to do
-    p.markMastered('checklist');
+    for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check']) p.markMastered(u);
+    // Learning Mobility: the mobility lens (first in the books' order of these two) waits for it.
+    const before = planSession(bank, p, day('07'));
+    expect(before.lenses).toEqual({ positions: [], lesson: null });
+    expect(new Set(before.fresh.map((f) => f.unit))).toEqual(new Set(['mobility']));
+
+    // Mobility mastered: its lens opens beside the Quiet unit, in place of the earlier units' share of New.
+    p.markMastered('mobility');
+    const beside = planSession(bank, p, day('07'));
+    expect(beside.lenses.lesson).toMatchObject({ id: 'mobility', title: 'Leave them the fewest moves' });
+    expect(beside.lenses.lesson!.decides!.kind).toBe('decides');
+    expect(beside.lenses.lesson!.decoy!.kind).toBe('decoy');
+    expect(beside.lenses.positions).toHaveLength(3);
+    expect(beside.fresh.map((f) => f.unit)).toEqual(Array(5).fill('quiet')); // no earlier units' questions
+    expect(beside.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 6, lenses: 3, trials: 0, judgment: 5, endgame: 4, game: 0 });
+
+    // The Foundations done: lenses take all of New.
+    for (const u of ['quiet', 'corner-in-2', 'opening-f5', 'checklist']) p.markMastered(u);
     expect(unitStates(bank, p).map((u) => u.stage)).toEqual(Array(11).fill('S1')); // S2 isn't on the path
     const plan = planSession(bank, p, day('07'));
-    expect(plan.lenses.lesson).toMatchObject({ id: 'mobility', title: 'Leave them the fewest moves' }); // the books' order: mobility before quiet
-    expect(plan.lenses.lesson!.decides!.kind).toBe('decides');
-    expect(plan.lenses.lesson!.decoy!.kind).toBe('decoy');
     expect(plan.lenses.positions).toHaveLength(10);
-    expect(new Set(plan.lenses.positions.map((x) => x.lens))).toEqual(new Set(['mobility']));
+    expect(new Set(plan.lenses.positions.map((x) => x.lens))).toEqual(new Set(['mobility'])); // quiet waits for mobility's mastery
     expect(plan.fresh).toEqual([]);
     expect(plan.minutes).toEqual({ warmup: 2, review: 0, openings: 0, new: 0, lenses: 9, trials: 0, judgment: 5, endgame: 4, game: 0 });
-    expect(planSession(bank, p, day('07')).lenses.lesson?.id).toBe('mobility'); // still today's lesson on a reload
+    expect(plan.lenses.lesson?.id).toBe('mobility'); // still today's lesson on a reload
     expect(progressReport(bank, p, day('07')).lenses).toMatchObject([{ id: 'mobility', found: { right: 0, of: 0 }, avoided: { right: 0, of: 0 }, mastered: false }]);
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
     expect(planSession(bank, p, day('08')).lenses.lesson).toBeNull(); // no lesson the next day

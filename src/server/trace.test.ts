@@ -109,6 +109,21 @@ describe('answering a position', () => {
     expect(p.judgmentLosses()).toEqual([]);
   });
 
+  it('on a decoy, sets the idea’s move against the best, unless your own move was it and is compared already', async () => {
+    const { p } = open();
+    const lens = { id: 'mobility', kind: 'decoy' as const, moves: ['c3'] };
+    // Not fooled: the idea's c3 against the best, d3.
+    const avoided = await answerPosition(p, position, 'd3', null, 9000, engine(4), new Date(), { lens });
+    expect(avoided).toMatchObject({ compare: null, decoy: { chosen: { move: 'c3' }, best: { move: 'd3' } } });
+    // Fooled: your c3 is compared already.
+    const fooled = await answerPosition(p, position, 'c3', null, 9000, engine(4), new Date(), { lens });
+    expect(fooled).toMatchObject({ compare: { chosen: { move: 'c3' } }, decoy: null });
+    // Not fooled but still wrong: your g3 against d3, and the idea's c3 against d3.
+    const { p: q } = open();
+    const other = await answerPosition(q, position, 'g3', null, 9000, engine(4), new Date(), { lens });
+    expect(other).toMatchObject({ compare: { chosen: { move: 'g3' } }, decoy: { chosen: { move: 'c3' } } });
+  });
+
   it('makes a repertoire card when you miss its move, and none outside the repertoire', async () => {
     const { p } = open();
     const miss = await answerPosition(p, position, 'c4', null, 5000, engine(4), new Date(), { opening: { repertoire: 'd3' } });

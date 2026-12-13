@@ -118,6 +118,9 @@ export interface PositionAnswer {
   card: boolean;
   /** For a mistake: your move and the best one side by side, each with their best reply. */
   compare: Comparison | null;
+  /** On a decoy, the idea's move against the best, to show why the idea misleads here (null when `compare` already
+   * sets your own move, one of the idea's, against the best). */
+  decoy: Comparison | null;
   /** For a lens position: was it one the lens decides, or a decoy, and did your move get that right? */
   lens: { id: string; kind: 'decides' | 'decoy'; ok: boolean; moves: string[]; labelled?: boolean } | null;
 }
@@ -146,6 +149,10 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const rec = legalMoves(pos).find((m) => values.get(m) === top)!;
   const compare = loss > MISTAKE && !as.endgame ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }) : null;
   const counted = as.endgame && typeof as.count === 'number' ? as.count === 32 + position.values[move]! / 2 : null;
+  // A decoy: the idea's move (yours, if you played one) against the best, unless the comparison above already shows it.
+  const ideaMove = lens?.kind === 'decoy' ? (lens.moves.includes(move) ? move : lens.moves[0]) : undefined;
+  const decoy = ideaMove && !(compare && ideaMove === move) && parseSquare(ideaMove) !== rec && values.has(parseSquare(ideaMove))
+    ? await comparison(pos, parseSquare(ideaMove), rec, evaluate) : null;
   // Where the lens decides, its moves are right; on a decoy, any other move is.
   const lensAnswer = lens ? { ...lens, ok: lens.kind === 'decides' ? lens.moves.includes(move) : !lens.moves.includes(move) } : null;
   const recorded = progress.recordJudgment({ board: position.board, move, loss, ms, reply: exp, predicted: exp && best ? exp === best : null, kind: trace?.kind ?? null, idea: trace?.idea ?? null, lens: lensAnswer ?? undefined, endgame: as.endgame, opening: !!as.opening, counted }, now);
@@ -155,7 +162,7 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const repertoireMiss = repertoire !== null && move !== repertoire && loss > 1;
   const card = recorded && (as.opening ? repertoireMiss : deservesCard(loss, trace));
   if (card) progress.addGameItem(as.opening ? positionCard(pos, values, sq, trace ?? { kind: 'judgment', idea: null, reliable: false }, now, 'your repertoire', 'openings') : positionCard(pos, values, sq, trace!, now), now);
-  return { loss, recorded, reply: { best, pass: mustPass, expected: exp, predicted: exp && best ? exp === best : null }, trace, card, lens: lensAnswer, compare };
+  return { loss, recorded, reply: { best, pass: mustPass, expected: exp, predicted: exp && best ? exp === best : null }, trace, card, lens: lensAnswer, compare, decoy };
 }
 
 /**

@@ -3,8 +3,8 @@ import type { Progress } from './progress.ts';
 import type { Lens, LensPosition } from './session.ts';
 
 /**
- * Lens practice (docs/plans/11-shaping.md, B4 and B5): once S1 is done, the lenses open one at a time in the books'
- * order, skipping any not worth practising at your level. Practice mixes the open lenses' deciding positions and
+ * Lens practice (docs/plans/11-shaping.md, B4 and B5): the lenses open one at a time in the books'
+ * order, each once the Foundations unit it builds on is mastered, skipping any not worth practising at your level. Practice mixes the open lenses' deciding positions and
  * decoys, unlabelled. A lens is mastered when you find its move where it decides, and avoid it on decoys, as often as
  * players a band above you do.
  */
@@ -50,9 +50,11 @@ export function lensProgress(lens: Lens, answers: Answer[], level: number): Lens
 
 /**
  * The open lenses, oldest first, after opening the first one, or the next one once the newest is mastered. Lenses not
- * worth practising at `level` are skipped. Returns the lens opened now, if any, for its lesson.
+ * worth practising at `level` are skipped. The next waits, in the books' order, until the Foundations units it builds
+ * on are passed (`units`: mastered or done; `foundations`: all of them; without `units`, no waiting). Returns the lens
+ * opened now, if any, for its lesson.
  */
-export function openLenses(lenses: Lens[], progress: Progress, level: number, now = new Date()): { open: string[]; opened: string | null } {
+export function openLenses(lenses: Lens[], progress: Progress, level: number, now = new Date(), units?: { passed: Set<string>; foundations: boolean }): { open: string[]; opened: string | null } {
   const byId = new Map(lenses.map((l) => [l.id, l]));
   const band = bandOf(level);
   const admitted = LENSES.map((d) => byId.get(d.id)).filter((l): l is Lens => !!l && (l.worth[band] ?? 0) >= ADMIT && l.positions.length > 0);
@@ -61,7 +63,8 @@ export function openLenses(lenses: Lens[], progress: Progress, level: number, no
   const answers = progress.lensAnswers();
   const ready = newest === undefined || lensProgress(byId.get(newest)!, answers, level).mastered;
   const next = ready ? admitted.find((l) => !open.includes(l.id)) : undefined;
-  if (!next) return { open, opened: null };
+  const after = next && lensById(next.id)?.after;
+  if (!next || (units && !(after ? after.every((u) => units.passed.has(u)) : units.foundations))) return { open, opened: null };
   // The comparison (R7.3, B13): lenses alternate between B's way and themed sets as they open, so the arms' starts
   // are staggered, as in doc 09's one-learner design.
   progress.openLens(next.id, now, open.length % 2 === 0 ? 'mixed' : 'themed');

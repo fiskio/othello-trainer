@@ -891,18 +891,20 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const judgedEarlier = progress.judgedBefore(until);
   const open = !game && judgmentOpen(states);
   const level = middlegameLevel(progress) ?? BEGINNER_LEVEL;
-  const s1Done = states.every((st) => st.status === 'mastered' || st.status === 'done');
-  const lensesOn = !game && placement === null && s1Done && !!bank.lenses?.length;
-  // Lenses (B4, B5): after S1, in place of new units. A lens opened today brings its lesson.
+  const passed = new Set(states.filter((st) => st.status === 'mastered' || st.status === 'done').map((st) => st.id));
+  const s1Done = passed.size === states.length;
+  const lensesOn = !game && placement === null && !!bank.lenses?.length;
+  // Lenses (B4, B5): each opens once the Foundations unit it builds on is mastered; after the Foundations, they take
+  // the New block's place. A lens opened today brings its lesson.
   const lensState = !lensesOn ? { open: [] as string[], opened: null }
-    : extra ? { open: progress.openedLenses().map((o) => o.id), opened: null } : openLenses(bank.lenses!, progress, level, now);
+    : extra ? { open: progress.openedLenses().map((o) => o.id), opened: null } : openLenses(bank.lenses!, progress, level, now, { passed, foundations: s1Done });
   const opened = progress.openedLenses().at(-1);
   const lessonLens = extra ? null : lensState.opened ?? (opened && opened.opened.slice(0, 10) === date && lensState.open.includes(opened.id) ? opened.id : null);
   const lensLesson = lessonLens ? lessonFor(bank.lenses!.find((l) => l.id === lessonLens)!) : null;
   // Reviews: about 40 s each, at most 6 minutes with guess the move, 8 without.
   const reviewMinutes = dueCards.length === 0 ? 0 : Math.min(open ? 6 : 8, Math.max(2, Math.round(dueCards.length * 0.67)));
   // Openings (B7): after S1, positions from the first 8 moves each, never answered, in their natural-sample order.
-  const openingsOn = lensesOn && !!bank.openings?.length;
+  const openingsOn = !game && placement === null && s1Done && !!bank.openings?.length;
   const repertoire = repertoireSize(progress);
   // Endgame (B6): unseen last-14 positions of rated games at the ladder's depth; without those, plain boards within
   // one empty square of it, solved as you answer. A game day has no endgame block: the game ends in one.
@@ -921,7 +923,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   // Keep going after S1 opens with the next moves of a master game.
   const master = extra && s1Done && !game ? masterSegment(bank, progress) : null;
   const m = allocate(extra ? 10 - (master?.minutes ?? 0) : (warmOn ? 18 : 20) - reviewMinutes, {
-    judgment: open && !!bank.judgment?.length, trials: open && !!bank.trials?.length, lenses: lensState.open.length > 0, endgame: endgameReal.length + endgamePlain.length > 0,
+    judgment: open && !!bank.judgment?.length, trials: open && !!bank.trials?.length, lenses: s1Done && lensState.open.length > 0, endgame: endgameReal.length + endgamePlain.length > 0,
     openings: openingsOn,
     shares: discShares(bank, progress, now),
   });
@@ -930,8 +932,15 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const trials = m.trials ? pickTrials(bank.trials ?? [], level, progress.trialsBefore(until), Math.round(m.trials * 7.5)) : [];
   const trialMinutes = trials.length ? m.trials : 0;
   const arms = Object.fromEntries(progress.openedLenses().map((o) => [o.id, o.arm]));
-  const lensItems = lensState.open.length ? pickLensPositions(bank.lenses ?? [], lensState.open, judgedEarlier, level, progress.lensAnswers(), Math.max(4, Math.round(m.main * 1.1)), arms) : [];
-  const newCount = game ? 0 : Math.max(2, Math.round(m.main * 0.8));
+  // New: about 75 s a question; a lens position about 55 s. While a unit is being learned, open lenses take the
+  // earlier units' share of New (about 40%): those units' ideas, on tournament positions.
+  const current = states.find((s) => s.status === 'current') ?? null;
+  const newAll = game ? 0 : Math.max(2, Math.round(m.main * 0.8));
+  const withUnit = !!current && !game && lensState.open.length > 0;
+  const newCount = withUnit ? newAll - Math.floor(newAll * 0.4) : newAll;
+  const lensCount = withUnit ? Math.max(2, Math.ceil((m.main * 60 - newCount * 75) / 55)) : Math.max(4, Math.round(m.main * 1.1));
+  const lensItems = lensState.open.length ? pickLensPositions(bank.lenses ?? [], lensState.open, judgedEarlier, level, progress.lensAnswers(), lensCount, arms) : [];
+  const lensMinutes = withUnit && lensItems.length ? Math.round((lensItems.length * 55) / 60) : 0;
   // About 45 s an opening position.
   const openingItems = m.openings ? (bank.openings ?? []).filter((p) => !judgedEarlier.has(p.board)).slice(0, Math.max(2, Math.round(m.openings * 1.3))) : [];
   // Two lines first, one as each colour, the colour that starts alternating by day; not in "Keep going".
@@ -940,8 +949,8 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
   const lines = openingItems.length && !extra
     ? colours.map((c) => repertoireLine(bank.openings!, repertoire, c, lineRnd)).filter((l): l is OpeningLine => l !== null) : [];
 
-  // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units.
-  const current = states.find((s) => s.status === 'current') ?? null;
+  // New: the current unit's lesson if unread, then ~60% unseen items from it and ~40% from earlier units (none while
+  // lenses are open: they practise the earlier units' ideas).
   const seen = progress.seen();
   // Board vision: with diagonals to work on, the positions richest in moves along them, until the gap closes.
   const vision = boardVisionFocus(bank, progress);
@@ -954,7 +963,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     // Units passed in the placement check don't come back as new items: you showed you know them.
     const placed = new Set(JSON.parse(progress.getSetting('placed') ?? '[]') as string[]);
     const earlierIds = new Set(states.slice(0, states.indexOf(current)).map((s) => s.id).filter((id) => !placed.has(id)));
-    const earlierAll = unseen((p) => p.unit !== undefined && earlierIds.has(p.unit));
+    const earlierAll = lensItems.length ? [] : unseen((p) => p.unit !== undefined && earlierIds.has(p.unit));
     // ~40% from earlier units when there are enough; the current unit fills the rest.
     const mineAll = unseen((p) => p.unit === current.id);
     const mine = ramp(diagonals && current.id === 'legal-moves' ? diagonalRich(mineAll, (p) => p.board, newCount) : mineAll,
@@ -969,7 +978,7 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
       if (next) fresh.push(next);
     }
   } else {
-    // Past S1: lenses take the New block's time.
+    // Past the Foundations: lenses take the New block's time.
     fresh = [];
   }
 
@@ -1006,9 +1015,10 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     minutes: game ? { warmup: 2, review: reviewMinutes, openings: 0, new: 0, lenses: 0, trials: 0, judgment: 0, endgame: 0, game: 18 - reviewMinutes }
       : {
         warmup: warmOn ? 2 : 0, review: reviewMinutes, openings: openingItems.length ? m.openings : 0,
-        // After S1 the New block's time goes to lenses; guess the move's or the trials' unused minutes go there too.
-        new: lensItems.length ? 0 : m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0),
-        lenses: lensItems.length ? m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0) : 0,
+        // After the Foundations the New block's time goes to lenses (before, open lenses take their share of it); guess
+        // the move's or the trials' unused minutes go there too.
+        new: lensItems.length && !withUnit ? 0 : m.main - lensMinutes + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0),
+        lenses: !lensItems.length ? 0 : withUnit ? lensMinutes : m.main + m.judgment - judgmentMinutes + m.trials - trialMinutes + m.openings - (openingItems.length ? m.openings : 0),
         trials: trialMinutes, judgment: judgmentMinutes, endgame: m.endgame, game: 0,
       },
     warmup,
