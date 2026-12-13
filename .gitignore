@@ -37,3 +37,6 @@ data/practice/openings.json
 
 # Master games from WTHOR games (rebuilt by scripts/practice/masters.ts)
 data/practice/masters.json
+
+# WebAssembly engine builds (engine/wasm/build.sh)
+engine/wasm/out/

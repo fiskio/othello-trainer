@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine test</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 16px; color: #1f2420; background: #fffdf8; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  button { font: inherit; padding: 12px 14px; margin: 6px 6px 6px 0; border-radius: 8px; border: 1px solid #138a5c; background: #138a5c; color: #fff; }
+  button:disabled { opacity: .45; }
+  table { border-collapse: collapse; margin-top: 12px; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid #e3ddd0; padding: 6px 4px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  #status { font-weight: 600; }
+  .muted { color: #6b6f68; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Engine test</h1>
+<p class="muted" id="env"></p>
+<p>Keep the screen on and this tab in front until it says <b>Done</b>. Each run takes a few minutes.</p>
+<div>
+  <button id="st">1 thread</button>
+  <button id="mt4">4 threads</button>
+  <button id="mt8">8 threads</button>
+</div>
+<p id="status">Ready.</p>
+<table>
+  <thead><tr><th>Search</th><th>Done</th><th>Median ms</th><th>Slowest ms</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+const env = document.getElementById('env');
+env.textContent = `${navigator.hardwareConcurrency} cores · threads ${crossOriginIsolated ? 'available' : 'not available (needs the Chrome flag)'}`;
+if (!crossOriginIsolated) { document.getElementById('mt4').disabled = true; document.getElementById('mt8').disabled = true; }
+const status = document.getElementById('status');
+const rows = document.getElementById('rows');
+
+async function run(build, threads) {
+  for (const b of document.querySelectorAll('button')) b.disabled = true;
+  rows.textContent = '';
+  const tasks = await (await fetch('/tasks.json')).json();
+  const result = { build, threads, book: true, ua: navigator.userAgent, cores: navigator.hardwareConcurrency, searches: [] };
+  const byTask = new Map();
+  status.textContent = 'Downloading the engine (about 70 MB)…';
+  const worker = new Worker('/worker.js', { type: 'module' });
+  worker.onmessage = async ({ data: m }) => {
+    if (m.type === 'init') {
+      result.init = m;
+      status.textContent = m.ok < 0 ? 'The evaluation did not load.' :
+        `Loaded ${(m.bytes / 2 ** 20).toFixed(0)} MB in ${(m.downloadMs / 1000).toFixed(1)} s, started in ${(m.initMs / 1000).toFixed(1)} s, memory ${(m.memory / 2 ** 20).toFixed(0)} MB. Searching…`;
+    } else if (m.type === 'search') {
+      result.searches.push(m);
+      if (!byTask.has(m.task)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${m.task}</td><td></td><td></td><td></td>`;
+        rows.appendChild(tr);
+        byTask.set(m.task, { tr, ms: [], total: tasks.find((t) => t.name === m.task).boards.length });
+      }
+      const t = byTask.get(m.task);
+      t.ms.push(m.ms);
+      const sorted = [...t.ms].sort((a, b) => a - b);
+      t.tr.children[1].textContent = `${t.ms.length}/${t.total}`;
+      t.tr.children[2].textContent = sorted[Math.floor(sorted.length / 2)].toFixed(0);
+      t.tr.children[3].textContent = sorted.at(-1).toFixed(0);
+    } else if (m.type === 'done' || m.type === 'error') {
+      if (m.type === 'error') result.error = m.message;
+      await fetch('/result', { method: 'POST', body: JSON.stringify(result) });
+      status.textContent = m.type === 'done' ? 'Done. The results were sent to the Mac.' : `Error: ${m.message}`;
+      worker.terminate();
+      document.getElementById('st').disabled = false;
+      if (crossOriginIsolated) { document.getElementById('mt4').disabled = false; document.getElementById('mt8').disabled = false; }
+    }
+  };
+  worker.postMessage({ build, threads, book: true, tasks });
+}
+// ?hash=20 picks a build with a smaller transposition table (engine/wasm/build.sh).
+const H = new URLSearchParams(location.search).get('hash') ?? '23';
+document.getElementById('st').onclick = () => run(`st-h${H}`, 1);
+document.getElementById('mt4').onclick = () => run(`mt-h${H}`, 4);
+document.getElementById('mt8').onclick = () => run(`mt-h${H}`, 8);
+</script>
+</body>
+</html>
