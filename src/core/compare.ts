@@ -1,5 +1,6 @@
 import { BLACK, count, flipsFor, isGameOver, legalMoves, pass, play, type Position } from './board.ts';
 import { cornersGiven } from './coach.ts';
+import { isPerfectlyQuiet } from './concepts.ts';
 import { openness, regions } from './features.ts';
 import { edgeTakeovers, freeMoves, stonerMoves } from './ideas.ts';
 import { squareName } from './notation.ts';
@@ -36,6 +37,8 @@ export interface MoveFacts {
   takesEdge: boolean;
   /** An X-square attack that forces a corner within 3 (the Stoner lens). */
   xAttack: boolean;
+  /** Their best reply is perfectly quiet: it flips one disc and gives you no new move. */
+  replyQuiet: boolean;
 }
 
 export interface Comparison {
@@ -72,6 +75,7 @@ export function moveFacts(pos: Position, move: number, reply: number | 'pass' | 
     free: freeMoves(pos, [move]).length > 0,
     takesEdge: edgeTakeovers(pos, [move]).length > 0,
     xAttack: stonerMoves(pos, [move]).length > 0,
+    replyQuiet: typeof reply === 'number' && !theyPass && !isGameOver(after) && isPerfectlyQuiet(after, reply),
   };
 }
 
@@ -110,6 +114,15 @@ export function headline(c: Comparison, said: Set<string> = new Set()): string |
   }
   if (!said.has('regions') && x.region !== null && y.region !== null && y.region % 2 === 1 && x.region % 2 === 0) {
     return `${y.move} plays into a region of ${y.region} (odd), ${x.move} into one of ${x.region} (even).`;
+  }
+  // Brian Rose's second kind of defensive move: play where your opponent wants to play. On 400 real mistakes the best
+  // move was their best reply to the mistake 19% of the time, against 10% the other way round.
+  if (x.reply === y.move) {
+    return `${y.move} is where ${other} wanted to play: it’s their best reply to your ${x.move}. Playing there first takes it from them.`;
+  }
+  // Ted Landau: avoid giving your opponent a perfectly quiet move. Weaker (13% against 9%), so it comes last.
+  if (x.replyQuiet && !y.replyQuiet && x.reply) {
+    return `${x.move} gives ${other} a perfectly quiet reply at ${x.reply}: it flips one disc and gives you no new move. Their best reply to ${y.move} isn’t one.`;
   }
   return said.size ? null : `On these counts ${x.move} looks as good as ${y.move}: the difference shows further ahead.`;
 }

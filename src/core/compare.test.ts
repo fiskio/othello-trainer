@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BLACK, legalMoves, play } from './board.ts';
 import { cornersGiven } from './coach.ts';
+import { isPerfectlyQuiet } from './concepts.ts';
 import { headline, moveFacts, type Comparison, type MoveFacts } from './compare.ts';
 import { rows } from './lessons.ts';
 import { parseSquare as sq } from './notation.ts';
@@ -8,7 +9,7 @@ import { TEST_BOARDS } from './test-boards.ts';
 
 const facts = (over: Partial<MoveFacts>): MoveFacts => ({
   move: 'c1', theirs: { moves: 6, safe: 6 }, reply: 'a6', yours: { moves: 6, safe: 6 }, opens: 2, flips: 2,
-  takesCorner: false, gives: [], region: null, free: false, takesEdge: false, xAttack: false, ...over,
+  takesCorner: false, gives: [], region: null, free: false, takesEdge: false, xAttack: false, replyQuiet: false, ...over,
 });
 const vs = (chosen: Partial<MoveFacts>, best: Partial<MoveFacts>): Comparison => ({ side: BLACK, chosen: facts(chosen), best: facts({ move: 'd1', reply: 'e1', ...best }) });
 
@@ -25,6 +26,9 @@ describe('your move against the best, side by side', () => {
     const then = play(after, reply);
     expect(f.yours).toEqual({ moves: legalMoves(then).length, safe: legalMoves(then).filter((m) => cornersGiven(then, m).length === 0).length });
     expect(f.region).toBeNull(); // regions only late in the game
+    // Whether their reply is perfectly quiet, for each of their moves here.
+    for (const r of legalMoves(after)) expect(moveFacts(pos, g2, r).replyQuiet).toBe(isPerfectlyQuiet(after, r));
+    expect(moveFacts(pos, g2, 'pass').replyQuiet).toBe(false);
   });
 
   it('a corner taken, and the region it plays into late on', () => {
@@ -84,6 +88,18 @@ describe('your move against the best, side by side', () => {
     expect(headline(vs({ takesCorner: true }, { takesEdge: true })))
       .toBe('d1 takes over the edge: it flips White’s discs along it without opening a corner.');
     expect(headline(vs({ takesEdge: true }, { takesEdge: true }))).toBe('On these counts c1 looks as good as d1: the difference shows further ahead.');
+  });
+
+  it('then, from the books: the square they wanted, then a perfectly quiet reply you gave them', () => {
+    // Rose: play where your opponent wants to play.
+    expect(headline(vs({ reply: 'd1' }, {})))
+      .toBe('d1 is where White wanted to play: it’s their best reply to your c1. Playing there first takes it from them.');
+    // Landau: don't give them a perfectly quiet move (only when theirs to the best move isn't one).
+    expect(headline(vs({ reply: 'b2', replyQuiet: true }, {})))
+      .toBe('c1 gives White a perfectly quiet reply at b2: it flips one disc and gives you no new move. Their best reply to d1 isn’t one.');
+    expect(headline(vs({ reply: 'b2', replyQuiet: true }, { replyQuiet: true }))).toBe('On these counts c1 looks as good as d1: the difference shows further ahead.');
+    // Below the counts: a difference in safe moves still leads.
+    expect(headline(vs({ reply: 'd1', theirs: { moves: 9, safe: 8 } }, { theirs: { moves: 5, safe: 4 } }))).toBe('c1 leaves White 8 safe moves; d1 leaves 4.');
   });
 
   it('says so when nothing simple favours the best move', () => {

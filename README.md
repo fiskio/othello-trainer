@@ -52,7 +52,9 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   middlegame positions from tournament games. You pick a move
   and the reply you expect; then every move's value shows, with their best reply, what kind of mistake it was (an
   idea, judgment or reading; `src/server/trace.ts`), your move and the best one side by side (their moves, their best
-  reply, your safe moves after it, open squares, late on the region; `src/core/compare.ts`; game reviews show it too),
+  reply, your safe moves after it, open squares, late on the region; `src/core/compare.ts`; game reviews show it too)
+  with a sentence on the difference that matters most (two of them from the books, checked on 400 real mistakes: the
+  best move was where they wanted to play, after Rose; your move gave them a perfectly quiet reply, after Landau),
   what an edge move does to its edge, and "Play it out" to step through the line that shows a loss. Reading mistakes, and ideas that point at the move, come back as reviews. Your
   first tries give your middlegame level on the WOF scale), and
   endgames from tournament games at your ladder's depth (exact values, built by `scripts/practice/endgames.ts`; your

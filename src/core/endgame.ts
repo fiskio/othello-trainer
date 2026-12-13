@@ -155,7 +155,14 @@ export function walkthrough(pos: Position): WalkEntry[] {
       : `Try ${squareName(first)}${i === 0 ? `. ${sideName(me)} has ${mineNow} discs now` : ''}.`));
     if (firsts.length > 1) {
       const list = firsts.map((m, i) => `${squareName(m)} ${finals[i]}–${64 - finals[i]!}`).join(', ');
-      out.push({ kind: 'verdict', board: pos, lastMove: null, text: `${list}: ${squareName(bestFirst)} is the move. That’s the whole method: count each move to the end against their best reply, then play the best.` });
+      // Brian Rose's two-square rule: a move that leaves them no move while you still have one gets you both squares.
+      const swindle = now.empty === 2 ? firsts.find((m, i) => {
+        const a = play(pos, m);
+        return finals[i] === top && !legalMoves(a).length && legalMoves(pass(a)).length > 0;
+      }) : undefined;
+      const rule = swindle === undefined ? ''
+        : ` The two-square rule finds it without counting: after ${squareName(swindle)}, ${otherSide(me)} can’t play the other square, so ${sideName(me)} gets both.`;
+      out.push({ kind: 'verdict', board: pos, lastMove: null, text: `${list}: ${squareName(swindle ?? bestFirst)} is the move. That’s the whole method: count each move to the end against their best reply, then play the best.${rule}` });
     }
     return out;
   }
@@ -197,8 +204,9 @@ export const COUNTING_LESSONS: CountingLesson[] = [
       'With two empty squares there are two orders: you take one and your opponent the other, or the other way round. Count both and play the better one.',
       'Follow your own discs. Your move adds 1 plus its flips. Their move takes away the discs it flips back. At the end your opponent has the rest of the 64.',
       'Two things change a count. A disc you flip can be flipped straight back by their reply. And if one of you can’t play the last square, there’s a pass: the other player may get both squares.',
+      'That gives a rule that never fails with two squares left: if one of your moves leaves your opponent unable to play the other square while you still can, play it. They pass and you get both. (Brian Rose’s rule. In tournament endgames it applies about one time in three, and it was right every time.)',
     ],
-    tip: 'For each of your moves: add 1 plus its flips, then take away what their reply on the other square flips back. If they can’t play it, you may get it too.',
+    tip: 'First look for a move that leaves them unable to play the other square: if there is one, play it. Otherwise, for each move: add 1 plus its flips, then take away what their reply flips back.',
   },
   {
     depth: 3, title: 'Counting: three squares and their best reply',
@@ -206,6 +214,7 @@ export const COUNTING_LESSONS: CountingLesson[] = [
       'Now your opponent has a choice too. For each of your moves, count each of their replies to the end and assume they pick the one that leaves you fewest discs. That worst case is what your move is worth.',
       'Then play the move whose worst case is best. A move that looks big but lets them reply well is worth less than a small one with no good reply.',
       'Three is an odd number: if nobody passes, you play the first and the last square. Watch for moves that make someone pass, because they change who gets the last square.',
+      'The two-square rule becomes a habit here, not a rule: a move that makes your opponent pass is the best about four times in five with three or four squares left. Look at it first, then count it like the others.',
     ],
     tip: 'For each of your moves, find the reply that leaves you fewest discs and count that line to the end. Play the move whose worst line is best.',
   },

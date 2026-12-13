@@ -47,6 +47,15 @@ describe('counting endgames', () => {
     expect(four.at(-1)!.text).toMatch(/^b2 is the move: 50–14\./);
   });
 
+  it('names the two-square rule when a move leaves them unable to play the other square', () => {
+    // A tournament endgame: after h8, White has no move and Black takes g2 as well.
+    const pos = fromEngineBoard('XOOOOOOXXOOOOO-XXOXOOOOXXOOXXOOXXOOXXXOXXOXOXOOXXOOOOXOXXXXXXXX- X');
+    expect(exactValues(pos)).toEqual({ g2: 18, h8: 24 });
+    expect(walkthrough(pos).at(-1)!.text).toBe('g2 41–23, h8 44–20: h8 is the move. That’s the whole method: count each move to the end against their best reply, then play the best. The two-square rule finds it without counting: after h8, White can’t play the other square, so Black gets both.');
+    // Without such a move the verdict doesn't mention it.
+    expect(walkthrough(fromEngineBoard(TWO)).at(-1)!.text).not.toMatch(/two-square rule/);
+  });
+
   it('finds one-square positions, picks examples, and has a lesson for each depth', () => {
     const ones = oneEmptyFrom([fromEngineBoard(TWO)]);
     expect(ones).toHaveLength(2);
