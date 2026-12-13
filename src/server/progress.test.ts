@@ -441,13 +441,16 @@ describe('progress', () => {
     expect(planSession(bank, p, day('07')).openings.positions).toEqual([]); // not before S1 is done
     for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility', 'quiet', 'corner-in-2', 'opening-f5', 'checklist']) p.markMastered(u);
     const plan = planSession(bank, p, day('07'));
-    expect(plan.openings).toMatchObject({ repertoire: 30, firstTime: true }); // stage 1
+    expect(plan.openings).toMatchObject({ repertoire: 30, firstTime: true, lesson: { id: 'opening-principles', title: 'Opening principles' } }); // stage 1
     expect(plan.minutes.openings).toBeGreaterThanOrEqual(2);
     expect(plan.openings.positions.map((x) => x.board)).toEqual(openings.slice(0, plan.openings.positions.length).map((x) => x.board));
     expect(plan.minutes.warmup + plan.minutes.review + plan.minutes.openings + plan.minutes.lenses + plan.minutes.endgame + plan.minutes.judgment + plan.minutes.trials).toBe(20);
     p.recordJudgment({ board: 'o0', move: 'c4', loss: 0, ms: 5000, opening: true }, day('07'));
     p.setSetting('game-day', JSON.stringify({ date: '2026-12-08', game: false }));
     expect(planSession(bank, p, day('08')).openings.positions[0]!.board).toBe('o1');
+    expect(planSession(bank, p, day('08')).openings.lesson).not.toBeNull(); // until it's read
+    p.completeLesson('opening-principles');
+    expect(planSession(bank, p, day('08')).openings.lesson).toBeNull();
     expect(p.judgmentLosses()).toEqual([]); // openings don't count towards the middlegame level
     expect(progressReport(bank, p, day('08')).openingLevel).toBeNull(); // too few yet
     for (let i = 0; i < 40; i++) p.recordJudgment({ board: `x${i}`, move: 'c4', loss: i % 2 ? 0.5 : 1.5, ms: 5000, opening: true }, day('08'));

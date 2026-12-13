@@ -1,10 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { BLACK, legalMoves } from '../../core/board.ts';
-import { andList } from '../../core/lenses.ts';
+import { UNITS } from '../../core/curriculum.ts';
+import { andList, lensById } from '../../core/lenses.ts';
+import { lessonById } from '../../core/lessons.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts';
 import type { Comparison, LensLesson, LensPosition, LensProgress, OwnProfile } from '../api.ts';
 import { Board, type SquareMark } from '../Board.tsx';
 import { TrainFrame } from './items.tsx';
+import { LessonItem } from './LessonItem.tsx';
 
 const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
 const pct = (x: number) => `${Math.round(100 * x)}%`;
@@ -25,12 +28,22 @@ function Example({ p }: { p: LensPosition }) {
   );
 }
 
+/** A lesson's title: a reading's own, or its unit's. */
+const lessonTitle = (id: string) => lessonById(id)?.title ?? UNITS.find((u) => u.id === id)?.title ?? id;
+
 /**
- * A newly opened lens (B4, U13): the idea in words, then a position it decides and one where it misleads. Its
+ * A newly opened lens (B4, U13): its fuller lessons first (`reading`: the unit lessons that left the path, and
+ * readings such as defence and tempo), then the idea in words, a position it decides and one where it misleads. Its
  * moves are circled: green where it decides, red on the decoy.
  */
 export function LensLessonItem({ lesson, header, onDone }: { lesson: LensLesson; header: ReactNode; onDone: (correct: boolean | null) => void }) {
+  const reading = (lensById(lesson.id)?.reading ?? []).filter((id) => lessonById(id));
+  const [read, setRead] = useState(0);
   const [step, setStep] = useState(0);
+  if (read < reading.length) {
+    const id = reading[read]!;
+    return <LessonItem key={id} lessonId={id} title={lessonTitle(id)} header={header} onDone={() => setRead(read + 1)} />;
+  }
   const p = step === 0 ? lesson.decides : lesson.decoy;
   const top = p ? Math.max(...Object.values(p.values)) : 0;
   const best = p ? Object.entries(p.values).filter(([, v]) => v === top).map(([m]) => m) : [];
@@ -75,7 +88,7 @@ export function ComparisonPanel({ c, own }: { c: Comparison; own: OwnProfile }) 
       <p>{c.arms.map((a) => `${ARM_NAMES[a.arm]}: ${a.lenses} lens${a.lenses === 1 ? '' : 'es'}, ${a.minutes} min, ${per(a.gainPerHour)}`).join(' · ')}.</p>
       <p className="hint">
         Lenses alternate between the two as they open. Both are measured on unlabelled positions only (themed sets get one in
-        three), from 20 answers a lens. With one learner and a few lenses a side, give it a few months before reading much
+        two), from 20 answers a lens. With one learner and a few lenses a side, give it a few months before reading much
         into it.
       </p>
       <p className="hint">

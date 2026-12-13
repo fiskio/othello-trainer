@@ -24,6 +24,8 @@ export interface LessonStep {
 
 export interface Lesson {
   id: string;
+  /** For a reading outside the units (`READINGS`); a unit's lesson takes the unit's title. */
+  title?: string;
   steps: LessonStep[];
 }
 
@@ -707,7 +709,7 @@ export const LESSONS: Lesson[] = [
     steps: [
       {
         text: [
-          'The ideal quiet move is the perfectly quiet move: it flips exactly one disc and gives the opponent no move they didn’t already have. When one exists, it’s usually a strong choice.',
+          'The ideal quiet move is the perfectly quiet move: it flips exactly one disc and gives the opponent no move they didn’t already have. When one exists it’s often a strong choice, but not a rule: as a rule it costs discs from about 1200 up, because something else on the board can matter more. Learn to see when it decides.',
         ],
       },
       {
@@ -787,7 +789,7 @@ export const LESSONS: Lesson[] = [
     steps: [
       {
         text: [
-          'Edges look safe: a disc on an edge can’t be flipped from the outside. But it can still be flipped along the edge until it’s joined to a corner, as in the stable-discs unit. And an early edge move usually flips discs towards the middle, opening squares for your opponent.',
+          'Edges look safe: a disc on an edge can’t be flipped from the outside. But it can still be flipped along the edge until it’s joined to a corner, as with stable discs. And an early edge move usually flips discs towards the middle, opening squares for your opponent.',
           'In 300 positions from engine games, about 6 in 10 of the edge moves on offer (C-squares not counted) were at least 6 discs worse than the best move. So edges can wait: judge an edge move like any other, by its openness, and look for a quiet move inside first.',
         ],
       },
@@ -896,7 +898,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         text: [
-          'The practice asks two things. First, read the corner: after a C-square, can the opponent take it or force it within two moves? Then, is the C-square a good move? The engine decides, and most are bad: say good only when it passes all three questions.',
+          'So read the corner first: after a C-square, can the opponent take it or force it within two moves? Then ask whether it’s a good move at all. Most aren’t: treat one as good only when it passes all three questions, and even then count it against the other moves.',
         ],
       },
     ],
@@ -948,7 +950,7 @@ export const LESSONS: Lesson[] = [
         text: [
           'In the opening, play quietly in the middle and keep your discs together. Leave the edges alone until there’s a reason to go there, and avoid moves that stick out of your group.',
           'Re-flipping the disc your opponent just flipped is often good: it changes little. The central 16 squares (c3 to f6) are a reasonable place to look first, but not a rule.',
-          'Many opening moves do one of three things: take a perfectly quiet move, set one up for yourself, or take away your opponent’s. Never create one for your opponent.',
+          'Many opening moves do one of three things: take a perfectly quiet move, set one up for yourself, or take away your opponent’s. Avoid creating one for your opponent where they had none, unless your move gains something bigger: in tournament mistakes that’s a frequent fault, but not a reliable sign on its own.',
         ],
       },
       {
@@ -1103,3 +1105,93 @@ export const LESSONS: Lesson[] = [
   },
   // ---------------- S3 ----------------
 ];
+
+/**
+ * Readings outside the units, shown with the lens they belong to (src/core/lenses.ts, `reading`). In our own words;
+ * the ideas are credited to the books they come from, and every claim about a position was checked with the engine.
+ */
+export const READINGS: Lesson[] = [
+  {
+    id: 'defence', title: 'Playing defence',
+    steps: [
+      {
+        text: [
+          'Every question so far was about your own move: what it gives, how many replies it leaves, how much it opens. Strong players ask one more before they play: where does my opponent want to go next?',
+          'Brian Rose, a former world champion, describes three kinds of defensive move. Flip the disc their move needs, so they can’t play there any more. Play there yourself. Or make their move worse, so that it would now flip discs next to empty squares.',
+          'The second is the easiest to see and the one to check first. In 400 mistakes by rated tournament players, the best move was the very square the opponent would have answered with about one time in five. The other two are real but hard to judge by eye: there, let the counts decide.',
+        ],
+      },
+      {
+        text: [
+          'Black to move. d7 and c3 are both quiet: each opens one empty square. But after d7, White’s best reply is c3. Black plays c3 first, and the engine rates it 7 discs better than d7.',
+        ],
+        board: rows(`
+          .....X..
+          ...XXO..
+          .O.XOOOX
+          .OOOXXOO
+          .XOOXOOO
+          ..XXOO.X
+          ..X.XO..
+          ........`, 'black'),
+        rings: { good: ['c3'], bad: ['d7'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          ...X....
+          ..XXO...
+          .XXOOX..
+          XXXXOO..
+          .OXOOO..
+          .XXXOO..
+          ..XOX...
+          ..O..X..`, 'black'),
+        try: { rule: 'moves', moves: ['d8'], prompt: 'Black to move. g3 looks natural. Where would White answer it? Play there first.', explain: 'd8. After g3, White’s best reply is d8. Taken first, it’s Black’s best move: 3 discs ahead of e8 and 9 ahead of g3.' },
+      },
+    ],
+  },
+  {
+    id: 'tempo', title: 'Tempo and free moves',
+    steps: [
+      {
+        text: [
+          'Late in the middlegame the board splits into areas, and the safe moves in each run out one by one. A player with no safe move left has to give something away, often a corner.',
+          'A spare move changes who that is. If you can play one more move in an area than your opponent can, they have to move first somewhere else. Players call that gaining a tempo.',
+          'The purest spare move is a free move: a square your opponent can’t play, where your move opens nothing for them. Ted Landau’s advice is to keep free moves until you need them. Taking one too early spends your spare move for nothing.',
+        ],
+      },
+      {
+        text: [
+          'Black to move. a8 is a free move, and a corner: White can’t play there, and taking it opens nothing. But it isn’t going anywhere. Black plays h3 first, and after White’s best reply, h4, a8 is still Black’s. The engine rates h3 14 discs better than taking a8 now.',
+        ],
+        board: rows(`
+          OOOOOOO.
+          XXXXXO..
+          XXOXOXX.
+          OOXOOXO.
+          OOOOOOOO
+          XOOOXXO.
+          .OOXXX..
+          .OO.XXX.`, 'black'),
+        rings: { good: ['h3'], bad: ['a8'] },
+      },
+      {
+        text: ['Your turn.'],
+        board: rows(`
+          .XXXXXX.
+          ..XXXX.O
+          OOXXOOOO
+          OOXOOOOO
+          .XXXOOOO
+          ..XXOXOO
+          ..XOOXX.
+          .XXXXXX.`, 'white'),
+        try: { rule: 'moves', moves: ['a5'], prompt: 'White to move. h8 is a free corner: Black can’t take it. Find a better move first.', explain: 'a5. h8 stays White’s: Black can’t play there, and after a5 and Black’s best reply, g2, it’s still there. Taking it now is 34 discs worse than a5.' },
+      },
+    ],
+  },
+];
+
+/** A unit's lesson or a reading, by id. */
+export const lessonById = (id: string): Lesson | undefined => LESSONS.find((l) => l.id === id) ?? READINGS.find((l) => l.id === id);

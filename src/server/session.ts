@@ -420,7 +420,8 @@ export interface SessionPlan {
    * Openings (B7): positions from the first 8 moves each; `repertoire` is how many of the commonest your repertoire
    * covers; `lines`, your repertoire played from the start, one as each colour (src/server/openingLines.ts).
    */
-  openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean; lines: OpeningLine[] };
+  /** `lesson`: the opening-principles lesson, before the first openings block (a unit's lesson that left the path). */
+  openings: { positions: OpeningPosition[]; repertoire: number; firstTime: boolean; lines: OpeningLine[]; lesson: { id: string; title: string } | null };
   /** Two-choice trials (B12): real mistakes by players at your level or the band above, a few seconds each. */
   trials: { items: Trial[]; firstTime: boolean };
   /**
@@ -1029,7 +1030,8 @@ export function planSession(bank: Bank, progress: Progress, now = new Date(), op
     judgment: { positions: judgment, firstTime: progress.judgmentLosses().length === 0 },
     lenses: { positions: lensItems, lesson: lensLesson },
     trials: { items: trials, firstTime: progress.trialCount() === 0 },
-    openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0, lines },
+    openings: { positions: openingItems, repertoire, firstTime: progress.openingLosses().length === 0, lines,
+      lesson: openingItems.length && !extra && !progress.lessonsDone().has('opening-principles') ? { id: 'opening-principles', title: UNITS.find((u) => u.id === 'opening-principles')!.title } : null },
     master,
     endgame: { empties: target, positions: endgamePositions, boards: endgameBoards, firstTime: progress.drillAccuracy('endgame') === null,
       lesson: m.endgame && lessonBoard ? { depth: target, board: lessonBoard } : null },

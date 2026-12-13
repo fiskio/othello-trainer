@@ -55,7 +55,11 @@ function blocksFrom(plan: SessionPlan): Block[] {
       key: 'new', title: 'New', minutes: plan.minutes.new,
       items: [...(plan.lesson ? [{ type: 'lesson', id: plan.lesson.id, title: plan.lesson.title }] : []), ...plan.fresh.map((puzzle) => ({ type: 'puzzle', puzzle }))],
     },
-    { key: 'openings', title: 'Openings', minutes: plan.minutes.openings, items: [...(plan.openings.lines ?? []).map((line): Item => ({ type: 'opening-line', line })), ...plan.openings.positions.map((position): Item => ({ type: 'opening', position }))] },
+    {
+      key: 'openings', title: 'Openings', minutes: plan.minutes.openings,
+      items: [...(plan.openings.lesson ? [{ type: 'lesson', id: plan.openings.lesson.id, title: plan.openings.lesson.title } as Item] : []),
+        ...(plan.openings.lines ?? []).map((line): Item => ({ type: 'opening-line', line })), ...plan.openings.positions.map((position): Item => ({ type: 'opening', position }))],
+    },
     {
       key: 'lenses', title: 'Lenses', minutes: plan.minutes.lenses,
       items: [...(plan.lenses.lesson ? [{ type: 'lens-lesson', lesson: plan.lenses.lesson }] : []), ...plan.lenses.positions.map((item) => ({ type: 'lens', item }))],

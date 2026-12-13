@@ -9,6 +9,7 @@ import { checkMastery, coachStrength, recordAnswer, finishPlacement, loadBank, m
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type Mistake, type ValuesFn } from './coach.ts';
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
+import { READINGS } from '../core/lessons.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
 import { answerPosition, answerRepertoire, bestLine } from './trace.ts';
@@ -309,7 +310,7 @@ const routes: Record<string, (req: IncomingMessage) => Promise<unknown>> = {
   // A lesson finished. Body: { lessonId }
   'POST /api/train/lesson': async (req) => {
     const body = await readJson(req);
-    if (!UNITS.some((u) => u.id === body.lessonId)) throw new HttpError(400, 'unknown lesson');
+    if (!UNITS.some((u) => u.id === body.lessonId) && !READINGS.some((r) => r.id === body.lessonId)) throw new HttpError(400, 'unknown lesson');
     progress.completeLesson(String(body.lessonId));
     return { ok: true };
   },

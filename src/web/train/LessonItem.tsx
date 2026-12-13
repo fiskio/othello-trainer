@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { BLACK, initialPosition, legalMoves, pass, play, type Position } from '../../core/board.ts';
-import { LESSONS, type LessonStep } from '../../core/lessons.ts';
+import { lessonById, type LessonStep } from '../../core/lessons.ts';
 import { parseSquare } from '../../core/notation.ts';
 import { answerFor, clickableFor } from '../../core/practice.ts';
 import { postLesson } from '../api.ts';
@@ -16,7 +16,7 @@ interface Props {
 
 /** Walks through a lesson's steps; finishing it records the lesson, which unlocks its puzzles. */
 export function LessonItem({ lessonId, title, header, onDone }: Props) {
-  const lesson = LESSONS.find((l) => l.id === lessonId);
+  const lesson = lessonById(lessonId);
   const [stepIdx, setStepIdx] = useState(0);
   if (!lesson) {
     return (

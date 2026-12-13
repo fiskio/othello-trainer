@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY, count, flipsFor, legalMoves, legalMovesFor, opponent, play, type Position } from './board.ts';
 import { isPerfectlyQuiet } from './concepts.ts';
 import { frontierDiscs, openness, poisonDiscs, regions, stableDiscs } from './features.ts';
-import { CHECKLIST, checklist, fewest, givesNewCorner, ideaMoves, isEdge, oddRegionMoves, replies } from './ideas.ts';
-import { LESSONS, type LessonStep } from './lessons.ts';
+import { CHECKLIST, checklist, fewest, freeMoves, givesNewCorner, ideaMoves, isEdge, oddRegionMoves, replies } from './ideas.ts';
+import { LESSONS, READINGS, lessonById, type LessonStep } from './lessons.ts';
 import { UNITS } from './curriculum.ts';
+import { LENSES } from './lenses.ts';
 import { parseSquare, squareName } from './notation.ts';
 import { answerFor } from './practice.ts';
 import { CORNERS, cornerForcingMoves } from './tactics.ts';
@@ -78,6 +79,13 @@ const RINGS: Record<string, RingCheck> = {
   'opening-principles': { good: (p, sq) => (ideaMoves('opening-principles', p) ?? []).includes(sq), bad: (p, sq) => legal(p, sq) && isEdgeSq(sq) },
   // Bad: a C-square that gives the corner now or in two, or leaves them a move on that edge. Good: a C-square
   // that does none of those, or a move that is no C- or X-square next to an empty corner and gives no corner.
+  // Green: a square the opponent could play after the red move (where they want to go); red: a legal move.
+  defence: {
+    good: (p, sq, step) => legal(p, sq) && (step.rings?.bad ?? []).every((b) => legalMoves(play(p, parseSquare(b))).includes(sq)),
+    bad: (p, sq) => legal(p, sq),
+  },
+  // Red: a free move that can wait; green: a legal move.
+  tempo: { good: (p, sq) => legal(p, sq), bad: (p, sq) => freeMoves(p).includes(sq) },
   'c-squares': {
     good: (p, sq) => {
       if (!legal(p, sq)) return false;
@@ -106,7 +114,7 @@ describe('lessons', () => {
     expect(LESSONS.map((l) => l.id)).toEqual(UNITS.map((u) => u.id));
   });
 
-  for (const lesson of LESSONS) {
+  for (const lesson of [...LESSONS, ...READINGS]) {
     it(`${lesson.id}: every exercise has a board and a non-empty answer`, () => {
       for (const step of lesson.steps) {
         if (!step.try) continue;
@@ -200,5 +208,37 @@ describe('lessons', () => {
     expect(answer('opening-f5', 0)).toEqual(['d6', 'f6']);
     expect(answer('checklist', 4)).toEqual(['f6']);
     expect(answer('checklist', 5)).toEqual(['h4']);
+  });
+});
+
+describe('readings', () => {
+  const board = (id: string, n: number) => lessonById(id)!.steps[n]!.board!;
+  it('defence: the square they wanted is the answer', () => {
+    // After d7, White can play c3; Black takes it first.
+    expect(legalMoves(play(board('defence', 1), parseSquare('d7'))).map(squareName)).toContain('c3');
+    expect(answerFor(board('defence', 2), lessonById('defence')!.steps[2]!.try!).squares.map(squareName)).toEqual(['d8']);
+    expect(legalMoves(play(board('defence', 2), parseSquare('g3'))).map(squareName)).toContain('d8');
+  });
+
+  it('tempo: the free corner waits, and is still yours after the best move and their reply', () => {
+    const waits = (p: Position, free: string, best: string, reply: string) => {
+      expect(freeMoves(p).map(squareName)).toEqual([free]);
+      const after = play(p, parseSquare(best));
+      expect(legalMoves(after).map(squareName)).not.toContain(free); // they can't take it
+      expect(legalMoves(play(after, parseSquare(reply))).map(squareName)).toContain(free); // still yours
+    };
+    waits(board('tempo', 1), 'a8', 'h3', 'h4');
+    waits(board('tempo', 2), 'h8', 'a5', 'g2');
+  });
+
+  it('every lens’s reading exists', () => {
+    for (const l of LENSES) for (const id of l.reading ?? []) expect(lessonById(id), `${l.id}: ${id}`).toBeDefined();
+  });
+
+  it('every reading has a title, and no id is a unit’s', () => {
+    for (const r of READINGS) {
+      expect(r.title).toBeTruthy();
+      expect(UNITS.map((u) => u.id)).not.toContain(r.id);
+    }
   });
 });

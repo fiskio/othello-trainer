@@ -42,7 +42,10 @@ Keyboard: ← → step through moves, Home / End jump to the start / end.
   lenses: the books' ideas, one at a time, practised on unlabelled tournament positions
   where the idea decides or misleads, until you judge both as often as players a band above you. Each opens once the
   Foundations unit it builds on is mastered (corners after Corners, mobility after Mobility), taking the earlier units'
-  share of New; once the Foundations are done they take all of it. On a decoy, the idea's move is set against the best
+  share of New; once the Foundations are done they take all of it. A lens opens with its fuller lessons (`reading` in
+  `src/core/lenses.ts`): the unit lessons that left the path, such as stable discs, C-squares, frontier and walls,
+  edges and regions, and two readings of our own, Playing defence and Tempo and free moves (`READINGS` in
+  `src/core/lessons.ts`); the opening-principles lesson comes before the first openings. On a decoy, the idea's move is set against the best
   one, to show why the idea misleads there. Lenses alternate
   between that way and labelled themed sets, and the summary compares how fast each cuts your losses
   (`src/server/comparison.ts`); `src/server/lenses.ts`,
