@@ -40,3 +40,6 @@ data/practice/masters.json
 
 # WebAssembly engine builds (engine/wasm/build.sh)
 engine/wasm/out/
+
+# The device build: the app with the engine and the bank, private book bank included (npm run build:device)
+dist-device/

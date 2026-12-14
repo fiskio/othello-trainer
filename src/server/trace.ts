@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha1Hex } from '../core/sha1.ts';
 import { BLACK, count, isGameOver, legalMoves, pass, play, type Position } from '../core/board.ts';
 import type { Values } from '../core/coach.ts';
 import { levelOf, type Concept } from '../core/concepts.ts';
@@ -94,7 +94,7 @@ export function positionCard(pos: Position, values: Values, move: number, trace:
     : trace.kind === 'reading' ? 'The loss shows a few moves ahead: before you play, find their best reply.'
     : 'Look for the idea that points at the move.';
   return {
-    id: `game:pos-${createHash('sha1').update(board).digest('hex').slice(0, 10)}`,
+    id: `game:pos-${sha1Hex(board).slice(0, 10)}`,
     ref: `${from}, ${day}`,
     board,
     task: 'game',

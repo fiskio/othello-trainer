@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { initialPosition, legalMoves, play, type Position } from '../core/board.ts';
 import { fromEngineBoard, squareName, toEngineBoard } from '../core/notation.ts';
 import { diagonalOnly, diagonalShare } from '../core/vision.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { planSession, type Bank, type Puzzle } from './session.ts';
 import { boardVisionFocus, diagonalRich, visionAnswers } from './vision.ts';
 
@@ -34,7 +34,7 @@ const noDiagonals = (pos: Position) => legalMoves(pos).filter((s) => !diagonalOn
 
 describe('board vision across sessions', () => {
   const dirs: string[] = [];
-  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'vision-')); dirs.push(d); return new Progress(path.join(d, 'p.db')); };
+  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'vision-')); dirs.push(d); return openProgress(path.join(d, 'p.db')); };
   afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
   it('reads your answers from the unit’s questions and the warm-up, newest first', () => {

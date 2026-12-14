@@ -7,7 +7,7 @@ import { BLACK, WHITE, legalMoves, play, type Position } from '../core/board.ts'
 import type { Values } from '../core/coach.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
 import type { ValuesFn } from './coach.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { answerPosition, answerRepertoire, bestLine, deservesCard, positionCard, traceMistake } from './trace.ts';
 
 const mk = (b: string[], w: string[]): Position => {
@@ -70,7 +70,7 @@ describe('mistake trace', () => {
 
 describe('answering a position', () => {
   const dirs: string[] = [];
-  const open = (file = 'p.db') => { const d = mkdtempSync(path.join(tmpdir(), 'trace-')); dirs.push(d); return { p: new Progress(path.join(d, file)), d }; };
+  const open = (file = 'p.db') => { const d = mkdtempSync(path.join(tmpdir(), 'trace-')); dirs.push(d); return { p: openProgress(path.join(d, file)), d }; };
   afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
   const position = { board: toEngineBoard(plain), values: plainValues };
 
@@ -144,7 +144,7 @@ describe('answering a position', () => {
     db.exec('create table judgments (board text primary key, at text not null, move text not null, loss real not null, ms integer not null)');
     db.prepare('insert into judgments values (?, ?, ?, ?, ?)').run('old', '2026-12-01T10:00:00.000Z', 'c4', 1.5, 8000);
     db.close();
-    const p = new Progress(file);
+    const p = openProgress(file);
     expect(p.judgments()).toEqual([{ board: 'old', at: '2026-12-01T10:00:00.000Z', move: 'c4', loss: 1.5, reply: null, predicted: null, kind: null, idea: null }]);
     expect(p.recordJudgment({ board: 'new', move: 'd3', loss: 0, ms: 5000, reply: 'c5', predicted: false })).toBe(true);
     expect(p.judgmentLosses()).toEqual([1.5, 0]);

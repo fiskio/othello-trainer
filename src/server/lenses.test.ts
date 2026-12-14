@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { lensReveal } from '../core/lenses.ts';
 import { bandOf, LENS_WINDOW, lensOrder, lensProgress, openLenses, pickLensPositions } from './lenses.ts';
 import { compareArms, ownProfile } from './comparison.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import type { Lens, LensPosition } from './session.ts';
 
 const pos = (id: string, i: number, kind: LensPosition['kind']): LensPosition => ({ board: `${id}-${i}`, values: { c4: 0, d3: -6 }, kind, moves: kind === 'decides' ? ['c4'] : ['d3'] });
@@ -20,7 +20,7 @@ const answers = (id: string, kind: LensPosition['kind'], right: number, of: numb
 
 describe('lenses', () => {
   const dirs: string[] = [];
-  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'lens-')); dirs.push(d); return new Progress(path.join(d, 'p.db')); };
+  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'lens-')); dirs.push(d); return openProgress(path.join(d, 'p.db')); };
   afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
   it('compares the arms: minutes, and the fall in unlabelled losses per hour', () => {

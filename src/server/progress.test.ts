@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Rating } from 'ts-fsrs';
-import { Progress, grade } from './progress.ts';
+import { grade } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { STAGES, stageOf } from './stages.ts';
 import { progressStats } from './stats.ts';
 import { wofFromLoss } from '../core/judgment.ts';
@@ -14,7 +15,7 @@ describe('progress', () => {
   const open = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'progress-'));
     dirs.push(dir);
-    return new Progress(path.join(dir, 'progress.db'));
+    return openProgress(path.join(dir, 'progress.db'));
   };
   afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 

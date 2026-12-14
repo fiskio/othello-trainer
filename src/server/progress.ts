@@ -1,7 +1,4 @@
 import type { GameRecord } from '../core/trend.ts';
-import { mkdirSync } from 'node:fs';
-import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
 
 /** How an answer maps to an FSRS grade: wrong is Again; right is Easy, Good or Hard by speed. */
@@ -24,16 +21,29 @@ export interface Attempt {
 
 const scheduler = fsrs({ enable_fuzz: true });
 
-/** Your training history, in one SQLite file. */
 /** The most one answer's time can count for (5 minutes). */
 export const ANSWER_CAP_MS = 5 * 60_000;
 
-export class Progress {
-  private db: DatabaseSync;
+/** A value bound to a `?` in a query. */
+export type SqlValue = string | number | bigint | null | Uint8Array;
 
-  constructor(file: string) {
-    mkdirSync(path.dirname(file), { recursive: true });
-    this.db = new DatabaseSync(file);
+/**
+ * The part of SQLite the store uses: Node's `DatabaseSync` already is one (progressNode.ts opens a file with it), and
+ * the browser wraps SQLite's WebAssembly build in one (src/web/device/sqliteDb.ts).
+ */
+export interface Db {
+  exec(sql: string): void;
+  prepare(sql: string): {
+    run(...params: SqlValue[]): { changes: number | bigint };
+    get(...params: SqlValue[]): unknown;
+    all(...params: SqlValue[]): unknown[];
+  };
+  close(): void;
+}
+
+/** Your training history, in one SQLite database. */
+export class Progress {
+  constructor(private db: Db) {
     this.db.exec(`
       create table if not exists cards (
         item_id text primary key,

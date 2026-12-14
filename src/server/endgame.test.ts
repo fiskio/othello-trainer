@@ -6,7 +6,7 @@ import { legalMoves, play } from '../core/board.ts';
 import { exactValue } from '../core/endgame.ts';
 import { fromEngineBoard, parseSquare } from '../core/notation.ts';
 import type { ValuesFn } from './coach.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { endgameDepth, endgameLevel, planSession, recordEndgame, recordEndgameTaught, withOneEmpty, type Bank, type Endgames } from './session.ts';
 import { answerPosition } from './trace.ts';
 
@@ -24,7 +24,7 @@ describe('endgame ladder and counting', () => {
   const open = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'endgame-'));
     dirs.push(dir);
-    return new Progress(path.join(dir, 'progress.db'));
+    return openProgress(path.join(dir, 'progress.db'));
   };
   afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 

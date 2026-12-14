@@ -15,4 +15,7 @@ export default defineConfig({
     outDir: '../../dist',
     emptyOutDir: true,
   },
+  // The device build (npm run build:device) runs the trainer in module workers, with SQLite's WebAssembly build.
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
 });

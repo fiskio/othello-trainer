@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha1Hex } from '../core/sha1.ts';
 import { BLACK, count, finalScore, isGameOver, legalMoves, play, type Player, type Position } from '../core/board.ts';
 import { CHECKS, CHECK_ORDER, judge, opportunities, type Opportunity, type Values, type Verdict } from '../core/coach.ts';
 import { levelOf } from '../core/concepts.ts';
@@ -141,7 +141,7 @@ export function gameItem(pos: Position, opp: { unit: string; good: number[]; exp
   const side = pos.toMove === BLACK ? 'Black' : 'White';
   const day = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   return {
-    id: `game:${createHash('sha1').update(`${board}|${opp.unit}`).digest('hex').slice(0, 10)}`,
+    id: `game:${sha1Hex(`${board}|${opp.unit}`).slice(0, 10)}`,
     ref: `your coached game of ${day}`,
     board,
     task: 'game',

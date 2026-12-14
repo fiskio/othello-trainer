@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "concurrently -k -n server,web -c blue,green \"tsx watch --disable-warning=ExperimentalWarning src/server/main.ts\" \"vite\"",
     "build": "vite build",
+    "build:device": "VITE_DEVICE=1 vite build --outDir ../../dist-device && node scripts/device/assets.mjs",
+    "preview:device": "vite preview --outDir ../../dist-device --port 4173 --strictPort",
     "start": "tsx --disable-warning=ExperimentalWarning src/server/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -15,6 +17,7 @@
     "smoke:coach": "node scripts/smoke-coach.mjs"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-fsrs": "^6.0.1"

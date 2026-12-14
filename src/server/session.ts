@@ -1,6 +1,4 @@
 import type { GameRecord } from '../core/trend.ts';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import { BLACK, WHITE, count, isGameOver, legalMoves, play, type Player, type Position } from '../core/board.ts';
 import type { Concept } from '../core/concepts.ts';
 import { hasGameCheck } from '../core/coach.ts';
@@ -172,22 +170,34 @@ export function withOneEmpty(e: Endgames): Endgames {
   return { ...e, positions: [...ones, ...e.positions] };
 }
 
-export function loadBank(bookDir: string, practiceFile: string, judgmentFile?: string, trialsFile?: string, lensesFile?: string, endgamesFile?: string, openingsFile?: string, mastersFile?: string): Bank {
-  const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
-  const p = path.join(bookDir, 'puzzles.json');
-  const d = path.join(bookDir, 'diagrams.json');
-  const hasBooks = existsSync(p) && existsSync(d);
-  const book: Puzzle[] = hasBooks ? (read(p) as Puzzle[]).map((x) => ({ ...bookInput(x), unit: unitForBook(x) })) : [];
-  const diagrams: Diagram[] = hasBooks ? read(d) : [];
-  const practice = existsSync(practiceFile) ? (read(practiceFile) as { items: Puzzle[]; boards: string[] }) : { items: [], boards: [] };
+/**
+ * The bank's files as parsed JSON, each optional: the book bank (puzzles.json, diagrams.json, built from the books),
+ * and the practice files under data/practice/. Node reads them from disk (bankFiles.ts), the browser fetches them.
+ */
+export interface BankFiles {
+  bookPuzzles?: Puzzle[];
+  diagrams?: Diagram[];
+  practice?: { items: Puzzle[]; boards: string[] };
+  judgment?: { positions: JudgmentPosition[] };
+  trials?: { trials: Trial[] };
+  lenses?: { lenses: Lens[] };
+  endgames?: Endgames;
+  openings?: { positions: OpeningPosition[] };
+  masters?: { games: MasterGame[] };
+}
+
+/** The bank the planner serves from. */
+export function bankFrom(f: BankFiles): Bank {
+  const hasBooks = !!f.bookPuzzles && !!f.diagrams;
+  const book: Puzzle[] = hasBooks ? f.bookPuzzles!.map((x) => ({ ...bookInput(x), unit: unitForBook(x) })) : [];
+  const diagrams: Diagram[] = hasBooks ? f.diagrams! : [];
+  const practice = f.practice ?? { items: [], boards: [] };
   const puzzles = [...practice.items, ...book];
-  const judgment = judgmentFile && existsSync(judgmentFile) ? (read(judgmentFile) as { positions: JudgmentPosition[] }).positions : [];
-  const trials = trialsFile && existsSync(trialsFile) ? (read(trialsFile) as { trials: Trial[] }).trials : [];
-  const lenses = lensesFile && existsSync(lensesFile) ? (read(lensesFile) as { lenses: Lens[] }).lenses : [];
-  const endgames = endgamesFile && existsSync(endgamesFile) ? withOneEmpty(read(endgamesFile) as Endgames) : undefined;
-  const openings = openingsFile && existsSync(openingsFile) ? (read(openingsFile) as { positions: OpeningPosition[] }).positions : [];
-  const masters = mastersFile && existsSync(mastersFile) ? (read(mastersFile) as { games: MasterGame[] }).games : [];
-  return { available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards], judgment, trials, lenses, endgames, openings, masters };
+  return {
+    available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards],
+    judgment: f.judgment?.positions ?? [], trials: f.trials?.trials ?? [], lenses: f.lenses?.lenses ?? [],
+    endgames: f.endgames ? withOneEmpty(f.endgames) : undefined, openings: f.openings?.positions ?? [], masters: f.masters?.games ?? [],
+  };
 }
 
 /** Positions missed in coached games are review items too (ids start with "game:"). */

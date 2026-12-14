@@ -7,7 +7,7 @@ import { CORNERS } from '../core/tactics.ts';
 import { TEST_BOARDS } from '../core/test-boards.ts';
 import { fromEngineBoard, parseSquare, parseTranscript, squareName, toEngineBoard } from '../core/notation.ts';
 import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStrength, type ValuesFn } from './coach.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { discShares, planSession, unitStates, withGameItems, type Bank, type Puzzle, type UnitState } from './session.ts';
 
 const lessonBoard = (id: string): Position => TEST_BOARDS[id]!;
@@ -33,7 +33,7 @@ describe('coach', () => {
   const open = () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'coach-'));
     dirs.push(dir);
-    return new Progress(path.join(dir, 'progress.db'));
+    return openProgress(path.join(dir, 'progress.db'));
   };
   afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 

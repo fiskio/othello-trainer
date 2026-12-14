@@ -13,8 +13,8 @@ const scratch = mkdtempSync(path.join(tmpdir(), 'smoke-coach-'));
 const db = path.join(scratch, 'progress.db');
 const evaporation = JSON.parse(readFileSync('data/practice/items.json', 'utf8')).items.filter((i) => i.unit === 'evaporation').slice(0, 4).map((i) => i.id);
 spawnSync('npx', ['tsx', '--disable-warning=ExperimentalWarning', '-e', `
-  import { Progress } from './src/server/progress.ts';
-  const p = new Progress(${JSON.stringify(db)});
+  import { openProgress } from './src/server/progressNode.ts';
+  const p = openProgress(${JSON.stringify(db)});
   for (const u of ['flips', 'passing', 'legal-moves', 'corners', 'x-squares', 'threat-check', 'mobility']) { p.markMastered(u); p.completeLesson(u); }
   p.completeLesson('evaporation');
   for (const id of ${JSON.stringify(evaporation)}) p.recordAttempt({ itemId: id, correct: true, ms: 5000, answer: '' });

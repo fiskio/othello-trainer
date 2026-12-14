@@ -177,8 +177,8 @@ no server of ours: files come from a static host (P10), records sync through the
 | # | Place | Component | Affordance | Control | Wires Out | Returns To |
 |---|-------|-----------|------------|---------|-----------|------------|
 | N1 | P6 | api.ts | `getSession()`, `postJudgment()`, `getLine()`, `coachBot()`, … (changed: a message to the training worker instead of `fetch`) | call | → N3 | → U7, U8, U10, U11, U12, U14 |
-| N2 | P6 | App.tsx | `analyze()`, `analyzeLine()` (changed: to the engine worker) | call | → N13 | → U13 |
-| N3 | P7 | routes.ts (new, lifted from `main.ts`) | `handle(route, body)`: the `routes` table without HTTP | call | → N4, N5, N7, N8, N9, N18 | → N1 |
+| N2 | P6 | App.tsx | `analyze()`, `analyzeLine()` (changed: to the training worker, whose `/api/analyze` routes share the engine's queue) | call | → N3 | → U13 |
+| N3 | P7 | routes.ts (new, lifted from `main.ts`) | `makeRoutes()`: the `routes` table without HTTP; the engine's queue and cache in analysis.ts | call | → N4, N5, N7, N8, N9, N13, N18 | → N1, N2 |
 | N4 | P7 | session.ts, stats.ts | `planSession()`, `progressReport()`, `progressStats()` | call | → N10 | → N3 |
 | N5 | P7 | trace.ts, masters.ts | `answerPosition()`, `answerMaster()` | call | → N6, → N11 | → N3 |
 | N6 | P7 | trace.ts | `bestReply()` (changed: the stored reply when the bank position has one, otherwise a search) | call | → N12 | → N5 |
@@ -188,7 +188,7 @@ no server of ours: files come from a static host (P10), records sync through the
 | N10 | P7 | session.ts | `withGameItems()`: the bank plus positions missed in games | call | → N11 | → N4 |
 | N11 | P7 | progress.ts | `Progress` (changed: SQLite's WebAssembly build in OPFS; each write stamps the learner, the device, a row id and the device's sequence number) | call | → S1 | → N4, N5, N8, N10 |
 | N12 | P8 | engine worker (new) | `values(board, level)`: `eg_values`, queued one at a time | call | — | → N6, N7, N8 |
-| N13 | P8 | engine worker (new) | `analyze(board, level)` for the analysis board | call | — | → N2 |
+| N13 | P8 | engine worker (new) | `analyze(board, level)` for the analysis board | call | — | → N3 |
 | N14 | P8 | engine worker (new) | `eg_init()`: the evaluation and book from S5 | call | — | → N12, N13 |
 | N15 | P7 | sync.ts (new) | `syncNow()`: uploads the rows written since the last sync as a new file of this device's, lists the files added since, downloads the other devices' new ones and merges them; now and then folds this device's own files into one | call | → N21, → N17, → S2 | — |
 | N16 | P7 | sync.ts (new) | `signIn()`: Google sign-in for `drive.appdata`; repeated without a prompt before a sync when the hour-long access has run out, with a prompt when Google asks | call | → N15 | — |
@@ -316,8 +316,10 @@ flowchart TB
   N11 --> S1
   S1 -.-> N4 & N5 & N8 & N15
   N9 -.-> N4 & N5
-  N2 --> N13
-  N13 -.-> N2
+  N2 --> N3
+  N3 --> N13
+  N13 -.-> N3
+  N3 -.-> N2
   N2 -.-> U13
   N12 -.-> N6 & N7 & N8
   N14 -.-> N12 & N13

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { initialPosition, isLegal, legalMoves, play } from '../core/board.ts';
 import { parseSquare } from '../core/notation.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import { DEFAULT_READING_PLIES, planSession, readingLine, readingPlies, recordReading, type Bank } from './session.ts';
 import { toEngineBoard } from '../core/notation.ts';
 
@@ -13,7 +13,7 @@ const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
 
 describe('reading in your head', () => {
   const dirs: string[] = [];
-  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'reading-')); dirs.push(d); return new Progress(path.join(d, 'p.db')); };
+  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'reading-')); dirs.push(d); return openProgress(path.join(d, 'p.db')); };
   afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
   it('plays a legal line with no passes, ending where there are at least two moves', () => {

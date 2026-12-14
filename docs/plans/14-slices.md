@@ -20,7 +20,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 
 | # | Slice | Parts | Demo |
 |---|-------|-------|------|
-| V1 | Training in the browser, no server | B1, B2, B3 | Stop the Node server. Open the built app on the Mac, do a session and a coached game, reload: everything you did is still there, kept in the browser |
+| V1 ✅ | Training in the browser, no server | B1, B2, B3 | Stop the Node server. Open the built app on the Mac, do a session and a coached game, reload: everything you did is still there, kept in the browser |
 | V2 | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
 | V3 | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
@@ -29,7 +29,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 
 **After V5 you can train on the phone**, with its own progress. **After V6 the phone and the Mac share it.**
 
-## V1: Training in the browser, no server
+## V1: Training in the browser, no server ✅
 
 The routes, the planner, the progress store and the engine move into the browser. Nothing in training changes yet;
 it just runs without the Node server.
@@ -37,8 +37,8 @@ it just runs without the Node server.
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
 | N1 | api.ts | `getSession()`, `postJudgment()`, … become messages to the training worker | call | → N3 | → U7, U8, U10, U11, U12, U14 |
-| N2 | App.tsx | `analyze()`, `analyzeLine()` go to the engine worker | call | → N13 | → U13 |
-| N3 | routes.ts (new) | `handle(route, body)`: `main.ts`'s `routes` without HTTP | call | → N4, N5, N7, N8, N9 | → N1 |
+| N2 | App.tsx | `analyze()`, `analyzeLine()` go to the training worker's `/api/analyze` routes, which share the engine's queue | call | → N3 | → U13 |
+| N3 | routes.ts (new) | `makeRoutes()`: `main.ts`'s `routes` without HTTP; the engine's queue and cache in analysis.ts | call | → N4, N5, N7, N8, N9, N13 | → N1, N2 |
 | N4 | session.ts, stats.ts | `planSession()`, `progressReport()`, `progressStats()` (moved) | call | → N10 | → N3 |
 | N5 | trace.ts, masters.ts | `answerPosition()`, `answerMaster()` (moved) | call | → N6, → N11 | → N3 |
 | N6 | trace.ts | `bestReply()` (moved; still searches) | call | → N12 | → N5 |
@@ -46,12 +46,11 @@ it just runs without the Node server.
 | N8 | coach.ts | `botMove()`, `checkMove()`, `reviewGame()` (moved) | call | → N12, → N11 | → N3 |
 | N9 | session.ts | `loadBank()`: fetches the bank files instead of `readFileSync` | call | — | → N4, N5 |
 | N10 | session.ts | `withGameItems()` (moved) | call | → N11 | → N4 |
-| N11 | progress.ts | `Progress` on SQLite's WebAssembly build in OPFS; each row stamped with learner, device, row id and sequence number | call | → S1 | → N4, N5, N8, N10 |
+| N11 | progress.ts | `Progress` on SQLite's WebAssembly build in OPFS (stamping rows for sync waits for V6) | call | → S1 | → N4, N5, N8, N10 |
 | N12 | engine worker (new) | `values(board, level)` | call | — | → N6, N7, N8 |
-| N13 | engine worker (new) | `analyze(board, level)` | call | — | → N2 |
+| N13 | engine worker (new) | `analyze(board, level)` | call | — | → N3 |
 | N14 | engine worker (new) | `eg_init()` | call | — | → N12, N13 |
-| S1 | progress database | The 16 tables, stamped | — | — | → N4, N5, N8, N10 |
-| S4 | device id | A random id for this device | — | — | → N11 |
+| S1 | progress database | The 16 tables | — | — | → N4, N5, N8, N10 |
 
 Notes:
 - **Two storage back-ends.** `Progress` gets a small database interface. The browser uses SQLite's WebAssembly build;
@@ -60,6 +59,23 @@ Notes:
   multi-threaded build (2.2 times as fast on the Mac) can be used where the page is cross-origin isolated.
 - **Bank and ids.** The book bank (`data/private/bank`) is served to the browser like the other bank files, from the
   Mac only. The three SHA-1 ids use a JavaScript SHA-1, so they stay the same.
+- **Built (2026-12-14).**
+  - `npm run build:device` builds the app with `VITE_DEVICE=1` into `dist-device/` (ignored by git), and copies the
+    engine and the bank in; `npm run preview:device` serves it. The normal build and `npm start` are unchanged.
+  - The Node server and the worker run the same `routes.ts`. On copies of the real record, the old and new servers
+    gave identical sessions, progress, stats, coach state, answers and lines.
+  - In Chrome, the device build:
+    - plans a session from an empty database in half a second;
+    - keeps 12 answers across page loads and a browser restart;
+    - shows the analysis board's values in 0.6 s on a midgame position;
+    - plays the coach bot's replies;
+    - answers a guess-the-move position (4.3 s on the Mac, still searching at level 16).
+- **One database, one worker.** Only one worker at a time can open the database's files, and by default a failed
+  open deletes the database's storage. So the worker takes a browser lock first, retries while a closing page lets
+  go, and opens with `preserveOnInitFailure`, which keeps the storage if an open fails. A second tab waits until the
+  first closes.
+- **Stamps wait for V6.** Stamping rows with learner, device and sequence moves to V6 with the rest of sync, where
+  the merge is designed and tested.
 
 ## V2: Your progress comes along
 
@@ -137,6 +153,8 @@ Notes:
 | N18 | sync.ts (new) | Triggers: app open, end of a block, signal back, every 15 minutes | observe | → N15 | — |
 | N21 | Drive API | `files.create`, `files.list`, `files.get` in `appDataFolder` | call | → S6 | → N15 |
 | S2 | sync state | Last file and sequence sent, files read, last sync, rows waiting | — | — | → N15, U5 |
+| N11 | progress.ts | Each row stamped with learner, device, row id and the device's sequence number; existing rows stamped once | call | → S1 | — |
+| S4 | device id | A random id, naming this device's files | — | — | → N11, N15 |
 | S6 | row files | `rows-<device>-<n>.json`, one writer each | — | — | → N21 |
 
 Notes:

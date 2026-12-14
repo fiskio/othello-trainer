@@ -6,7 +6,7 @@ import { BLACK, initialPosition, isGameOver, legalMoves, pass, play } from '../c
 import { parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
 import type { ValuesFn } from './coach.ts';
 import { MASTER_GUESSES, answerMaster, masterRecord, masterSegment } from './masters.ts';
-import { Progress } from './progress.ts';
+import { openProgress } from './progressNode.ts';
 import type { Bank, MasterGame } from './session.ts';
 
 // A stand-in engine: every move worth 0, so each best reply is the first legal move.
@@ -33,7 +33,7 @@ function makeGame(key: string, guesses = 12): MasterGame {
 
 describe('master games', () => {
   const dirs: string[] = [];
-  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'masters-')); dirs.push(d); return new Progress(path.join(d, 'p.db')); };
+  const open = () => { const d = mkdtempSync(path.join(tmpdir(), 'masters-')); dirs.push(d); return openProgress(path.join(d, 'p.db')); };
   afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
   const bank = { masters: [makeGame('a'), makeGame('b')] } as unknown as Bank;
 

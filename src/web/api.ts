@@ -7,7 +7,23 @@ import type { PositionAnswer } from '../server/trace.ts';
 
 export type { Analysis };
 
+/**
+ * The device build (VITE_DEVICE=1) runs the API in a worker in the browser; otherwise it's the Node server's. The
+ * worker's code is only loaded, and only bundled, in the device build.
+ */
+const DEVICE = import.meta.env.VITE_DEVICE === '1';
+const device = <T>(method: 'GET' | 'POST', url: string, body?: unknown) =>
+  import('./device/client.ts').then((c) => c.deviceCall<T>(method, url, body));
+
+async function get<T>(url: string): Promise<T> {
+  if (DEVICE) return device<T>('GET', url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
 async function post<T>(url: string, body: unknown): Promise<T> {
+  if (DEVICE) return device<T>('POST', url, body);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -39,29 +55,21 @@ export type { Comparison, OwnProfile } from '../server/comparison.ts';
 export type { Estimate, JudgmentPosition } from '../core/judgment.ts';
 
 export async function getSession(): Promise<SessionPlan> {
-  const res = await fetch('/api/train/session');
-  if (!res.ok) throw new Error(`session: ${res.status}`);
-  return res.json();
+  return get('/api/train/session');
 }
 
 export type { Stats } from '../server/stats.ts';
 export async function getStats(): Promise<import('../server/stats.ts').Stats> {
-  const res = await fetch('/api/progress/stats');
-  if (!res.ok) throw new Error(`stats: ${res.status}`);
-  return res.json();
+  return get('/api/progress/stats');
 }
 
 /** Another 10 minutes after today's session (R1). */
 export async function getMore(): Promise<SessionPlan> {
-  const res = await fetch('/api/train/more');
-  if (!res.ok) throw new Error(`more: ${res.status}`);
-  return res.json();
+  return get('/api/train/more');
 }
 
 export async function getProgress(): Promise<ProgressReport> {
-  const res = await fetch('/api/train/progress');
-  if (!res.ok) throw new Error(`progress: ${res.status}`);
-  return res.json();
+  return get('/api/train/progress');
 }
 
 /** `cardId`: the review card a fresh position stood in for. */
@@ -133,9 +141,7 @@ export interface CoachState {
 }
 
 export async function getCoachState(): Promise<CoachState> {
-  const res = await fetch('/api/coach/state');
-  if (!res.ok) throw new Error(`coach: ${res.status}`);
-  return res.json();
+  return get('/api/coach/state');
 }
 
 export const coachBot = (board: string, ply: number, lastSetupPly: number, setups: string[]) =>

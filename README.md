@@ -16,6 +16,14 @@ npm run dev       # UI on http://127.0.0.1:5173 (hot reload), API server on :878
 npm run build && npm start   # everything on http://127.0.0.1:8787
 ```
 
+The device build runs the whole trainer in the browser, with no server: the routes, the planner and your progress
+(SQLite in WebAssembly, kept in the browser) in one worker, Egaroucid in WebAssembly in another. It's the first step
+towards training on a phone (`docs/plans/14-slices.md`). It needs `engine/wasm/build.sh 23 st` once, and keeps its
+own progress, separate from `data/private/progress.db`.
+```sh
+npm run build:device && npm run preview:device   # http://localhost:4173
+```
+
 Links open a game directly:
 - `?moves=f5d6c3d3c4` loads a transcript (FlipSight / eOthello format), `&ply=3` jumps to a move.
 - `?mode=play-black` or `?mode=play-white` starts a game against the engine (or use the
