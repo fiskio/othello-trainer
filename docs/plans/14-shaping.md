@@ -55,7 +55,7 @@ Node-only code outside the HTTP layer: `node:sqlite` (progress), `readFileSync` 
 | B5 | Phone interface: home-screen install (manifest and service worker); a narrow-screen layout (board full width, panels below it, controls sized for a thumb); CUR5's saved session and game carry over | |
 | B6 | Sync by merging rows. Every row gets a learner id and an id unique across devices. Tables that only grow (attempts, drills, games, game checks, game mistakes, game items, vision) merge as unions; first-try tables (trials, judgments, lessons, mastered, lenses) keep the earliest row; cards, game reviews and settings keep the latest write; session days are kept per day and device and summed. 🟡 Each device writes its new rows to files of its own in the learner's Google Drive (B7), and reads the other devices' new files | |
 | B7 | 🟡 No server: the app's files on a static host, and each learner's rows in their own Google Drive (B7-B below) | |
-| B8 | 🟡 Migration: on its first run, the Mac's app imports a copy of `progress.db` chosen with a file picker (read-only in the browser), writes its rows as mine, and syncs them | |
+| B8 | 🟡 Migration: on its first run, the Mac's app imports `progress.db` chosen with a file picker (the browser only reads it): checked in a scratch copy, then its bytes become the device's record; its rows are stamped as mine and synced once sync exists | |
 | B9 | The Mac runs the same web app. Its engine adapter is B1's, or the native engine through a small local helper for the analysis board's deep searches (decided with B1) | ⚠️ |
 | B10 | 🟡 Answers need no search on the device: when the Mac builds the banks, it stores for every legal move of every position the opponent's best reply at level 16 (exact at 14 empties or fewer), as the server searches today, so the trace and comparisons follow without searching. It runs in the background in batches, positions in the order they'll be served, keeping results by position so a rebuilt bank only searches its new ones: about 196,000 moves for the guess-the-move pool, 30–40 hours in all. The device's engine is left with coached games (levels 8 and 12), game reviews (level 18, run after the game and shown when ready, about 25 s), the analysis board (levels 10–12 on the phone), and "Play it out" after an answer: its first move is stored, and the rest (3–7 moves) is searched at level 12 on the phone, about 0.5 s a move, each shown as it comes | |
 
@@ -159,7 +159,7 @@ no server of ours: files come from a static host (P10), records sync through the
 | U1 | P5 | FirstRun (new) | Download progress: engine, evaluation, banks, as MB of the total | render | — | — |
 | U2 | P5 | FirstRun (new) | "Sign in with Google" | click | → N16 | — |
 | U3 | P5 | FirstRun (new) | "Train without syncing" | click | → P1 | — |
-| U15 | P5 | FirstRun (new) | On the Mac, once: "Import my progress from a file" | click | → N25 | — |
+| U15 | P5 | FirstRun (new) | 🟡 While the device's record is empty, or with `?import`: "Import my progress from a file" | click | → N25 | — |
 | U4 | P6 | App | Train, Coached game, Progress, Analysis | click | → P1, P2, P4, P3 | — |
 | U5 | P6 | App (new) | Sync status: "Synced 10:42", "Offline: 23 answers to sync", "Syncing…", "Sign in again" | render, click | → N16 | — |
 | U6 | P6 | App (new) | "A new version is ready" and Reload | click | → N19 | — |
@@ -200,7 +200,7 @@ no server of ours: files come from a static host (P10), records sync through the
 | N22 | P12 | scripts/practice/*.ts | The bank builds: guess the move, lenses, endgames, openings, masters, trials | invoke | → S7 | — |
 | N23 | P12 | scripts/practice/replies.ts (new) | The best reply to every legal move of every bank position: level 16 (exact at 14 empties or fewer), native engine, positions in the order they're served, kept by position | invoke | → S8, → S7 | — |
 | N24 | P12 | scripts/publish.ts (new) | Builds the app, writes the manifest of versions, uploads app, engine and banks to the static host | invoke | → N20 | — |
-| N25 | P5 | import.ts (new) | `importProgressDb(file)`: opens the chosen copy of `progress.db` with SQLite's WebAssembly build, read-only; writes its rows into S1 as mine, then syncs | call | → N11, → N15 | — |
+| N25 | P5 | import.ts (new) | 🟡 `checkProgressDb()`, `replaceProgressDb()`: checks the chosen file in a scratch copy (SQLite, intact, with answers and cards), then its bytes replace S1; then syncs | call | → N11, → N15 | — |
 
 ### Data stores
 

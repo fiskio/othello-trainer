@@ -19,7 +19,8 @@ npm run build && npm start   # everything on http://127.0.0.1:8787
 The device build runs the whole trainer in the browser, with no server: the routes, the planner and your progress
 (SQLite in WebAssembly, kept in the browser) in one worker, Egaroucid in WebAssembly in another. It's the first step
 towards training on a phone (`docs/plans/14-slices.md`). It needs `engine/wasm/build.sh 23 st` once, and keeps its
-own progress, separate from `data/private/progress.db`.
+own progress, separate from `data/private/progress.db`. On its first run it offers to import that file, so it starts
+from your history (the browser only reads the file); `?import` offers it again, replacing the browser's record.
 ```sh
 npm run build:device && npm run preview:device   # http://localhost:4173
 ```

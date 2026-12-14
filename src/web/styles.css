@@ -416,3 +416,19 @@ button:disabled { opacity: 0.6; cursor: default; }
 .count-walk li.current button.link { font-weight: 600; }
 .counted-line { margin: 8px 0; }
 .lesson-again summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
+
+/* The device build's first run: import the Mac app's record (src/web/device/FirstRun.tsx). */
+.first-run {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.first-run h2 { margin: 0; font-size: 20px; }
+.first-run code { font-size: 14px; }
+.first-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

@@ -21,7 +21,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 | # | Slice | Parts | Demo |
 |---|-------|-------|------|
 | V1 ✅ | Training in the browser, no server | B1, B2, B3 | Stop the Node server. Open the built app on the Mac, do a session and a coached game, reload: everything you did is still there, kept in the browser |
-| V2 | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
+| V2 ✅ | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
 | V3 | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
 | V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready" |
@@ -77,19 +77,36 @@ Notes:
 - **Stamps wait for V6.** Stamping rows with learner, device and sequence moves to V6 with the rest of sync, where
   the merge is designed and tested.
 
-## V2: Your progress comes along
+## V2: Your progress comes along ✅
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
-| U15 | FirstRun (new) | "Import my progress from a file" | click | → N25 | — |
-| N25 | import.ts (new) | `importProgressDb(file)`: opens the copy read-only, writes its rows into S1 as mine | call | → N11 | — |
+| U15 | FirstRun (new) | While the browser's record is empty, or with `?import`: "Import my progress from a file" | click | → N25 | — |
+| N25 | import.ts (new) | `checkProgressDb()`, `replaceProgressDb()`: checks the chosen file in a scratch copy, then its bytes replace S1 | call | → N11 | — |
 
 Notes:
-- **The original isn't touched.** The import reads a file you pick (a copy of `data/private/progress.db`), and the
+- **The original isn't touched.** The import reads a file you pick (`data/private/progress.db`, or a copy), and the
   browser can't write to it.
 - **Checked on the record.** It's tested by comparing `progressReport()` and `progressStats()` from the old server and
   from the browser on the same copy.
 - **Syncing waits for V6.** The wire to N15 is a stub until then.
+- **Built (2026-12-14).**
+  - **Whole file, not rows.** SQLite's browser storage imports a database file as it is, so the browser's record is an
+    exact copy, tables and all. Rows are stamped as yours in V6, which stamps existing rows once anyway.
+  - **Checked first.** The file goes into a scratch copy first: it must be an SQLite database, pass SQLite's quick
+    check, and have the tables of answers and cards. Only then is the record replaced. A wrong file leaves the record
+    as it was, with a message saying what's wrong. If writing the new record fails (no space, say), the old bytes are
+    put back. If the browser's own record can't be read, the first run still offers the import.
+  - **Same counts as the Progress page.** The first run says what it imported in the Progress page's terms: on your
+    record, 246 exercises and 1 coached game over 4 days, from 10 to 13 December.
+  - **Identical on the record.** On a copy of `progress.db`, the Node server and the browser gave identical
+    `progressReport()` and `progressStats()`. In Chrome:
+    - the import takes under 0.2 s;
+    - the imported record survives a reload, and the first run isn't shown again;
+    - `?import` shows what the browser holds and that importing replaces it;
+    - a re-import after more training in the browser replaces it;
+    - a file that isn't SQLite, or an SQLite database that isn't a training record, is refused, and the record stays.
+  - **A second tab.** The first run says so when the record doesn't open within 4 s: only one tab can hold it.
 
 ## V3: Answers without waiting
 

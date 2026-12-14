@@ -6,10 +6,11 @@
  */
 import type { Analysis } from '../../server/engine.ts';
 import { makeAnalysis } from '../../server/analysis.ts';
-import { HttpError, makeRoutes } from '../../server/routes.ts';
-import { Progress } from '../../server/progress.ts';
+import { HttpError, makeRoutes, type Routes } from '../../server/routes.ts';
+import { Progress, type Db } from '../../server/progress.ts';
 import { bankFrom, withGameItems, type BankFiles } from '../../server/session.ts';
-import { openDeviceDb } from './sqliteDb.ts';
+import { checkProgressDb, PROGRESS_DB, replaceProgressDb, summarize } from './import.ts';
+import { openDeviceStore } from './sqliteDb.ts';
 
 const post = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m);
 
@@ -62,20 +63,54 @@ async function loadFiles(): Promise<BankFiles> {
   return { bookPuzzles, diagrams, practice, judgment, trials, lenses, endgames, openings, masters };
 }
 
-async function start() {
-  const [db, files] = await Promise.all([openDeviceDb(), loadFiles()]);
-  const progress = new Progress(db);
-  const bank = bankFrom(files);
+// --- The record and the routes over it. An import replaces the record, and the routes are built again over the new one.
+const store = openDeviceStore();
+const files = loadFiles();
+let db: Promise<Db> = store.then((s) => s.open(PROGRESS_DB));
+let progress: Promise<Progress> = db.then((d) => new Progress(d));
+
+async function build(): Promise<Routes> {
+  const [p, f] = await Promise.all([progress, files]);
+  const bank = bankFrom(f);
   // The device has one engine: interactive and background searches share its queue.
   const engine = makeAnalysis({ interactive: search, background: search });
-  return makeRoutes({ progress, bankNow: () => withGameItems(bank, progress), engine });
+  return makeRoutes({ progress: p, bankNow: () => withGameItems(bank, p), engine });
 }
+let ready = build();
 
-const ready = start();
+// Replace this browser's record with `bytes`, a copy of progress.db. One import at a time: they share the scratch copy.
+async function importRecord(bytes: Uint8Array) {
+  const s = await store;
+  const summary = await checkProgressDb(s, bytes); // throws, leaving the record alone, unless it's a training record
+  await ready.catch(() => undefined); // let routes being built over the old record finish first
+  const replaced = replaceProgressDb(s, await db, bytes);
+  // A failed replacement puts the old bytes back: reopen them, so the device keeps working.
+  db = replaced.catch(() => s.open(PROGRESS_DB));
+  progress = db.then((d) => new Progress(d));
+  ready = build();
+  await replaced;
+  await ready;
+  return summary;
+}
+let importing: Promise<unknown> = Promise.resolve();
+
+// Routes only the device has. They don't wait for the bank.
+const deviceRoutes: Routes = {
+  // What this browser's record holds: the first run offers an import while it's empty.
+  'GET /api/device/record': async () => summarize(await progress),
+  // Body: { bytes: ArrayBuffer }.
+  'POST /api/device/import': async (body) => {
+    const bytes = body.bytes;
+    if (!(bytes instanceof ArrayBuffer)) throw new HttpError(400, 'bytes must be an ArrayBuffer');
+    const run = importing.catch(() => undefined).then(() => importRecord(new Uint8Array(bytes)));
+    importing = run;
+    return run;
+  },
+};
+
 self.onmessage = async ({ data }: MessageEvent<{ id: number; key: string; body?: Record<string, unknown> }>) => {
   try {
-    const routes = await ready;
-    const route = routes[data.key];
+    const route = deviceRoutes[data.key] ?? (await ready)[data.key];
     if (!route) throw new HttpError(404, `no route for ${data.key}`);
     post({ id: data.id, result: await route(data.body ?? {}) });
   } catch (e) {
