@@ -1,5 +1,6 @@
 import type { GameRecord } from '../core/trend.ts';
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
+import { installSync } from './sync.ts';
 
 /** How an answer maps to an FSRS grade: wrong is Again; right is Easy, Good or Hard by speed. */
 export function grade(correct: boolean, ms: number, fastMs: number): Grade {
@@ -166,6 +167,9 @@ export class Progress {
     for (const [name, type] of [['reply', 'text'], ['predicted', 'integer'], ['kind', 'text'], ['idea', 'text'], ['source', 'text'], ['lens', 'text'], ['lens_kind', 'text'], ['lens_ok', 'integer'], ['lens_labelled', 'integer'], ['counted', 'integer']] as const) {
       if (!jcols.has(name)) this.db.exec(`alter table judgments add column ${name} ${type}`);
     }
+    // Keeping devices in step (V6): sequence numbers on local writes, and the other devices' session time. Last, so
+    // its triggers see every column above.
+    installSync(this.db);
   }
 
   /**
@@ -224,7 +228,7 @@ export class Progress {
   latest(): Map<string, boolean> {
     const rows = this.db.prepare(`select card, correct from (
         select coalesce(card_id, item_id) as card, correct,
-          row_number() over (partition by coalesce(card_id, item_id) order by id desc) as n
+          row_number() over (partition by coalesce(card_id, item_id) order by at desc, id desc) as n
         from attempts) where n = 1`).all() as { card: string; correct: number }[];
     return new Map(rows.map((r) => [r.card, r.correct === 1]));
   }
@@ -251,8 +255,10 @@ export class Progress {
 
   /** The first answer to every item, oldest first (mastery counts only first tries). */
   firstAttempts(): { itemId: string; correct: boolean }[] {
-    const rows = this.db.prepare(`select item_id, correct from attempts a
-      where id = (select min(id) from attempts b where b.item_id = a.item_id) order by id`).all() as { item_id: string; correct: number }[];
+    // By time, not local id: an answer synced from another device gets a later id than ones it came before.
+    const rows = this.db.prepare(`select item_id, correct from (
+        select item_id, correct, at, id, row_number() over (partition by item_id order by at, id) as n from attempts)
+      where n = 1 order by at, id`).all() as { item_id: string; correct: number }[];
     return rows.map((r) => ({ itemId: r.item_id, correct: r.correct === 1 }));
   }
 
@@ -277,7 +283,7 @@ export class Progress {
 
   /** Each unit's game checks, oldest first. */
   checksByUnit(): Map<string, ('hit' | 'miss')[]> {
-    const rows = this.db.prepare('select unit_id, verdict from game_checks order by id').all() as { unit_id: string; verdict: 'hit' | 'miss' }[];
+    const rows = this.db.prepare('select unit_id, verdict from game_checks order by at, id').all() as { unit_id: string; verdict: 'hit' | 'miss' }[];
     const out = new Map<string, ('hit' | 'miss')[]>();
     for (const r of rows) out.set(r.unit_id, [...(out.get(r.unit_id) ?? []), r.verdict]);
     return out;
@@ -370,9 +376,11 @@ export class Progress {
     this.db.prepare('insert into session_days (day, ms) values (?, ?) on conflict(day) do update set ms = max(ms, excluded.ms)').run(day, Math.round(ms));
   }
 
-  /** Time on the session clock by day, from `since` (a day, YYYY-MM-DD). */
+  /** Time on the session clock by day, from `since` (a day, YYYY-MM-DD): this device's and the others' (V6), added up. */
   sessionTimeByDay(since: string): { day: string; ms: number }[] {
-    return this.db.prepare('select day, ms from session_days where day >= ? order by day').all(since) as { day: string; ms: number }[];
+    return this.db.prepare(`select day, sum(ms) as ms from (
+        select day, ms from session_days union all select day, ms from session_days_other)
+      where day >= ? group by day order by day`).all(since) as { day: string; ms: number }[];
   }
 
   /** A first try at a warm-up "click every legal move". */
@@ -382,19 +390,19 @@ export class Progress {
 
   /** The last `n` warm-up answers to "click every legal move", newest first. */
   visionAnswers(n = 10): { at: string; board: string; picked: string[] }[] {
-    return (this.db.prepare('select at, board, picked from vision order by id desc limit ?').all(n) as { at: string; board: string; picked: string }[])
+    return (this.db.prepare('select at, board, picked from vision order by at desc, id desc limit ?').all(n) as { at: string; board: string; picked: string }[])
       .map((r) => ({ at: r.at, board: r.board, picked: r.picked.split(' ').filter(Boolean) }));
   }
 
   /** The last `n` first tries at any item, newest first. */
   recentAttempts(n: number): { itemId: string; at: string; answer: string }[] {
-    return (this.db.prepare('select item_id, at, answer from attempts order by id desc limit ?').all(n) as { item_id: string; at: string; answer: string }[])
+    return (this.db.prepare('select item_id, at, answer from attempts order by at desc, id desc limit ?').all(n) as { item_id: string; at: string; answer: string }[])
       .map((r) => ({ itemId: r.item_id, at: r.at, answer: r.answer }));
   }
 
   /** Accuracy of the last `n` drills of a kind, or null if there are none yet. */
   drillAccuracy(kind: string, n = 10): number | null {
-    const rows = this.db.prepare('select correct, total from drills where kind = ? order by id desc limit ?').all(kind, n) as { correct: number; total: number }[];
+    const rows = this.db.prepare('select correct, total from drills where kind = ? order by at desc, id desc limit ?').all(kind, n) as { correct: number; total: number }[];
     const total = rows.reduce((s, r) => s + r.total, 0);
     return total ? rows.reduce((s, r) => s + r.correct, 0) / total : null;
   }
