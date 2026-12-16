@@ -27,5 +27,5 @@ run('npm', ['run', 'build:device']);
 const { version, files } = JSON.parse(readFileSync('dist-device/files.json', 'utf8'));
 const big = files.filter((f) => f.size > 25 * 1024 * 1024);
 if (big.length) throw new Error(`over the 25 MiB limit for a file: ${big.map((f) => f.path).join(', ')}`);
-run('npx', ['wrangler', 'deploy', ...(preview ? ['--env', 'preview'] : [])]);
+run('npx', ['wrangler', 'deploy', '--env', preview ? 'preview' : '']);
 console.log(`published version ${version} to ${ADDRESS}`);
