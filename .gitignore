@@ -48,3 +48,6 @@ dist-device/
 data/practice/replies.json
 data/practice/replies.jsonl
 data/practice/replies.log
+
+# Cloudflare's local state (wrangler dev)
+.wrangler/
