@@ -6,7 +6,7 @@ import { botMove, checkMove, gameItem, readGame, reviewGame, targets, updateStre
 import { BLACK, WHITE, legalMoves } from '../core/board.ts';
 import { UNITS } from '../core/curriculum.ts';
 import { READINGS } from '../core/lessons.ts';
-import { fromEngineBoard, parseSquare, squareName } from '../core/notation.ts';
+import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
 import { lossOf } from '../core/judgment.ts';
 import { sha1Hex } from '../core/sha1.ts';
 import { answerPosition, answerRepertoire, bestLine } from './trace.ts';
@@ -42,9 +42,15 @@ export interface RouteContext {
   engine: EngineService;
   /** Resolves when the engine is ready. */
   ready?: () => Promise<unknown>;
+  /** The level of a played-out line's moves after the first, above 14 empties (`lineLevel`): 16 unless lowered. */
+  playOutLevel?: number;
 }
 
-export type Routes = Record<string, (body: Record<string, unknown>) => Promise<unknown>>;
+/**
+ * A route takes the request's body; `emit`, where the transport has one (the device's worker), sends part of the
+ * answer before the whole is ready.
+ */
+export type Routes = Record<string, (body: Record<string, unknown>, emit?: (partial: unknown) => void) => Promise<unknown>>;
 
 /**
  * The app's API, keyed "METHOD /path", each taking the request's JSON body. Node serves it over HTTP (main.ts); the
@@ -72,7 +78,7 @@ export function makeRoutes(ctx: RouteContext): Routes {
     return { avgLoss: r.avgLoss, mistakes: r.mistakes, previous };
   }
 
-  const routes: Record<string, (body: Record<string, unknown>) => Promise<unknown>> = {
+  const routes: Routes = {
   'GET /api/health': async () => {
     await ctx.ready?.();
     return { ok: true, engine: 'egaroucid' };
@@ -164,16 +170,18 @@ export function makeRoutes(ctx: RouteContext): Routes {
     const as = lensPosition ? { lens: { id: lens!.id, kind: lensPosition.kind, moves: lensPosition.moves, labelled: body.labelled === true } }
       : opening ? { opening: { repertoire: opening.rank <= repertoireSize(progress) ? opening.repertoire : null } }
       : { endgame: !!endgame, count: typeof body.count === 'number' && Number.isInteger(body.count) && body.count >= 0 && body.count <= 64 ? body.count : null };
-    return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, engine.coachValues, new Date(), as);
+    // Stored replies (V3) make the answer instant; without them, it searches for the same ones.
+    return answerPosition(progress, position, move, typeof body.reply === 'string' ? body.reply : null, ms, engine.coachValues, new Date(), { ...as, replies: bank.replies?.get(position.board) });
   },
 
   // A guess at a master game's move. Body: { key, index, move }: index is the guess's place in the game.
   'POST /api/train/master': async (body) => {
-    const game = typeof body.key === 'string' ? bankNow().masters?.find((g) => g.key === body.key) : undefined;
+    const bank = bankNow();
+    const game = typeof body.key === 'string' ? bank.masters?.find((g) => g.key === body.key) : undefined;
     const index = Number(body.index);
     if (!game || !Number.isInteger(index) || !game.guesses[index]) throw new HttpError(400, 'unknown master game or guess');
     if (typeof body.move !== 'string' || game.guesses[index]!.values[body.move] === undefined) throw new HttpError(400, 'need a legal move');
-    return answerMaster(progress, game, index, body.move, engine.coachValues);
+    return answerMaster(progress, game, index, body.move, engine.coachValues, bank.replies?.get(game.guesses[index]!.board));
   },
 
   // A move in an opening line, on your repertoire's position: a miss becomes a review card. Body: { board, move }.
@@ -195,13 +203,18 @@ export function makeRoutes(ctx: RouteContext): Routes {
   },
 
   // The best play after a move, to see how its loss shows. Body: { board, move, plies? }. Moves, 'pass' for a pass.
-  'POST /api/train/line': async (body) => {
+  // The first is the stored reply when there is one; each move is emitted as it's found, where the transport can.
+  'POST /api/train/line': async (body, emit) => {
     const pos = fromEngineBoard(validBoard(body.board));
     const move = typeof body.move === 'string' && /^[a-h][1-8]$/.test(body.move) ? parseSquare(body.move) : -1;
     if (!legalMoves(pos).includes(move)) throw new HttpError(400, 'need a legal move');
     // As far as your middlegame stage shows (B11), or as asked: up to the end of an endgame.
     const plies = Math.min(14, Math.max(1, Number(body.plies ?? stageOf(middlegameLevel(progress)).replyPlies) || 4));
-    return { line: (await bestLine(pos, move, plies, engine.coachValues)).map((m) => (m === null ? 'pass' : squareName(m))) };
+    const names = (line: (number | null)[]) => line.map((m) => (m === null ? 'pass' : squareName(m)));
+    const line = await bestLine(pos, move, plies, engine.coachValues, {
+      stored: bankNow().replies?.get(toEngineBoard(pos)), level: ctx.playOutLevel, onMove: emit && ((l) => emit({ line: names(l) })),
+    });
+    return { line: names(line) };
   },
 
   // The first-visit check is over. Body: { itemIds } (the questions asked), or { skip: true }.

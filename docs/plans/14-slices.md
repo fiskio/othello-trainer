@@ -11,8 +11,10 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
   slice that moves them.
 - **Wires to later slices** are stubs until those slices land: before V6 nothing syncs, and before V3 answers search
   on the device.
-- **Background:** from V3 on, the Mac computes the stored replies (about 196,000 moves for the guess-the-move pool,
-  30–40 hours), positions in the order they're served. It isn't a slice: it only makes more of the bank instant.
+- **Background:** from V3 on, the Mac computes the stored replies, positions in the order they're served. It isn't a
+  slice: it only makes more of the bank instant. The first run finished on 2026-12-16: 27,433 positions, 253,458
+  replies, about 32 hours of search. The first positions took 0.1 s a search on 8 threads, but the run averaged
+  0.45 s, because the later guess-the-move positions need deeper search.
 - **Still open:** B9, whether the Mac's app uses the native engine for deep analysis. Until it's decided, the Mac uses
   the WebAssembly engine like the phone.
 
@@ -22,7 +24,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 |---|-------|-------|------|
 | V1 ✅ | Training in the browser, no server | B1, B2, B3 | Stop the Node server. Open the built app on the Mac, do a session and a coached game, reload: everything you did is still there, kept in the browser |
 | V2 ✅ | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
-| V3 | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
+| V3 ✅ | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
 | V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready" |
 | V6 | Phone and Mac in step | B6, B7 (Drive) | Train on the phone without a signal; when it's back, the status says "Synced". On the Mac the phone's answers are in your history, and a card reviewed on one device isn't served on the other |
@@ -108,24 +110,47 @@ Notes:
     - a file that isn't SQLite, or an SQLite database that isn't a training record, is refused, and the record stays.
   - **A second tab.** The first run says so when the record doesn't open within 4 s: only one tab can hold it.
 
-## V3: Answers without waiting
+## V3: Answers without waiting ✅
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
 | N23 | scripts/practice/replies.ts (new) | The best reply to every legal move of every bank position: level 16, exact at 14 empties or fewer, native engine, in serve order, kept by position | invoke | → S8, → S7 | — |
-| S7 | bank files | `data/practice/*.json` gain `replies` | — | — | → N9 |
-| S8 | replies by position | The Mac's cache | — | — | → N23 |
+| S7 | bank files | `data/practice/*.json`, with the replies beside them in `replies.json`, by position, loaded with the bank | — | — | → N9 |
+| S8 | replies by position | `data/practice/replies.jsonl`: the Mac's cache, a line per finished position | — | — | → N23 |
 | N6 | trace.ts | `bestReply()`: the stored reply when there is one, otherwise a search | call | → N12 | → N5 |
-| N7 | trace.ts | `bestLine()`: the first move stored, the rest at level 12, each sent as it's found | call | → N12 | → N3 |
+| N7 | trace.ts | `bestLine()`: the first move stored, the rest at level 12 on the device, each sent as it's found | call | → N12 | → N3 |
 | U10 | items.tsx | The played-out line, move by move | render | — | — |
-| N8 | coach.ts | `reviewGame()` runs after the game; the result is sent when ready | call | → N12 | → N3 |
-| U12 | CoachView | "Reviewing…" at the final position, then the biggest mistakes | render | — | — |
+| N8 | coach.ts | `reviewGame()` runs after the game; the result is sent when ready (already so) | call | → N12 | → N3 |
+| U12 | CoachView | "Looking over your game…" at the final position, then the biggest mistakes (already so) | render | — | — |
 
 Notes:
 - **What's stored.** Guess the move, lenses, openings and master games get stored replies. Endgames are exact and
   quick to search, so they don't need them.
 - **Same verdicts as today.** The stored reply is the one the server finds today: the same level, the same argmax.
   A test checks `answerPosition()` gives the same answer with stored replies as with searches.
+- **Built (2026-12-14).**
+  - **A file of its own.** The replies are in `data/practice/replies.json`, not in each bank file, so rebuilding a pool
+    doesn't drop them. It has a version for the rule they were found by: replies found by another rule are left out,
+    and a search finds them instead.
+  - **How they're found.** As the server's answers find them: Egaroucid native, 8 threads, with its book; level 16,
+    exact at 14 empties or fewer; the first of the best moves. Positions in serve order, the pools interleaved (the
+    first of each, then the second, …), so a partial run covers what comes next. The cache makes a stopped run carry
+    on, and the Node server reloads the file when it changes.
+  - **One engine is fastest on this Mac.** `--workers` runs several engines side by side, but on the M4 Air (4 fast
+    cores, 6 efficiency cores, 16 GB) two engines on 5 threads each took twice as long as one on 8, and 10 threads
+    gained 2% over 8. The default stays one engine on 8 threads.
+  - **Repeatable enough.** Searched again, 192 of 194 replies were the same. Of the other two, one was tied with the
+    new choice and one a disc behind: 8 threads don't search exactly the same twice, and neither do the server's.
+  - **Measured on the device build** (Mac, Chrome, with the precompute running alongside):
+    - an answer with stored replies, a mistake with its comparison: 9–12 ms, the stored reply;
+    - one without: 0.7 s here, several seconds on positions that need deeper search;
+    - "Play it out": the first move at once, the rest one by one at level 12.
+  - **The Mac keeps level 16 for lines.** `playOutLevel` is 12 in the device's worker; the Node server keeps 16. Only
+    the device's worker can send a line's moves one by one; the Node server sends the whole line.
+  - **The review was already after the game.** The coached game's review was already asked for once the game ends,
+    with "Looking over your game…" until it comes; nothing changed there.
+  - **Tests.** Stored replies give the same answers as searching, with no deep search; a line takes its first move
+    from them and the rest at the level asked, one move at a time; replies of another version are left out.
 
 ## V4: The phone layout
 

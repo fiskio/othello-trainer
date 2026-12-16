@@ -12,8 +12,8 @@ export type { Analysis };
  * worker's code is only loaded, and only bundled, in the device build.
  */
 const DEVICE = import.meta.env.VITE_DEVICE === '1';
-const device = <T>(method: 'GET' | 'POST', url: string, body?: unknown) =>
-  import('./device/client.ts').then((c) => c.deviceCall<T>(method, url, body));
+const device = <T>(method: 'GET' | 'POST', url: string, body?: unknown, partial?: (v: T) => void) =>
+  import('./device/client.ts').then((c) => c.deviceCall<T>(method, url, body, partial));
 
 async function get<T>(url: string): Promise<T> {
   if (DEVICE) return device<T>('GET', url);
@@ -22,8 +22,9 @@ async function get<T>(url: string): Promise<T> {
   return res.json();
 }
 
-async function post<T>(url: string, body: unknown): Promise<T> {
-  if (DEVICE) return device<T>('POST', url, body);
+/** `partial`: on the device, what the route sends before its answer (the Node server sends the answer only). */
+async function post<T>(url: string, body: unknown, partial?: (v: T) => void): Promise<T> {
+  if (DEVICE) return device<T>('POST', url, body, partial);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -102,7 +103,9 @@ export const postRepertoire = (board: string, move: string) => post<{ repertoire
 /** A two-choice trial's answer: one of its two moves. */
 export const postTrial = (board: string, picked: string, ms: number) => post<{ correct: boolean; recorded: boolean }>('/api/train/trial', { board, picked, ms });
 /** The best play after a move ('pass' for a pass), to see how its loss shows. */
-export const getLine = (board: string, move: string, plies?: number) => post<{ line: string[] }>('/api/train/line', { board, move, plies });
+/** The best play after `move`; `onMoves` hears the line so far as its moves are found, where the transport can. */
+export const getLine = (board: string, move: string, plies?: number, onMoves?: (line: string[]) => void) =>
+  post<{ line: string[] }>('/api/train/line', { board, move, plies }, onMoves && ((r) => onMoves(r.line)));
 
 export type { PlacementResult } from '../server/session.ts';
 export const postPlacement = (itemIds: string[] | null) =>

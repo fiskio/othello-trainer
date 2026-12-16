@@ -43,3 +43,8 @@ engine/wasm/out/
 
 # The device build: the app with the engine and the bank, private book bank included (npm run build:device)
 dist-device/
+
+# Stored replies for the bank's positions, and their cache (rebuilt by scripts/practice/replies.ts)
+data/practice/replies.json
+data/practice/replies.jsonl
+data/practice/replies.log

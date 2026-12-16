@@ -8,7 +8,8 @@ import type { Values } from '../core/coach.ts';
 import { fromEngineBoard, parseSquare, squareName, toEngineBoard } from '../core/notation.ts';
 import type { ValuesFn } from './coach.ts';
 import { openProgress } from './progressNode.ts';
-import { answerPosition, answerRepertoire, bestLine, deservesCard, positionCard, traceMistake } from './trace.ts';
+import { answerPosition, answerRepertoire, bestLine, bestReply, deservesCard, positionCard, REPLIES_VERSION, traceMistake } from './trace.ts';
+import { bankFrom } from './session.ts';
 
 const mk = (b: string[], w: string[]): Position => {
   const cells = new Uint8Array(64);
@@ -157,5 +158,61 @@ describe('answering a position', () => {
     expect(answerRepertoire(p, { ...rep, values: { ...plainValues, g3: 5 } }, 'g3')).toEqual({ loss: 1, card: false });
     expect(answerRepertoire(p, rep, 'c3')).toEqual({ loss: 6, card: true });
     expect(p.gameItems<{ ref: string }>().map((i) => i.ref)).toEqual([expect.stringMatching(/^your repertoire/)]);
+  });
+});
+
+describe('stored replies (docs/plans/14-slices.md, V3)', () => {
+  const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1009, 7);
+  // A stand-in engine whose best move changes from position to position, counting its deep searches.
+  const varied = () => {
+    const seen = { deep: 0, levels: [] as number[] };
+    const fn: ValuesFn = async (board, level) => {
+      if (level > 1) { seen.deep++; seen.levels.push(level); }
+      return new Map(legalMoves(fromEngineBoard(board)).map((m) => [m, (hash(board) + m * 13) % 9]));
+    };
+    return { fn, seen };
+  };
+  // What scripts/practice/replies.ts stores: each move's best reply, as bestReply searches it.
+  const storedFor = async (pos: Position) => {
+    const { fn } = varied();
+    const r: Record<string, string> = {};
+    for (const m of legalMoves(pos)) {
+      const { reply } = await bestReply(pos, m, fn);
+      if (reply !== null) r[squareName(m)] = squareName(reply);
+    }
+    return r;
+  };
+  const at = new Date('2026-12-14T10:00:00Z');
+
+  it('gives the same answers as searching, with no deep search', async () => {
+    const position = { board: toEngineBoard(plain), values: plainValues };
+    const replies = await storedFor(plain);
+    const lens = { id: 'take-corner', kind: 'decoy' as const, moves: ['g3'] };
+    for (const [move, as] of [...Object.keys(plainValues).map((m) => [m, {}] as const), ['d3', { lens }] as const, ['c3', { lens }] as const]) {
+      const searched = varied();
+      const stored = varied();
+      const a = await answerPosition(openProgress(':memory:'), position, move, null, 9000, searched.fn, at, as);
+      const b = await answerPosition(openProgress(':memory:'), position, move, null, 9000, stored.fn, at, { ...as, replies });
+      expect(b).toEqual(a);
+      expect(searched.seen.deep).toBeGreaterThan(0);
+      expect(stored.seen.deep).toBe(0);
+    }
+  });
+
+  it('plays a line out from the stored reply, the rest at the level asked, one move at a time', async () => {
+    const replies = await storedFor(plain);
+    const full = await bestLine(plain, parseSquare('c3'), 4, varied().fn);
+    const { fn, seen } = varied();
+    const heard: number[] = [];
+    const line = await bestLine(plain, parseSquare('c3'), 4, fn, { stored: replies, level: 12, onMove: (l) => heard.push(l.length) });
+    expect(line).toEqual(full);
+    expect(seen.levels).toEqual([12, 12, 12]); // the first was stored
+    expect(heard).toEqual([1, 2, 3, 4]);
+  });
+
+  it('keeps only replies found by the current rule', () => {
+    const replies = { [toEngineBoard(plain)]: { c3: 'b4' } };
+    expect(bankFrom({ replies: { source: 't', version: REPLIES_VERSION, replies } }).replies?.get(toEngineBoard(plain))).toEqual({ c3: 'b4' });
+    expect(bankFrom({ replies: { source: 't', version: REPLIES_VERSION + 1, replies } }).replies?.size).toBe(0);
   });
 });

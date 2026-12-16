@@ -1,4 +1,4 @@
-import { createReadStream, existsSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,13 +26,22 @@ const LENSES_FILE = path.join(ROOT, 'data/practice/lenses.json');
 const ENDGAMES_FILE = path.join(ROOT, 'data/practice/endgames.json');
 const OPENINGS_FILE = path.join(ROOT, 'data/practice/openings.json');
 const MASTERS_FILE = path.join(ROOT, 'data/practice/masters.json');
-const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE, TRIALS_FILE, LENSES_FILE, ENDGAMES_FILE, OPENINGS_FILE, MASTERS_FILE);
+// Stored replies (scripts/practice/replies.ts): rewritten every few minutes while they're being worked out.
+const REPLIES_FILE = path.join(ROOT, 'data/practice/replies.json');
+// 0 while there's no file (also when it's removed between the check and the stat).
+const repliesTime = () => statSync(REPLIES_FILE, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+let repliesLoaded = repliesTime();
+const loadAll = () => loadBank(BANK_DIR, PRACTICE_FILE, JUDGMENT_FILE, TRIALS_FILE, LENSES_FILE, ENDGAMES_FILE, OPENINGS_FILE, MASTERS_FILE, REPLIES_FILE);
 let books = loadAll();
 /** The bank plus positions you missed in coached games (they change as you play). */
 const bankNow = () => {
   // Pick up a bank built while the server runs, without re-reading the files on every request.
   const booksBuilt = !books.hasBooks && existsSync(path.join(BANK_DIR, 'puzzles.json')) && existsSync(path.join(BANK_DIR, 'diagrams.json'));
-  if (booksBuilt || (!books.available && existsSync(PRACTICE_FILE))) books = loadAll();
+  const repliesNow = repliesTime();
+  if (booksBuilt || (!books.available && existsSync(PRACTICE_FILE)) || repliesNow !== repliesLoaded) {
+    books = loadAll();
+    repliesLoaded = repliesNow; // only once loaded: a file that failed to load is tried again on the next request
+  }
   return withGameItems(books, progress);
 };
 

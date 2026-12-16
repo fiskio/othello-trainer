@@ -3,14 +3,15 @@
  * starts on the first call.
  */
 let worker: Worker | null = null;
-const calls = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+const calls = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; partial?: (v: unknown) => void }>();
 let nextCall = 1;
 
 function trainingWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./training.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = ({ data }: MessageEvent<{ id: number; result?: unknown; error?: string }>) => {
+  worker.onmessage = ({ data }: MessageEvent<{ id: number; result?: unknown; partial?: unknown; error?: string }>) => {
     const c = calls.get(data.id);
+    if ('partial' in data) return c?.partial?.(data.partial);
     calls.delete(data.id);
     if (data.error !== undefined) c?.reject(new Error(data.error));
     else c?.resolve(data.result);
@@ -27,11 +28,14 @@ function trainingWorker(): Worker {
   return worker;
 }
 
-/** One API call, e.g. deviceCall('POST', '/api/train/judgment', { board, move, ms }). */
-export function deviceCall<T>(method: 'GET' | 'POST', url: string, body?: unknown): Promise<T> {
+/**
+ * One API call, e.g. deviceCall('POST', '/api/train/judgment', { board, move, ms }). `partial` hears what the route
+ * sends before its answer.
+ */
+export function deviceCall<T>(method: 'GET' | 'POST', url: string, body?: unknown, partial?: (v: T) => void): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const id = nextCall++;
-    calls.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    calls.set(id, { resolve: resolve as (v: unknown) => void, reject, partial: partial as ((v: unknown) => void) | undefined });
     trainingWorker().postMessage({ id, key: `${method} ${url}`, body });
   });
 }

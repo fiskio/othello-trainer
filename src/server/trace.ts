@@ -47,29 +47,53 @@ export async function traceMistake(pos: Position, move: number, values: Values, 
   return { kind: gap >= MISTAKE ? 'judgment' : 'reading', idea: null, reliable: false };
 }
 
-/** Exact with 14 or fewer empty squares, else level 16: the guess-the-move pool's own level. */
-const lineLevel = (p: Position) => (count(p.cells).empty <= 14 ? 60 : 16);
+/**
+ * Exact with 14 or fewer empty squares, else level 16: the guess-the-move pool's own level. `rest` lowers the level
+ * above 14 empties for the moves of a line after the first (the phone plays lines out at 12).
+ */
+export const lineLevel = (p: Position, rest = 16) => (count(p.cells).empty <= 14 ? 60 : rest);
+
+/**
+ * Replies worked out ahead (scripts/practice/replies.ts, docs/plans/14-slices.md V3): for one position, the opponent's
+ * best reply to each move, as `bestReply` would find it. Moves after which they pass, or the game ends, have none.
+ */
+export type Replies = Readonly<Record<string, string>>;
+/** The rule stored replies were found by; a file found by another is ignored. 1: `lineLevel`, 8 threads, the book. */
+export const REPLIES_VERSION = 1;
+/** data/practice/replies.json: stored replies by position (engine board). */
+export interface RepliesFile { source: string; version: number; replies: Record<string, Record<string, string>> }
 
 /** The opponent's best reply to `move`: null when they must pass (pass: true) or the game is over. */
-export async function bestReply(pos: Position, move: number, evaluate: ValuesFn): Promise<{ reply: number | null; pass: boolean }> {
+export async function bestReply(pos: Position, move: number, evaluate: ValuesFn, stored?: Replies): Promise<{ reply: number | null; pass: boolean }> {
   const after = play(pos, move);
   if (isGameOver(after)) return { reply: null, pass: false };
   if (!legalMoves(after).length) return { reply: null, pass: true };
+  const known = stored?.[squareName(move)];
+  if (known) return { reply: parseSquare(known), pass: false };
   const v = await evaluate(toEngineBoard(after), lineLevel(after));
   return { reply: v?.size ? argmax(v) : null, pass: false };
 }
 
-/** The best play after `move`, for `plies` moves (null: a pass): how the loss shows. */
-export async function bestLine(pos: Position, move: number, plies: number, evaluate: ValuesFn): Promise<(number | null)[]> {
+/**
+ * The best play after `move`, for `plies` moves (null: a pass): how the loss shows. The first is the stored reply when
+ * there is one; the rest are searched at `lineLevel(p, level)`. `onMove` hears the line so far after each move.
+ */
+export async function bestLine(pos: Position, move: number, plies: number, evaluate: ValuesFn,
+  opts: { stored?: Replies; level?: number; onMove?: (line: (number | null)[]) => void } = {}): Promise<(number | null)[]> {
   let p = play(pos, move);
   const out: (number | null)[] = [];
   while (out.length < plies && !isGameOver(p)) {
-    if (!legalMoves(p).length) { out.push(null); p = pass(p); continue; }
-    const v = await evaluate(toEngineBoard(p), lineLevel(p));
-    if (!v?.size) break;
-    const m = argmax(v);
+    if (!legalMoves(p).length) { out.push(null); p = pass(p); opts.onMove?.([...out]); continue; }
+    let m: number;
+    if (!out.length && opts.stored?.[squareName(move)]) m = parseSquare(opts.stored[squareName(move)]!);
+    else {
+      const v = await evaluate(toEngineBoard(p), out.length ? lineLevel(p, opts.level) : lineLevel(p));
+      if (!v?.size) break;
+      m = argmax(v);
+    }
     out.push(m);
     p = play(p, m);
+    opts.onMove?.([...out]);
   }
   return out;
 }
@@ -132,8 +156,8 @@ export interface PositionAnswer {
  * `count` (the discs you counted for yourself after your move), whether that count was right.
  */
 export async function answerPosition(progress: Progress, position: JudgmentPosition, move: string, expected: string | null, ms: number, evaluate: ValuesFn, now = new Date(),
-  as: { lens?: { id: string; kind: 'decides' | 'decoy'; moves: string[]; labelled?: boolean }; endgame?: boolean; count?: number | null; opening?: { repertoire: string | null } } = {}): Promise<PositionAnswer> {
-  const { lens } = as;
+  as: { lens?: { id: string; kind: 'decides' | 'decoy'; moves: string[]; labelled?: boolean }; endgame?: boolean; count?: number | null; opening?: { repertoire: string | null }; replies?: Replies } = {}): Promise<PositionAnswer> {
+  const { lens, replies } = as;
   const loss = lossOf(position.values, move);
   if (loss === null) throw new Error('not a legal move here');
   const pos = fromEngineBoard(position.board);
@@ -141,18 +165,18 @@ export async function answerPosition(progress: Progress, position: JudgmentPosit
   const values: Values = new Map(Object.entries(position.values).map(([m, v]) => [parseSquare(m), v]));
   const theirs = legalMoves(play(pos, sq));
   const exp = expected !== null && theirs.includes(parseSquare(expected)) ? expected : null;
-  const { reply, pass: mustPass } = await bestReply(pos, sq, evaluate);
+  const { reply, pass: mustPass } = await bestReply(pos, sq, evaluate, replies);
   const best = reply === null ? null : squareName(reply);
   const trace = loss > MISTAKE && !as.endgame ? await traceMistake(pos, sq, values, evaluate) : null;
   // The best move as the app names it: the first of the best in board order.
   const top = Math.max(...values.values());
   const rec = legalMoves(pos).find((m) => values.get(m) === top)!;
-  const compare = loss > MISTAKE && !as.endgame ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }) : null;
+  const compare = loss > MISTAKE && !as.endgame ? await comparison(pos, sq, rec, evaluate, { reply, pass: mustPass }, replies) : null;
   const counted = as.endgame && typeof as.count === 'number' ? as.count === 32 + position.values[move]! / 2 : null;
   // A decoy: the idea's move (yours, if you played one) against the best, unless the comparison above already shows it.
   const ideaMove = lens?.kind === 'decoy' ? (lens.moves.includes(move) ? move : lens.moves[0]) : undefined;
   const decoy = ideaMove && !(compare && ideaMove === move) && parseSquare(ideaMove) !== rec && values.has(parseSquare(ideaMove))
-    ? await comparison(pos, parseSquare(ideaMove), rec, evaluate) : null;
+    ? await comparison(pos, parseSquare(ideaMove), rec, evaluate, undefined, replies) : null;
   // Where the lens decides, its moves are right; on a decoy, any other move is.
   const lensAnswer = lens ? { ...lens, ok: lens.kind === 'decides' ? lens.moves.includes(move) : !lens.moves.includes(move) } : null;
   const recorded = progress.recordJudgment({ board: position.board, move, loss, ms, reply: exp, predicted: exp && best ? exp === best : null, kind: trace?.kind ?? null, idea: trace?.idea ?? null, lens: lensAnswer ?? undefined, endgame: as.endgame, opening: !!as.opening, counted }, now);
@@ -179,10 +203,13 @@ export function answerRepertoire(progress: Progress, position: { board: string; 
   return { loss, card };
 }
 
-/** `move` against the best move `rec`, each with their best reply; `known` is the reply to `move` when already found. */
-export async function comparison(pos: Position, move: number, rec: number, evaluate: ValuesFn, known?: { reply: number | null; pass: boolean }): Promise<Comparison> {
+/**
+ * `move` against the best move `rec`, each with their best reply; `known` is the reply to `move` when already found,
+ * `stored` the position's stored replies.
+ */
+export async function comparison(pos: Position, move: number, rec: number, evaluate: ValuesFn, known?: { reply: number | null; pass: boolean }, stored?: Replies): Promise<Comparison> {
   const replyTo = async (m: number) => {
-    const r = m === move && known ? known : await bestReply(pos, m, evaluate);
+    const r = m === move && known ? known : await bestReply(pos, m, evaluate, stored);
     return r.pass ? 'pass' as const : r.reply;
   };
   return { side: pos.toMove, chosen: moveFacts(pos, move, await replyTo(move)), best: moveFacts(pos, rec, await replyTo(rec)) };

@@ -3,7 +3,7 @@ import type { Comparison } from '../core/compare.ts';
 import type { ValuesFn } from './coach.ts';
 import type { Progress } from './progress.ts';
 import type { Bank, MasterGame } from './session.ts';
-import { comparison } from './trace.ts';
+import { comparison, type Replies } from './trace.ts';
 
 /**
  * Master games (PLAN module 8; docs/plans/12-coach-review.md): you guess the winner's moves through a whole game
@@ -75,7 +75,8 @@ export interface MasterAnswer {
  * A guess at a master game's move. The first answer at the guess you're on moves the record on; answering an earlier
  * one again (after a reload) changes nothing.
  */
-export async function answerMaster(progress: Progress, game: MasterGame, index: number, move: string, evaluate: ValuesFn): Promise<MasterAnswer> {
+/** `stored`: the guess's stored replies (scripts/practice/replies.ts). */
+export async function answerMaster(progress: Progress, game: MasterGame, index: number, move: string, evaluate: ValuesFn, stored?: Replies): Promise<MasterAnswer> {
   const guess = game.guesses[index];
   if (!guess || guess.values[move] === undefined) throw new Error('not a legal move at that guess');
   const top = Math.max(...Object.values(guess.values));
@@ -84,7 +85,7 @@ export async function answerMaster(progress: Progress, game: MasterGame, index: 
   const masterLoss = top - (guess.values[master] ?? top);
   const best = Object.entries(guess.values).filter(([, v]) => v === top).map(([m]) => m);
   const pos = fromEngineBoard(guess.board);
-  const compare = move === master ? null : await comparison(pos, parseSquare(move), parseSquare(master), evaluate);
+  const compare = move === master ? null : await comparison(pos, parseSquare(move), parseSquare(master), evaluate, undefined, stored);
   let record = masterRecord(progress);
   if (record && record.key === game.key && record.next === index) {
     record = { ...record, next: index + 1, guessed: record.guessed + 1, matched: record.matched + (move === master ? 1 : 0), lost: record.lost + loss, masterLost: record.masterLost + masterLoss };

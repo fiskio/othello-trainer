@@ -2,7 +2,8 @@
  * The trainer on the device (docs/plans/14-slices.md, V1): the same routes the Node server serves (src/server/routes.ts),
  * over the progress store in SQLite's WebAssembly build and the bank's files, with Egaroucid in a worker of its own.
  *
- * Message in: { id, key: 'POST /api/train/judgment', body }. Message out: { id, result } or { id, error }.
+ * Message in: { id, key: 'POST /api/train/judgment', body }. Message out: { id, result } or { id, error }, after any
+ * { id, partial } a route sends before its answer (a line's moves, as they're found).
  */
 import type { Analysis } from '../../server/engine.ts';
 import { makeAnalysis } from '../../server/analysis.ts';
@@ -53,14 +54,14 @@ async function json<T>(name: string): Promise<T | undefined> {
 }
 
 async function loadFiles(): Promise<BankFiles> {
-  const [bookPuzzles, diagrams, practice, judgment, trials, lenses, endgames, openings, masters] = await Promise.all([
+  const [bookPuzzles, diagrams, practice, judgment, trials, lenses, endgames, openings, masters, replies] = await Promise.all([
     json<BankFiles['bookPuzzles']>('puzzles.json'), json<BankFiles['diagrams']>('diagrams.json'),
     json<BankFiles['practice']>('items.json'), json<BankFiles['judgment']>('judgment.json'),
     json<BankFiles['trials']>('trials.json'), json<BankFiles['lenses']>('lenses.json'),
     json<BankFiles['endgames']>('endgames.json'), json<BankFiles['openings']>('openings.json'),
-    json<BankFiles['masters']>('masters.json'),
+    json<BankFiles['masters']>('masters.json'), json<BankFiles['replies']>('replies.json'),
   ]);
-  return { bookPuzzles, diagrams, practice, judgment, trials, lenses, endgames, openings, masters };
+  return { bookPuzzles, diagrams, practice, judgment, trials, lenses, endgames, openings, masters, replies };
 }
 
 // --- The record and the routes over it. An import replaces the record, and the routes are built again over the new one.
@@ -74,7 +75,8 @@ async function build(): Promise<Routes> {
   const bank = bankFrom(f);
   // The device has one engine: interactive and background searches share its queue.
   const engine = makeAnalysis({ interactive: search, background: search });
-  return makeRoutes({ progress: p, bankNow: () => withGameItems(bank, p), engine });
+  // "Play it out" past the stored first move at level 12: about half a second a move on the Pixel, at 16 several.
+  return makeRoutes({ progress: p, bankNow: () => withGameItems(bank, p), engine, playOutLevel: 12 });
 }
 let ready = build();
 
@@ -112,7 +114,7 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; key: string; body?:
   try {
     const route = deviceRoutes[data.key] ?? (await ready)[data.key];
     if (!route) throw new HttpError(404, `no route for ${data.key}`);
-    post({ id: data.id, result: await route(data.body ?? {}) });
+    post({ id: data.id, result: await route(data.body ?? {}, (partial) => post({ id: data.id, partial })) });
   } catch (e) {
     post({ id: data.id, error: e instanceof Error ? e.message : String(e) });
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BLACK, EMPTY, count, flipsFor, isGameOver, legalMoves, pass, play } from '../../core/board.ts';
 import { fromEngineBoard, parseSquare, squareName } from '../../core/notation.ts';
 import { analyze, getLine, postAttempt, postJudgment, postVision, type Analysis, type JudgmentPosition, type LensItem, type OpeningPosition, type PositionAnswer, type Puzzle, type VisionDrill } from '../api.ts';
@@ -428,6 +428,7 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
   const [failed, setFailed] = useState(false);
   const [line, setLine] = useState<{ moves: (number | null)[]; at: number } | null>(null);
   const [lineBusy, setLineBusy] = useState(false);
+  const lineAsked = useRef(0); // the line being worked out; "Show the values" leaves it behind
   const [start] = useState(() => activeNow());
   const [clockOn, setClockOn] = useState(() => localStorage.getItem(SOFT_CLOCK) === '1');
   const side = pos.toMove === BLACK ? 'Black' : 'White';
@@ -450,10 +451,20 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
   };
   const playItOut = () => {
     if (chosen === null) return;
+    const asked = ++lineAsked.current;
     setLineBusy(true);
-    getLine(position.board, squareName(chosen))
-      .then((r) => setLine({ moves: r.line.map((m) => (m === 'pass' ? null : parseSquare(m))), at: 1 }), () => {})
-      .finally(() => setLineBusy(false));
+    // Each move shows as it's found (the device sends them one by one); the board shows their reply at once.
+    const show = (l: string[]) => {
+      if (asked === lineAsked.current) setLine((prev) => ({ moves: l.map((m) => (m === 'pass' ? null : parseSquare(m))), at: prev?.at ?? 1 }));
+    };
+    getLine(position.board, squareName(chosen), undefined, show)
+      .then((r) => show(r.line), () => {})
+      .finally(() => { if (asked === lineAsked.current) setLineBusy(false); });
+  };
+  const hideLine = () => {
+    lineAsked.current++;
+    setLineBusy(false);
+    setLine(null);
   };
 
   const done = step === 'done' && chosen !== null;
@@ -568,11 +579,12 @@ export function JudgmentItem({ position, header, onDone, onLoss, intro, lens, op
                 {line.moves.map((m, i) => (
                   <span key={i} className={i < line.at ? '' : 'ahead'}>{i % 2 === 0 ? other : 'You'} {m === null ? 'pass' : squareName(m)}</span>
                 ))}
+                {lineBusy && <span className="ahead">…</span>}
               </p>
               <div className="row">
                 <button onClick={() => setLine({ ...line, at: line.at - 1 })} disabled={line.at === 0}>Back</button>
-                <button onClick={() => setLine({ ...line, at: line.at + 1 })} disabled={line.at === line.moves.length}>Forward</button>
-                <button onClick={() => setLine(null)}>Show the values</button>
+                <button onClick={() => setLine({ ...line, at: line.at + 1 })} disabled={line.at >= line.moves.length}>Forward</button>
+                <button onClick={hideLine}>Show the values</button>
               </div>
             </>
           )}

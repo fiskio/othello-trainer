@@ -24,7 +24,7 @@ const copy = (from, toDir, required = true) => {
 if (!existsSync(path.join(ENGINE, 'egaroucid-st-h23.wasm'))) throw new Error('build the engine first: engine/wasm/build.sh 23 st');
 for (const f of ['egaroucid-st-h23.mjs', 'egaroucid-st-h23.wasm']) copy(path.join(ENGINE, f), path.join(OUT, 'engine'));
 for (const f of ['eval.egev2', 'eval_move_ordering_end.egev', 'book.egbk3']) copy(path.join(RESOURCES, f), path.join(OUT, 'engine'));
-for (const f of ['items', 'judgment', 'trials', 'lenses', 'endgames', 'openings', 'masters']) {
+for (const f of ['items', 'judgment', 'trials', 'lenses', 'endgames', 'openings', 'masters', 'replies']) {
   copy(path.join(ROOT, 'data/practice', `${f}.json`), path.join(OUT, 'banks'), false);
 }
 for (const f of ['puzzles', 'diagrams']) copy(path.join(ROOT, 'data/private/bank', `${f}.json`), path.join(OUT, 'banks'), false);

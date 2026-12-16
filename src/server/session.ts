@@ -7,6 +7,7 @@ import { RECENT_JUDGED, estimate, lossAt, type Estimate, type JudgmentPosition }
 import { lensById } from '../core/lenses.ts';
 import { repertoireLine, type OpeningLine } from './openingLines.ts';
 import { masterSegment, type MasterSegment } from './masters.ts';
+import { REPLIES_VERSION, type Replies, type RepliesFile } from './trace.ts';
 import { bandOf, openLenses, pickLensPositions, lensProgress, type LensItem, type LensProgress } from './lenses.ts';
 import { STAGES, stageOf, type Stage } from './stages.ts';
 import { BAND_KINDS, compareArms, ownProfile, type Comparison, type OwnProfile } from './comparison.ts';
@@ -73,6 +74,8 @@ export interface Bank {
   openings?: OpeningPosition[];
   /** Master games, strongest pairings first (scripts/practice/masters.ts). */
   masters?: MasterGame[];
+  /** Stored replies by position (scripts/practice/replies.ts): answers on these positions need no deep search. */
+  replies?: ReadonlyMap<string, Replies>;
 }
 
 /**
@@ -184,6 +187,7 @@ export interface BankFiles {
   endgames?: Endgames;
   openings?: { positions: OpeningPosition[] };
   masters?: { games: MasterGame[] };
+  replies?: RepliesFile;
 }
 
 /** The bank the planner serves from. */
@@ -197,6 +201,8 @@ export function bankFrom(f: BankFiles): Bank {
     available: puzzles.length > 0, hasBooks, puzzles, diagrams, boards: [...diagrams.map((x) => x.board), ...practice.boards],
     judgment: f.judgment?.positions ?? [], trials: f.trials?.trials ?? [], lenses: f.lenses?.lenses ?? [],
     endgames: f.endgames ? withOneEmpty(f.endgames) : undefined, openings: f.openings?.positions ?? [], masters: f.masters?.games ?? [],
+    // Replies found by another rule than today's would give other answers than a search: left out.
+    replies: new Map(f.replies?.version === REPLIES_VERSION ? Object.entries(f.replies.replies ?? {}) : []),
   };
 }
 

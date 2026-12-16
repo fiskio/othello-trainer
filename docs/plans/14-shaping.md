@@ -57,7 +57,7 @@ Node-only code outside the HTTP layer: `node:sqlite` (progress), `readFileSync` 
 | B7 | 🟡 No server: the app's files on a static host, and each learner's rows in their own Google Drive (B7-B below) | |
 | B8 | 🟡 Migration: on its first run, the Mac's app imports `progress.db` chosen with a file picker (the browser only reads it): checked in a scratch copy, then its bytes become the device's record; its rows are stamped as mine and synced once sync exists | |
 | B9 | The Mac runs the same web app. Its engine adapter is B1's, or the native engine through a small local helper for the analysis board's deep searches (decided with B1) | ⚠️ |
-| B10 | 🟡 Answers need no search on the device: when the Mac builds the banks, it stores for every legal move of every position the opponent's best reply at level 16 (exact at 14 empties or fewer), as the server searches today, so the trace and comparisons follow without searching. It runs in the background in batches, positions in the order they'll be served, keeping results by position so a rebuilt bank only searches its new ones: about 196,000 moves for the guess-the-move pool, 30–40 hours in all. The device's engine is left with coached games (levels 8 and 12), game reviews (level 18, run after the game and shown when ready, about 25 s), the analysis board (levels 10–12 on the phone), and "Play it out" after an answer: its first move is stored, and the rest (3–7 moves) is searched at level 12 on the phone, about 0.5 s a move, each shown as it comes | |
+| B10 | 🟡 Answers need no search on the device: when the Mac builds the banks, it stores for every legal move of every position the opponent's best reply at level 16 (exact at 14 empties or fewer), as the server searches today, so the trace and comparisons follow without searching. It runs in the background in batches, positions in the order they'll be served, keeping results by position so a rebuilt bank only searches its new ones: 🟡 253,458 moves over 27,433 positions, about 32 hours at 0.45 s a search on 8 threads (the first run, finished 2026-12-16). The device's engine is left with coached games (levels 8 and 12), game reviews (level 18, run after the game and shown when ready, about 25 s), the analysis board (levels 10–12 on the phone), and "Play it out" after an answer: its first move is stored, and the rest (3–7 moves) is searched at level 12 on the phone, about 0.5 s a move, each shown as it comes | |
 
 The writes in `progress.ts` already suit B6: apart from cards, game reviews, settings and session days, every write
 either appends a row or inserts one only if it's absent. If the same unit is reviewed on both devices between syncs,
@@ -168,7 +168,7 @@ no server of ours: files come from a static host (P10), records sync through the
 | U9 | P1 | items.tsx | "Play it out" | click | → N1 | — |
 | U10 | P1 | items.tsx | The played-out line, each move shown as it's found (changed) | render | — | — |
 | U11 | P2 | CoachView | The bot's move, and the check on yours | render | — | — |
-| U12 | P2 | CoachView | The game's review: "Reviewing…" at the final position, then the biggest mistakes (changed) | render | — | — |
+| U12 | P2 | CoachView | The game's review: 🟡 "Looking over your game…" at the final position, then the biggest mistakes (already so) | render | — | — |
 | U13 | P3 | App | Every move's value on the board; levels 10–12 on the phone (changed) | render | — | — |
 | U14 | P4 | ProgressView | Levels, charts and history | render | — | — |
 
@@ -182,8 +182,8 @@ no server of ours: files come from a static host (P10), records sync through the
 | N4 | P7 | session.ts, stats.ts | `planSession()`, `progressReport()`, `progressStats()` | call | → N10 | → N3 |
 | N5 | P7 | trace.ts, masters.ts | `answerPosition()`, `answerMaster()` | call | → N6, → N11 | → N3 |
 | N6 | P7 | trace.ts | `bestReply()` (changed: the stored reply when the bank position has one, otherwise a search) | call | → N12 | → N5 |
-| N7 | P7 | trace.ts | `bestLine()` (changed: the first move stored, the rest at level 12, each sent as it's found) | call | → N12 | → N3 |
-| N8 | P7 | coach.ts | `botMove()`, `checkMove()`, `reviewGame()` (changed: the review runs after the game and is sent when ready) | call | → N12, → N11 | → N3 |
+| N7 | P7 | trace.ts | `bestLine()` (changed: the first move stored, the rest at level 12 🟡 on the device, each sent as it's found) | call | → N12 | → N3 |
+| N8 | P7 | coach.ts | `botMove()`, `checkMove()`, `reviewGame()` (🟡 unchanged: the review already runs after the game and is sent when ready) | call | → N12, → N11 | → N3 |
 | N9 | P7 | session.ts | `loadBank()` (changed: reads the bank files from S5 instead of `readFileSync`) | call | — | → N4, N5 |
 | N10 | P7 | session.ts | `withGameItems()`: the bank plus positions missed in games | call | → N11 | → N4 |
 | N11 | P7 | progress.ts | `Progress` (changed: SQLite's WebAssembly build in OPFS; each write stamps the learner, the device, a row id and the device's sequence number) | call | → S1 | → N4, N5, N8, N10 |
@@ -212,8 +212,8 @@ no server of ours: files come from a static host (P10), records sync through the
 | S4 | P7 | Device id | A random id, naming this device's files | N15 |
 | S5 | P9 | Offline files | Cache Storage: the app, the engine, evaluation and book, the banks with their replies, by version | N9, N14, N19 |
 | S6 | P11 | Row files | `rows-<device>-<n>.json` in the app folder; each written by one device only | N21 |
-| S7 | P12 | Bank files | `data/practice/*.json`, now with `replies` | N24 |
-| S8 | P12 | Replies by position | The Mac's cache, so a rebuilt bank only searches its new positions | N23 |
+| S7 | P12 | Bank files | `data/practice/*.json`, 🟡 with the stored replies beside them in `replies.json` (by position, with the version of the rule that found them) | N24 |
+| S8 | P12 | Replies by position | 🟡 `data/practice/replies.jsonl`: the Mac's cache, a line per finished position, so a rebuilt bank only searches its new positions | N23 |
 
 B9 stays open: on the Mac, N12 and N13 may use the native engine through a small local helper instead.
 
