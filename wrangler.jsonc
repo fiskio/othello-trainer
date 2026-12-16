@@ -21,8 +21,12 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "othello-trainer", "database_id": "bc045f52-7aaf-4bd3-9fda-be890badb2c5", "migrations_dir": "migrations" }
   ],
-  // The Access team that signs requests in, whose token the Worker checks (src/worker/access.ts).
-  "vars": { "ACCESS_TEAM": "https://soft-flower-fd89.cloudflareaccess.com" },
+  // The Access team that signs requests in, and this Worker's Access application (its AUD tag), whose tokens the
+  // Worker checks (src/worker/access.ts). The preview's isn't pinned: any of the team's applications will do there.
+  "vars": {
+    "ACCESS_TEAM": "https://soft-flower-fd89.cloudflareaccess.com",
+    "ACCESS_AUD": "b600c5196b9685419654cd15f7be0301dbc61ab9e0df6a5297ff94d6d8351c11"
+  },
   // Only for `wrangler dev` on this Mac (scripts/smoke-sync.mjs): a pretend Access login. Not used when deployed.
   "access": { "dev": { "aud": "local-dev", "identity": { "email": "dev@example.invalid" } } },
   "env": {
