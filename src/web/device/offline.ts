@@ -12,8 +12,10 @@ const base = import.meta.env.BASE_URL;
 let registration: Promise<ServiceWorkerRegistration | null> | null = null;
 
 function register(): Promise<ServiceWorkerRegistration | null> {
+  // A classic worker, not a module: Chrome fetches a module service worker's script without cookies, so behind
+  // Cloudflare Access it gets the login's redirect instead, and a worker behind a redirect can't be registered.
   registration ??= supported()
-    ? navigator.serviceWorker.register(`${base}sw.js`, { type: 'module', scope: base }).catch((e: unknown) => {
+    ? navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch((e: unknown) => {
       console.warn(`no offline files: ${e instanceof Error ? e.message : e}`);
       return null;
     })

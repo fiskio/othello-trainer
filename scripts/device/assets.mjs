@@ -64,8 +64,8 @@ const files = walk(OUT)
     return { path: p, size: bytes.length, hash: createHash('sha256').update(bytes).digest('hex').slice(0, 16) };
   });
 // The service worker, with the version written in. Its own code counts towards the version: a change to it alone is
-// a new version too.
-const sw = (await build({ entryPoints: [path.join(ROOT, 'src/web/device/sw.ts')], bundle: true, format: 'esm', write: false, target: 'es2022' })).outputFiles[0].text;
+// a new version too. A classic script (iife), since a module one is fetched without the login's cookie (offline.ts).
+const sw = (await build({ entryPoints: [path.join(ROOT, 'src/web/device/sw.ts')], bundle: true, format: 'iife', write: false, target: 'es2022' })).outputFiles[0].text;
 const version = createHash('sha256').update(files.map((f) => `${f.path} ${f.hash}`).join('\n')).update(sw).digest('hex').slice(0, 12);
 writeFileSync(path.join(OUT, 'files.json'), JSON.stringify({ version, files }, null, 1));
 writeFileSync(path.join(OUT, 'sw.js'), sw.replace('__VERSION__', version));

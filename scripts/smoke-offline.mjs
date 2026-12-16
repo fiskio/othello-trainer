@@ -19,7 +19,8 @@ const URL = `http://localhost:${PORT}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', wasm: 'application/wasm', png: 'image/png', webmanifest: 'application/manifest+json' };
 
-// --- The server: the build's files, with overlays (a new version), or every request sent to a login page.
+// --- The server: the build's files behind a pretend Cloudflare Access (a request without its cookie is sent to a login
+// page; /login sets it), with overlays (a new version), or every request sent to the login page (a lapsed login).
 let overlay = new Map();
 let lapsed = false;
 let slow = true; // the first visit: each file takes a while, as over a phone's signal, so the progress shows
@@ -28,7 +29,12 @@ const server = http.createServer(async (req, res) => {
   if (slow) await sleep(400);
   const p = decodeURIComponent(new globalThis.URL(req.url, URL).pathname).slice(1) || 'index.html';
   requests.push(p);
-  if (lapsed) {
+  if (p === 'login') {
+    res.writeHead(302, { 'set-cookie': 'CF_Authorization=ok; Path=/; HttpOnly; Secure; SameSite=None', location: '/' });
+    return res.end();
+  }
+  if (lapsed || !/(^|; )CF_Authorization=ok/.test(req.headers.cookie ?? '')) {
+    if (!lapsed) console.log(`  (asked for ${p} without the login's cookie)`);
     res.writeHead(302, { location: 'https://login.example.invalid/' });
     return res.end();
   }
@@ -76,9 +82,9 @@ const waitFor = async (what, test, seconds = 60) => {
 const manifest = JSON.parse(readFileSync(path.join(DIR, 'files.json'), 'utf8'));
 const total = manifest.files.reduce((s, f) => s + f.size, 0);
 
-// 1. The first visit.
+// 1. The first visit, after the login.
 const t0 = Date.now();
-await page.goto(URL);
+await page.goto(`${URL}login`);
 const sawDownload = await waitFor('the download screen', async () => (await text()).includes('Getting the trainer ready'), 10);
 await waitFor('some progress', async () => /[1-9]\d* MB of/.test(await text()), 10);
 await look('download');
