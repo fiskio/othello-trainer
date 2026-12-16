@@ -236,8 +236,16 @@ Notes:
     to find its parts.
   - The version is a hash of the list and of the offline worker's own code.
   - `publish.mjs` builds, checks the 25 MB limit and deploys with `wrangler`.
-- **Found on the way.** A worker started by a worker doesn't read the offline files, so offline the engine couldn't
-  load. The page now starts the engine's worker itself and hands the training worker a channel to it.
+- **Found on the way.**
+  - A worker started by a worker doesn't read the offline files, so offline the engine couldn't load. The page now
+    starts the engine's worker itself and hands the training worker a channel to it.
+  - Chrome fetches a *module* service worker's script without cookies. Behind Access it got the login's redirect, and
+    on the phone the first visit stopped with "this browser can't keep the trainer". The worker is a classic script
+    now, and the offline walker runs behind a pretend Access so this can't come back unseen.
+- **Live since 2026-12-16.** Published to `othello-trainer.othello-trainer.workers.dev` behind Access (both Workers
+  protected; the publish script checks). Installed on the Pixel in Brave. The record was copied from Brave on the Mac
+  (read only, checked intact) and imported on the phone with V2's import: the same 6-day streak and levels. Still to
+  see on the phone: a session in airplane mode, and a published change arriving as "A new version is ready".
 - **How it's tested.** `node scripts/smoke-offline.mjs` serves the build itself, so it can stop the server or change
   what it sends. It checks four things:
   - the first visit shows the download's progress, then the trainer;
