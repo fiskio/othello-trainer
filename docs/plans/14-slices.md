@@ -26,10 +26,15 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 | V2 ✅ | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
 | V3 ✅ | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 ✅ | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
-| V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready" |
+| V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, sign in to Cloudflare Access, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready", and Reload shows it |
 | V6 | Phone and Mac in step | B6, B7 (Drive) | Train on the phone without a signal; when it's back, the status says "Synced". On the Mac the phone's answers are in your history, and a card reviewed on one device isn't served on the other |
 
-**After V5 you can train on the phone**, with its own progress. **After V6 the phone and the Mac share it.**
+**After V5 you can train on the phone**: your record is copied over once from the Mac's browser, and you train on
+the phone alone until V6. **After V6 the phone and the Mac share it.**
+
+**How changes reach the phone from V5 on.** You give feedback; the change is made, the walkers pass, and it's
+published (about a minute). The phone offers "A new version is ready", and Reload shows it. A riskier change goes to
+the preview address first, with its own scratch record, so your real one is never touched.
 
 ## V1: Training in the browser, no server ✅
 
@@ -197,25 +202,53 @@ Notes:
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
-| N24 | scripts/publish.ts (new) | Builds the app, writes the manifest of versions, uploads app, engine and banks | invoke | → N20 | — |
-| N20 | static host | Serves them at a fixed HTTPS address | call | — | → N19 |
-| N19 | sw.ts (new) | Installs and updates the files the manifest lists; serves them without a signal | call | → S5 | → U1, U6 |
+| N24 | scripts/device/publish.mjs (new) | Builds the app, writes the manifest of files (each with its hash), uploads it all to the address or to the preview | invoke | → N20 | — |
+| N28 | scripts/device/assets.mjs (changed) | Splits the engine's two big files into parts under Pages' 25 MB limit; the engine worker joins them | invoke | — | — |
+| N20 | static host | Cloudflare Pages behind Cloudflare Access (a login), at a fixed HTTPS address, plus a preview address | call | — | → N19 |
+| N19 | sw.ts (new) | Installs and updates the files the manifest lists, downloading only what changed; serves them without a signal | call | → S5 | → U1, U6 |
 | S5 | offline files | Cache Storage, by version | — | — | → N9, N14, N19 |
-| U1 | FirstRun | Download progress | render | — | — |
-| U3 | FirstRun | "Train without syncing" | click | → P1 | — |
-| U6 | App | "A new version is ready" and Reload | click | → N19 | — |
+| U1 | App (device) | On the first visit: "Getting the trainer ready", MB of the total (about 83 MB) | render | — | — |
+| U6 | App (device) | "A new version is ready" and Reload | click | → N19 | — |
+| U17 | App (device) | "Sign in again to get updates" when Access's login has lapsed; training carries on from the offline files | click | → P10 | — |
+| N27 | App (device) | `navigator.storage.persist()`: the browser keeps the record and the files when space runs low | call | — | — |
 
 Notes:
-- **Your part.** Choose the static host and create its account, Cloudflare Pages or GitHub Pages. Its address is the
-  app's address from then on.
-- **Who can reach it.** Anyone with the address could download the banks. Cloudflare Access can put a login in front
-  for free.
+- **Your part.** Create a Cloudflare account. Access logs you in with a one-time code by email, and the session
+  lasts a month. Its address is the app's address from then on.
+- **Why Cloudflare.** The banks hold content from the books, which stays private: GitHub Pages sites are public, so
+  the host is Cloudflare Pages with Access in front (free for up to 50 users).
+- **Pages takes files up to 25 MB.** The evaluation is 36.5 MB and the opening book 31 MB, so both are split into
+  parts, locally too, so the engine has one way to load them.
+- **The login and the offline files.** The install file (the web app manifest) is fetched with the login's cookie,
+  or installing fails. When the login lapses, the app keeps working from its offline files and says it can't update
+  until you sign in again.
+- **Moving to the phone.** Once V5 is up, your record is copied from Brave's file on the Mac (read only) and imported
+  on the phone with V2's import. Until V6, you train on the phone alone.
+- **"Train without syncing"** (U3) moves to V6: before sync there's nothing to skip.
+- **Built so far (no account needed).**
+  - `sw.ts` keeps each version in a cache of its own. A new one copies unchanged files from the old by hash, downloads
+    the rest, and waits for Reload.
+  - `files.json` lists every file with its size and hash. The offline worker keeps a copy, because the engine reads it
+    to find its parts.
+  - The version is a hash of the list and of the offline worker's own code.
+  - `publish.mjs` builds, checks the 25 MB limit and deploys with `wrangler`.
+- **Found on the way.** A worker started by a worker doesn't read the offline files, so offline the engine couldn't
+  load. The page now starts the engine's worker itself and hands the training worker a channel to it.
+- **How it's tested.** `node scripts/smoke-offline.mjs` serves the build itself, so it can stop the server or change
+  what it sends. It checks four things:
+  - the first visit shows the download's progress, then the trainer;
+  - with the server stopped, 8 session items and 2 coached moves work, the engine included;
+  - a new version downloads only the changed file, and Reload shows it;
+  - a lapsed login asks you to sign in again while training carries on.
+
+  With `PHONE=1` it runs on the Pixel's screen.
 
 ## V6: Phone and Mac in step
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
 | U2 | FirstRun | "Sign in with Google" | click | → N16 | — |
+| U3 | FirstRun | "Train without syncing" | click | → P1 | — |
 | U5 | App | Sync status, and "Sign in again" when Google asks | render, click | → N16 | — |
 | N16 | sync.ts (new) | `signIn()`: Google sign-in for `drive.appdata` | call | → N15 | — |
 | N15 | sync.ts (new) | `syncNow()`: upload this device's new rows as a file, download and merge the others' | call | → N21, → N17, → S2 | — |

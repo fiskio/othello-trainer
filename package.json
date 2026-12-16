@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke-play.mjs",
     "smoke:train": "node scripts/smoke-train.mjs",
-    "smoke:coach": "node scripts/smoke-coach.mjs"
+    "smoke:coach": "node scripts/smoke-coach.mjs",
+    "publish:device": "node scripts/device/publish.mjs",
+    "smoke:offline": "node scripts/smoke-offline.mjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",

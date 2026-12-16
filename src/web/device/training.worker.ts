@@ -15,30 +15,34 @@ import { openDeviceStore } from './sqliteDb.ts';
 
 const post = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m);
 
-// --- The engine, in its own worker: one search at a time, answered in order.
-const engineWorker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
+// --- The engine, in its own worker: one search at a time, answered in order. The page starts it and hands this worker
+// a port to it (client.ts): a worker started by a worker doesn't read the offline files, so it couldn't load offline.
 const searches = new Map<number, { resolve: (a: Analysis) => void; reject: (e: Error) => void }>();
 let nextSearch = 1;
-engineWorker.onmessage = ({ data }: MessageEvent<{ id: number; analysis?: Analysis; error?: string }>) => {
-  const s = searches.get(data.id);
-  searches.delete(data.id);
-  if (data.analysis) s?.resolve(data.analysis);
-  else s?.reject(new Error(data.error ?? 'engine error'));
-};
-// An engine worker that fails to load or crashes answers nothing: fail the searches waiting on it, and every later one.
+let connect: (port: MessagePort) => void;
+const engine = new Promise<MessagePort>((resolve) => { connect = resolve; });
+void engine.then((port) => {
+  port.onmessage = ({ data }: MessageEvent<{ id: number; analysis?: Analysis; error?: string }>) => {
+    const s = searches.get(data.id);
+    searches.delete(data.id);
+    if (data.analysis) s?.resolve(data.analysis);
+    else s?.reject(new Error(data.error ?? 'engine error'));
+  };
+});
+// An engine worker that fails to load or crashes answers nothing (the page says so): fail the searches waiting on it,
+// and every later one.
 let engineFailed: Error | null = null;
-engineWorker.onerror = (e) => {
-  e.preventDefault();
-  engineFailed = new Error(`the engine failed: ${e.message || 'could not load'}`);
+function failEngine(message: string) {
+  engineFailed = new Error(`the engine failed: ${message || 'could not load'}`);
   const pending = [...searches.values()];
   searches.clear();
   for (const s of pending) s.reject(engineFailed);
-};
+}
 const search = (board: string, level: number) => new Promise<Analysis>((resolve, reject) => {
   if (engineFailed) return reject(engineFailed);
   const id = nextSearch++;
   searches.set(id, { resolve, reject });
-  engineWorker.postMessage({ id, board, level });
+  void engine.then((port) => port.postMessage({ id, board, level }));
 });
 
 // --- The bank's files, as the build copies them under /banks/ (scripts/device/assets.mjs). Each is optional.
@@ -110,7 +114,9 @@ const deviceRoutes: Routes = {
   },
 };
 
-self.onmessage = async ({ data }: MessageEvent<{ id: number; key: string; body?: Record<string, unknown> }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ id: number; key: string; body?: Record<string, unknown> } | { enginePort: MessagePort } | { engineFailed: string }>) => {
+  if ('enginePort' in data) return connect(data.enginePort);
+  if ('engineFailed' in data) return failEngine(data.engineFailed);
   try {
     const route = deviceRoutes[data.key] ?? (await ready)[data.key];
     if (!route) throw new HttpError(404, `no route for ${data.key}`);

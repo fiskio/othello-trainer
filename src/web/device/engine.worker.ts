@@ -20,6 +20,47 @@ interface EngineModule {
   _eg_values(cells: number, player: number, level: number, values: number, depths: number, nodes: number): number;
 }
 
+/**
+ * Files over the host's 25 MB limit are published in parts, name.0, name.1, … (scripts/device/assets.mjs): each
+ * resource's parts in order, from the build's list of files. Without the list, every resource is one file.
+ */
+async function partsOf(): Promise<Map<string, string[]>> {
+  const parts = new Map<string, string[]>();
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}files.json`);
+    const list = (await res.json()) as { files: { path: string }[] };
+    for (const f of RESOURCES) {
+      const found = list.files.map((x) => x.path.match(new RegExp(`^engine/(${f.replace('.', '\\.')}(?:\\.(\\d+))?)$`)))
+        .filter((m): m is RegExpMatchArray => m !== null)
+        .sort((a, b) => Number(a[2] ?? 0) - Number(b[2] ?? 0))
+        .map((m) => m[1]!);
+      if (found.length) parts.set(f, found);
+    }
+  } catch {
+    // No list (a development server): one file each.
+  }
+  return parts;
+}
+
+/** The files' bytes end to end, or null if one is missing. */
+async function joined(urls: string[]): Promise<Uint8Array | null> {
+  const chunks: Uint8Array[] = [];
+  for (const u of urls) {
+    const res = await fetch(u);
+    // A missing file can come back as the app's index.html (a single-page app's fallback): not a resource.
+    if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
+    chunks.push(new Uint8Array(await res.arrayBuffer()));
+  }
+  if (chunks.length === 1) return chunks[0]!;
+  const out = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 async function start() {
   const base = `${import.meta.env.BASE_URL}engine/`;
   const url = `${base}${BUILD}.mjs`;
@@ -27,12 +68,10 @@ async function start() {
   // The engine warns that it has no precomputed hash file for its smaller table and makes one instead: not a problem.
   const mod = await factory({ printErr: (t) => { if (!/hash/i.test(t)) console.warn(`engine: ${t}`); } });
   mod.FS.mkdirTree('/eg/resources');
+  const parts = await partsOf();
   await Promise.all(RESOURCES.map(async (f) => {
-    const res = await fetch(`${base}${f}`);
-    // A missing file can come back as the app's index.html (a single-page app's fallback): not a resource.
-    if (res.ok && !(res.headers.get('content-type') ?? '').includes('text/html')) {
-      mod.FS.writeFile(`/eg/resources/${f}`, new Uint8Array(await res.arrayBuffer()));
-    }
+    const bytes = await joined((parts.get(f) ?? [f]).map((p) => `${base}${p}`));
+    if (bytes) mod.FS.writeFile(`/eg/resources/${f}`, bytes);
   }));
   const init = mod._eg_init(1, 1);
   if (init < 0) throw new Error('the engine’s evaluation didn’t load');
@@ -57,11 +96,21 @@ async function start() {
 }
 
 const ready = start();
-self.onmessage = async ({ data }: MessageEvent<{ id: number; board: string; level: number }>) => {
+type Search = { id: number; board: string; level: number };
+async function answer(data: Search, reply: (m: unknown) => void) {
   try {
     const search = await ready;
-    self.postMessage({ id: data.id, analysis: search(data.board, data.level) });
+    reply({ id: data.id, analysis: search(data.board, data.level) });
   } catch (e) {
-    self.postMessage({ id: data.id, error: e instanceof Error ? e.message : String(e) });
+    reply({ id: data.id, error: e instanceof Error ? e.message : String(e) });
   }
+}
+// Searches come over a port the page hands over (the training worker holds its other end), or straight in.
+self.onmessage = ({ data }: MessageEvent<Search | { port: MessagePort }>) => {
+  if ('port' in data) {
+    const port = data.port;
+    port.onmessage = ({ data: d }: MessageEvent<Search>) => void answer(d, (m) => port.postMessage(m));
+    return;
+  }
+  void answer(data, (m) => self.postMessage(m));
 };

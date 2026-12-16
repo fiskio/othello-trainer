@@ -51,7 +51,7 @@ Node-only code outside the HTTP layer: `node:sqlite` (progress), `readFileSync` 
 | B1 | 🟡 Engine on the device (B1-A): Egaroucid compiled to WebAssembly (`engine/wasm/`), one thread, in a Web Worker behind `ValuesFn` and an adapter for the analysis board; the evaluation (36 MB) downloaded once and kept. On one thread it gives exactly the native engine's values ([spike](14-spike-b1-engine.md)) | |
 | B2 | Training logic on the device: `route()`'s handlers lifted out of the HTTP layer into a module run in a Web Worker; `api.ts` calls it by message instead of `fetch`; banks fetched as files instead of `readFileSync`; SHA-1 ids from a JavaScript SHA-1, so stored ids stay the same | |
 | B3 | Progress on the device: `progress.ts` on SQLite's WebAssembly build, kept in the browser's private file system (OPFS). Its SQL is synchronous there too, so the queries stay as they are | |
-| B4 | Banks as versioned static files, downloaded on first run and kept for offline use by a service worker | |
+| B4 | Banks as versioned static files, downloaded on first run and kept for offline use by a service worker; 🟡 the engine's two files over the host's 25 MB limit are split into parts and joined on the device | |
 | B5 | Phone interface: home-screen install (manifest and service worker); a narrow-screen layout (board full width, panels below it, controls sized for a thumb); CUR5's saved session and game carry over | |
 | B6 | Sync by merging rows. Every row gets a learner id and an id unique across devices. Tables that only grow (attempts, drills, games, game checks, game mistakes, game items, vision) merge as unions; first-try tables (trials, judgments, lessons, mastered, lenses) keep the earliest row; cards, game reviews and settings keep the latest write; session days are kept per day and device and summed. 🟡 Each device writes its new rows to files of its own in the learner's Google Drive (B7), and reads the other devices' new files | |
 | B7 | 🟡 No server: the app's files on a static host, and each learner's rows in their own Google Drive (B7-B below) | |
@@ -81,7 +81,7 @@ search takes 3.8 s (slowest 22 s), and threads didn't help there. B10 takes thos
 | Alt | Mechanism |
 |-----|-----------|
 | B7-A | A small server: a sync endpoint storing each learner's rows, a token per device (connected by scanning a QR code from the Mac), and the app's and banks' files, over HTTPS |
-| B7-B | 🟡 Google Drive and a static host. The app, engine and banks sit on a free static host (Cloudflare Pages or GitHub Pages) at a fixed HTTPS address; the app syncs only from the address it was loaded from. Each learner's rows live in the app's hidden folder in their own Drive (scope `drive.appdata`, listed by Google as non-sensitive: it sees only that folder). Each device writes only its own files (`rows-<device>-<n>.json`), so no two devices write the same file. Devices sign in with Google; a Google Cloud project holds the OAuth client for the app's address, published so the approval doesn't lapse every 7 days as it does in Testing mode |
+| B7-B | 🟡 Google Drive and a static host. The app, engine and banks sit on a free static host, 🟡 Cloudflare Pages behind a Cloudflare Access login (GitHub Pages sites are public, and the banks hold book content), at a fixed HTTPS address; the app syncs only from the address it was loaded from. Each learner's rows live in the app's hidden folder in their own Drive (scope `drive.appdata`, listed by Google as non-sensitive: it sees only that folder). Each device writes only its own files (`rows-<device>-<n>.json`), so no two devices write the same file. Devices sign in with Google; a Google Cloud project holds the OAuth client for the app's address, published so the approval doesn't lapse every 7 days as it does in Testing mode |
 
 | Req | Requirement | Status | B7-A | B7-B |
 |-----|-------------|--------|:----:|:----:|
@@ -97,8 +97,7 @@ search takes 3.8 s (slowest 22 s), and threads didn't help there. B10 takes thos
 - What B7-B costs:
   - setting up the Google project once;
   - every learner needs a Google account;
-  - the banks can be downloaded by anyone with the address unless a login is put in front (Cloudflare Access is free
-    for small numbers);
+  - 🟡 a login in front of the address (Cloudflare Access, free for up to 50 users), since the banks hold book content;
   - seeing how the method works across learners would need an opt-in.
 
 ---
@@ -163,6 +162,7 @@ no server of ours: files come from a static host (P10), records sync through the
 | U4 | P6 | App | Train, Coached game, Progress, Analysis | click | → P1, P2, P4, P3 | — |
 | U5 | P6 | App (new) | Sync status: "Synced 10:42", "Offline: 23 answers to sync", "Syncing…", "Sign in again" | render, click | → N16 | — |
 | U6 | P6 | App (new) | "A new version is ready" and Reload | click | → N19 | — |
+| U17 | P6 | App (new) | 🟡 "Sign in again to get updates" when the host's login has lapsed; training carries on offline | click | → P10 | — |
 | U7 | P1 | TrainView | The session's blocks and items; on a narrow screen the board is full width and the panels go below it, 🟡 the block's header above the board (changed) | render | — | — |
 | U8 | P1 | items.tsx | After an answer: their best reply, the comparison with the best move, why a decoy misleads | render | — | — |
 | U9 | P1 | items.tsx | "Play it out" | click | → N1 | — |
@@ -199,7 +199,9 @@ no server of ours: files come from a static host (P10), records sync through the
 | N21 | P11 | Drive API (Google) | `files.create`, `files.list`, `files.get` in `appDataFolder` | call | → S6 | → N15 |
 | N22 | P12 | scripts/practice/*.ts | The bank builds: guess the move, lenses, endgames, openings, masters, trials | invoke | → S7 | — |
 | N23 | P12 | scripts/practice/replies.ts (new) | The best reply to every legal move of every bank position: level 16 (exact at 14 empties or fewer), native engine, positions in the order they're served, kept by position | invoke | → S8, → S7 | — |
-| N24 | P12 | scripts/publish.ts (new) | Builds the app, writes the manifest of versions, uploads app, engine and banks to the static host | invoke | → N20 | — |
+| N24 | P12 | scripts/device/publish.mjs (new) | Builds the app, writes the manifest of versions, uploads app, engine and banks to the static host 🟡 (its address, or a preview address with a scratch record) | invoke | → N20 | — |
+| N28 | P12 | scripts/device/assets.mjs | 🟡 Splits the engine's evaluation and book into parts under the host's 25 MB limit; the engine worker (N14) joins them | invoke | → S7 | — |
+| N27 | P6 | App (new) | 🟡 `navigator.storage.persist()`: the browser keeps the record and the offline files when space runs low | call | — | — |
 | N25 | P5 | import.ts (new) | 🟡 `checkProgressDb()`, `replaceProgressDb()`: checks the chosen file in a scratch copy (SQLite, intact, with answers and cards), then its bytes replace S1; then syncs | call | → N11, → N15 | — |
 
 ### Data stores
@@ -225,6 +227,8 @@ flowchart TB
     U4["U4: Train / Coached game / Progress / Analysis"]
     U5["U5: sync status"]
     U6["U6: new version, Reload"]
+    U17["U17: sign in again to update"]
+    N27["N27: storage.persist"]
     N1["N1: api.ts calls"]
     N2["N2: analyze()"]
   end
@@ -289,6 +293,7 @@ flowchart TB
     N22["N22: bank scripts"]
     N23["N23: replies.ts"]
     N24["N24: publish"]
+    N28["N28: split big files"]
     S7[("S7: bank files")]
     S8[("S8: replies by position")]
   end
@@ -301,6 +306,7 @@ flowchart TB
   U15 --> N25
   N25 --> N11 & N15
   U6 --> N19
+  U17 --> P10
   U9 --> N1
   N1 --> N3
   N3 --> N4 & N5 & N7 & N8 & N9 & N18
@@ -340,13 +346,14 @@ flowchart TB
   N23 --> S8 & S7
   S8 -.-> N23
   N24 --> N20
+  N28 --> S7
   S7 -.-> N24
   S3 -.-> U7 & U11
 
   classDef ui fill:#ffb6c1,stroke:#d87093,color:#000
   classDef nonui fill:#d3d3d3,stroke:#808080,color:#000
   classDef store fill:#e6e6fa,stroke:#9370db,color:#000
-  class U1,U2,U3,U4,U5,U6,U7,U8,U9,U10,U11,U12,U13,U14,U15 ui
-  class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N23,N24,N25 nonui
+  class U1,U2,U3,U4,U5,U6,U7,U8,U9,U10,U11,U12,U13,U14,U15,U17 ui
+  class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N23,N24,N25,N27,N28 nonui
   class S1,S2,S3,S4,S5,S6,S7,S8 store
 ```

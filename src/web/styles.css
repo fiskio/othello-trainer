@@ -433,6 +433,18 @@ button:disabled { opacity: 0.6; cursor: default; }
 .first-run code { font-size: 14px; }
 .first-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
+/* The installed app (src/web/device/Offline.tsx): the first download, and the bar offering a new version. */
+.download-bar { height: 10px; border-radius: 5px; background: #ece7dc; overflow: hidden; }
+.download-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+.update-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px;
+  padding: 8px 16px; background: #e2efe7; border-bottom: 1px solid #b9d8c6; font-size: 14px;
+}
+.update-bar .button {
+  display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 8px; background: var(--accent);
+  color: #fff; font-weight: 600; text-decoration: none; min-height: 36px;
+}
+
 /* Phones (docs/plans/14-slices.md, V4): one column, the board the full width with the panels below it, the block's
    header above the board, and controls sized for a thumb (44 px). The page walkers check it at the Pixel's 412 px. */
 .label-short { display: none; }
@@ -461,7 +473,7 @@ button:disabled { opacity: 0.6; cursor: default; }
   .player .count { width: 28px; height: 28px; font-size: 14px; }
   .player .name { font-size: 15px; }
 
-  button, select { min-height: 44px; }
+  button, select, .update-bar .button { min-height: 44px; }
   .controls > button { min-width: 52px; }
   .controls label, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px;

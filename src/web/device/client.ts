@@ -9,6 +9,17 @@ let nextCall = 1;
 function trainingWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./training.worker.ts', import.meta.url), { type: 'module' });
+  // The engine gets a worker of its own, started here so it reads the offline files too (a worker started by a worker
+  // doesn't), and a channel to the training worker, which sends it the searches.
+  const engine = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
+  const channel = new MessageChannel();
+  engine.postMessage({ port: channel.port1 }, [channel.port1]);
+  worker.postMessage({ enginePort: channel.port2 }, [channel.port2]);
+  const training = worker;
+  engine.onerror = (e) => {
+    e.preventDefault();
+    training.postMessage({ engineFailed: e.message || 'could not load' });
+  };
   worker.onmessage = ({ data }: MessageEvent<{ id: number; result?: unknown; partial?: unknown; error?: string }>) => {
     const c = calls.get(data.id);
     if ('partial' in data) return c?.partial?.(data.partial);
@@ -22,6 +33,7 @@ function trainingWorker(): Worker {
     const pending = [...calls.values()];
     calls.clear();
     worker?.terminate();
+    engine.terminate();
     worker = null;
     for (const c of pending) c.reject(new Error(`the training worker failed: ${e.message || 'could not load'}`));
   };
