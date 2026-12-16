@@ -1,0 +1,26 @@
+{
+  // The device build served as static files by Cloudflare (docs/plans/14-slices.md, V5): no server code, only assets,
+  // behind Cloudflare Access. Published with `npm run publish:device` (scripts/device/publish.mjs); `--env preview` is
+  // the preview address, a Worker of its own with its own scratch record.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "othello-trainer",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-device",
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  "env": {
+    "preview": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "directory": "./dist-device",
+        "not_found_handling": "single-page-application",
+        "html_handling": "auto-trailing-slash"
+      }
+    }
+  }
+}

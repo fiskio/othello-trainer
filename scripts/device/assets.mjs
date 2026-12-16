@@ -35,7 +35,7 @@ for (const f of ['items', 'judgment', 'trials', 'lenses', 'endgames', 'openings'
 for (const f of ['puzzles', 'diagrams']) copy(path.join(ROOT, 'data/private/bank', `${f}.json`), path.join(OUT, 'banks'), false);
 console.log(`engine and banks copied into ${path.relative(ROOT, OUT)}`);
 
-// Cloudflare Pages serves files up to 25 MiB: bigger ones become name.0, name.1, … (the engine worker joins them).
+// Cloudflare serves static files up to 25 MiB: bigger ones become name.0, name.1, … (the engine worker joins them).
 const PART = 24 * 1024 * 1024;
 for (const f of ['eval.egev2', 'book.egbk3']) {
   const file = path.join(OUT, 'engine', f);

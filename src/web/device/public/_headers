@@ -1,4 +1,4 @@
-# Cloudflare Pages' headers (docs/plans/14-slices.md, V5). The service worker and the list of files are always
+# The host's headers (Cloudflare static files; docs/plans/14-slices.md, V5). The service worker and the list of files are always
 # checked afresh; the built assets carry their hash in their name and never change.
 /sw.js
   Cache-Control: no-cache

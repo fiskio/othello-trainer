@@ -203,8 +203,8 @@ Notes:
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
 | N24 | scripts/device/publish.mjs (new) | Builds the app, writes the manifest of files (each with its hash), uploads it all to the address or to the preview | invoke | → N20 | — |
-| N28 | scripts/device/assets.mjs (changed) | Splits the engine's two big files into parts under Pages' 25 MB limit; the engine worker joins them | invoke | — | — |
-| N20 | static host | Cloudflare Pages behind Cloudflare Access (a login), at a fixed HTTPS address, plus a preview address | call | — | → N19 |
+| N28 | scripts/device/assets.mjs (changed) | Splits the engine's two big files into parts under the host's 25 MB limit; the engine worker joins them | invoke | — | — |
+| N20 | static host | Static files on Cloudflare Workers behind Cloudflare Access (a login): `othello-trainer.othello-trainer.workers.dev`, and `othello-trainer-preview.…` for the preview (`wrangler.jsonc`) | call | — | → N19 |
 | N19 | sw.ts (new) | Installs and updates the files the manifest lists, downloading only what changed; serves them without a signal | call | → S5 | → U1, U6 |
 | S5 | offline files | Cache Storage, by version | — | — | → N9, N14, N19 |
 | U1 | App (device) | On the first visit: "Getting the trainer ready", MB of the total (about 83 MB) | render | — | — |
@@ -216,8 +216,12 @@ Notes:
 - **Your part.** Create a Cloudflare account. Access logs you in with a one-time code by email, and the session
   lasts a month. Its address is the app's address from then on.
 - **Why Cloudflare.** The banks hold content from the books, which stays private: GitHub Pages sites are public, so
-  the host is Cloudflare Pages with Access in front (free for up to 50 users).
-- **Pages takes files up to 25 MB.** The evaluation is 36.5 MB and the opening book 31 MB, so both are split into
+  the host is Cloudflare with Access in front (free for up to 50 users).
+- **Workers, not Pages.** Creating a Pages project now hands over to Workers, which has taken Pages over. On the way,
+  the tool rewrote this project for Workers by itself (a Vite plugin, its own config, a build) and then failed, so those
+  changes were undone. The app is served as static files on Workers instead, with no server code, configured in
+  `wrangler.jsonc`. The publish script refuses an address that answers without the login.
+- **The host takes files up to 25 MB.** The evaluation is 36.5 MB and the opening book 31 MB, so both are split into
   parts, locally too, so the engine has one way to load them.
 - **The login and the offline files.** The install file (the web app manifest) is fetched with the login's cookie,
   or installing fails. When the login lapses, the app keeps working from its offline files and says it can't update

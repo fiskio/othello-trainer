@@ -78,7 +78,7 @@ async function install() {
 }
 
 async function download(f: FileEntry): Promise<Blob> {
-  // The host serves index.html at the app's address (Cloudflare Pages redirects /index.html there).
+  // The host serves index.html at the app's address (Cloudflare redirects /index.html there).
   const res = await fetch(url(f.path === 'index.html' ? '' : f.path), { cache: 'no-store' });
   // Sent elsewhere (the login, when it has lapsed), or the single-page fallback in place of a file: not the file.
   const elsewhere = new URL(res.url).origin !== new URL(self.registration.scope).origin;
