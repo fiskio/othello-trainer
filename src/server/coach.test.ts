@@ -161,9 +161,9 @@ describe('coach', () => {
     expect(plan(1).game).toBe(false);
     p.setSetting('placement', 'done');
     expect(plan(2).game).toBe(false); // the rules units still to learn
-    for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u);
+    for (const u of ['flips', 'passing', 'legal-moves']) p.markMastered(u, day(2));
     expect(plan(3).game).toBe(true); // the rules done: a plain game, where finding your own moves is the practice
-    p.completeLesson('corners');
+    p.completeLesson('corners', day(2)); // dated: undated, it lands on today, which can fall on the test's days off
     for (let i = 0; i < 4; i++) p.recordAttempt({ itemId: `gen:corners:${i}`, correct: true, ms: 3000, answer: 'a1' }, day(2));
 
     const today = plan(7);
