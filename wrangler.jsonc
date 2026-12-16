@@ -1,26 +1,42 @@
 {
-  // The device build served as static files by Cloudflare (docs/plans/14-slices.md, V5): no server code, only assets,
-  // behind Cloudflare Access. Published with `npm run publish:device` (scripts/device/publish.mjs); `--env preview` is
-  // the preview address, a Worker of its own with its own scratch record.
+  // The trainer on Cloudflare (docs/plans/14-slices.md, V5 and V6), behind Cloudflare Access: the device build served
+  // as static files, and the sync store's routes (/sync/*, src/worker/) over a D1 database of each learner's rows.
+  // Published with `npm run publish:device` (scripts/device/publish.mjs); `--env preview` is the preview address, a
+  // Worker of its own with its own scratch database, so trying a change never touches a real record.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "othello-trainer",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist-device",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // The sync routes go to the Worker first: Cloudflare doesn't pass the Access login on to requests the static-file
+    // router hands over.
+    "run_worker_first": ["/sync/*"]
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "othello-trainer", "database_id": "bc045f52-7aaf-4bd3-9fda-be890badb2c5", "migrations_dir": "migrations" }
+  ],
+  // Only for `wrangler dev` on this Mac (scripts/smoke-sync.mjs): a pretend Access login. Not used when deployed.
+  "access": { "dev": { "aud": "local-dev", "identity": { "email": "dev@example.invalid" } } },
   "env": {
     "preview": {
       "workers_dev": true,
       "preview_urls": false,
       "assets": {
         "directory": "./dist-device",
+        "binding": "ASSETS",
         "not_found_handling": "single-page-application",
-        "html_handling": "auto-trailing-slash"
-      }
+        "html_handling": "auto-trailing-slash",
+        "run_worker_first": ["/sync/*"]
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "othello-trainer-preview", "database_id": "be0455e9-b3f5-4094-99ee-92ca65697996", "migrations_dir": "migrations" }
+      ]
     }
   }
 }

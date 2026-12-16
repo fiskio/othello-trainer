@@ -16,7 +16,8 @@
     "smoke:train": "node scripts/smoke-train.mjs",
     "smoke:coach": "node scripts/smoke-coach.mjs",
     "publish:device": "node scripts/device/publish.mjs",
-    "smoke:offline": "node scripts/smoke-offline.mjs"
+    "smoke:offline": "node scripts/smoke-offline.mjs",
+    "smoke:sync": "node scripts/smoke-sync.mjs"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { deviceCall } from './client.ts';
+import { hasSyncStore, startSync, syncNow } from './syncClient.ts';
 import type { RecordSummary } from './import.ts';
 
 const DONE_KEY = 'othello-trainer.firstRunDone';
@@ -43,6 +44,8 @@ type Step =
   /** `record` is null when the browser's record couldn't be read: an import can still replace it. */
   | { at: 'choose'; record: RecordSummary | null }
   | { at: 'imported'; summary: RecordSummary }
+  /** A new device bringing the learner's record from the sync store (V6). */
+  | { at: 'bringing'; received: number; total: number; record: RecordSummary }
   | { at: 'app' };
 
 export function DeviceRoot({ children }: { children: ReactNode }) {
@@ -59,12 +62,17 @@ export function DeviceRoot({ children }: { children: ReactNode }) {
     // The record is a single file only one tab can hold: say so if it doesn't open quickly.
     const timer = setTimeout(() => setSlow(true), 4000);
     deviceCall<RecordSummary>('GET', '/api/device/record').then(
-      (record) => {
+      async (record) => {
         if (cancelled) return;
         if (!isEmpty(record) && !asked) {
           remember();
           setStep({ at: 'app' });
-        } else setStep({ at: 'choose', record });
+          return;
+        }
+        // An empty record on a device of a learner who has trained elsewhere: bring their record here first.
+        const bring = isEmpty(record) && !asked && (await hasSyncStore());
+        if (cancelled) return;
+        setStep(bring ? { at: 'bringing', received: 0, total: 0, record } : { at: 'choose', record });
       },
       (e) => {
         if (cancelled) return;
@@ -77,6 +85,22 @@ export function DeviceRoot({ children }: { children: ReactNode }) {
       clearTimeout(timer);
     };
   }, [step.at, asked]);
+
+  // Bringing the record: a sync that fetches everything the learner's other devices sent. Nothing came (a first
+  // device, or no signal): the usual choice, import a file or start fresh.
+  useEffect(() => {
+    if (step.at !== 'bringing') return;
+    let cancelled = false;
+    const record = step.record;
+    void syncNow((received, total) => { if (!cancelled) setStep({ at: 'bringing', received, total, record }); }).then((r) => {
+      if (cancelled) return;
+      if (r.ok && (r.received ?? 0) > 0) {
+        remember();
+        setStep({ at: 'app' });
+      } else setStep({ at: 'choose', record });
+    });
+    return () => { cancelled = true; };
+  }, [step.at]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const enter = () => {
     remember();
@@ -106,6 +130,9 @@ export function DeviceRoot({ children }: { children: ReactNode }) {
     }
   };
 
+  // Once training opens, sync keeps the record in step (V6).
+  useEffect(() => { if (step.at === 'app') startSync(); }, [step.at]);
+
   if (step.at === 'app') return <>{children}</>;
   return (
     <main className="first-run">
@@ -119,6 +146,12 @@ export function DeviceRoot({ children }: { children: ReactNode }) {
               close it.
             </p>
           )}
+        </>
+      )}
+      {step.at === 'bringing' && (
+        <>
+          <p className="note">Bringing your record to this device{step.total ? `: ${step.received.toLocaleString('en-GB')} of ${step.total.toLocaleString('en-GB')} entries` : '…'}</p>
+          <div className="download-bar" aria-hidden><span style={{ width: `${step.total ? Math.round((100 * step.received) / step.total) : 0}%` }} /></div>
         </>
       )}
       {step.at === 'choose' && (

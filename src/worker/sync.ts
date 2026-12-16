@@ -43,6 +43,9 @@ export async function handleSync(request: Request, db: D1Like, email: string | n
   const url = new URL(request.url);
   const learner = await learnerId(db, email.toLowerCase());
 
+  // Lets the app find out there's a sync store here at all (a build served elsewhere has none).
+  if (request.method === 'GET' && url.pathname === '/sync/hello') return json({ ok: true });
+
   if (request.method === 'POST' && url.pathname === '/sync/push') {
     const body = (await request.json().catch(() => null)) as { device?: unknown; rows?: unknown } | null;
     const device = typeof body?.device === 'string' && DEVICE.test(body.device) ? body.device : null;

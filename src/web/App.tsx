@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   BLACK, WHITE, count, finalScore, isGameOver, legalMoves, mustPass, pass,
   type Player, type Position,
@@ -70,7 +70,8 @@ function gameFromUrl(): { game: Game; ply: number; error: string | null } {
   }
 }
 
-export function App() {
+/** `status`: the device build's sync status, shown in the header. */
+export function App({ status }: { status?: ReactNode } = {}) {
   const [initial] = useState(gameFromUrl);
   const [game, setGame] = useState<Game>(initial.game);
   const [ply, setPly] = useState(initial.ply);
@@ -338,6 +339,7 @@ export function App() {
             <span className="label-long">Play vs engine</span><span className="label-short">Play</span>
           </button>
         </nav>
+        {status}
       </header>
 
       {/* Training stays open in the background once started, paused while you're on another tab, so you come back

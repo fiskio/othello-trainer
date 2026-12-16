@@ -445,13 +445,24 @@ button:disabled { opacity: 0.6; cursor: default; }
   color: #fff; font-weight: 600; text-decoration: none; min-height: 36px;
 }
 
+/* The sync status in the header (src/web/device/SyncStatus.tsx). */
+.sync-status { font-size: 12px; color: var(--ink-3); white-space: nowrap; margin-left: 12px; }
+.sync-status.syncing { color: var(--ink-2); }
+.sync-status.offline { color: var(--q-inaccuracy); }
+a.sync-status.act, button.sync-status.act {
+  color: var(--q-mistake); font-weight: 600; background: none; border: 1px solid #e8c9b9; border-radius: 8px;
+  padding: 4px 10px; text-decoration: none;
+}
+
 /* Phones (docs/plans/14-slices.md, V4): one column, the board the full width with the panels below it, the block's
    header above the board, and controls sized for a thumb (44 px). The page walkers check it at the Pixel's 412 px. */
 .label-short { display: none; }
 /* A finger sliding across a chart reads it; sliding up or down still scrolls the page. */
 .pg-chart > svg, .trend-plot > svg, .graph svg { touch-action: pan-y; }
 @media (max-width: 600px) {
-  header { padding: 6px 8px; }
+  header { padding: 6px 8px; flex-wrap: wrap; row-gap: 2px; }
+  header .sync-status { margin-left: auto; padding: 0 4px; line-height: 18px; }
+  a.sync-status.act, button.sync-status.act { display: inline-flex; align-items: center; min-height: 44px; }
   header h1 { display: none; }
   header nav.segmented { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
   header nav.segmented button { padding: 4px 2px; font-size: 14px; }

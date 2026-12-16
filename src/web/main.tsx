@@ -12,12 +12,12 @@ if (import.meta.env.VITE_DEVICE === '1') {
   const theme = Object.assign(document.createElement('meta'), { name: 'theme-color', content: '#138a5c' });
   const icon = Object.assign(document.createElement('link'), { rel: 'icon', href: `${import.meta.env.BASE_URL}icon-192.png` });
   document.head.append(manifest, theme, icon);
-  Promise.all([import('./device/FirstRun.tsx'), import('./device/Offline.tsx')]).then(
-    ([{ DeviceRoot }, { OfflineGate, UpdateBar }]) => root.render(
+  Promise.all([import('./device/FirstRun.tsx'), import('./device/Offline.tsx'), import('./device/SyncStatus.tsx')]).then(
+    ([{ DeviceRoot }, { OfflineGate, UpdateBar }, { SyncStatus }]) => root.render(
       <StrictMode>
         <OfflineGate>
           <UpdateBar />
-          <DeviceRoot><App /></DeviceRoot>
+          <DeviceRoot><App status={<SyncStatus />} /></DeviceRoot>
         </OfflineGate>
       </StrictMode>,
     ),

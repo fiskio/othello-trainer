@@ -40,14 +40,23 @@ function trainingWorker(): Worker {
   return worker;
 }
 
+/** Heard after each training write (a POST outside /api/device/): sync uses it to send new rows soon. */
+const writeListeners = new Set<() => void>();
+export function onWrite(listener: () => void): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
+}
+
 /**
  * One API call, e.g. deviceCall('POST', '/api/train/judgment', { board, move, ms }). `partial` hears what the route
  * sends before its answer.
  */
 export function deviceCall<T>(method: 'GET' | 'POST', url: string, body?: unknown, partial?: (v: T) => void): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+  const call = new Promise<T>((resolve, reject) => {
     const id = nextCall++;
     calls.set(id, { resolve: resolve as (v: unknown) => void, reject, partial: partial as ((v: unknown) => void) | undefined });
     trainingWorker().postMessage({ id, key: `${method} ${url}`, body });
   });
+  if (method === 'POST' && !url.startsWith('/api/device/')) void call.then(() => { for (const l of writeListeners) l(); }, () => undefined);
+  return call;
 }

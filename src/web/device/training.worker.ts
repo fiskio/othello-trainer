@@ -11,6 +11,7 @@ import { HttpError, makeRoutes, type Routes } from '../../server/routes.ts';
 import { Progress, type Db } from '../../server/progress.ts';
 import { bankFrom, withGameItems, type BankFiles } from '../../server/session.ts';
 import { checkProgressDb, PROGRESS_DB, replaceProgressDb, summarize } from './import.ts';
+import { lastSync, syncNow, waiting, type PulledRow, type SyncRow, type SyncTransport } from '../../server/sync.ts';
 import { openDeviceStore } from './sqliteDb.ts';
 
 const post = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m);
@@ -100,10 +101,68 @@ async function importRecord(bytes: Uint8Array) {
 }
 let importing: Promise<unknown> = Promise.resolve();
 
+// --- Sync (V6): this device's new rows to the Worker's sync store, and the other devices' rows back, merged here.
+/** Why a sync couldn't run: no signal, the Access login has lapsed, or the store said no. */
+class SyncError extends Error {
+  constructor(readonly kind: 'offline' | 'signin' | 'store', message: string) { super(message); }
+}
+async function call(url: string, init?: RequestInit): Promise<unknown> {
+  let res: Response;
+  try {
+    // A lapsed login answers with a redirect to the login page: seen as such, not followed.
+    res = await fetch(url, { ...init, redirect: 'manual', cache: 'no-store' });
+  } catch {
+    throw new SyncError('offline', 'no signal');
+  }
+  if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) throw new SyncError('signin', 'sign in again');
+  if (res.status === 403) throw new SyncError('signin', 'not signed in');
+  if (!res.ok) throw new SyncError('store', `the sync store answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+const transport: SyncTransport = {
+  push: async (device: string, rows: SyncRow[]) => {
+    await call(`${self.location.origin}/sync/push`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device, rows }) });
+  },
+  pull: async (device: string, after: number) =>
+    call(`${self.location.origin}/sync/pull?after=${after}&device=${encodeURIComponent(device)}`) as Promise<{ rows: PulledRow[]; next: number; more: boolean; total: number }>,
+};
+let syncing: Promise<unknown> = Promise.resolve();
+async function syncRecord(device: string, emit?: (partial: unknown) => void) {
+  await importing.catch(() => undefined);
+  const d = await db;
+  // Before the record's first sync, a copy of it beside it: if a merge ever went wrong, the record as it was is there.
+  if (lastSync(d) === null && (await progress).seen().size > 0) {
+    try {
+      d.exec("vacuum into '/progress-before-sync.db'");
+    } catch (e) {
+      console.warn(`no copy before the first sync: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  try {
+    const result = await syncNow(d, transport, device, (received, total) => emit?.({ received, total }));
+    return { ok: true, ...result, waiting: waiting(d) };
+  } catch (e) {
+    const kind = e instanceof SyncError ? e.kind : 'store';
+    return { ok: false, kind, error: e instanceof Error ? e.message : String(e), waiting: waiting(d), last: lastSync(d) };
+  }
+}
+
 // Routes only the device has. They don't wait for the bank.
 const deviceRoutes: Routes = {
   // What this browser's record holds: the first run offers an import while it's empty.
   'GET /api/device/record': async () => summarize(await progress),
+  // Body: { device }. One sync at a time; a second asked for while one runs follows it.
+  'POST /api/device/sync': async (body, emit) => {
+    const device = String(body.device ?? '');
+    const run = syncing.catch(() => undefined).then(() => syncRecord(device, emit));
+    syncing = run;
+    return run;
+  },
+  // Rows waiting to be sent, and when the record last synced.
+  'GET /api/device/sync': async () => {
+    const d = await db;
+    return { waiting: waiting(d), last: lastSync(d) };
+  },
   // Body: { bytes: ArrayBuffer }.
   'POST /api/device/import': async (body) => {
     const bytes = body.bytes;
