@@ -65,11 +65,16 @@ let running: Promise<SyncOutcome> | null = null;
 export function syncNow(progress?: (received: number, total: number) => void): Promise<SyncOutcome> {
   if (running) return running;
   set({ kind: 'syncing' });
-  running = deviceCall<SyncOutcome>('POST', '/api/device/sync', { device: deviceId() }, (p) => {
+  // A sync that hasn't answered in a minute says so (and the next try starts afresh), instead of "Syncing…" forever.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<SyncOutcome>((resolve) => {
+    timer = setTimeout(() => resolve({ ok: false, kind: 'store', error: 'the sync didn’t finish within a minute: close and reopen the app', waiting: 0 }), 60_000);
+  });
+  running = Promise.race([late, deviceCall<SyncOutcome>('POST', '/api/device/sync', { device: deviceId() }, (p) => {
     const { received, total } = p as unknown as { received: number; total: number };
     set({ kind: 'syncing', received, total });
     progress?.(received, total);
-  }).then((r) => {
+  })]).then((r) => {
     if (r.ok) set({ kind: 'synced', last: r.at ?? null, waiting: r.waiting });
     else if (r.kind === 'offline' || r.kind === 'signin') set({ kind: r.kind, last: r.last ?? null, waiting: r.waiting });
     else set({ kind: 'error', error: r.error ?? 'sync failed', last: r.last ?? null, waiting: r.waiting });
@@ -77,7 +82,10 @@ export function syncNow(progress?: (received: number, total: number) => void): P
   }, (e: unknown) => {
     set({ kind: 'error', error: e instanceof Error ? e.message : String(e), last: null, waiting: 0 });
     return { ok: false, kind: 'store' as const, error: String(e), waiting: 0 };
-  }).finally(() => { running = null; });
+  }).finally(() => {
+    clearTimeout(timer);
+    running = null;
+  });
   return running;
 }
 

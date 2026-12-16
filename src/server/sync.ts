@@ -211,3 +211,7 @@ export async function syncNow(db: Db, transport: SyncTransport, device: string, 
 
 /** When this record last synced (ISO time), if ever. */
 export const lastSync = (db: Db) => state(db, 'last-sync');
+
+/** Whether the copy kept before the first sync has been made (or tried): it's made once. */
+export const backedUp = (db: Db) => state(db, 'backed-up') !== null;
+export const markBackedUp = (db: Db, how: string) => setState(db, 'backed-up', how);

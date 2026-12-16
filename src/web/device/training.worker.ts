@@ -11,7 +11,7 @@ import { HttpError, makeRoutes, type Routes } from '../../server/routes.ts';
 import { Progress, type Db } from '../../server/progress.ts';
 import { bankFrom, withGameItems, type BankFiles } from '../../server/session.ts';
 import { checkProgressDb, PROGRESS_DB, replaceProgressDb, summarize } from './import.ts';
-import { lastSync, syncNow, waiting, type PulledRow, type SyncRow, type SyncTransport } from '../../server/sync.ts';
+import { backedUp, lastSync, markBackedUp, syncNow, waiting, type PulledRow, type SyncRow, type SyncTransport } from '../../server/sync.ts';
 import { openDeviceStore } from './sqliteDb.ts';
 
 const post = (m: unknown) => (self as unknown as { postMessage(m: unknown): void }).postMessage(m);
@@ -131,11 +131,14 @@ async function syncRecord(device: string, emit?: (partial: unknown) => void) {
   await importing.catch(() => undefined);
   const d = await db;
   // Before the record's first sync, a copy of it beside it: if a merge ever went wrong, the record as it was is there.
-  if (lastSync(d) === null && (await progress).seen().size > 0) {
+  // Made (or tried) once: marked first, so a copy that fails or stalls is never tried again.
+  if (!backedUp(d) && lastSync(d) === null && (await progress).seen().size > 0) {
+    markBackedUp(d, 'trying');
     try {
       d.exec("vacuum into '/progress-before-sync.db'");
+      markBackedUp(d, new Date().toISOString());
     } catch (e) {
-      console.warn(`no copy before the first sync: ${e instanceof Error ? e.message : e}`);
+      markBackedUp(d, `failed: ${e instanceof Error ? e.message : e}`);
     }
   }
   try {

@@ -21,6 +21,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "othello-trainer", "database_id": "bc045f52-7aaf-4bd3-9fda-be890badb2c5", "migrations_dir": "migrations" }
   ],
+  // The Access team that signs requests in, whose token the Worker checks (src/worker/access.ts).
+  "vars": { "ACCESS_TEAM": "https://soft-flower-fd89.cloudflareaccess.com" },
   // Only for `wrangler dev` on this Mac (scripts/smoke-sync.mjs): a pretend Access login. Not used when deployed.
   "access": { "dev": { "aud": "local-dev", "identity": { "email": "dev@example.invalid" } } },
   "env": {
@@ -34,6 +36,7 @@
         "html_handling": "auto-trailing-slash",
         "run_worker_first": ["/sync/*"]
       },
+      "vars": { "ACCESS_TEAM": "https://soft-flower-fd89.cloudflareaccess.com" },
       "d1_databases": [
         { "binding": "DB", "database_name": "othello-trainer-preview", "database_id": "be0455e9-b3f5-4094-99ee-92ca65697996", "migrations_dir": "migrations" }
       ]
