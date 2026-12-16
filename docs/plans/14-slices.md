@@ -27,7 +27,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 | V3 ✅ | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 ✅ | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
 | V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, sign in to Cloudflare Access, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready", and Reload shows it |
-| V6 | Phone and Mac in step | B6, B7 (Drive) | Train on the phone without a signal; when it's back, the status says "Synced". On the Mac the phone's answers are in your history, and a card reviewed on one device isn't served on the other |
+| V6 | Phone and Mac in step | B6, B7 (sync store) | Train on the phone without a signal; when it's back, the status says "Synced". Open the app's address on the Mac: it brings your record over, and the phone's answers are in your history. A card reviewed on one device isn't served on the other |
 
 **After V5 you can train on the phone**: your record is copied over once from the Mac's browser, and you train on
 the phone alone until V6. **After V6 the phone and the Mac share it.**
@@ -257,23 +257,32 @@ Notes:
 
 ## V6: Phone and Mac in step
 
+Records sync through the Worker that serves the app (B7-C), not Google Drive: the login is Access, and each learner's
+rows are kept in D1.
+
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
-| U2 | FirstRun | "Sign in with Google" | click | → N16 | — |
-| U3 | FirstRun | "Train without syncing" | click | → P1 | — |
-| U5 | App | Sync status, and "Sign in again" when Google asks | render, click | → N16 | — |
-| N16 | sync.ts (new) | `signIn()`: Google sign-in for `drive.appdata` | call | → N15 | — |
-| N15 | sync.ts (new) | `syncNow()`: upload this device's new rows as a file, download and merge the others' | call | → N21, → N17, → S2 | — |
-| N17 | sync.ts (new) | `mergeRows()`: unions; earliest first try; latest card, setting and review; time per device | call | → S1 | — |
-| N18 | sync.ts (new) | Triggers: app open, end of a block, signal back, every 15 minutes | observe | → N15 | — |
-| N21 | Drive API | `files.create`, `files.list`, `files.get` in `appDataFolder` | call | → S6 | → N15 |
-| S2 | sync state | Last file and sequence sent, files read, last sync, rows waiting | — | — | → N15, U5 |
-| N11 | progress.ts | Each row stamped with learner, device, row id and the device's sequence number; existing rows stamped once | call | → S1 | — |
-| S4 | device id | A random id, naming this device's files | — | — | → N11, N15 |
-| S6 | row files | `rows-<device>-<n>.json`, one writer each | — | — | → N21 |
+| N11 | progress.ts | Each local write stamps its row with this device's next sequence number (triggers). Queries that ordered by local id order by time, since merged rows arrive out of order | call | → S1 | — |
+| N15 | sync.ts (new) | `syncNow()`: sends the rows written since the last sync in batches, then fetches the rows added since its cursor and merges them | call | → N21, → N17, → N29, → S2 | — |
+| N17 | sync.ts (new) | `mergeRows()`: unions by key; the earliest first try; the latest card (by its last review), setting and game review (by when written); time per day and device | call | → S1 | — |
+| N18 | sync.ts (new) | Triggers: the app opens, a block ends, the signal returns, every 15 minutes | observe | → N15 | — |
+| N29 | sync.ts (new) | Before the first sync, a copy of the record beside it | call | → S1 | — |
+| N21 | worker (new) | `POST /sync/push`, `GET /sync/pull?after=`: the learner from `ctx.access.getIdentity()`; each version of a row kept once | call | → S6 | → N15 |
+| S2 | sync state | The last sequence number sent, the cursor of rows fetched, the last sync's time, rows waiting | — | — | → N15, U5, U18 |
+| S4 | device id | A random id kept in the browser beside the record, not in it | — | — | → N15 |
+| S6 | D1 | `learners` (an opaque id, the email, when they joined) and `rows` (learner, device, table, key, the row as JSON, the server's sequence) | — | — | → N21 |
+| U5 | App | Sync status: "Synced 10:42", "Offline: 23 answers to sync", "Syncing…", "Sign in again" | render, click | → P10 | — |
+| U18 | FirstRun | On a new device: "Bringing your record to this device", rows of the total | render | — | — |
 
 Notes:
-- **Your part.** Create a Google Cloud project with an OAuth client for the app's address, and publish it so the
-  approval doesn't lapse every 7 days.
-- **Tested before your real record.** The merge rules are tested on two scratch databases that each trained offline,
-  with reviews of the same card, before they touch your real record.
+- **Your part.** Nothing to set up: the D1 database is made from here. To add a family member, add their email to
+  the Access policy.
+- **Every row is known by its natural key** (an answer by its item and time, a card by its item, a day's time by day
+  and device), so the same row in two copies of a record counts once: the phone's record and the Mac's frozen copy
+  share their history up to 15 Dec.
+- **Who's syncing.** The Worker reads the login from `ctx.access`. Cloudflare's docs say requests passed on by the
+  static-file router don't carry it; the sync routes run in the Worker first. If it's still missing, the Worker checks
+  Access's token itself (it needs the application's AUD tag).
+- **Tested before your real record.** The merge rules on two scratch records that each train on their own, with the
+  Worker's handler on a local SQLite: the same answer in both counts once, a card reviewed on both follows the later
+  review. Then the Mac's hosted app pulls the phone's record.
