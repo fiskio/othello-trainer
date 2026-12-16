@@ -16,7 +16,7 @@ page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 await page.goto(URL, { waitUntil: 'networkidle0' });
 
 const state = () => page.evaluate(() => ({
-  mode: document.querySelector('.segmented .active')?.textContent,
+  mode: document.querySelector('.segmented .active')?.innerText,
   status: document.querySelector('.mode-card .status')?.textContent ?? document.querySelector('.mode-card p')?.textContent,
   players: [...document.querySelectorAll('.player .name')].map((e) => e.textContent).join(' / '),
   moves: [...document.querySelectorAll('.moves .sq')].map((e) => e.textContent).join(' '),

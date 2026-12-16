@@ -432,3 +432,78 @@ button:disabled { opacity: 0.6; cursor: default; }
 .first-run h2 { margin: 0; font-size: 20px; }
 .first-run code { font-size: 14px; }
 .first-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Phones (docs/plans/14-slices.md, V4): one column, the board the full width with the panels below it, the block's
+   header above the board, and controls sized for a thumb (44 px). The page walkers check it at the Pixel's 412 px. */
+.label-short { display: none; }
+/* A finger sliding across a chart reads it; sliding up or down still scrolls the page. */
+.pg-chart > svg, .trend-plot > svg, .graph svg { touch-action: pan-y; }
+@media (max-width: 600px) {
+  header { padding: 6px 8px; }
+  header h1 { display: none; }
+  header nav.segmented { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+  header nav.segmented button { padding: 4px 2px; font-size: 14px; }
+  .label-long { display: none; }
+  .label-short { display: inline; }
+
+  main { display: flex; flex-direction: column; gap: 10px; padding: 8px 8px 32px; }
+  main > * { min-width: 0; }
+  /* The side panel's cards flow into the page, so the block's header (title, clock, Pause) can sit above the board. */
+  main > .side { display: contents; }
+  main > .side > * { order: 1; }
+  main > .side > .block-header { order: -1; }
+  /* The coach stopping your move speaks right under the board, where you're looking. */
+  main > .side > .coach-card { order: 0; }
+  .board-column, .board-row { gap: 6px; }
+  .eval-bar { width: 16px; }
+  .eval-bar-value { font-size: 9px; }
+  .player { padding: 2px 10px; }
+  .player .count { width: 28px; height: 28px; font-size: 14px; }
+  .player .name { font-size: 15px; }
+
+  button, select { min-height: 44px; }
+  .controls > button { min-width: 52px; }
+  .controls label, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  }
+  .wheels { align-items: center; }
+  /* What a picked move gives sits right under "Your move.", in view with the board. */
+  .mode-card.play > .status { order: -2; }
+  .mode-card.play > .wheel-note.previewing { order: -1; margin-top: 0; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+  .choices button { min-width: 0; flex: 1 1 auto; }
+  select { min-width: 64px; }
+  input[type="number"], input[type="text"], .count-row input { min-height: 44px; }
+  summary { padding: 12px 0; line-height: 20px; }
+  .moves { max-height: 196px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .move { min-height: 44px; }
+  .block-header { padding: 6px 6px 6px 12px; gap: 10px; align-items: center; }
+  .block-header .block-title { font-size: 15px; }
+  .block-header .pause { margin-left: 0; padding: 2px 12px; font-size: 14px; }
+
+  .train-message { margin: 16px auto; padding: 0 12px; }
+  .train-message h2 { font-size: 21px; }
+  .paused-card { margin: 0 12px; padding: 20px; }
+  .first-run { margin: 12px 8px; padding: 16px; }
+
+  .progress-page { padding: 12px 8px 32px; }
+  .progress-page h2 { font-size: 21px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 10px 12px; }
+  .tile-value { font-size: 22px; }
+  .pg-section { padding: 14px 12px 16px; }
+  .gain-row { grid-template-columns: 76px 1fr 60px; gap: 8px; }
+  .unlocks li { grid-template-columns: 18px 1fr; gap: 2px 10px; }
+  .unlocks .detail { grid-column: 2; }
+  .concepts td { white-space: normal; }
+  /* A row's note goes under it, the full width, instead of squeezing the columns. */
+  .pg-table.levels tr, .pg-table.kinds tr { display: grid; border-bottom: 1px solid var(--line); }
+  .pg-table.levels tr { grid-template-columns: 1.2fr 0.6fr 1.2fr; }
+  .pg-table.kinds tr { grid-template-columns: 1.3fr 0.9fr 1fr 0.8fr; }
+  .pg-table.levels th, .pg-table.levels td, .pg-table.kinds th, .pg-table.kinds td { border-bottom: none; }
+  .pg-table th:empty { display: none; }
+  .pg-table td.hint:last-child { grid-column: 1 / -1; padding-top: 0; }
+  .units li { flex-wrap: wrap; }
+  .units .nums { flex-basis: 100%; padding-left: 26px; }
+  .lens-list .nums { padding-left: 34px; }
+}

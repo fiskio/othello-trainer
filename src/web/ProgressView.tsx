@@ -178,7 +178,10 @@ function LevelChart({ history, judged }: { history: Stats['history']; judged: nu
         <span><svg width="22" height="10" aria-hidden><circle cx="11" cy="5" r="3.5" fill={SURFACE} stroke={ACCENT} strokeWidth="2" /></svg> below 1300: no number yet</span>
       </div>
       <svg width={W} height={H} role="img" aria-label={`Middlegame level over ${n1} positions, latest ${last.wof === null ? `below ${FLOOR}` : `WOF ${last.wof}`}`}
-        onMouseMove={(e) => setAt(nearest(e.clientX - e.currentTarget.getBoundingClientRect().left))} onMouseLeave={() => setAt(null)}>
+        // Pointer events, so a finger can tap or slide along the chart; a lifted finger leaves the value showing.
+        onPointerDown={(e) => setAt(nearest(e.clientX - e.currentTarget.getBoundingClientRect().left))}
+        onPointerMove={(e) => setAt(nearest(e.clientX - e.currentTarget.getBoundingClientRect().left))}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={M.left} x2={M.left + pw} y1={y(v)} y2={y(v)} stroke="#ece7dc" />
@@ -207,7 +210,7 @@ function LevelChart({ history, judged }: { history: Stats['history']; judged: nu
       </svg>
       <div className="graph-tooltip">
         {hov ? `After ${hov.n} positions (${shortDay(hov.day)}): ${hov.wof === null ? `below ${FLOOR}, ${hov.loss} discs lost a move` : `WOF ${hov.wof} (90% range ${hov.low}–${hov.high}), ${hov.loss} discs lost a move`}.`
-          : 'Each point reads your last 150 positions (fewer at the start). Hover for values.'}
+          : 'Each point reads your last 150 positions (fewer at the start). Hover or tap for values.'}
       </div>
       <details className="trend-table">
         <summary>Table</summary>
@@ -241,6 +244,10 @@ function MinutesChart({ days }: { days: Stats['days'] }) {
     return `M${x0},${base} V${base - h + r} Q${x0},${base - h} ${x0 + r},${base - h} H${x0 + bw - r} Q${x0 + bw},${base - h} ${x0 + bw},${base - h + r} V${base} Z`;
   };
   const hov = at === null ? null : days[at]!;
+  const dayAt = (e: React.PointerEvent<SVGSVGElement>) => {
+    const i = Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - M.left) / slot);
+    return i >= 0 && i < days.length ? i : null;
+  };
   const trained = days.filter((d) => d.exercises > 0 || d.games > 0).length;
   return (
     <div className="pg-chart" ref={box}>
@@ -248,11 +255,9 @@ function MinutesChart({ days }: { days: Stats['days'] }) {
         <div className="trend-legend"><span><svg width="12" height="10" aria-hidden><circle cx="6" cy="5" r="3" fill="#4c544e" /></svg> a coached game that day</span></div>
       )}
       <svg width={W} height={H} role="img" aria-label={`Minutes trained a day over the last 30 days: ${trained} days trained`}
-        onMouseMove={(e) => {
-          // The day under the pointer: its whole column is the target, wider than the bar.
-          const i = Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - M.left) / slot);
-          setAt(i >= 0 && i < days.length ? i : null);
-        }} onMouseLeave={() => setAt(null)}>
+        // The day under the pointer: its whole column is the target, wider than the bar. A finger taps or slides.
+        onPointerDown={(e) => setAt(dayAt(e))} onPointerMove={(e) => setAt(dayAt(e))}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}>
         {[0, top / 2, top].map((v) => (
           <g key={v}>
             <line x1={M.left} x2={M.left + pw} y1={y(v)} y2={y(v)} stroke={v ? '#ece7dc' : '#cfc8b8'} />
@@ -274,7 +279,7 @@ function MinutesChart({ days }: { days: Stats['days'] }) {
       </svg>
       <div className="graph-tooltip">
         {hov ? `${dayName(hov.day)}: ${hov.minutes} min · ${plural(hov.exercises, 'exercise')}${hov.games ? ` · ${plural(hov.games, 'coached game')}` : ''}.`
-          : `${trained} of the last 30 days trained. Time counts answering; lessons and coached games aren’t timed. Hover a day for details.`}
+          : `${trained} of the last 30 days trained. Time counts answering; lessons and coached games aren’t timed. Hover or tap a day for details.`}
       </div>
       <details className="trend-table">
         <summary>Table</summary>
@@ -314,7 +319,7 @@ function Strengths({ stats, report }: { stats: Stats; report: ProgressReport }) 
 
       <h4>Your mistakes, last 30 days</h4>
       {total === 0 ? <p className="hint">No traced mistakes yet: they come from guess the move, lenses, endgames, openings and reviewed games.</p> : (
-        <table className="pg-table">
+        <table className="pg-table kinds">
           <thead><tr><th>Kind</th><th>Yours</th><th>Typical at your level</th><th>Discs lost</th><th></th></tr></thead>
           <tbody>{k.map((x) => {
             const more = total >= 20 && x.share > x.typical + 0.1, less = total >= 20 && x.share < x.typical - 0.1;

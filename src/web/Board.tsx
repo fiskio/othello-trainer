@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { BLACK, EMPTY, WHITE, type Position } from '../core/board.ts';
 
 // Classic tournament board: green felt in a light wood frame, coordinates on the frame,
@@ -39,9 +39,7 @@ interface BoardProps {
   selection?: Selection;
   /** A move shown as a translucent disc (e.g. "which discs does this move flip?"). */
   ghost?: { sq: number; player: typeof BLACK | typeof WHITE };
-  /** Called when the pointer enters a clickable square, and with null when it leaves. */
-  onHover?: (sq: number | null) => void;
-  /** What the hovered move gives: the opponent's replies (small discs in their colour), corners ringed red. */
+  /** What a picked move gives: the opponent's replies (small discs in their colour), corners ringed red. */
   preview?: { replies: number[]; corners: number[] };
   /**
    * Why a square is a move: each line it flips along, from the square to the disc that closes it, with the discs it
@@ -50,12 +48,12 @@ interface BoardProps {
   lines?: { from: number; to: number; flips: number[]; theirs?: boolean }[];
 }
 
-export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost, onHover, preview, lines }: BoardProps) {
-  const [hover, setHoverState] = useState<number | null>(null);
-  const setHover = (sq: number | null) => {
-    setHoverState(sq);
-    onHover?.(sq);
-  };
+export function Board({ position, legal, marks, showLegalDots, lastMove, footerLeft, footerRight, onPlay, clickable, selection, ghost, preview, lines }: BoardProps) {
+  const [hover, setHover] = useState<number | null>(null);
+  // Each board names its own gradients: a board kept on the page while hidden (a session behind another tab) would
+  // otherwise lend its ids to the one showing, and gradients inside a hidden SVG don't paint, so no discs, no wood.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const ref = (name: string) => `url(#${name}-${uid})`;
   const replier = position.toMove === BLACK ? 'white' : 'black';
   const legalSet = new Set(legal);
   // The hover disc shows only on moves, so where an empty square that isn't a move takes a click, finding the moves is
@@ -75,26 +73,26 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
   return (
     <svg className="board" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Othello board">
       <defs>
-        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`wood-${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f6e2b8" />
           <stop offset="1" stopColor="#e6c68e" />
         </linearGradient>
-        <radialGradient id="disc-black" cx="0.35" cy="0.3" r="0.75">
+        <radialGradient id={`disc-black-${uid}`} cx="0.35" cy="0.3" r="0.75">
           <stop offset="0" stopColor="#5a5a5a" />
           <stop offset="0.45" stopColor="#1c1c1c" />
           <stop offset="1" stopColor="#050505" />
         </radialGradient>
-        <radialGradient id="disc-white" cx="0.35" cy="0.3" r="0.8">
+        <radialGradient id={`disc-white-${uid}`} cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#ffffff" />
           <stop offset="0.6" stopColor="#f1f1f1" />
           <stop offset="1" stopColor="#cfcfcf" />
         </radialGradient>
-        <filter id="disc-shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={`disc-shadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="1.6" stdDeviation="1.4" floodColor="#000" floodOpacity="0.35" />
         </filter>
       </defs>
 
-      <rect x="1" y="1" width={WIDTH - 2} height={HEIGHT - 2} rx="6" fill="url(#wood)" stroke="#c9a467" strokeWidth="2" />
+      <rect x="1" y="1" width={WIDTH - 2} height={HEIGHT - 2} rx="6" fill={ref('wood')} stroke="#c9a467" strokeWidth="2" />
       {FILES.split('').map((f, i) => (
         <text key={f} className="coord" x={PAD.left + i * SQ + SQ / 2} y={PAD.top - 9} textAnchor="middle">{f}</text>
       ))}
@@ -119,7 +117,7 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
           return (
             <g key={sq}>
               <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.42}
-                fill={`url(#disc-${black ? 'black' : 'white'})`} filter="url(#disc-shadow)" />
+                fill={ref(`disc-${black ? 'black' : 'white'}`)} filter={ref('disc-shadow')} />
               {sq === lastMove && (
                 <rect x={x(sq) + SQ / 2 - 5} y={y(sq) + SQ / 2 - 5} width="10" height="10" rx="1.5"
                   fill={black ? '#f5f5f5' : '#1a1a1a'} />
@@ -133,7 +131,7 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
           <g key={sq}>
             {hover === sq && hoverDisc && (
               <circle cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.42}
-                fill={`url(#disc-${position.toMove === BLACK ? 'black' : 'white'})`} opacity="0.4" />
+                fill={ref(`disc-${position.toMove === BLACK ? 'black' : 'white'}`)} opacity="0.4" />
             )}
             {mark ? (
               <text className={`eval${mark.best ? ' best' : ''}${mark.provisional ? ' provisional' : ''}`}
@@ -147,7 +145,7 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
 
       {ghost && (
         <circle cx={x(ghost.sq) + SQ / 2} cy={y(ghost.sq) + SQ / 2} r={SQ * 0.42}
-          fill={`url(#disc-${ghost.player === BLACK ? 'black' : 'white'})`} opacity="0.55" />
+          fill={ref(`disc-${ghost.player === BLACK ? 'black' : 'white'}`)} opacity="0.55" />
       )}
       {preview?.replies.map((sq) => (
         <circle key={`reply-${sq}`} className={`reply reply-${replier}`} cx={x(sq) + SQ / 2} cy={y(sq) + SQ / 2} r={SQ * 0.14} />
@@ -169,7 +167,8 @@ export function Board({ position, legal, marks, showLegalDots, lastMove, footerL
       {/* Hit targets, drawn last so labels don't swallow clicks. */}
       {(clickable ?? legal).map((sq) => (
         <rect key={sq} x={x(sq)} y={y(sq)} width={SQ} height={SQ} fill="transparent" className="hit"
-          onMouseEnter={() => setHover(sq)} onMouseLeave={() => setHover(null)} onClick={() => onPlay(sq)} />
+          // The hover disc is the mouse's: a tap on a phone would leave it behind on the square.
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(sq)} onPointerLeave={() => setHover(null)} onClick={() => onPlay(sq)} />
       ))}
 
       <text className="footer" x={PAD.left} y={HEIGHT - 11}>{footerLeft}</text>

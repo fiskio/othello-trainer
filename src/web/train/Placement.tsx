@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { unitById } from '../../core/curriculum.ts';
 import { postPlacement, type PlacementResult, type Puzzle } from '../api.ts';
 import { PuzzleItem } from './items.tsx';
@@ -24,6 +24,7 @@ export function PlacementOffer({ count, onCheck, onSkip }: { count: number; onCh
 /** The check itself, then what it means for your path. */
 export function PlacementRun({ puzzles, onDone }: { puzzles: Puzzle[]; onDone: () => void }) {
   const [i, setI] = useState(0);
+  useEffect(() => { window.scrollTo(0, 0); }, [i]); // each question opens at the top, as in the session
   const [results, setResults] = useState<PlacementResult[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

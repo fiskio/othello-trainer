@@ -4,12 +4,16 @@ import { parseSquare, parseTranscript, squareName, toEngineBoard } from '../../c
 import { coachBot, coachCheck, coachGame, coachReview, getCoachState, type CoachState, type GameReview, type Judgement } from '../api.ts';
 import { Board } from '../Board.tsx';
 import { GameTrend } from '../GameTrend.tsx';
+import { onPhone } from '../phone.ts';
 import { MistakeList } from './MistakeList.tsx';
 import { PasteGame } from './PasteGame.tsx';
 import { WHEELS, WHEEL_UNTIL, preview, type Wheel } from '../../core/wheels.ts';
 import { unitById } from '../../core/curriculum.ts';
 import { squareWhy, type SquareWhy } from '../../core/vision.ts';
 import { whyLines } from '../train/Vision.tsx';
+
+/** A phone is tapped, a Mac clicked. */
+const TAP = onPhone ? 'Tap' : 'Click';
 
 /** What the coach said about one of your moves. */
 interface Note {
@@ -156,13 +160,13 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
   const [error, setError] = useState<string | null>(null);
   const [viewPly, setViewPly] = useState<number | null>(null); // a mistake shown on the board
   const [chosenWheels, setChosenWheels] = useState(loadWheels);
-  const [hover, setHover] = useState<number | null>(null);
   const [pasting, setPasting] = useState(false); // reviewing a game from elsewhere
   const [hintsChoice, setHintsChoice] = useState(loadHints);
   const [turnStart, setTurnStart] = useState<number | null>(null); // when your current move's thinking started
   const [dotsChoice, setDotsChoice] = useState(loadDots);
-  // Finding your own moves: a square you clicked that isn't one, explained; and, with wheels on, the move picked
-  // (a second click plays it), since showing what a hovered move gives would show which squares are moves.
+  // Finding your own moves: a square you clicked that isn't one, explained. With wheels on, the move picked: the
+  // first click shows what it gives, a second plays it. By click, not hover, so it's the same on a phone, and a
+  // preview never shows which squares are moves.
   const [notMove, setNotMove] = useState<SquareWhy | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const gameId = useRef<string | null>(null); // the game on screen, for answers that arrive late
@@ -172,8 +176,8 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
     getCoachState().then(setInfo).catch((e) => setError(String(e)));
   }, [g?.result, g?.review]);
 
-  // A hover from the previous turn shouldn't preview a move in the new position.
-  useEffect(() => { setHover(null); setNotMove(null); setChosen(null); }, [g?.moves]);
+  // A move picked on the previous turn shouldn't preview in the new position.
+  useEffect(() => { setNotMove(null); setChosen(null); }, [g?.moves]);
 
   const update = (next: Saved | null) => {
     setG(next);
@@ -289,8 +293,8 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
 
   const onSquare = async (sq: number) => {
     if (!g || !pos || !myTurn || busy) return;
-    if (!dots && !pending?.revealed) {
-      if (!legalMoves(pos).includes(sq)) {
+    if (!pending?.revealed) {
+      if (!dots && !legalMoves(pos).includes(sq)) {
         // Not a move: say why, and count it.
         setNotMove(squareWhy(pos, sq));
         setChosen(null);
@@ -390,16 +394,14 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
       <span className="name">{who === color ? 'You' : `Coach bot · ${STRENGTH[(info?.strength ?? 2) - 1]}`}</span>
     </div>
   );
-  // What the hovered move gives, when a wheel is on and it's your move.
+  // What the move you picked gives, when a wheel is on and it's your move.
   const canPreview = myTurn && !busy && !pending?.revealed && pos !== null && shownWheels.length > 0;
-  // Without dots, only a move you picked is previewed: previewing on hover would show which squares are moves.
-  const looked = dots ? hover : chosen;
-  const hovered = canPreview && looked !== null && legalMoves(pos!).includes(looked) ? preview(pos!, looked) : null;
-  const shown = hovered && { replies: wheelOn('replies') ? hovered.replies : [], corners: wheelOn('corners') ? hovered.corners : [] };
+  const picked = canPreview && chosen !== null && legalMoves(pos!).includes(chosen) ? preview(pos!, chosen) : null;
+  const shown = picked && { replies: wheelOn('replies') ? picked.replies : [], corners: wheelOn('corners') ? picked.corners : [] };
   const otherName = color === BLACK ? 'White' : 'Black';
-  const previewText = hovered && looked !== null ? [
-    wheelOn('replies') && `leaves ${otherName} ${hovered.replies.length} move${hovered.replies.length === 1 ? '' : 's'}`,
-    wheelOn('corners') && (hovered.corners.length ? `gives away ${hovered.corners.map(squareName).join(' and ')}` : 'gives no corner'),
+  const previewText = picked ? [
+    wheelOn('replies') && `leaves ${otherName} ${picked.replies.length} move${picked.replies.length === 1 ? '' : 's'}`,
+    wheelOn('corners') && (picked.corners.length ? `gives away ${picked.corners.map(squareName).join(' and ')}` : 'gives no corner'),
   ].filter(Boolean).join(' · ') : null;
   const spotted = g.notes.filter((n) => n.verdict === 'hit').length;
   const missed = g.notes.filter((n) => n.verdict === 'miss').length;
@@ -418,7 +420,7 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
             footerLeft={lastPly ? `${plies}. ${squareName(lastPly.sq!).toUpperCase()}` : 'Start'} footerRight={`You play ${g.color === 'black' ? 'Black' : 'White'}`}
             // Without dots every empty square takes a click: finding the moves is yours to do.
             clickable={myTurn && !busy && !dots && !pending?.revealed ? [...pos!.cells.keys()].filter((i) => pos!.cells[i] === 0) : undefined}
-            onPlay={onSquare} onHover={setHover} preview={shown ?? undefined}
+            onPlay={onSquare} preview={shown ?? undefined}
             ghost={pending && !pending.revealed ? { sq: pending.sq, player: color } : chosen !== null ? { sq: chosen, player: color } : undefined}
             selection={pending?.revealed ? { picked: [], correct: answer, wrong: [pending.sq] } : notMove ? { picked: [], wrong: [notMove.sq] } : undefined}
             lines={notMove ? whyLines(pos!, notMove.sq) : undefined} />
@@ -435,15 +437,15 @@ export function CoachView({ onTrain, session }: { onTrain?: () => void; session?
           {!over && <p className="hint">{hints ? 'Testing' : 'Watching for'}: {info?.active.length ? info.active.map((a) => a.title).join(' · ') : 'nothing yet (a plain game)'}.{!hints && ' No hints this game: what you spotted and missed shows at the end.'}</p>}
           {!over && info && hints && (
             <>
-              <div className="wheels" title="Training wheels: hover a move to see what it gives. The coach doesn't count its checks for ideas a wheel shows.">
+              <div className="wheels" title="Training wheels: click a move to see what it gives. The coach doesn't count its checks for ideas a wheel shows.">
                 <span>Show:</span>
                 {WHEELS.map((w) => (
                   <label key={w}><input type="checkbox" checked={wheelOn(w)} onChange={() => toggleWheel(w)} /> {WHEEL_LABEL[w]}</label>
                 ))}
               </div>
-              <p className="hint wheel-note">
-                {previewText ? `${squareName(looked!)}: ${previewText}.${dots ? '' : ` Click ${squareName(looked!)} again to play it.`}`
-                  : shownWheels.length ? (dots ? 'Hover a move to see what it gives. Checks for what’s shown don’t count.' : 'Click a move to see what it gives, and again to play it. Checks for what’s shown don’t count.')
+              <p className={`hint wheel-note${previewText ? ' previewing' : ''}`}>
+                {previewText ? `${squareName(chosen!)}: ${previewText}. ${TAP} ${squareName(chosen!)} again to play it.`
+                  : shownWheels.length ? `${TAP} a move to see what it gives, and again to play it. Checks for what’s shown don’t count.`
                   : `Training wheels are off${WHEELS.some((w) => info.wheels[w]) ? '' : ` now that you’ve mastered ${WHEELS.map((w) => unitById(WHEEL_UNTIL[w])?.title ?? WHEEL_UNTIL[w]).join(' and ')}`}.`}
               </p>
             </>

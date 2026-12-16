@@ -283,6 +283,10 @@ export function TrainView({ onPlayGame, active = true }: { onPlayGame?: () => vo
   pauseRef.current = pause;
   // So does leaving for another of the app's tabs: training stays where it is, clock stopped.
   useEffect(() => { if (!active) pauseRef.current(); }, [active]);
+  // Each item opens at the top of the page: on a phone you scroll down to its buttons, and the next board would
+  // otherwise open scrolled off the screen.
+  // (A block body: Chrome's scrollTo returns a promise, which React would take for a cleanup function.)
+  useEffect(() => { window.scrollTo(0, 0); }, [blockIdx, itemIdx]);
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') pauseRef.current(); };
     const onBlur = () => pauseRef.current();

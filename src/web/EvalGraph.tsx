@@ -43,8 +43,9 @@ export function EvalGraph({ points, totalPlies, current, describe, onSelect }: E
     <figure className="graph">
       <figcaption>Evaluation for Black (discs)</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Evaluation graph"
-        onMouseMove={(e) => setHover(plyAt(e.clientX, e.currentTarget))}
-        onMouseLeave={() => setHover(null)}
+        onPointerMove={(e) => setHover(plyAt(e.clientX, e.currentTarget))}
+        // A finger lifted leaves the move showing; only the mouse leaving clears it.
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
         onClick={(e) => onSelect(plyAt(e.clientX, e.currentTarget))}>
         <defs>
           <clipPath id="above"><rect x="0" y="0" width={W} height={zero} /></clipPath>
@@ -73,7 +74,7 @@ export function EvalGraph({ points, totalPlies, current, describe, onSelect }: E
         )}
       </svg>
       <div className="graph-tooltip" aria-live="polite">
-        {hovered ? describe(hovered.ply) : points.length ? 'Hover to inspect a move, click to jump to it.' : 'Analysing the game…'}
+        {hovered ? describe(hovered.ply) : points.length ? 'Hover or slide along it to inspect a move; click or tap to jump to it.' : 'Analysing the game…'}
       </div>
     </figure>
   );

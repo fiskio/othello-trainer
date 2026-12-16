@@ -69,8 +69,10 @@ export function GameTrend({ games }: { games: GameRecord[] }) {
           <div className="trend-plot" ref={plot}>
             <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0}
               aria-label={`Discs lost per move in your last ${shown.length} coached games. ${headline}`}
+              onPointerDown={(e) => setAt(nearest(e.clientX - e.currentTarget.getBoundingClientRect().left))}
               onPointerMove={(e) => setAt(nearest(e.clientX - e.currentTarget.getBoundingClientRect().left))}
-              onPointerLeave={() => setAt(null)}
+              // A finger lifted leaves the game showing; only the mouse leaving clears it.
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}
               onFocus={() => setAt(lastI)}
               onBlur={() => setAt(null)}
               onKeyDown={(e) => {

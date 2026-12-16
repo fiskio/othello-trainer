@@ -25,7 +25,7 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 | V1 ✅ | Training in the browser, no server | B1, B2, B3 | Stop the Node server. Open the built app on the Mac, do a session and a coached game, reload: everything you did is still there, kept in the browser |
 | V2 ✅ | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
 | V3 ✅ | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
-| V4 | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
+| V4 ✅ | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
 | V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready" |
 | V6 | Phone and Mac in step | B6, B7 (Drive) | Train on the phone without a signal; when it's back, the status says "Synced". On the Mac the phone's answers are in your history, and a card reviewed on one device isn't served on the other |
 
@@ -152,18 +152,46 @@ Notes:
   - **Tests.** Stored replies give the same answers as searching, with no deep search; a line takes its first move
     from them and the rest at the level asked, one move at a time; replies of another version are left out.
 
-## V4: The phone layout
+## V4: The phone layout ✅
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
-| U7 | TrainView, items.tsx, Lenses.tsx, Counting.tsx, … | On a narrow screen: the board full width, panels below, controls sized for a thumb | render | — | — |
-| U11, U12 | CoachView | The same for coached games | render | — | — |
-| U13 | App | The analysis board's levels capped at 12 on the phone | render | — | — |
-| U14 | ProgressView | Charts and tables that fit a phone | render | — | — |
+| U7 | TrainView, items.tsx, Lenses.tsx, Counting.tsx, … | On a narrow screen: the block's header above the board, the board full width, panels below, controls sized for a thumb; each item opens at the top of the page | render | — | — |
+| U11, U12 | CoachView | The same for coached games, with the coach's card right under the board. Training wheels by tap: the first tap on a move shows what it gives (and, on a phone, says so right under "Your move."), a second plays it | render, click | — | — |
+| U13 | App | On the phone, the analysis board's levels are 10 and 12, and the engine you play goes up to 12 | render | — | — |
+| U14 | ProgressView | Charts and tables that fit a phone; a tap or a slide reads a chart | render | — | — |
 
 Notes:
-- **How it's tested.** Over USB, on `localhost`, as in the engine spike. The page walkers check every block at the
-  Pixel's width (412 px).
+- **One layout, chosen by width.** Under 600 px the page is one column. The side panel's cards flow into the page
+  (`display: contents`), so the block's header (title, clock, Pause) sits above the board and the coach's card right
+  under it. Buttons, pickers, checkboxes' labels and summaries are at least 44 px; the tabs read Train, Game,
+  Progress, Analyse, Play.
+- **The level cap goes by device, not width.** `phone.ts` tells a phone by its user agent. The engine you play is
+  capped too, for the same reason: a level-21 search on the phone's one thread takes seconds a move.
+- **No hover, on the Mac too.** Training wheels used to preview the hovered move when your legal moves were dotted.
+  Now a first click (or tap) shows what a move gives and a second plays it, as it already did without dots. The
+  board's hover disc only follows a mouse. The charts take a tap or a slide, and a lifted finger leaves the value
+  showing.
+- **How it's tested.** `PHONE=1 node scripts/smoke-train.mjs` and `SESSION=1 PHONE=1 node scripts/smoke-coach.mjs`
+  walk a session and a game day on the Pixel's screen: 412 × 915, a touch screen, a phone's user agent
+  (`scripts/phone.mjs`). On every screen they look for anything wider than the screen and any control under 44 px,
+  and they check that each item opens with its board in view. The training walk then visits Progress (a tap on the
+  minutes chart shows the day), Analyse (levels 10 and 12) and Play (up to 12). Midway through the session it opens
+  the Game tab once, with the session's board kept behind it, and every screen is checked for an id used twice. The
+  device build was walked the same way, from its first run to the analysis board's level-12 values.
+- **On the Pixel itself.** Over USB: `adb reverse` serves the device build on the phone's `localhost`, and the walk
+  drives the phone's Chrome through its debugging socket (`chrome_devtools_remote_<pid>`; the plain name didn't
+  answer). In Chrome the page is 411 × 709. A fresh first run, part of a session, six coached moves with training
+  wheels, Progress and Analyse all fit, with no page errors. The analysis board shows level-12 values about 45 ms
+  after a move in the opening. The phone has to stay awake: once it dropped to its standby clock, Chrome stopped and
+  the walk with it (`adb shell svc power stayon usb` keeps it on while plugged in).
+- **Found on the Pixel: boards without discs.** Each board named its disc and wood gradients with fixed ids. Once a
+  session had started, its board stayed on the page, hidden, behind the Game tab, and the coached game's board took
+  the gradients from the hidden one, which doesn't paint: no discs and no wood, on the Mac too. The headless walks
+  had opened coached games directly. Each board now names its own gradients (`useId`).
+- **Found on the way.** Chrome's `scrollTo()` now returns a promise. An effect written `() => window.scrollTo(0, 0)`
+  hands it to React as a cleanup function, and the session crashed when it started. Effects that scroll use a block
+  body.
 
 ## V5: Installed, and without a signal
 

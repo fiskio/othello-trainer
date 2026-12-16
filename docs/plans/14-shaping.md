@@ -163,13 +163,13 @@ no server of ours: files come from a static host (P10), records sync through the
 | U4 | P6 | App | Train, Coached game, Progress, Analysis | click | → P1, P2, P4, P3 | — |
 | U5 | P6 | App (new) | Sync status: "Synced 10:42", "Offline: 23 answers to sync", "Syncing…", "Sign in again" | render, click | → N16 | — |
 | U6 | P6 | App (new) | "A new version is ready" and Reload | click | → N19 | — |
-| U7 | P1 | TrainView | The session's blocks and items; on a narrow screen the board is full width and the panels go below it (changed) | render | — | — |
+| U7 | P1 | TrainView | The session's blocks and items; on a narrow screen the board is full width and the panels go below it, 🟡 the block's header above the board (changed) | render | — | — |
 | U8 | P1 | items.tsx | After an answer: their best reply, the comparison with the best move, why a decoy misleads | render | — | — |
 | U9 | P1 | items.tsx | "Play it out" | click | → N1 | — |
 | U10 | P1 | items.tsx | The played-out line, each move shown as it's found (changed) | render | — | — |
-| U11 | P2 | CoachView | The bot's move, and the check on yours | render | — | — |
+| U11 | P2 | CoachView | The bot's move, and the check on yours. 🟡 Training wheels by tap, on every device: a first tap shows what a move gives, a second plays it (changed) | render, click | — | — |
 | U12 | P2 | CoachView | The game's review: 🟡 "Looking over your game…" at the final position, then the biggest mistakes (already so) | render | — | — |
-| U13 | P3 | App | Every move's value on the board; levels 10–12 on the phone (changed) | render | — | — |
+| U13 | P3 | App | Every move's value on the board; levels 10–12 on the phone, 🟡 and the engine you play up to 12 (changed) | render | — | — |
 | U14 | P4 | ProgressView | Levels, charts and history | render | — | — |
 
 ### Code affordances

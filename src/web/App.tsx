@@ -15,10 +15,13 @@ import { MoveList, annotate, type MoveQuality } from './MoveList.tsx';
 import { CoachView } from './coach/CoachView.tsx';
 import { TrainView } from './train/TrainView.tsx';
 import { ProgressView } from './ProgressView.tsx';
+import { PHONE_MAX_LEVEL, levelsHere, onPhone } from './phone.ts';
 
 const QUICK_LEVEL = 10; // instant first numbers
 const GRAPH_LEVEL = 12; // whole-game pass for the graph and move annotations
-const DEEP_LEVELS = [12, 16, 18, 21, 24, 30, 60];
+// On a phone: levels 10 and 12 only (phone.ts).
+const DEEP_LEVELS = onPhone ? [QUICK_LEVEL, PHONE_MAX_LEVEL] : [12, 16, 18, 21, 24, 30, 60];
+const PLAY_LEVELS = levelsHere([1, 2, 4, 6, 8, 12, 16, 21]);
 
 type Mode = 'train' | 'coach' | 'progress' | 'analysis' | 'play-black' | 'play-white';
 
@@ -71,7 +74,7 @@ export function App() {
   const [initial] = useState(gameFromUrl);
   const [game, setGame] = useState<Game>(initial.game);
   const [ply, setPly] = useState(initial.ply);
-  const [deepLevel, setDeepLevel] = useState(18);
+  const [deepLevel, setDeepLevel] = useState(onPhone ? PHONE_MAX_LEVEL : 18);
   const [showEvals, setShowEvals] = useState(
     () => {
       // Same rule as the mode below: a shared game link opens in analysis, with evaluations on.
@@ -88,7 +91,8 @@ export function App() {
   // Training is mounted the first time you open it, and then kept (hidden) while you use the other tabs.
   const [trainSeen, setTrainSeen] = useState(mode === 'train');
   useEffect(() => { if (mode === 'train') setTrainSeen(true); }, [mode]);
-  const [playLevel, setPlayLevel] = useState(() => Number(readPref('playLevel') ?? 2));
+  // A level chosen on the Mac that this phone doesn't offer becomes its highest.
+  const [playLevel, setPlayLevel] = useState(() => Math.min(Number(readPref('playLevel') ?? 2), PLAY_LEVELS.at(-1)!));
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [error, setError] = useState<string | null>(initial.error);
@@ -324,14 +328,14 @@ export function App() {
           <button className={mode === 'train' ? 'active' : ''} aria-pressed={mode === 'train'}
             onClick={() => mode !== 'train' && newGame('train')}>Train</button>
           <button className={mode === 'coach' ? 'active' : ''} aria-pressed={mode === 'coach'}
-            onClick={() => mode !== 'coach' && newGame('coach')}>Coached game</button>
+            onClick={() => mode !== 'coach' && newGame('coach')}><span className="label-long">Coached game</span><span className="label-short">Game</span></button>
           <button className={mode === 'progress' ? 'active' : ''} aria-pressed={mode === 'progress'}
             onClick={() => mode !== 'progress' && newGame('progress')}>Progress</button>
           <button className={mode === 'analysis' ? 'active' : ''} aria-pressed={mode === 'analysis'}
             onClick={() => mode !== 'analysis' && newGame('analysis')}>Analyse</button>
           <button className={userColor !== null ? 'active' : ''} aria-pressed={userColor !== null}
             onClick={() => userColor === null && newGame(readPref('playColor') === 'white' ? 'play-white' : 'play-black')}>
-            Play vs engine
+            <span className="label-long">Play vs engine</span><span className="label-short">Play</span>
           </button>
         </nav>
       </header>
@@ -385,7 +389,7 @@ export function App() {
                   setPlayLevel(Number(e.target.value));
                   writePref('playLevel', e.target.value);
                 }}>
-                  {[1, 2, 4, 6, 8, 12, 16, 21].map((l) => <option key={l} value={l}>{l}</option>)}
+                  {PLAY_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
               <div className="row">
