@@ -26,8 +26,8 @@ Shape B in six vertical slices, in build order. Each ends in something you can t
 | V2 ✅ | Your progress comes along | B8 | On the Mac's first run, import a copy of `progress.db`: the Progress page shows the same levels, mastered units and history as the old app |
 | V3 ✅ | Answers without waiting | B10 | Answer a guess-the-move position: the reply and comparison show at once, with the engine idle. "Play it out" shows its moves one by one; a coached game's review appears when it's ready |
 | V4 ✅ | The phone layout | B5 (layout) | On the Pixel, over USB, a whole session and a coached game fit the screen: the board full width, the panels below, every control easy to tap |
-| V5 | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, sign in to Cloudflare Access, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready", and Reload shows it |
-| V6 | Phone and Mac in step | B6, B7 (sync store) | Train on the phone without a signal; when it's back, the status says "Synced". Open the app's address on the Mac: it brings your record over, and the phone's answers are in your history. A card reviewed on one device isn't served on the other |
+| V5 ✅ | Installed, and without a signal | B4, B5 (install), B7 (static host) | On the Pixel, open the app's address, sign in to Cloudflare Access, watch it download, add it to the home screen. In airplane mode, do a full session. Publish a change from the Mac: the phone offers "A new version is ready", and Reload shows it |
+| V6 ✅ | Phone and Mac in step | B6, B7 (sync store) | Train on the phone without a signal; when it's back, the status says "Synced". Open the app's address on the Mac: it brings your record over, and the phone's answers are in your history. A card reviewed on one device isn't served on the other |
 
 **After V5 you can train on the phone**: your record is copied over once from the Mac's browser, and you train on
 the phone alone until V6. **After V6 the phone and the Mac share it.**
@@ -198,7 +198,7 @@ Notes:
   hands it to React as a cleanup function, and the session crashed when it started. Effects that scroll use a block
   body.
 
-## V5: Installed, and without a signal
+## V5: Installed, and without a signal ✅
 
 | # | Component | Affordance | Control | Wires Out | Returns To |
 |---|-----------|------------|---------|-----------|------------|
@@ -245,7 +245,8 @@ Notes:
 - **Live since 2026-12-16.** Published to `othello-trainer.othello-trainer.workers.dev` behind Access (both Workers
   protected; the publish script checks). Installed on the Pixel in Brave. The record was copied from Brave on the Mac
   (read only, checked intact) and imported on the phone with V2's import: the same 6-day streak and levels. Still to
-  see on the phone: a session in airplane mode, and a published change arriving as "A new version is ready".
+  see on the phone: a session in airplane mode. A published change did arrive as "A new version is ready" (V6, Reload
+  on the phone).
 - **How it's tested.** `node scripts/smoke-offline.mjs` serves the build itself, so it can stop the server or change
   what it sends. It checks four things:
   - the first visit shows the download's progress, then the trainer;
@@ -255,7 +256,7 @@ Notes:
 
   With `PHONE=1` it runs on the Pixel's screen.
 
-## V6: Phone and Mac in step
+## V6: Phone and Mac in step ✅
 
 Records sync through the Worker that serves the app (B7-C), not Google Drive: the login is Access, and each learner's
 rows are kept in D1.
@@ -306,8 +307,15 @@ Notes:
     Access application (pinned in `wrangler.jsonc`) and its times.
   - "Sign in to sync" reloaded the installed app, and the reloaded app's sync waited for good. The copy before the
     first sync is now made once, and a sync that doesn't finish within a minute says so.
-- **Live since 2026-12-16.** The phone sent its whole record (595 rows, each kept once). Still to see: the Mac's hosted
-  app bringing it over, a session without a signal syncing when the signal returns, and a card reviewed on one device
-  not served on the other.
+- **Live since 2026-12-16; both devices in step on 2026-12-17.** The phone sent its whole record (595 rows, each kept
+  once), and the Mac's hosted app brought it over by itself.
+- **An evening on the old copy.** On 16 Dec there was an evening's training on the Mac's old local copy
+  (`127.0.0.1:4173`), which has no sync store: 59 rows, among them a coached game and 36 minutes. They were added to
+  the store from a read-only copy of that record, as device `mac-old-4173`. Each was hashed as the Worker does, and
+  the 6 cards changed that evening were stamped with their review time so they win over the older copy. Both devices
+  merged them. That copy now says in its header that it doesn't sync, linking to the app's address.
+- **Still to see:** a session without a signal, synced when the signal returns.
+- **A session or game in progress stays on its device** (S3, `localStorage`). Answers sync, but switching devices
+  mid-session starts a new session from the merged record.
 - **Cloudflare's login on the Mac expires.** Publishing and checking the store need `npx wrangler login` again when it
   does, or an API token kept in a file outside the project.
