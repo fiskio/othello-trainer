@@ -5,6 +5,8 @@
 import { deviceCall, onWrite } from './client.ts';
 
 export type SyncStatus =
+  /** The Mac's old local copy (127.0.0.1:4173): no sync store, so whatever's done here stays here. */
+  | { kind: 'elsewhere'; address: string }
   | { kind: 'synced'; last: string | null; waiting: number }
   | { kind: 'syncing'; received?: number; total?: number }
   | { kind: 'offline' | 'signin'; last: string | null; waiting: number }
@@ -89,6 +91,11 @@ export function syncNow(progress?: (received: number, total: number) => void): P
   return running;
 }
 
+/** The app's address, where training syncs. */
+export const APP_ADDRESS = 'https://othello-trainer.othello-trainer.workers.dev/';
+/** The Mac's old local copy, served on port 4173 before the app had an address of its own. */
+const oldMacCopy = () => location.port === '4173';
+
 let started = false;
 /**
  * Keeps the record in step: syncs when the app opens or comes back into view, when the signal returns, half a minute
@@ -97,7 +104,10 @@ let started = false;
 export async function startSync() {
   if (started) return;
   started = true;
-  if (!(await hasSyncStore())) return;
+  if (!(await hasSyncStore())) {
+    if (oldMacCopy()) set({ kind: 'elsewhere', address: APP_ADDRESS });
+    return;
+  }
   void deviceCall<{ waiting: number; last: string | null }>('GET', '/api/device/sync').then((s) => {
     if (!status || status.kind === 'synced') set({ kind: 'synced', last: s.last, waiting: s.waiting });
   }, () => undefined);

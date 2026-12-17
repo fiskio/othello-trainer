@@ -15,6 +15,9 @@ export function SyncStatus() {
   const [s, setS] = useState<Status | null>(null);
   useEffect(() => watchSync(setS), []);
   if (!s) return null;
+  if (s.kind === 'elsewhere') {
+    return <a className="sync-status act" href={s.address}>This copy doesn’t sync: train at the app’s address</a>;
+  }
   const waiting = 'waiting' in s && s.waiting ? ` · ${s.waiting} to sync` : '';
   if (s.kind === 'signin') {
     return <a className="sync-status act" href={`${import.meta.env.BASE_URL}signin`} target="_blank" rel="noopener">Sign in to sync{waiting}</a>;
