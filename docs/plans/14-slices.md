@@ -286,3 +286,28 @@ Notes:
 - **Tested before your real record.** The merge rules on two scratch records that each train on their own, with the
   Worker's handler on a local SQLite: the same answer in both counts once, a card reviewed on both follows the later
   review. Then the Mac's hosted app pulls the phone's record.
+- **Built.**
+  - `src/server/sync.ts`: triggers stamp local writes, and `unsent()`, `mergeRows()` and `syncNow()` do the rest.
+  - `src/worker/`: the routes, plus `/sync/hello`, which tells the app this address has a sync store. The Mac's local
+    preview has none, so it never syncs.
+  - On the device: a copy of the record before its first sync, made once. The status line in the header. On a new
+    device, the first run brings the record over before training opens.
+  - Answers, first tries and game checks are now ordered by time, not by local row number.
+- **How it's tested.**
+  - `npm run smoke:sync` runs the Worker locally (`wrangler dev`, a fresh local D1, Access's dev login) with two
+    browser profiles as two devices. The first trains and syncs; the second brings that record over by itself and
+    trains; the first then has its answers.
+  - A copy of the real record went through the upgrade and a round trip: the same report, stats and 6-day streak on
+    both sides, 595 rows.
+- **Found on the way.**
+  - On the hosted Worker, `ctx.access` came back empty for the sync routes, even with them running in the Worker
+    first, so every sync was refused. The Worker now checks the token Access adds to each request
+    (`Cf-Access-Jwt-Assertion`, `src/worker/access.ts`): signature against the team's keys, issuer, the address's
+    Access application (pinned in `wrangler.jsonc`) and its times.
+  - "Sign in to sync" reloaded the installed app, and the reloaded app's sync waited for good. The copy before the
+    first sync is now made once, and a sync that doesn't finish within a minute says so.
+- **Live since 2026-12-16.** The phone sent its whole record (595 rows, each kept once). Still to see: the Mac's hosted
+  app bringing it over, a session without a signal syncing when the signal returns, and a card reviewed on one device
+  not served on the other.
+- **Cloudflare's login on the Mac expires.** Publishing and checking the store need `npx wrangler login` again when it
+  does, or an API token kept in a file outside the project.
