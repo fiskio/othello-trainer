@@ -1,0 +1,367 @@
+{
+ "landau:5": {
+  "side": "black",
+  "best": [
+   "e8"
+  ],
+  "text": "Black wisely chooses to go to e8",
+  "kind": "best"
+ },
+ "landau:6": {
+  "side": "black",
+  "best": [
+   "g6"
+  ],
+  "text": "if Black moves to g6(!), White is again forced to the b2 X-square",
+  "kind": "illustration"
+ },
+ "landau:9": {
+  "side": "black",
+  "best": [
+   "f8"
+  ],
+  "text": "the move to f8 in Diagram 9 is excellent",
+  "kind": "best"
+ },
+ "landau:10": {
+  "side": "black",
+  "best": [
+   "e7"
+  ],
+  "text": "e7 is a far better move than f7",
+  "kind": "better",
+  "vs": "f7"
+ },
+ "landau:15": {
+  "side": "black",
+  "best": [
+   "b2"
+  ],
+  "text": "Black takes the X-square at b2, attacking the unbalanced edge",
+  "kind": "illustration"
+ },
+ "landau:18": {
+  "side": "black",
+  "best": [
+   "a2"
+  ],
+  "text": "Black can go to the C-square at a2 instead!",
+  "kind": "best"
+ },
+ "landau:19": {
+  "side": "white",
+  "best": [
+   "b7"
+  ],
+  "text": "White can move to b7, gaining control of the a8-h1 diagonal (Stoner trap)",
+  "kind": "illustration"
+ },
+ "landau:22": {
+  "side": "white",
+  "best": [
+   "b2"
+  ],
+  "text": "White can go to b2 and assume control of the a1-h8 diagonal",
+  "kind": "best"
+ },
+ "landau:26": {
+  "side": "white",
+  "best": [
+   "g5"
+  ],
+  "text": "the g5 move is correct; h6 doesn't succeed",
+  "kind": "better",
+  "vs": "h6"
+ },
+ "landau:29": {
+  "side": "white",
+  "best": [
+   "c8"
+  ],
+  "text": "White should play c8 directly, not take the free move h7",
+  "kind": "better",
+  "vs": "h7"
+ },
+ "landau:32": {
+  "side": "white",
+  "best": [
+   "b7",
+   "b8"
+  ],
+  "text": "White can take either b7 or b8",
+  "kind": "best"
+ },
+ "landau:33": {
+  "side": "white",
+  "best": [
+   "b8"
+  ],
+  "text": "a White move to b7 fails; a move to b8 will work",
+  "kind": "better",
+  "vs": "b7"
+ },
+ "landau:34": {
+  "side": "white",
+  "best": [
+   "b2"
+  ],
+  "text": "White can take advantage of the odd region by going to b2",
+  "kind": "best"
+ },
+ "landau:35": {
+  "side": "white",
+  "best": [
+   "b7"
+  ],
+  "text": "if White moves to b7 ... White gets both a7 and b8",
+  "kind": "best"
+ },
+ "landau:37": {
+  "side": "black",
+  "best": [
+   "b5"
+  ],
+  "text": "Black goes to b5, flipping g5",
+  "kind": "best"
+ },
+ "landau:38": {
+  "side": "black",
+  "best": [
+   "e8"
+  ],
+  "text": "Black can effect this by moving to e8",
+  "kind": "best"
+ },
+ "landau:39": {
+  "side": "black",
+  "best": [
+   "g8"
+  ],
+  "text": "Black takes advantage of this by going to g8",
+  "kind": "best"
+ },
+ "landau:40": {
+  "side": "white",
+  "best": [
+   "a6"
+  ],
+  "text": "The move that succeeds is a6!",
+  "kind": "best"
+ },
+ "landau:41": {
+  "side": "white",
+  "best": [
+   "f2"
+  ],
+  "text": "White should avoid a7 for the moment, preferring f2",
+  "kind": "better",
+  "vs": "a7"
+ },
+ "landau:43": {
+  "side": "white",
+  "best": [
+   "f3"
+  ],
+  "text": "the move works out well for White (f3)",
+  "kind": "best"
+ },
+ "landau:44": {
+  "side": "white",
+  "best": [
+   "e1"
+  ],
+  "text": "White can set this up by first moving to e1, then f7",
+  "kind": "best"
+ },
+ "landau:45": {
+  "side": "black",
+  "best": [
+   "a3"
+  ],
+  "text": "He can do this by moving to a3 (Landau adds that h5 is \"probably even better\")",
+  "kind": "illustration"
+ },
+ "landau:46": {
+  "side": "white",
+  "best": [
+   "a6"
+  ],
+  "text": "a move to a6 does not open up any new moves for Black",
+  "kind": "better",
+  "vs": "g3"
+ },
+ "landau:48": {
+  "side": "white",
+  "best": [
+   "f7"
+  ],
+  "text": "actually f7 is the winning move",
+  "kind": "best"
+ },
+ "landau:54": {
+  "side": "black",
+  "best": [
+   "d3"
+  ],
+  "text": "the move to d3 is the only PQM Black has",
+  "kind": "best"
+ },
+ "landau:56": {
+  "side": "white",
+  "best": [
+   "e6"
+  ],
+  "text": "a White move 18 to e6 is preferable to f3",
+  "kind": "better",
+  "vs": "f3"
+ },
+ "landau:57": {
+  "side": "black",
+  "best": [
+   "b6"
+  ],
+  "text": "Black is likely to take the PQM at b6",
+  "kind": "best"
+ },
+ "landau:61": {
+  "side": "black",
+  "best": [
+   "h7"
+  ],
+  "text": "Black goes to h7, leaving White with only c7",
+  "kind": "best"
+ },
+ "landau:63": {
+  "side": "black",
+  "best": [
+   "h2"
+  ],
+  "text": "if Black had gone to h2 instead of h1, Black wins 34-30",
+  "kind": "better",
+  "vs": "h1"
+ },
+ "landau:64": {
+  "side": "white",
+  "best": [
+   "g1"
+  ],
+  "text": "Only an initial move to g1 guarantees a win for White",
+  "kind": "best"
+ },
+ "landau:65": {
+  "side": "black",
+  "best": [
+   "b1"
+  ],
+  "text": "b1 is Black's better move",
+  "kind": "better",
+  "vs": "a2"
+ },
+ "landau:69": {
+  "side": "black",
+  "best": [
+   "g2"
+  ],
+  "text": "Black's best move is g2",
+  "kind": "best"
+ },
+ "landau:70": {
+  "side": "white",
+  "best": [
+   "a7"
+  ],
+  "text": "The correct sequence is for White to begin with a7",
+  "kind": "best"
+ },
+ "landau:71": {
+  "side": "white",
+  "best": [
+   "h7"
+  ],
+  "text": "Far better is to go to h7 initially",
+  "kind": "best"
+ },
+ "landau:72": {
+  "side": "black",
+  "best": [
+   "b1"
+  ],
+  "text": "The best move is b1(!)",
+  "kind": "best"
+ },
+ "landau:74": {
+  "side": "black",
+  "best": [
+   "b2"
+  ],
+  "text": "Black's best move turns out to be b2; 40-24 win",
+  "kind": "best"
+ },
+ "landau:75": {
+  "side": "black",
+  "best": [
+   "h7"
+  ],
+  "text": "The winning move was h7(!)",
+  "kind": "best"
+ },
+ "landau:76": {
+  "side": "white",
+  "best": [
+   "g8"
+  ],
+  "text": "The only winning move is g8(!)",
+  "kind": "best"
+ },
+ "landau:77": {
+  "side": "black",
+  "best": [
+   "a4"
+  ],
+  "text": "Black decides to take the edge move to a4",
+  "kind": "illustration"
+ },
+ "landau:79": {
+  "side": "white",
+  "best": [
+   "h6"
+  ],
+  "text": "the h6 move looks much better than a6",
+  "kind": "better",
+  "vs": "a6"
+ },
+ "landau:86": {
+  "side": "black",
+  "best": [
+   "b2"
+  ],
+  "text": "Black should go to b2 immediately, not h7",
+  "kind": "better",
+  "vs": "h7"
+ },
+ "landau:87": {
+  "side": "white",
+  "best": [
+   "a1"
+  ],
+  "text": "White should go to a1! (decisive), not a7",
+  "kind": "better",
+  "vs": "a7"
+ },
+ "landau:88-a": {
+  "side": "black",
+  "best": [
+   "a5"
+  ],
+  "text": "a truly wonderful (and decisive) move: a5!",
+  "kind": "best"
+ },
+ "landau:90": {
+  "side": "black",
+  "best": [
+   "d1"
+  ],
+  "text": "The best choice is d1",
+  "kind": "best"
+ }
+}

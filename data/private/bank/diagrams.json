@@ -1,0 +1,6629 @@
+[
+ {
+  "id": "rose:1-3",
+  "ref": "Rose Diagram 1-3",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 1-3 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-4",
+  "ref": "Rose Diagram 1-4",
+  "book": "rose",
+  "board": "---------------------------OX------XXX-------------------------- O",
+  "caption": "Diagram 1-4 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-5",
+  "ref": "Rose Diagram 1-5",
+  "book": "rose",
+  "board": "---------------------------OX------XOX-------O------------------ X",
+  "caption": "Diagram 1-5 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-6",
+  "ref": "Rose Diagram 1-6",
+  "book": "rose",
+  "board": "---------------------------OX------XXX------XO------------------ O",
+  "caption": "Diagram 1-6 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-8",
+  "ref": "Rose Diagram 1-8",
+  "book": "rose",
+  "board": "--------------------X------OXO-----XXO------XO------------------ O",
+  "caption": "Diagram 1-8 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-9",
+  "ref": "Rose Diagram 1-9",
+  "book": "rose",
+  "board": "--------------------X------OXO----OOOO------XO------------------ X",
+  "caption": "Diagram 1-9 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-7",
+  "ref": "Rose Diagram 1-7",
+  "book": "rose",
+  "board": "---------------------------OOO-----XXO------XO------------------ X",
+  "caption": "Diagram 1-7 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-10",
+  "ref": "Rose Diagram 1-10",
+  "book": "rose",
+  "board": "---XXX-----XXO-----XXO-----XXO-----XXO-----XOO-----XXO------X--- X",
+  "caption": "Diagram 1-10 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-11",
+  "ref": "Rose Diagram 1-11",
+  "book": "rose",
+  "board": "---XXX-----XXX-----XXX-----XXX-----XXX-----XOX-----XXX------XX-- O",
+  "caption": "Diagram 1-11 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-12",
+  "ref": "Rose Diagram 1-12",
+  "book": "rose",
+  "board": "--OXXXXX--OXXOXO--OXXXXX---OXXXX--OXXXXXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "caption": "Diagram 1-12 · White passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-13",
+  "ref": "Rose Diagram 1-13",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 1-13 · Transcript",
+  "sequence": [
+   "f5",
+   "f6",
+   "e6",
+   "f4",
+   "e3",
+   "c5",
+   "c4",
+   "e7",
+   "c6",
+   "e2",
+   "f3",
+   "f2",
+   "g4",
+   "g5",
+   "h5",
+   "d6",
+   "d7",
+   "b5",
+   "f8",
+   "b3",
+   "b6",
+   "d3",
+   "g6",
+   "d8",
+   "c8",
+   "e8",
+   "c3",
+   "f7",
+   "a3",
+   "a6",
+   "c2",
+   "h4",
+   "e1",
+   "b4",
+   "h6",
+   "g3",
+   "g7",
+   "c1",
+   "d1",
+   "f1",
+   "g8",
+   "d2",
+   "a5",
+   "b1",
+   "a4",
+   "a2",
+   "g2",
+   "b2",
+   "a1",
+   "h8",
+   "h3",
+   "h2",
+   "c7",
+   "h7",
+   "a7",
+   "b7",
+   "b8",
+   "a8",
+   "g1",
+   "h1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:1-14",
+  "ref": "Rose Diagram 1-14",
+  "book": "rose",
+  "board": "------------OO--XXXOOO----XXXOX--OXOXOXXOOOOOOX----OOO----XOOX-- X",
+  "caption": "Diagram 1-14 · After move 30",
+  "concepts": []
+ },
+ {
+  "id": "rose:1-15",
+  "ref": "Rose Diagram 1-15",
+  "book": "rose",
+  "board": "XXXXXXXOXXOOOXOOXXXOXOXOXXXXOOXOXXXOXOXOXXOXXXOOXOXOOOOOOOOOOOOO X",
+  "caption": "Diagram 1-15 · Final position",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-1",
+  "ref": "Rose Diagram 2-1",
+  "book": "rose",
+  "board": "---------------------------OX------OOX-----OOO--------O--------O X",
+  "caption": "Diagram 2-1",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-2",
+  "ref": "Rose Diagram 2-2",
+  "book": "rose",
+  "board": "--------------------O------OO------OOX-----OXX-----XOOO--OOOOOOO X",
+  "caption": "Diagram 2-2",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-3",
+  "ref": "Rose Diagram 2-3",
+  "book": "rose",
+  "board": "---------------O---XXX-O---XXXXO---XXXOO---XXOOO--OOOOOO-OOOOOOO X",
+  "caption": "Diagram 2-3",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-4",
+  "ref": "Rose Diagram 2-4",
+  "book": "rose",
+  "board": "-----------O-O----OOOOO---OOOOX---OOOOX--XXOXO----XOOOO---XXXXX- X",
+  "caption": "Diagram 2-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-5",
+  "ref": "Rose Diagram 2-5",
+  "book": "rose",
+  "board": "-----------O-O----OOOOO---OOOOX--XXXXXX--XXOXO----XOOOO---XXXXX- O",
+  "caption": "Diagram 2-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-8",
+  "ref": "Rose Diagram 2-8",
+  "book": "rose",
+  "board": "-------------X-X----OXX----OOXO----OOXOO---OXX------OX---------- O",
+  "caption": "Diagram 2-8 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-6",
+  "ref": "Rose Diagram 2-6",
+  "book": "rose",
+  "board": "---------------X--XXXOXO--XXXXO----XXOO---XXXO-------O---------- O",
+  "caption": "Diagram 2-6 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-7",
+  "ref": "Rose Diagram 2-7",
+  "book": "rose",
+  "board": "-----------XOO-X--XXOOX---XOXXXX--OXXXX----OXX------------------ O",
+  "caption": "Diagram 2-7 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-9",
+  "ref": "Rose Diagram 2-9",
+  "book": "rose",
+  "board": "-------------X-X----OXX----OOXO----OOXOO---OXX------OX---------- O",
+  "caption": "Diagram 2-9",
+  "sequence": [
+   "h3",
+   "h4"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:2-10",
+  "ref": "Rose Diagram 2-10",
+  "book": "rose",
+  "board": "-------------X-X----OOXX---OOXXX---OOXXO---OXX------OX---------- O",
+  "caption": "Diagram 2-10 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-11",
+  "ref": "Rose Diagram 2-11",
+  "book": "rose",
+  "board": "-----------O-O----OOOOOX-OOOOOXXOOOXXXXX-XXOXXOX--XXXOXX--XXXXXX X",
+  "caption": "Diagram 2-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-12",
+  "ref": "Rose Diagram 2-12",
+  "book": "rose",
+  "board": "-------------O-----OXOOO---XXXOX--XXXXOX--XXXOXX-------X-------- X",
+  "caption": "Diagram 2-12 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:2-13",
+  "ref": "Rose Diagram 2-13",
+  "book": "rose",
+  "board": "------------------XXXOOO--XXXXXX---XOOOX---OOOOX----OO---------- X",
+  "caption": "Diagram 2-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-1",
+  "ref": "Rose Diagram 3-1",
+  "book": "rose",
+  "board": "-----------------XXXXXOOXXXXXXO--OXXOOOXOOOOOOO-----O----------- O",
+  "caption": "Diagram 3-1 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-2",
+  "ref": "Rose Diagram 3-2",
+  "book": "rose",
+  "board": "----------------OOOOOOOOXOXXXXO--OOXOOOXOOOOOOO-----O----------- X",
+  "caption": "Diagram 3-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-3",
+  "ref": "Rose Diagram 3-3",
+  "book": "rose",
+  "board": "--------X-------XXOOOOOOXOXXXXO--OOXOOOXOOOOOOO-----O----------- O",
+  "caption": "Diagram 3-3 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-6",
+  "ref": "Rose Diagram 3-6",
+  "book": "rose",
+  "board": "X-------XX------XOXOOOOOXOXXXXO--OOXOOOXOOOOOOO-----O----------- O",
+  "caption": "Diagram 3-6",
+  "sequence": [
+   "d2",
+   "a5",
+   "b1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:3-4",
+  "ref": "Rose Diagram 3-4",
+  "book": "rose",
+  "board": "--------XO------XOOOOOOOXOXXXXO--OOXOOOXOOOOOOO-----O----------- X",
+  "caption": "Diagram 3-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-5",
+  "ref": "Rose Diagram 3-5",
+  "book": "rose",
+  "board": "X-------XX------XOXOOOOOXOXXXXO--OOXOOOXOOOOOOO-----O----------- O",
+  "caption": "Diagram 3-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-7",
+  "ref": "Rose Diagram 3-7",
+  "book": "rose",
+  "board": "XO------XO-O----XOOOOOOOXOXXXXO-XXXXOOOXOOOOOOO-----O----------- X",
+  "caption": "Diagram 3-7 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-8",
+  "ref": "Rose Diagram 3-8",
+  "book": "rose",
+  "board": "XO------XO-O----XOOOOOOOXOXXXXO-XXXXOOOXXXOOOOO-X---O----------- O",
+  "caption": "Diagram 3-8 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-9",
+  "ref": "Rose Diagram 3-9",
+  "book": "rose",
+  "board": "XO------XO-O----XOOOOOOOXOXXXXO-XOXXOOOXXOOOOOO-XO--O----------- X",
+  "caption": "Diagram 3-9 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-11",
+  "ref": "Rose Diagram 3-11",
+  "book": "rose",
+  "board": "----------------OOOOOOO-OOXXXOO-OOOXOXO-OOOOXOO---OXO----O-XXXX- X",
+  "caption": "Diagram 3-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-12",
+  "ref": "Rose Diagram 3-12",
+  "book": "rose",
+  "board": "----------------OOOOOOO-OOXXXOO-OOOXOXO-OOOOXXO---OXXX---O-XXXX- O",
+  "caption": "Diagram 3-12 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-10",
+  "ref": "Rose Diagram 3-10",
+  "book": "rose",
+  "board": "----------------OXXXXX--OOXXXXX-OOOXXXX-OOOOXOO---OXO----O-XXXX- O",
+  "caption": "Diagram 3-10 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-13",
+  "ref": "Rose Diagram 3-13",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 3-13",
+  "sequence": [
+   "f5",
+   "d6",
+   "c5",
+   "f4",
+   "e3",
+   "c6",
+   "d3",
+   "f6",
+   "e6",
+   "d7",
+   "g3",
+   "c4",
+   "b4",
+   "b3",
+   "g5",
+   "c3",
+   "b5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:3-14",
+  "ref": "Rose Diagram 3-14",
+  "book": "rose",
+  "board": "-----------------OOXX-X--XXOXX---XXXXXX---OOOO-----O------------ O",
+  "caption": "Diagram 3-14 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-15",
+  "ref": "Rose Diagram 3-15",
+  "book": "rose",
+  "board": "------------O----OOXO-X--XXOOX---XXXOXX---OOOO-----O------------ X",
+  "caption": "Diagram 3-15 · White +1.73",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-16",
+  "ref": "Rose Diagram 3-16",
+  "book": "rose",
+  "board": "------------O----OOXO-X--XXOOX---XXXOOX---OOOOO----O------------ X",
+  "caption": "Diagram 3-16 · White -8.84",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-18",
+  "ref": "Rose Diagram 3-18",
+  "book": "rose",
+  "board": "----------O-O---OOOOOOOO-OOOOO---OOXOOOOO-OOOOO----O------------ X",
+  "caption": "Diagram 3-18 · White -34.63",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-17",
+  "ref": "Rose Diagram 3-17",
+  "book": "rose",
+  "board": "------------O----OOXOOX--XXOOO---XXXOOX---OOOOO----O------------ X",
+  "caption": "Diagram 3-17 · White -10.05",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-19",
+  "ref": "Rose Diagram 3-19",
+  "book": "rose",
+  "board": "--XX-O--O-XOOO--OOXOOOX-OOOOOO---O-OOO---OOOOO------------------ X",
+  "caption": "Diagram 3-19 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-20",
+  "ref": "Rose Diagram 3-20",
+  "book": "rose",
+  "board": "------------------XXXO-O--XXXXO---XXOOO---XXXX------------------ O",
+  "caption": "Diagram 3-20 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-21",
+  "ref": "Rose Diagram 3-21",
+  "book": "rose",
+  "board": "-------------------XX------XXO----XOOO----OO-O------------------ X",
+  "caption": "Diagram 3-21 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-24",
+  "ref": "Rose Diagram 3-24",
+  "book": "rose",
+  "board": "--XX-O--O-XXXO--OOXXOXX-OOOOOOX--OOOOX---OOXXO-----X------------ O",
+  "caption": "Diagram 3-24 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-22",
+  "ref": "Rose Diagram 3-22",
+  "book": "rose",
+  "board": "--XX-O--O-XXOO--OOXXOOX-OOOXOO---O-XOO---OOXOO-----X------------ O",
+  "caption": "Diagram 3-22 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:3-23",
+  "ref": "Rose Diagram 3-23",
+  "book": "rose",
+  "board": "--XX-O--O-XXOO--OOXXOOX-OOOOOO---OOOOO---OOXOO-----X------------ X",
+  "caption": "Diagram 3-23 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-1",
+  "ref": "Rose Diagram 4-1",
+  "book": "rose",
+  "board": "---------------------------OX------OXX-----O-------------------- X",
+  "caption": "Diagram 4-1 · Perpendicular",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-2",
+  "ref": "Rose Diagram 4-2",
+  "book": "rose",
+  "board": "---------------------------OX------XOX-------O------------------ X",
+  "caption": "Diagram 4-2 · Diagonal",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-3",
+  "ref": "Rose Diagram 4-3",
+  "book": "rose",
+  "board": "---------------------------OOO-----XXX-------------------------- X",
+  "caption": "Diagram 4-3 · Parallel",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-5",
+  "ref": "Rose Diagram 4-5",
+  "book": "rose",
+  "board": "----------X------OXX------XXXO----XXXX-----O-------------------- O",
+  "caption": "Diagram 4-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-4",
+  "ref": "Rose Diagram 4-4",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 4-4",
+  "sequence": [
+   "f5",
+   "d6",
+   "c3",
+   "d3",
+   "c4",
+   "f4",
+   "c5",
+   "b3",
+   "c2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:4-6",
+  "ref": "Rose Diagram 4-6",
+  "book": "rose",
+  "board": "----------X------OXX-----OOOOO----OXXX-----O-------------------- X",
+  "caption": "Diagram 4-6",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-7",
+  "ref": "Rose Diagram 4-7",
+  "book": "rose",
+  "board": "--------------------X------OXO-----OOX-----OOO------------------ X",
+  "caption": "Diagram 4-7 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-8",
+  "ref": "Rose Diagram 4-8",
+  "book": "rose",
+  "board": "--------------------X------OXO-----OOO-----OOO------------------ X",
+  "caption": "Diagram 4-8 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-9",
+  "ref": "Rose Diagram 4-9",
+  "book": "rose",
+  "board": "--------------------XX-----OXX-----OOX-----OOO------------------ O",
+  "caption": "Diagram 4-9 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-10",
+  "ref": "Rose Diagram 4-10",
+  "book": "rose",
+  "board": "--------------------X------OXO-----OXO-----OXO------X----------- O",
+  "caption": "Diagram 4-10",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-11",
+  "ref": "Rose Diagram 4-11",
+  "book": "rose",
+  "board": "-------------------------O-OX-----OXXX-----O-------------------- X",
+  "caption": "Diagram 4-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-12",
+  "ref": "Rose Diagram 4-12",
+  "book": "rose",
+  "board": "---------------------------OX-----XXOX-----O-O------------------ X",
+  "caption": "Diagram 4-12 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:4-13",
+  "ref": "Rose Diagram 4-13",
+  "book": "rose",
+  "board": "-------------------O------XOX------XOX-----OOO------------------ X",
+  "caption": "Diagram 4-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-1",
+  "ref": "Rose Diagram 5-1",
+  "book": "rose",
+  "board": "-OOOOO----OXXX----XOXXXX--XOOOXX--XOOOOX--XOOOOX--XOXX-X--XXX--- O",
+  "caption": "Diagram 5-1 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-2",
+  "ref": "Rose Diagram 5-2",
+  "book": "rose",
+  "board": "-OOOOOO---OXXO----XOOXXX--XOOOXX--XOOOOX--XOOOOX--XOXX-X--XXX--- X",
+  "caption": "Diagram 5-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-3",
+  "ref": "Rose Diagram 5-3",
+  "book": "rose",
+  "board": "-------------------XXXX--XXXXXX--XXOOOXOXXXXXOXO--OOOO-O-----O-- O",
+  "caption": "Diagram 5-3 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-6",
+  "ref": "Rose Diagram 5-6",
+  "book": "rose",
+  "board": "-------------X----XXXXXO--XXXXXX---OOOXX---OOXXX---------------- O",
+  "caption": "Diagram 5-6 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-4",
+  "ref": "Rose Diagram 5-4",
+  "book": "rose",
+  "board": "-------------X------XXXO--XXXXOX--XXOOX----OOO------------------ O",
+  "caption": "Diagram 5-4 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-5",
+  "ref": "Rose Diagram 5-5",
+  "book": "rose",
+  "board": "--XXXXX----OOX-----XOOXO--XXOO-X-XXXOO----XXXO----OXX------X---- O",
+  "caption": "Diagram 5-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-8",
+  "ref": "Rose Diagram 5-8",
+  "book": "rose",
+  "board": "-XXXX---O-XOX---OOXXXXXOOOXOXXXO-XOOOOXOXXOOOXOO----XX-O-----X-- O",
+  "caption": "Diagram 5-8",
+  "sequence": [
+   "a5",
+   "a1",
+   "b2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:5-9",
+  "ref": "Rose Diagram 5-9",
+  "book": "rose",
+  "board": "XXXXX---XOOOX---XOOXXXXOXOXOXXXOXOOOOOXOXXOOOXOO----XX-O-----X-- X",
+  "caption": "Diagram 5-9 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-7",
+  "ref": "Rose Diagram 5-7",
+  "book": "rose",
+  "board": "-XXXX---O-XOX---OOXXXXXOOOXOXXXO-XOOOOXOXXOOOXOO----XX-O-----X-- O",
+  "caption": "Diagram 5-7 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-10",
+  "ref": "Rose Diagram 5-10",
+  "book": "rose",
+  "board": "-OOO------XXOO--XXXXXO--XXXXOOOOXXXXOOOOXXXOOO-OX-OOOO-O-OOOOOO- X",
+  "caption": "Diagram 5-10",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-11",
+  "ref": "Rose Diagram 5-11",
+  "book": "rose",
+  "board": "--OOO-----OOOO----XXXXO---XXOXOO--XXXXOO--XXOXO---XOOO------OOO- X",
+  "caption": "Diagram 5-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-12",
+  "ref": "Rose Diagram 5-12",
+  "book": "rose",
+  "board": "--OOO-----OOOO----XXXXO---XXOXOO--XXXXOO--XXOXO---XXXO-----XOOO- O",
+  "caption": "Diagram 5-12 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-13",
+  "ref": "Rose Diagram 5-13",
+  "book": "rose",
+  "board": "---OOO-----OOO----OOOOOO---XXXOO---XXOXO----XXOO----XO-O-----O-- X",
+  "caption": "Diagram 5-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-15",
+  "ref": "Rose Diagram 5-15",
+  "book": "rose",
+  "board": "---OOOOO---OOOOX--OOXOOX---XXXOX---XXOXX----XXOX----XO-X-----O-X O",
+  "caption": "Diagram 5-15 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-14",
+  "ref": "Rose Diagram 5-14",
+  "book": "rose",
+  "board": "---OOO-----OOO----OOOOOO---XXXOO---XXOXO----XXOO----XO-O-----O-- X",
+  "caption": "Diagram 5-14",
+  "sequence": [
+   "g1",
+   "h1",
+   "h2",
+   "g2",
+   "h8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:5-16",
+  "ref": "Rose Diagram 5-16",
+  "book": "rose",
+  "board": "--OOO-----OOO----OOOOOO--XOXOOX--XXOXO----OOO-O------O---------- X",
+  "caption": "Diagram 5-16 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-17",
+  "ref": "Rose Diagram 5-17",
+  "book": "rose",
+  "board": "--OOOX----OOX----OOXOOO--XXXOOX--XXOXO----OOO-O------O---------- O",
+  "caption": "Diagram 5-17 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-18",
+  "ref": "Rose Diagram 5-18",
+  "book": "rose",
+  "board": "--OOOX----OOX----OOXOOO--XXXOOX--XXOXO----OOO-O------O---------- O",
+  "caption": "Diagram 5-18 · White to move",
+  "sequence": [
+   "g1",
+   "f2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:5-19",
+  "ref": "Rose Diagram 5-19",
+  "book": "rose",
+  "board": "--OOOX----OOX----OOXOOO--XXXOOX--XXOXO----OOO-O------O---------- O",
+  "caption": "Diagram 5-19 · White to move",
+  "sequence": [
+   "f2",
+   "b1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:5-20",
+  "ref": "Rose Diagram 5-20",
+  "book": "rose",
+  "board": "--OOO------XOO----XXOOO--XXOOXO--XXXXOX--OOOOXXX---OXX------X--- X",
+  "caption": "Diagram 5-20 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-21",
+  "ref": "Rose Diagram 5-21",
+  "book": "rose",
+  "board": "--OOO------XOO----XXXXXX-XXOOXX--XXXXXX--OOOXOXX---OOX------XXX- O",
+  "caption": "Diagram 5-21 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-22",
+  "ref": "Rose Diagram 5-22",
+  "book": "rose",
+  "board": "--OOO------XOO----XXOOO--XXOOXXX-XXXXOX--OOOXOXX---OOX------XXX- O",
+  "caption": "Diagram 5-22 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-23",
+  "ref": "Rose Diagram 5-23",
+  "book": "rose",
+  "board": "--OOO------XOO----XXOOOO-XXOOXOX-XXXXOX--OOOXOXX---OOX------XXX- X",
+  "caption": "Diagram 5-23 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-24",
+  "ref": "Rose Diagram 5-24",
+  "book": "rose",
+  "board": "--OOO------XOO----XXOXOO-XXOOXXX-XXXXOXX-OOOXOXX---OOX------XXX- O",
+  "caption": "Diagram 5-24 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-25",
+  "ref": "Rose Diagram 5-25",
+  "book": "rose",
+  "board": "--OOO------XOO----XXOXOO-XXOOXXO-XXXXOXO-OOOXOOO---OOX-O----XXX- X",
+  "caption": "Diagram 5-25 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-26",
+  "ref": "Rose Diagram 5-26",
+  "book": "rose",
+  "board": "------------------XO-O----XXOO----XOOO----XXOXXX---OXO----O--X-- X",
+  "caption": "Diagram 5-26 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-27",
+  "ref": "Rose Diagram 5-27",
+  "book": "rose",
+  "board": "---OO------OO----OOOOOO--OOOOOOO--OOOOOO--XOOOOO--OOOO---OOOOO-- X",
+  "caption": "Diagram 5-27 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-28",
+  "ref": "Rose Diagram 5-28",
+  "book": "rose",
+  "board": "-------------O------OO-----OXOO----OXO-----OXO------OO-------O-- X",
+  "caption": "Diagram 5-28 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:5-29",
+  "ref": "Rose Diagram 5-29",
+  "book": "rose",
+  "board": "-------------O------OO-----OXOO----OXO-----OXO------OO-------O-- X",
+  "caption": "Diagram 5-29",
+  "sequence": [
+   "h3",
+   "g5",
+   "c4",
+   "b4",
+   "d3",
+   "d2",
+   "c6",
+   "b6",
+   "g6",
+   "h5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:5-30",
+  "ref": "Rose Diagram 5-30",
+  "book": "rose",
+  "board": "-----------O-O-----OOO-X-OOOOOO----OOOOO-OOOOOO-----OO-------O-- X",
+  "caption": "Diagram 5-30 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-1",
+  "ref": "Rose Diagram 6-1",
+  "book": "rose",
+  "board": "--O-------OOOO---OOOOOOXOOOOXOOXOOXXXXOXOOOOOOXX--OOOO-X--OO-O-- X",
+  "caption": "Diagram 6-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-2",
+  "ref": "Rose Diagram 6-2",
+  "book": "rose",
+  "board": "--O-------OOOO---OOOOOOXOOOOXOOXOOXXXXOXOOOOOOXX--OOOO-X--OO-O-- X",
+  "caption": "Diagram 6-2",
+  "sequence": [
+   "h2",
+   "g2",
+   "h1",
+   "g7",
+   "h8",
+   "g1",
+   "f1",
+   "e1",
+   "d1",
+   "g8",
+   "b1",
+   "b2",
+   "a1",
+   "a2",
+   "a3",
+   "a7",
+   "b7",
+   "e8",
+   "b8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-3",
+  "ref": "Rose Diagram 6-3",
+  "book": "rose",
+  "board": "XXXXXXXXXXOOOOXXXXXXOXOXXXOXXXOXXXXXXXOXXXXXXXXXXXXXXXOX-XXXXXXX X",
+  "caption": "Diagram 6-3 · Black 53, white 10",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-6",
+  "ref": "Rose Diagram 6-6",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXXOX--OXXOXX-OOOOOOX-XXXXXXX X",
+  "caption": "Diagram 6-6",
+  "sequence": [
+   "a7",
+   "a8",
+   "a6",
+   "a5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-4",
+  "ref": "Rose Diagram 6-4",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXXOX--OXXOXX-OOOOOOX-XXXXXXX X",
+  "caption": "Diagram 6-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-5",
+  "ref": "Rose Diagram 6-5",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXXOX--OXXOXX-OOOOOOX-XXXXXXX X",
+  "caption": "Diagram 6-5",
+  "sequence": [
+   "a8",
+   "b5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-7",
+  "ref": "Rose Diagram 6-7",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOXO-OXXXOXO-OXXOXXOXXXXXXXOXXXXXXX X",
+  "caption": "Diagram 6-7 · Black to move",
+  "sequence": [
+   "a2",
+   "a1",
+   "a3",
+   "a4"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-8",
+  "ref": "Rose Diagram 6-8",
+  "book": "rose",
+  "board": "OXXXXXXXOXXXXXXXO-OXOOOXO-OXXOOXO-OXXXOXO-OXXOXXOXXXXXXXOXXXXXXX X",
+  "caption": "Diagram 6-8",
+  "sequence": [
+   "b6",
+   "b5",
+   "b4",
+   "b3"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-9",
+  "ref": "Rose Diagram 6-9",
+  "book": "rose",
+  "board": "OXXXXXXXOXXXXXXXOOOOOOOXOXOXXOOXOXXOOOOXOXXXXOXXOXXXXXXXOXXXXXXX X",
+  "caption": "Diagram 6-9 · Black wins 42-22",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-10",
+  "ref": "Rose Diagram 6-10",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXOOX--OXOOXX-OOOOOOX-OOOOOOO X",
+  "caption": "Diagram 6-10 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-11",
+  "ref": "Rose Diagram 6-11",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXOOX--OXOOXX-OOOOOOX-OOOOOOO X",
+  "caption": "Diagram 6-11 · Black’s a7 fails",
+  "sequence": [
+   "a7",
+   "a8",
+   "b6",
+   "a5",
+   "a6",
+   "b4",
+   "b5",
+   "a4",
+   "a1",
+   "b3",
+   "a2",
+   "a3"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-12",
+  "ref": "Rose Diagram 6-12",
+  "book": "rose",
+  "board": "-XXXXXXX-OOOOOOX--OXOOOX--OXXOOX--OXXOOX--OXOOXX-OOOOOOX-OOOOOOO X",
+  "caption": "Diagram 6-12 · Black’s a2 wins",
+  "sequence": [
+   "a2",
+   "a1",
+   "a3",
+   "a4",
+   "b3",
+   "b4",
+   "a5",
+   "a6",
+   "b5",
+   "b6",
+   "a7",
+   "a8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-13",
+  "ref": "Rose Diagram 6-13",
+  "book": "rose",
+  "board": "------------O-OX---OOOOX--OOOXOX--OOXXOX--OXXXOX-OOOOOXX-XXXXXXX X",
+  "caption": "Diagram 6-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-14",
+  "ref": "Rose Diagram 6-14",
+  "book": "rose",
+  "board": "------------O-OX---OOOOX--OOOXOX--OOXXOX--OXXXOX-OOOOOXX-XXXXXXX X",
+  "caption": "Diagram 6-14",
+  "sequence": [
+   "a7",
+   "a8",
+   "a6",
+   "a5",
+   "b6",
+   "g1",
+   "h1",
+   "b5",
+   "f1",
+   "f2",
+   "c2",
+   "d2",
+   "c3"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-15",
+  "ref": "Rose Diagram 6-15",
+  "book": "rose",
+  "board": "-----OOO--XXXXXX--XXXXXX--XXXXXXOXXXXXXXOXXXXXXXOXXXXXXXOXXXXXXX X",
+  "caption": "Diagram 6-15 · Final position",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-16",
+  "ref": "Rose Diagram 6-16",
+  "book": "rose",
+  "board": "O------X-O----X---O--X-----OX------XO-----X--O---X----O-X------O X",
+  "caption": "Diagram 6-16 · Main diagonals",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-17",
+  "ref": "Rose Diagram 6-17",
+  "book": "rose",
+  "board": "-XXXXXX-X-XXXX-XXXOXXXXXXOXXOXXXXXXXXXXXXXXXXXXXX-XXXX-X-XXXXX-- O",
+  "caption": "Diagram 6-17 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-18",
+  "ref": "Rose Diagram 6-18",
+  "book": "rose",
+  "board": "-XXXXXX-X-XXXX-XXXOXXXXXXOXOOXXXXXXXOXXXXXXXXOXXX-XXXXOX-XXXXX-- X",
+  "caption": "Diagram 6-18 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-19",
+  "ref": "Rose Diagram 6-19",
+  "book": "rose",
+  "board": "-XXXXXX-X-XXXX-XXXOXXOXXXOXXOXXXXXXXXXXXXXXXXXXXX-XXXX-X-XXXXX-- O",
+  "caption": "Diagram 6-19 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-20",
+  "ref": "Rose Diagram 6-20",
+  "book": "rose",
+  "board": "-XXXXXX-X-XXXX-XXXOXXOXXXOXXOXXXXXXXXXXXXXXXXXXXX-XXXX-X-XXXXX-- O",
+  "caption": "Diagram 6-20",
+  "sequence": [
+   "g7",
+   "g2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-21",
+  "ref": "Rose Diagram 6-21",
+  "book": "rose",
+  "board": "-XXXXXX-XOXXXXXXXOOXXXXXXOXOXXXXXXXXOXXXXXXXXOXXX-XXXXOX-XXXXX-- X",
+  "caption": "Diagram 6-21 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-24",
+  "ref": "Rose Diagram 6-24",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOOXXXXXXXXXXX--OXXOXX--XOOXXX--XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-24 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-22",
+  "ref": "Rose Diagram 6-22",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOOXXX--XXOXXX--XXXOXX--XOOXXX--XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-22 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-23",
+  "ref": "Rose Diagram 6-23",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOOXXX-OOOOXXX--OXXOXX--XOOXXX--XOXXXX-XXXXXX- X",
+  "caption": "Diagram 6-23 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-25",
+  "ref": "Rose Diagram 6-25",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X-OOOOXXXXXOXXXXX--OOXOXX--XOOXXX--XOXXXX-XXXXXX- X",
+  "caption": "Diagram 6-25 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-26",
+  "ref": "Rose Diagram 6-26",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-XXXXXXXXXXXOXXXXX--OOXOXX--XOOXXX--XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-26 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-27",
+  "ref": "Rose Diagram 6-27",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOOXXX--XOOXXX--OXXOXX-OOOOXXX--XOXXXX-XXXXXX- X",
+  "caption": "Diagram 6-27 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-28",
+  "ref": "Rose Diagram 6-28",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOXXXX--XXOXXX--XXXOXX-XOOOXXXX-XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-28 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-29",
+  "ref": "Rose Diagram 6-29",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOXXXX--XXOXXX--XXXOXX-XOOOXXXX-XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-29",
+  "sequence": [
+   "a6",
+   "a5",
+   "b5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-30",
+  "ref": "Rose Diagram 6-30",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X--XOXXXX--XXOXXX--XXXOXX-XOOOXXXX-XOXXXX-XXXXXX- O",
+  "caption": "Diagram 6-30",
+  "sequence": [
+   "b5",
+   "a5",
+   "a6"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:6-31",
+  "ref": "Rose Diagram 6-31",
+  "book": "rose",
+  "board": "XXXXXXX-XXXXXXX-XOOXXXXXXOXOXOX-XOOXXXX-XXXXXXXX---XXX-----XXXX- O",
+  "caption": "Diagram 6-31 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-32",
+  "ref": "Rose Diagram 6-32",
+  "book": "rose",
+  "board": "XXXXXXX-XXXXXXX-XOOXXXXXXOXOXOX-XOOOOOOOXXXXXXXX---XXX-----XXXX- X",
+  "caption": "Diagram 6-32 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-33",
+  "ref": "Rose Diagram 6-33",
+  "book": "rose",
+  "board": "XXXXXXX-XXXXXXX-XOOXXXXXXOXOXOXXXOOXXXXXXXXXXXXX---XXX-----XXXX- O",
+  "caption": "Diagram 6-33 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-35",
+  "ref": "Rose Diagram 6-35",
+  "book": "rose",
+  "board": "XOOOOOOXXOOOOOOXXOOOOOOXXOXOXOOXXOXOXOOXXOXOOXOXXXXXXOOXXXXXXXOX X",
+  "caption": "Diagram 6-35 · Black h8, white G8",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-36",
+  "ref": "Rose Diagram 6-36",
+  "book": "rose",
+  "board": "XOOOOOOXXOOOOOOOXOOOOOOOXOXOXOOOXOXXXOOOXOXOXOOOXXXXXXOOXXXXXXX- X",
+  "caption": "Diagram 6-36 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-34",
+  "ref": "Rose Diagram 6-34",
+  "book": "rose",
+  "board": "XOOOOOOXXOOOOOOOXOOOOOOOXOXOXOOOXOXOXOOOXOXOOOOOXXXXXOOOXXXXXX-- X",
+  "caption": "Diagram 6-34 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-37",
+  "ref": "Rose Diagram 6-37",
+  "book": "rose",
+  "board": "XOOOOOOXXOOOOOOXXOOOOOOXXOXOXOOXXOXXXOOXXOXOXXOXXXXXXXXXXXXXXXXX O",
+  "caption": "Diagram 6-37",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-38",
+  "ref": "Rose Diagram 6-38",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXXOOOXXOXXXOOXXOOXXOOXXOOOOOOX-OXX-------X--- X",
+  "caption": "Diagram 6-38 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:6-39",
+  "ref": "Rose Diagram 6-39",
+  "book": "rose",
+  "board": "X-XXXXX-XXOOOX--XXXXXOOOXXOXXXOOXXOOXXOOXXOOOOOOX-OXX-------X--- O",
+  "caption": "Diagram 6-39 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-1",
+  "ref": "Rose Diagram 7-1",
+  "book": "rose",
+  "board": "--------X-------XXOOOO--XXOOXO--XXOOOOO-XXXOXO--X-XXOO---XXXXO-- X",
+  "caption": "Diagram 7-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-2",
+  "ref": "Rose Diagram 7-2",
+  "book": "rose",
+  "board": "--------X-------XXOOOO--XXOOXO--XXOOOOO-XXOOXO-OXOOXOOOO-XXXXOOO X",
+  "caption": "Diagram 7-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-3",
+  "ref": "Rose Diagram 7-3",
+  "book": "rose",
+  "board": "-OOOOOO---OXOO--OOOXOX---OOOXX---OOXXX---OOOOO----OOX----OOOO--- X",
+  "caption": "Diagram 7-3 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-6",
+  "ref": "Rose Diagram 7-6",
+  "book": "rose",
+  "board": "----------XO-------OOO----XXXXX---XOOX----OOX------------------- O",
+  "caption": "Diagram 7-6 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-4",
+  "ref": "Rose Diagram 7-4",
+  "book": "rose",
+  "board": "----------X--------XOO----XXOO----XXOX----OOX------------------- O",
+  "caption": "Diagram 7-4 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-5",
+  "ref": "Rose Diagram 7-5",
+  "book": "rose",
+  "board": "----------XO-------OOO----XOOO----XOOX----OOX------------------- X",
+  "caption": "Diagram 7-5 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-7",
+  "ref": "Rose Diagram 7-7",
+  "book": "rose",
+  "board": "----------XO-------OOO----XOXXX---OOOX---OOOX------------------- X",
+  "caption": "Diagram 7-7 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-8",
+  "ref": "Rose Diagram 7-8",
+  "book": "rose",
+  "board": "----------XO------OOOO----OOXXX---OOOX----OOX------------------- X",
+  "caption": "Diagram 7-8 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-9",
+  "ref": "Rose Diagram 7-9",
+  "book": "rose",
+  "board": "----------XO-------OOO----XXOXX---XOOO----OOX-O----------------- X",
+  "caption": "Diagram 7-9 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-10",
+  "ref": "Rose Diagram 7-10",
+  "book": "rose",
+  "board": "----------XO-------OOO----XOXXX--XXXXX---OOOX------------------- O",
+  "caption": "Diagram 7-10 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-11",
+  "ref": "Rose Diagram 7-11",
+  "book": "rose",
+  "board": "----------XO-------OOOO---XOXOX--XXXOX---OOOX------------------- X",
+  "caption": "Diagram 7-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-12",
+  "ref": "Rose Diagram 7-12",
+  "book": "rose",
+  "board": "----------XO------OOOO----OOXXX--XOXXX---OOOX------------------- X",
+  "caption": "Diagram 7-12 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-13",
+  "ref": "Rose Diagram 7-13",
+  "book": "rose",
+  "board": "------------------XXXX---OOOOX---XOOOX----OOO------------------- O",
+  "caption": "Diagram 7-13 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-14",
+  "ref": "Rose Diagram 7-14",
+  "book": "rose",
+  "board": "-----------O------OOXX---OOOOX---XOOOX----OOO------------------- X",
+  "caption": "Diagram 7-14 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-15",
+  "ref": "Rose Diagram 7-15",
+  "book": "rose",
+  "board": "------------------XXXX---OOOOX---XOOOO----OOO-O----------------- X",
+  "caption": "Diagram 7-15 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-18",
+  "ref": "Rose Diagram 7-18",
+  "book": "rose",
+  "board": "-------------O----XXOX---OOXOX---XOOXX----OOOX------------------ O",
+  "caption": "Diagram 7-18 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-16",
+  "ref": "Rose Diagram 7-16",
+  "book": "rose",
+  "board": "------------------XXXX---OOXOX---XOOXX----OOOXO----------------- O",
+  "caption": "Diagram 7-16 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-17",
+  "ref": "Rose Diagram 7-17",
+  "book": "rose",
+  "board": "------------------XXXX---OOXOX---XOOOOO---OOOXO----------------- X",
+  "caption": "Diagram 7-17 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-19",
+  "ref": "Rose Diagram 7-19",
+  "book": "rose",
+  "board": "-----O-----XOO-X-OXOXXXX-OOXOXXX--OOOOOX---OXOXX--OXXO---OOOOOO- X",
+  "caption": "Diagram 7-19 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-20",
+  "ref": "Rose Diagram 7-20",
+  "book": "rose",
+  "board": "-----O----XXOO-X-OXXXXXX-OOXXXXX--OOOXOX---OXOXX--OXXO---OOOOOO- O",
+  "caption": "Diagram 7-20 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:7-21",
+  "ref": "Rose Diagram 7-21",
+  "book": "rose",
+  "board": "-----O-----XOO-X-OXOXXXX-OOXOXXX-XXXXXXX---OXOXX--OXXO---OOOOOO- O",
+  "caption": "Diagram 7-21 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-1",
+  "ref": "Rose Diagram 8-1",
+  "book": "rose",
+  "board": "--OXXO--X-OOOO--XOOOOO--XOOOOOO-XXXXXOO-X-XXXOOO---XXX-----XXXX- O",
+  "caption": "Diagram 8-1 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-2",
+  "ref": "Rose Diagram 8-2",
+  "book": "rose",
+  "board": "OXXXXO--XXXOXOOXXXOXOXOXXXXXXXXXXXOOXOXXXXOXOXOOXXXOXXOOOOOOOOOO X",
+  "caption": "Diagram 8-2",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-3",
+  "ref": "Rose Diagram 8-3",
+  "book": "rose",
+  "board": "OXXXXOOXXXXOXOOXXXOXOXOXXXXXXXXXXXOOXOXXXXOXOXOOXXXOXXOOOOOOOOOO X",
+  "caption": "Diagram 8-3 · Black H1, White G1",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-6",
+  "ref": "Rose Diagram 8-6",
+  "book": "rose",
+  "board": "OOOOOOOOXXXXXXXXXXOXOOXOXXXOOXOOXXXOXOOOOXXOXXOO-XXXOOOO-XXXXXXX X",
+  "caption": "Diagram 8-6",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-4",
+  "ref": "Rose Diagram 8-4",
+  "book": "rose",
+  "board": "OXXXXO-OXXXOXOOOXXOXOXOOXXXXXXXOXXOOXOXOXXOXOXOOXXXOXXOOOOOOOOOO X",
+  "caption": "Diagram 8-4 · White H1",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-5",
+  "ref": "Rose Diagram 8-5",
+  "book": "rose",
+  "board": "OXXXXXXOXXXOXXXOXXOXXXXOXXXXXXXOXXOOXOXOXXOXOXOOXXXOXXOOOOOOOOOO O",
+  "caption": "Diagram 8-5 · Black G1",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-7",
+  "ref": "Rose Diagram 8-7",
+  "book": "rose",
+  "board": "---XXXXXO-XXXXXXOOXOXXOXOXOXXOXXOOXXOOXXOXXOXOXXOXXXOOXXOOOOOOOX X",
+  "caption": "Diagram 8-7",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-8",
+  "ref": "Rose Diagram 8-8",
+  "book": "rose",
+  "board": "---XXXXXO-XXXXXXOOXOXXOXOXOXXOXXOOXXOOXXOXXOXOXXOXXXOOXXOOOOOOOX X",
+  "caption": "Diagram 8-8 · Black first",
+  "sequence": [
+   "b2",
+   "a1",
+   "b1",
+   "c1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-9",
+  "ref": "Rose Diagram 8-9",
+  "book": "rose",
+  "board": "---XXXXXO-XXXXXXOOXOXXOXOXOXXOXXOOXXOOXXOXXOXOXXOXXXOOXXOOOOOOOX O",
+  "caption": "Diagram 8-9 · White first",
+  "sequence": [
+   "c1",
+   "b1",
+   "b2",
+   "a1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-10",
+  "ref": "Rose Diagram 8-10",
+  "book": "rose",
+  "board": "--OXXO----XXOO--XXXOXOOOXXOOXXOOXXOOXOXOXOOXOXOOXOOOOX-O--XXXX-- O",
+  "caption": "Diagram 8-10 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-11",
+  "ref": "Rose Diagram 8-11",
+  "book": "rose",
+  "board": "--OXXO----XXOO--XXXOXOOOXXOOXXOOXXOOOOXOXOOXOOOOXOOOOOOO--XXXX-- X",
+  "caption": "Diagram 8-11 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-12",
+  "ref": "Rose Diagram 8-12",
+  "book": "rose",
+  "board": "--OXXO----XXOO--XXXOXOOOXXOOXXOOXXOOOOXOXOOXOOOOXOOOOOOO--XXXX-- X",
+  "caption": "Diagram 8-12 · Perfect play",
+  "sequence": [
+   "a8",
+   "b8",
+   "h8",
+   "g8",
+   "h2",
+   "g2",
+   "b1",
+   "a1",
+   "h1",
+   "g1",
+   "b2",
+   "a2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-14",
+  "ref": "Rose Diagram 8-14",
+  "book": "rose",
+  "board": "-XOO-OOXX-XOOOOXXXOXOOOXXOOOXOOXXXXXOOOXOXOOOOOXOOXXXXXXOOOOOOOO O",
+  "caption": "Diagram 8-14 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-15",
+  "ref": "Rose Diagram 8-15",
+  "book": "rose",
+  "board": "OOOO-OOXOXXOOOOXOXXXOOOXOOOXXOOXOXXXXOOXOXOOOXOXOOXXXXXXOOOOOOOO X",
+  "caption": "Diagram 8-15 · White passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-13",
+  "ref": "Rose Diagram 8-13",
+  "book": "rose",
+  "board": "--OO-OOXX-OOOOOXXXOOOOOXXOOOXOOXXXXXOOOXOXOOOOOXOOXXXXXXOOOOOOOO X",
+  "caption": "Diagram 8-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-17",
+  "ref": "Rose Diagram 8-17",
+  "book": "rose",
+  "board": "-----OXX---OOOXX-OOOXOOXOOOOOOOXOOXXXOXXOXOOOOOX--XOOO-X-XXX-O-- X",
+  "caption": "Diagram 8-17 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-18",
+  "ref": "Rose Diagram 8-18",
+  "book": "rose",
+  "board": "-----OXX---OOOXX-OOOXOOXOOOOOOOXOOXXXOXXOXOOOOOX--XOOO-X-XXX-O-- X",
+  "caption": "Diagram 8-18 · White passes",
+  "sequence": [
+   "b7",
+   "a8",
+   "a7",
+   "e8",
+   "g7",
+   "g8",
+   "h8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-16",
+  "ref": "Rose Diagram 8-16",
+  "book": "rose",
+  "board": "OOOOXXXXOXXXXXOXOXXXXOXXOOOXXOOXOXXXXOOXOXOOOXOXOOXXXXXXOOOOOOOO O",
+  "caption": "Diagram 8-16 · Black wins",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-19",
+  "ref": "Rose Diagram 8-19",
+  "book": "rose",
+  "board": "--------O-XO----OOOOOO--OXOOXXX-OXOXXX--OOXXX------------------- O",
+  "caption": "Diagram 8-19 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-20",
+  "ref": "Rose Diagram 8-20",
+  "book": "rose",
+  "board": "--O-----O-OO----OOOOOO--OXOOXXX-OXOXXX--OOXXX------------------- X",
+  "caption": "Diagram 8-20 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-21",
+  "ref": "Rose Diagram 8-21",
+  "book": "rose",
+  "board": "---O----O-OO----OOOOOO--OXOOXXX-OXOXXX--OOXXX------------------- X",
+  "caption": "Diagram 8-21 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-22",
+  "ref": "Rose Diagram 8-22",
+  "book": "rose",
+  "board": "--XXXXOXXOXXXOOOXXXOOXOOXXXOXXOOXOXXOXOOXOXXXXXOXOXXXOOOXOOOOOOO X",
+  "caption": "Diagram 8-22 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-23",
+  "ref": "Rose Diagram 8-23",
+  "book": "rose",
+  "board": "--XXXXOXXXXXXOOOXXXOOXOOXXXOXXOOXOXXOXOOXOXXXXXOXOXXXOOOXOOOOOOO O",
+  "caption": "Diagram 8-23 · Black passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-24",
+  "ref": "Rose Diagram 8-24",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOOOXOOOXXXOXOOXXXOO-XXXXXXX- X",
+  "caption": "Diagram 8-24 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-25",
+  "ref": "Rose Diagram 8-25",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOOOXOOOXXXOXOOXXXOX-XXXXXXXX O",
+  "caption": "Diagram 8-25 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-26",
+  "ref": "Rose Diagram 8-26",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOOOXOOOXXXOXOOXXXOOOXXXXXXXX O",
+  "caption": "Diagram 8-26 · Black passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-27",
+  "ref": "Rose Diagram 8-27",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOOOXOOOXXXOXOOXXXOO-XXXXXXX- X",
+  "caption": "Diagram 8-27 · Black wins",
+  "sequence": [
+   "h8",
+   "h7",
+   "g1",
+   "g2",
+   "h1",
+   "h2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-30",
+  "ref": "Rose Diagram 8-30",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOXOXOOOXXOXXOOXXXXOXXXXXXXXO O",
+  "caption": "Diagram 8-30 · Perfect play",
+  "sequence": [
+   "h2",
+   "g2",
+   "g1",
+   "h1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:8-28",
+  "ref": "Rose Diagram 8-28",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOXOXOOOXXXXXOOXXXXXXXXXXXXX- O",
+  "caption": "Diagram 8-28 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-29",
+  "ref": "Rose Diagram 8-29",
+  "book": "rose",
+  "board": "XXXXXX--OOOXXX--OOXOXXXXOXXOXOXXOXXOOXOXOOOXXOXXOOXXXXOXXXXXXXXO O",
+  "caption": "Diagram 8-29 · Black passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-31",
+  "ref": "Rose Diagram 8-31",
+  "book": "rose",
+  "board": "XXXXXXO-OOOXXO--OOXOOXXXOXXOXOXXOXXOOXOXOOOXXXXXOOXXXXXXXXXXXXX- X",
+  "caption": "Diagram 8-31 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-32",
+  "ref": "Rose Diagram 8-32",
+  "book": "rose",
+  "board": "XXXXXXXXOOOXXO--OOXOOXXXOXXOXOXXOXXOOXOXOOOXXOXXOOXXXXOXXXXXXXXO X",
+  "caption": "Diagram 8-32 · After h1, h8",
+  "concepts": []
+ },
+ {
+  "id": "rose:8-33",
+  "ref": "Rose Diagram 8-33",
+  "book": "rose",
+  "board": "XXXXXXO-OOOXXXX-OOXOOXXXOXXOXOXXOXXOOXOXOOOXXOXXOOXXXXOXXXXXXXXO X",
+  "caption": "Diagram 8-33 · After g2, h8",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-3",
+  "ref": "Rose Diagram 9-3",
+  "book": "rose",
+  "board": "--------O-O-XO--OOOOXO--OOXOXO--OXXXXO--OOXOXO--O-OXOO---OOOOO-- X",
+  "caption": "Diagram 9-3 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-1",
+  "ref": "Rose Diagram 9-1",
+  "book": "rose",
+  "board": "--------O-O-XO--OOOOXX--OOXOXX--OXXXXX--OOXOXX--O-OOOX---OOO---- X",
+  "caption": "Diagram 9-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-2",
+  "ref": "Rose Diagram 9-2",
+  "book": "rose",
+  "board": "--------O-O-XO--OOOOXX--OOXOXX--OXXXXX--OOXOXX--O-OXXX---OOOX--- O",
+  "caption": "Diagram 9-2 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-6",
+  "ref": "Rose Diagram 9-6",
+  "book": "rose",
+  "board": "-------------------XOO---OXXXX---XOXXX---XXOOOO---OOOX---OOO---- X",
+  "caption": "Diagram 9-6 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-4",
+  "ref": "Rose Diagram 9-4",
+  "book": "rose",
+  "board": "-------------------XOO---OXXXX---XOXXX---XXOOX----OOO----OOO---- X",
+  "caption": "Diagram 9-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-5",
+  "ref": "Rose Diagram 9-5",
+  "book": "rose",
+  "board": "-------------------XOO---OXXXX---XOXXX---XXOXX----OOOX---OOO---- O",
+  "caption": "Diagram 9-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-7",
+  "ref": "Rose Diagram 9-7",
+  "book": "rose",
+  "board": "----------------OOXXX---OXOOOO--OXOXOO--OOOOOO--O-OXXX---O-XXX-- X",
+  "caption": "Diagram 9-7 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-8",
+  "ref": "Rose Diagram 9-8",
+  "book": "rose",
+  "board": "----------------OOXXX---OXOOOO--OXOXOO--OOOOOO--O-OXXX---O-XXX-- X",
+  "caption": "Diagram 9-8 · Black to move",
+  "sequence": [
+   "c8",
+   "g8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:9-9",
+  "ref": "Rose Diagram 9-9",
+  "book": "rose",
+  "board": "----------------OOXXXX--OXXOXO--OXXXOO--OOXOOO--O-XXXO---OOOOOO- O",
+  "caption": "Diagram 9-9 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-12",
+  "ref": "Rose Diagram 9-12",
+  "book": "rose",
+  "board": "-OOOOOO-X-OXXOO-XXOOOOOOXXXOOOOOXXXOOOOOXXOXXOOOXOOOOX-O--XXXXX- X",
+  "caption": "Diagram 9-12 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-10",
+  "ref": "Rose Diagram 9-10",
+  "book": "rose",
+  "board": "-OOOOOO-X-OXXOO-XXOOOOOOXXXOOOOOXXOOOOOOXXOXXOOOX-OXOX---O-XXXX- X",
+  "caption": "Diagram 9-10 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-11",
+  "ref": "Rose Diagram 9-11",
+  "book": "rose",
+  "board": "-OOOOOO-X-OXXOO-XXOOOOOOXXXOOOOOXXXOOOOOXXXXXOOOX-XXOX---OXXXXX- O",
+  "caption": "Diagram 9-11 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-13",
+  "ref": "Rose Diagram 9-13",
+  "book": "rose",
+  "board": "-OOOOOO-X-OOOO-OXXOXXOOOXOOXXXOOXXXXOOOOXXOOOOOOX-OOOX-O-O-XXX-- X",
+  "caption": "Diagram 9-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-14",
+  "ref": "Rose Diagram 9-14",
+  "book": "rose",
+  "board": "-OOOOOO-X-OOOO-OXXOXXOOOXOOXXXOOXXXXOOOOXXXOOOOOX-XOOO-O-OOOOOO- X",
+  "caption": "Diagram 9-14 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-15",
+  "ref": "Rose Diagram 9-15",
+  "book": "rose",
+  "board": "-OOOOOO-X-OOOOXOXXOXXXOOXOOXXXOOXXXXOOOOXXXOOOOOX-XOOO-O-OOOOOO- O",
+  "caption": "Diagram 9-15 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-18",
+  "ref": "Rose Diagram 9-18",
+  "book": "rose",
+  "board": "-XXXXX--X-OXXX--XXOOOO--XOXXXX--XXXXXX--XOXOXX--XOOXXX---OOOXX-- O",
+  "caption": "Diagram 9-18 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-16",
+  "ref": "Rose Diagram 9-16",
+  "book": "rose",
+  "board": "-XXXXX--X-OXXX--XXOOOO--XOXXXX--XOXXXX--XOOOXX--XOOOXX---OOO-X-- X",
+  "caption": "Diagram 9-16 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-17",
+  "ref": "Rose Diagram 9-17",
+  "book": "rose",
+  "board": "-XXXXX--X-OXXX--XXOOOO--XOXXOX--XOXXOX--XOXOOX--XXOOOX--XOOOOX-- X",
+  "caption": "Diagram 9-17 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-21",
+  "ref": "Rose Diagram 9-21",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOOO--OOOOOO--OOXXOO--OXXOXX--OOXOXOOOOOOXXX---OOOXXX- O",
+  "caption": "Diagram 9-21 · Black wins",
+  "sequence": [
+   "h8",
+   "a8",
+   "g7",
+   "a1",
+   "g5",
+   "h1",
+   "b2",
+   "g2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:9-19",
+  "ref": "Rose Diagram 9-19",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOOO--OOOOOO--OOXXOO--OXXOXX--OOOOXOOOOOOOXX---OOO-XX- X",
+  "caption": "Diagram 9-19 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-20",
+  "ref": "Rose Diagram 9-20",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOOO--OOOOOO--OOXXOO--OXXOXX--OOXOXOOOOOOXXX---OOOXXX- O",
+  "caption": "Diagram 9-20 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-22",
+  "ref": "Rose Diagram 9-22",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOXO--OOOOXX--OOXXXX--OXXOXX--OOOXOX----OOXX----OOOOO- X",
+  "caption": "Diagram 9-22 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-23",
+  "ref": "Rose Diagram 9-23",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOXO--OOOOXX--OOXXXX--OXXOXX--OOOXOX----OOXX----OOOOO- X",
+  "caption": "Diagram 9-23 · White to move",
+  "sequence": [
+   "b8",
+   "a8",
+   "a7",
+   "b7",
+   "a1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:9-24",
+  "ref": "Rose Diagram 9-24",
+  "book": "rose",
+  "board": "-OOOOOO-O-OOXO--OOOOXX--OOXXXX--OXXOXX--OOOXOX----OOXX----OOOOO- X",
+  "caption": "Diagram 9-24 · White to move",
+  "sequence": [
+   "a7",
+   "a8",
+   "b8",
+   "b7",
+   "h8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:9-25",
+  "ref": "Rose Diagram 9-25",
+  "book": "rose",
+  "board": "---------------OOOOOOXOOOOOOOOOOOOOOXOOOOOOXXOOO--XOOO-O--X-OOO- X",
+  "caption": "Diagram 9-25 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-26",
+  "ref": "Rose Diagram 9-26",
+  "book": "rose",
+  "board": "---------------OOOOOOXOOOOOOXOOOOOOXXOOOOOXXXOOO-XXOOO-O--X-OOO- O",
+  "caption": "Diagram 9-26 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-27",
+  "ref": "Rose Diagram 9-27",
+  "book": "rose",
+  "board": "-------------O-OOOOOOOOOOOOOXOOOOOOXXOOOOOXXXOOO-XXOOO-O--X-OOO- X",
+  "caption": "Diagram 9-27 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-30",
+  "ref": "Rose Diagram 9-30",
+  "book": "rose",
+  "board": "-------------O-OOOOOOOOOOOOOXOOOOOOXOOOOOOXOXOOO-OOXOO-O-OOOOOO- X",
+  "caption": "Diagram 9-30 · Black takes h8",
+  "sequence": [
+   "a8",
+   "a7",
+   "h8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:9-28",
+  "ref": "Rose Diagram 9-28",
+  "book": "rose",
+  "board": "-------------O-OOOOOOOOOOOOOXOOOOOOXXOOOOOXXXOOO-XXXOO-O--XXOOO- O",
+  "caption": "Diagram 9-28 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-29",
+  "ref": "Rose Diagram 9-29",
+  "book": "rose",
+  "board": "-------------O-OOOOOOOOOOOOOXOOOOOOXOOOOOOXOXOOO-OOXOO-O-OOOOOO- X",
+  "caption": "Diagram 9-29 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-31",
+  "ref": "Rose Diagram 9-31",
+  "book": "rose",
+  "board": "-OOOOOO---OO-O-XXOOOXXOXXOXOXOXXXXOOOXXXXXOOOXXX--XOOO----X-OOO- X",
+  "caption": "Diagram 9-31 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-32",
+  "ref": "Rose Diagram 9-32",
+  "book": "rose",
+  "board": "-OOOOOO---OOOO-XXOOOOXOXXOXOOOXXXXOXOXXXXXXOOXXX-XXOOO----X-OOO- X",
+  "caption": "Diagram 9-32 · Black b7, White e2",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-33",
+  "ref": "Rose Diagram 9-33",
+  "book": "rose",
+  "board": "-OOOOOO---OOXO-XXOOXXXOXXOXOXOXXXXOOOXXXXXOOOXXX--XOOO----X-OOO- O",
+  "caption": "Diagram 9-33 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-34",
+  "ref": "Rose Diagram 9-34",
+  "book": "rose",
+  "board": "-OOOOOO---OOXO-XXOOXXXOXXOXOXOOXXXOOOXOXXXOOOOOX--XOOOO---X-OOO- X",
+  "caption": "Diagram 9-34 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-35",
+  "ref": "Rose Diagram 9-35",
+  "book": "rose",
+  "board": "-OOOOOO---OOXO-XXOOXXXOXXOXOXOOXXXOXOXOXXXXOOOOX-XXOOOO---X-OOO- O",
+  "caption": "Diagram 9-35 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-36",
+  "ref": "Rose Diagram 9-36",
+  "book": "rose",
+  "board": "-OOOOOO---OOXOOXXOOXXOOXXOXXOOXXXXOXOXXXXXOXOXXX--XXXO----XXOOO- O",
+  "caption": "Diagram 9-36 · After g2, d8",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-37",
+  "ref": "Rose Diagram 9-37",
+  "book": "rose",
+  "board": "---------------OOOOOOXOOOOOOOOOOOOOOXOOOOOOXXOOO--XXOO-O--XX-OO- X",
+  "caption": "Diagram 9-37 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-38",
+  "ref": "Rose Diagram 9-38",
+  "book": "rose",
+  "board": "---------------OOOOOOXOOOOOOOOOOOOOOXXOOOOOXXOOO--XXXO-O--XXX-O- X",
+  "caption": "Diagram 9-38 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-39",
+  "ref": "Rose Diagram 9-39",
+  "book": "rose",
+  "board": "---------------OOOOOOXOOOOOOOOOOOOOOXOOOOOOXXOOO--OOOO-O---OOOO- X",
+  "caption": "Diagram 9-39 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-40",
+  "ref": "Rose Diagram 9-40",
+  "book": "rose",
+  "board": "---------------O-OOOOXOO-OOOOOOO-OXOXOOOOOOXXOOO--OOOO-O----OOO- X",
+  "caption": "Diagram 9-40 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-41",
+  "ref": "Rose Diagram 9-41",
+  "book": "rose",
+  "board": "---------------O-OOOOXOO-OOOXOOO-OXXXOOOOOXXXOOO-XOOOO-O----OOO- O",
+  "caption": "Diagram 9-41 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-42",
+  "ref": "Rose Diagram 9-42",
+  "book": "rose",
+  "board": "-------------O-O-OOOOOOO-OOOXOOO-OXXXOOOOOXXXOOO-XOXOO-O---XOOO- O",
+  "caption": "Diagram 9-42 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-43",
+  "ref": "Rose Diagram 9-43",
+  "book": "rose",
+  "board": "--------X---XX--XXOXXX--XOXXOO--XOXOXO--XXOXXO--X-XOOO----X-OOO- X",
+  "caption": "Diagram 9-43 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-44",
+  "ref": "Rose Diagram 9-44",
+  "book": "rose",
+  "board": "--------X---XX--XXOXXX--XOXXXO--XOXXXO--XXXXXO--XXXOOO----X-OOO- O",
+  "caption": "Diagram 9-44 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-45",
+  "ref": "Rose Diagram 9-45",
+  "book": "rose",
+  "board": "--------X--OXX--XXOOOX--XOXOXO--XOXOXO--XXXOXO--XXXOOO----X-OOO- X",
+  "caption": "Diagram 9-45 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-46",
+  "ref": "Rose Diagram 9-46",
+  "book": "rose",
+  "board": "--------X---XX--XXOXXX--XOXXOOO-XOXOXXX-XOOXXO--X-XOOO----X-OOO- X",
+  "caption": "Diagram 9-46 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-47",
+  "ref": "Rose Diagram 9-47",
+  "book": "rose",
+  "board": "--------X--OXX--XXOOOX--XXXOXOO-XXXOXXX-XXXOXX--XXXOXO----XXOOO- O",
+  "caption": "Diagram 9-47 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:9-48",
+  "ref": "Rose Diagram 9-48",
+  "book": "rose",
+  "board": "--------X--OXX--XXOOOX--XXXOXOO-XXXOXXX-XXXOXX--XXOOXO---OOOOOO- X",
+  "caption": "Diagram 9-48 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-1",
+  "ref": "Rose Diagram 10-1",
+  "book": "rose",
+  "board": "--XXXXX-OOOXXX-XXOOOXXXXXXOOXXXXXXXOOOOXXXXXXOXX--XXOX----XXXX-- X",
+  "caption": "Diagram 10-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-2",
+  "ref": "Rose Diagram 10-2",
+  "book": "rose",
+  "board": "--XXXXX-OOOOXO-OXOOOOOOOXXOOXXOOXOOOXXOOXXOOXXOO--OOOOX---OOOOO- X",
+  "caption": "Diagram 10-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-3",
+  "ref": "Rose Diagram 10-3",
+  "book": "rose",
+  "board": "--XXXXX-OOOOXO-OXOOOOOOOXXOOXXOOXOOOXXOOXXOOXXXO--OOOOXX--OOOOO- O",
+  "caption": "Diagram 10-3 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-5",
+  "ref": "Rose Diagram 10-5",
+  "book": "rose",
+  "board": "X-XXXXX-XXOOOX--XXXXOOOOXXOXOXOOXXXOOXOOXXXXOOOOX--XOO------O--- O",
+  "caption": "Diagram 10-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-6",
+  "ref": "Rose Diagram 10-6",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXXOOOXOOXXXOOXOOOXXOOXXOOXOOOX--------------- X",
+  "caption": "Diagram 10-6 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-4",
+  "ref": "Rose Diagram 10-4",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXOOOOXXOXOXOOXXXOOXOOXXXXOOOOX--XOO------O--- X",
+  "caption": "Diagram 10-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-7",
+  "ref": "Rose Diagram 10-7",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXXOOOXXOXXXOOXOXOXXOOXXOXXOOOX---X----------- O",
+  "caption": "Diagram 10-7 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-8",
+  "ref": "Rose Diagram 10-8",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXXOOOXXOXXXOOXOXOXXOOXXOXOOOOX---XO---------- X",
+  "caption": "Diagram 10-8 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-9",
+  "ref": "Rose Diagram 10-9",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XXOXXOOOXXOXXXOOXXXOXXOOXXXXXOOOX--XXO---------- O",
+  "caption": "Diagram 10-9 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-10",
+  "ref": "Rose Diagram 10-10",
+  "book": "rose",
+  "board": "--XXXXX-XOOOOX--XOOXXOOOXOOXXXOOXOXOXXOOXOOXXOOOXO-XXO---------- X",
+  "caption": "Diagram 10-10 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-11",
+  "ref": "Rose Diagram 10-11",
+  "book": "rose",
+  "board": "-XXXXXX-XOXOOX--XOOXXOOOXOOXXXOOXOXOXXOOXOOXXOOOXO-XXO---------- O",
+  "caption": "Diagram 10-11 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-12",
+  "ref": "Rose Diagram 10-12",
+  "book": "rose",
+  "board": "--XXXXX--OOOXX-XXOOOXOXXXOOOXXXXXOXOXOOX-XOOOOXX--OOXO-X-OOOOOO- O",
+  "caption": "Diagram 10-12 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-14",
+  "ref": "Rose Diagram 10-14",
+  "book": "rose",
+  "board": "-X-XXXX---XOXX----XXXXOO--XXXXOO--XXXOOO----OOOO---------------- O",
+  "caption": "Diagram 10-14 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-15",
+  "ref": "Rose Diagram 10-15",
+  "book": "rose",
+  "board": "----OOO---OOOO----XXXXOO--XXXXOO--XXXOOO----OOOO-------O-------- X",
+  "caption": "Diagram 10-15 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-13",
+  "ref": "Rose Diagram 10-13",
+  "book": "rose",
+  "board": "---XXXX---OOXX----XXXXOO--XXXXOO--XXXOOO----OOOO---------------- X",
+  "caption": "Diagram 10-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-17",
+  "ref": "Rose Diagram 10-17",
+  "book": "rose",
+  "board": "-X-XOOO---XXOO---OOXOOOO--OXXXOO--XOXOOO----OOOO-------O-------- O",
+  "caption": "Diagram 10-17 · White b3, black d1",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-16",
+  "ref": "Rose Diagram 10-16",
+  "book": "rose",
+  "board": "-X--OOO---XOOO----XXXXOO--XXXXOO--XXXOOO----OOOO-------O-------- O",
+  "caption": "Diagram 10-16 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-18",
+  "ref": "Rose Diagram 10-18",
+  "book": "rose",
+  "board": "-X-XXXXX--XXOO---OOXOOOO--OXXOOO--XOOOOO---OOOOO-------O-------- O",
+  "caption": "Diagram 10-18 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-19",
+  "ref": "Rose Diagram 10-19",
+  "book": "rose",
+  "board": "------------------XXXOXX--OOXOXX-OOXOOXX-OOXOOXX--XOO-----XO-O-- X",
+  "caption": "Diagram 10-19 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-20",
+  "ref": "Rose Diagram 10-20",
+  "book": "rose",
+  "board": "------------------XXXOXX--OOXOXX-OOXOOXX-OOXXOXX--XXXX----XO-O-- O",
+  "caption": "Diagram 10-20 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-21",
+  "ref": "Rose Diagram 10-21",
+  "book": "rose",
+  "board": "------------------XXXOXX--OOXOXX-OOXOOXX-OOOXOXX--OXXX---OOO-O-- X",
+  "caption": "Diagram 10-21 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-22",
+  "ref": "Rose Diagram 10-22",
+  "book": "rose",
+  "board": "XOOOOOOOXXOOOOOXXXOOOOOOXXOOOOOOXXOOOOXOXXOOOXOOXXOOOO-OOOOOO--- X",
+  "caption": "Diagram 10-22 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-23",
+  "ref": "Rose Diagram 10-23",
+  "book": "rose",
+  "board": "XOOOOOOOXXOOOOOXXXOOOOOOXXXOOOOOXXOXOOXOXXOOXXOOXXOOOX-OOOOOO-X- O",
+  "caption": "Diagram 10-23 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-24",
+  "ref": "Rose Diagram 10-24",
+  "book": "rose",
+  "board": "---OOOOO--XXXOXX--XOOXXO--XOXOXO--OOOOXO---OXXOO--XXXO-O--XXO--- X",
+  "caption": "Diagram 10-24 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-27",
+  "ref": "Rose Diagram 10-27",
+  "book": "rose",
+  "board": "-XXX-O-----OXO----OXOXO---OOOOXO--OXXXXX--OXXXXX--XXXX----X----- O",
+  "caption": "Diagram 10-27 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-25",
+  "ref": "Rose Diagram 10-25",
+  "book": "rose",
+  "board": "---X-O-----XXO----OXXXO---OOOOXO--OXXXXX--OXXXXX--XXXX----X----- O",
+  "caption": "Diagram 10-25 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-26",
+  "ref": "Rose Diagram 10-26",
+  "book": "rose",
+  "board": "--OX-O-----OXO----OXOXO---OOOOXO--OXXXXX--OXXXXX--XXXX----X----- X",
+  "caption": "Diagram 10-26 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-28",
+  "ref": "Rose Diagram 10-28",
+  "book": "rose",
+  "board": "-----------------OXXX----OXXOO---XXOOX--XXXOO------------------- O",
+  "caption": "Diagram 10-28 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-29",
+  "ref": "Rose Diagram 10-29",
+  "book": "rose",
+  "board": "-----------------OXXX----OXXOO--OOOOOX--XXXOO------------------- X",
+  "caption": "Diagram 10-29 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-30",
+  "ref": "Rose Diagram 10-30",
+  "book": "rose",
+  "board": "----------------XXXXX----OXXOO--OOOOOX--XXXOO------------------- O",
+  "caption": "Diagram 10-30 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-31",
+  "ref": "Rose Diagram 10-31",
+  "book": "rose",
+  "board": "--OOOO--X-OOOO-XXXOOOOXXXXOXOXXX-OOOXOO-OOOXOO-O--OOO-----OO---- X",
+  "caption": "Diagram 10-31 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-32",
+  "ref": "Rose Diagram 10-32",
+  "book": "rose",
+  "board": "--OOOO--X-OOOO-XXXOOOOXXXXOXOXXXXXXXXOO-OOOXOO-O--OOO-----OO---- X",
+  "caption": "Diagram 10-32 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-33",
+  "ref": "Rose Diagram 10-33",
+  "book": "rose",
+  "board": "O-OOOO--O-OOOO-XOXOOOOXXOXOXOXXXOXXXXOO-OXOXOO-OX-OOO-----OO---- O",
+  "caption": "Diagram 10-33 · White a1, Black a7",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-34",
+  "ref": "Rose Diagram 10-34",
+  "book": "rose",
+  "board": "OOOOOOOOX-OOOOO-XOOOOOO-XXOOXO--XXOXXO--XXOOOO--XOOOO---XXXX---- X",
+  "caption": "Diagram 10-34 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-35",
+  "ref": "Rose Diagram 10-35",
+  "book": "rose",
+  "board": "OOOOOOOOX-OOOOO-XOOOOOO-XXOOXO--XXXXXO--XXOXOO--XOOOX---XXXX-X-- O",
+  "caption": "Diagram 10-35 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-36",
+  "ref": "Rose Diagram 10-36",
+  "book": "rose",
+  "board": "OOOOOOOOX-OOOOO-XOOOOOO-XXOOXO--XXXXXO--XXOXOO--XOOOX---XXXX-X-- O",
+  "caption": "Diagram 10-36",
+  "sequence": [
+   "e8",
+   "b2",
+   "g8",
+   "h8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:10-37",
+  "ref": "Rose Diagram 10-37",
+  "book": "rose",
+  "board": "--X--X----XXXX--OOXXOXOO-OXOXXOO-OOXXXOX-OOOXXXX---OOXXX---OOO-- O",
+  "caption": "Diagram 10-37 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-38",
+  "ref": "Rose Diagram 10-38",
+  "book": "rose",
+  "board": "--X--X----XXXXO-OOXXOOOO-OXOOXOO-OOOXXOX-OOOXXXX---OOXXX---OOO-- X",
+  "caption": "Diagram 10-38 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-39",
+  "ref": "Rose Diagram 10-39",
+  "book": "rose",
+  "board": "--X--X----XXXXO-OOXXOOOO-XXOOXOOXXXXXXOX-OOOXXXX---OOXXX---OOO-- O",
+  "caption": "Diagram 10-39 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-40",
+  "ref": "Rose Diagram 10-40",
+  "book": "rose",
+  "board": "--X--XO---XXXOO-OOXXOOOO-XXOOXOOXXXXXXOX-OOOXXXX---OOXXX---OOO-- X",
+  "caption": "Diagram 10-40 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-41",
+  "ref": "Rose Diagram 10-41",
+  "book": "rose",
+  "board": "--X--XO---XXXOO-OXXXOOOOXXXOOXOO-OOOXXOX-OOOXXXX---OOXXX---OOO-- X",
+  "caption": "Diagram 10-41 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-42",
+  "ref": "Rose Diagram 10-42",
+  "book": "rose",
+  "board": "------------------OOOXXX--OOOXX---OOOXXO-XXXOXOO--XXXO-O--XXXX-- O",
+  "caption": "Diagram 10-42 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:10-43",
+  "ref": "Rose Diagram 10-43",
+  "book": "rose",
+  "board": "------------------OOOXXX--OOOOOO-XXXXXOO-XXXOOOO--XXXOOO--XXXX-- X",
+  "caption": "Diagram 10-43 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:11-1",
+  "ref": "Rose Diagram 11-1",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 11-1 · Chimney",
+  "sequence": [
+   "f5",
+   "f6",
+   "e6",
+   "f4",
+   "e3",
+   "d6"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:11-2",
+  "ref": "Rose Diagram 11-2",
+  "book": "rose",
+  "board": "--------------------X------OXO-----OOO-----OOO------------------ X",
+  "caption": "Diagram 11-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:11-3",
+  "ref": "Rose Diagram 11-3",
+  "book": "rose",
+  "board": "--------------------X------OXXX----OOO-----OOO------------------ O",
+  "caption": "Diagram 11-3 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:11-4",
+  "ref": "Rose Diagram 11-4",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 11-4",
+  "sequence": [
+   "f5",
+   "d6",
+   "c3",
+   "d3",
+   "c4",
+   "f4",
+   "c5",
+   "b3",
+   "c2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:11-5",
+  "ref": "Rose Diagram 11-5",
+  "book": "rose",
+  "board": "----------X------OXX------XXXO----XXXX-----O-------------------- O",
+  "caption": "Diagram 11-5 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:11-6",
+  "ref": "Rose Diagram 11-6",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "Diagram 11-6 · Perfect game?",
+  "sequence": [
+   "f5",
+   "d6",
+   "c4",
+   "d3",
+   "c3",
+   "f4",
+   "c5",
+   "b3",
+   "c2",
+   "b4",
+   "e3",
+   "e6",
+   "c6",
+   "f6",
+   "a5",
+   "a4",
+   "b5",
+   "a6",
+   "d7",
+   "c7",
+   "e7",
+   "e8",
+   "b6",
+   "f8",
+   "g3",
+   "f7",
+   "g5",
+   "d1",
+   "c8",
+   "d2",
+   "g6",
+   "d8",
+   "g8",
+   "f2",
+   "b8",
+   "f3",
+   "e1",
+   "g4",
+   "h3",
+   "b7",
+   "e2",
+   "g2",
+   "c1",
+   "h6",
+   "h4",
+   "h5",
+   "h7",
+   "b2",
+   "a8",
+   "a7",
+   "b1",
+   "a2",
+   "h1",
+   "h2",
+   "a1",
+   "a3",
+   "g1",
+   "f1",
+   "h8",
+   "g7"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:12-3",
+  "ref": "Rose Diagram 12-3",
+  "book": "rose",
+  "board": "--------X-------XXXXXXX-XOXXXXXXXOOXOOX-XXOOOO--X--O------------ O",
+  "caption": "Diagram 12-3 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-1",
+  "ref": "Rose Diagram 12-1",
+  "book": "rose",
+  "board": "--------X-------XXXXXXX-XOXOOX--XOOXOXX-XXOOOO--X--O------------ O",
+  "caption": "Diagram 12-1 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-2",
+  "ref": "Rose Diagram 12-2",
+  "book": "rose",
+  "board": "--------X-------XXXXXXX-XOXOOOO-XOOXOOX-XXOOOO--X--O------------ X",
+  "caption": "Diagram 12-2 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-4",
+  "ref": "Rose Diagram 12-4",
+  "book": "rose",
+  "board": "--------X-------XXXXXXX-XOXOOX--XOOXOOX-XXOOOOO-X--O------------ X",
+  "caption": "Diagram 12-4 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-5",
+  "ref": "Rose Diagram 12-5",
+  "book": "rose",
+  "board": "--------X----O--XXOXXXX-XOXOXX--XOOXXXX-XXOOOO-----O------------ O",
+  "caption": "Diagram 12-5 · White to move · consider Diagram 12-5. Compared",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-6",
+  "ref": "Rose Diagram 12-6",
+  "book": "rose",
+  "board": "--------X---OO--XXOOOXX-XOOOOX--XOOXOXX-XXOOOO-----O------------ X",
+  "caption": "Diagram 12-6 · Black to move · to Diagram 12-1, the position",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-8",
+  "ref": "Rose Diagram 12-8",
+  "book": "rose",
+  "board": "--OX-------XXO----XXOO---OXOOO---XOOOO--XXOOOXXX--OOOO-----OOX-- X",
+  "caption": "Diagram 12-8 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-7",
+  "ref": "Rose Diagram 12-7",
+  "book": "rose",
+  "board": "--OX-------XXO----XXOO---OXOXO---XOOXO--XXOOXXXX--OOXO-----O-X-- O",
+  "caption": "Diagram 12-7 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-9",
+  "ref": "Rose Diagram 12-9",
+  "book": "rose",
+  "board": "-----------X------XXXO---OXXXO---XOOXO--XXOOXXXX--OOXO-----O-X-- O",
+  "caption": "Diagram 12-9 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-10",
+  "ref": "Rose Diagram 12-10",
+  "book": "rose",
+  "board": "-----------X-O----XXOO---OXOXO---XOOXO--XXOOXXXX--OOXO-----O-X-- X",
+  "caption": "Diagram 12-10 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-11",
+  "ref": "Rose Diagram 12-11",
+  "book": "rose",
+  "board": "----------XXXX-OXXXXXXOOOOXOXOOOOOXXXXO--OOXXXXX--OOX------O---- O",
+  "caption": "Diagram 12-11 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-12",
+  "ref": "Rose Diagram 12-12",
+  "book": "rose",
+  "board": "--------O-XXXX-OOXXXXXOOOOXOXOOOOOXXXXO--OOXXXXX--OOX------O---- X",
+  "caption": "Diagram 12-12 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-13",
+  "ref": "Rose Diagram 12-13",
+  "book": "rose",
+  "board": "--------O-XXXX-OOXXXXXOOOOXOXOOOOOXXXXO--XOXXXXXX-OOX------O---- X",
+  "caption": "Diagram 12-13 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-14",
+  "ref": "Rose Diagram 12-14",
+  "book": "rose",
+  "board": "--------OOXXXX-OOOXXXXOOOOXXXOOOOOXXXXO--XOOXXXXX-OOX------O---- X",
+  "caption": "Diagram 12-14 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-15",
+  "ref": "Rose Diagram 12-15",
+  "book": "rose",
+  "board": "-----------OO----XOOOO---XXOOOO--XXOOOOX-XXOXOXX--OOOX-X-XXXXX-- O",
+  "caption": "Diagram 12-15 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-16",
+  "ref": "Rose Diagram 12-16",
+  "book": "rose",
+  "board": "--------O--OO----OOOOO---XOOOOO--XXOOOOX-XXOXOXX--OOOX-X-XXXXX-- X",
+  "caption": "Diagram 12-16 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-17",
+  "ref": "Rose Diagram 12-17",
+  "book": "rose",
+  "board": "-----------OO----XOOOO---XXOOOO--XXOOOOX-XXOXOXX--OOOX-X-XXXXX-- O",
+  "caption": "Diagram 12-17 · White loses",
+  "sequence": [
+   "a7",
+   "a6",
+   "a5",
+   "a3"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:12-18",
+  "ref": "Rose Diagram 12-18",
+  "book": "rose",
+  "board": "-----------OO----XOOOO---XXOOOO--XXOOOOX-XXOXOXX--OOOX-X-XXXXX-- O",
+  "caption": "Diagram 12-18 · Black to move",
+  "sequence": [
+   "a2",
+   "c2",
+   "a3",
+   "a4",
+   "a5"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:12-19",
+  "ref": "Rose Diagram 12-19",
+  "book": "rose",
+  "board": "--------O-XOO---OXOXOO--OOXOXOO-OOOOOXOX-OXOXOXX--OOOX-X-XXXXX-- X",
+  "caption": "Diagram 12-19 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-20",
+  "ref": "Rose Diagram 12-20",
+  "book": "rose",
+  "board": "-------------X-----XXXOOO-XXXXOO-OXXOXOO-OOOXXXO--OOOO-O-OOOOO-- O",
+  "caption": "Diagram 12-20 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-21",
+  "ref": "Rose Diagram 12-21",
+  "book": "rose",
+  "board": "-------------XO----XXOOOO-XXOXOO-OXOOXOO-OOOXXXO--OOOO-O-OOOOO-- X",
+  "caption": "Diagram 12-21 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-22",
+  "ref": "Rose Diagram 12-22",
+  "book": "rose",
+  "board": "-------------XO----XXOOOO-XXOXOO-XXOOXOOXXOXXXXO-OOOOO-O-OOOOO-- X",
+  "caption": "Diagram 12-22 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-25",
+  "ref": "Rose Diagram 12-25",
+  "book": "rose",
+  "board": "----------------OXXXXX--OOOOOOO-OXOXOOOOOOXOOXO-O-OOOO----OOOOO- X",
+  "caption": "Diagram 12-25 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-23",
+  "ref": "Rose Diagram 12-23",
+  "book": "rose",
+  "board": "--------------------OX----OOXX--XXOXXXX-XXXXOXO---OOXO----OOOOO- O",
+  "caption": "Diagram 12-23 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:12-24",
+  "ref": "Rose Diagram 12-24",
+  "book": "rose",
+  "board": "--------------------OX----OOXX--XXOOOOOOXXXXOXO---OOXO----OOOOO- X",
+  "caption": "Diagram 12-24 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-1",
+  "ref": "Rose Diagram 13-1",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXOXOOOOXOXXOOXXOXXXOOOOXXXXOOOOXXXX--OOOOXO X",
+  "caption": "Diagram 13-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-1",
+  "ref": "Rose Diagram 13-1",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXOXOOOOXOXXOOXXOXXXOOOOXXXXOOOOXXXX--OOOOXO X",
+  "caption": "Diagram 13-1 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-3",
+  "ref": "Rose Diagram 13-3",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXOXXOOOXOXXXOXXOXXXXOXOXXXXXOOOXXXXXOOOOOXO X",
+  "caption": "Diagram 13-3 · Black has 32 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-2",
+  "ref": "Rose Diagram 13-2",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXOXXOOOXOXXXOXXOXXXXOXOXXXXXXOOXXXXX-OOOOXO O",
+  "caption": "Diagram 13-2 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-4",
+  "ref": "Rose Diagram 13-4",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXXXOXOOXXXXOXXXXXXXOXOXXXXXOXXOXXXX-XXXXXXO O",
+  "caption": "Diagram 13-4 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-5",
+  "ref": "Rose Diagram 13-5",
+  "book": "rose",
+  "board": "XOOOOOOXXOOXOOOXXXOOOXXXOXOOXXXXOXXXXXXXOXOXXXXXOOXOXXXXOOOOOOOO X",
+  "caption": "Diagram 13-5 · Black has 33 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-6",
+  "ref": "Rose Diagram 13-6",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOXOXXOXOXOOXXXOXOOOXXXXOOOOXOOOOXXXX--OOOOOO X",
+  "caption": "Diagram 13-6 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-7",
+  "ref": "Rose Diagram 13-7",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOXOXXOXOXOOXXXOXOOOXXXXOOOOXOOOOXXXX--OOOOOO X",
+  "caption": "Diagram 13-7 · Black a8, white b8",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-8",
+  "ref": "Rose Diagram 13-8",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOXOXXOXOXOOXXXOXOOOXXXXOOOOXOOOOXXXX--OOOOOO X",
+  "caption": "Diagram 13-8 · Black b8, white a8",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-9",
+  "ref": "Rose Diagram 13-9",
+  "book": "rose",
+  "board": "XXXXXXXOXXXOOOOOOXXXOOXOOXXOXOOOOXXXOOXOOXXOXOOOOOOXXOOO--XXXXXO X",
+  "caption": "Diagram 13-9 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-10",
+  "ref": "Rose Diagram 13-10",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOXOOXXXXXOOOXXXXOOOOX-XXOXXXX--XOOOOO O",
+  "caption": "Diagram 13-10 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-12",
+  "ref": "Rose Diagram 13-12",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOXOOXXOXXOOOXXOXOOOOX-OOOXXXX-OOOOOOO X",
+  "caption": "Diagram 13-12 · White has 30 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-13",
+  "ref": "Rose Diagram 13-13",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOXOOXXOXXOOOXXOXOOOOXOOOOXXXXXOOOOOOO X",
+  "caption": "Diagram 13-13 · White has 31 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-14",
+  "ref": "Rose Diagram 13-14",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOOOOXXXXOOOOXXXOOOOOX-OXOXXXXO-XOOOOO X",
+  "caption": "Diagram 13-14 · White has 29 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-15",
+  "ref": "Rose Diagram 13-15",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOOOOXXXOOOOOXXOOOOOOXOOOOXXXXOXXOOOOO X",
+  "caption": "Diagram 13-15 · White has 33 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-16",
+  "ref": "Rose Diagram 13-16",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOOOOXXOXOOOOXXOOOOOOXXOOOXXXXOOOOOOOO X",
+  "caption": "Diagram 13-16 · White has 34 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-17",
+  "ref": "Rose Diagram 13-17",
+  "book": "rose",
+  "board": "XXXXXXXXXXXXXOOXXOOXOOOXXOXOXOOXXXOXOOOXXOXOOOOXOOOOXXXX--XOOOOO X",
+  "caption": "Diagram 13-17 · White has 29 discs",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-18",
+  "ref": "Rose Diagram 13-18",
+  "book": "rose",
+  "board": "-OOOOO--OXOOOOO-OOOOOXOOOXOXOXOOOXOOXOXOOXOXXXXOOOOOXXXOOXXXXXXX X",
+  "caption": "Diagram 13-18 · Black to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-19",
+  "ref": "Rose Diagram 13-19",
+  "book": "rose",
+  "board": "OOOOOO--OOXXXXXXOOOOOXXXOXOXOXOXOXOOXOXXOXOXXXXXOOOOXXXXOXXXXXXX X",
+  "caption": "Diagram 13-19 · After h2, a1",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-20",
+  "ref": "Rose Diagram 13-20",
+  "book": "rose",
+  "board": "-OOOOO--OXXXXXXXOOOOOXXXOXOXOXOXOXOOXOXXOXOXXXXXOOOOXXXXOXXXXXXX O",
+  "caption": "Diagram 13-20 · After h2",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-21",
+  "ref": "Rose Diagram 13-21",
+  "book": "rose",
+  "board": "---XOXX---XXOX---XXXXXXXXXXOOOXXXXXXXXOXXOXXOXOXXOOOXOXXXOOOOOOX O",
+  "caption": "Diagram 13-21 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-22",
+  "ref": "Rose Diagram 13-22",
+  "book": "rose",
+  "board": "-OXXOXX-X-XXOX--XXXOXXXXXOXOOOXXXXOXXXOXXOXOOXOXXOOOOOXXXOOOOOOX O",
+  "caption": "Diagram 13-22 · White to move",
+  "concepts": []
+ },
+ {
+  "id": "rose:13-23",
+  "ref": "Rose Diagram 13-23",
+  "book": "rose",
+  "board": "-OXXOXX-X-XXOX--XXXOXXXXXOXOOOXXXXOXXXOXXOXOOXOXXOOOOOXXXOOOOOOX O",
+  "caption": "Diagram 13-23 · Final moves",
+  "sequence": [
+   "h1",
+   "a1",
+   "b2",
+   "h2",
+   "g2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:15-1",
+  "ref": "Rose Diagram 15-1",
+  "book": "rose",
+  "board": "-XXXXXX---XXOX-O--OOOXOOXOOOOOOOXXXXOOOOXXXXOOOOX---XX-O-----XX- O",
+  "caption": "Diagram 15-1 · White in 2",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-2",
+  "ref": "Rose Diagram 16-2",
+  "book": "rose",
+  "board": "-------------------X-------XX-----OOO--------------------------- X",
+  "caption": "Diagram 16-2",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-1",
+  "ref": "Rose Diagram 16-1",
+  "book": "rose",
+  "board": "-------------------X-------XX------XO--------------------------- O",
+  "caption": "Diagram 16-1",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-3",
+  "ref": "Rose Diagram 16-3",
+  "book": "rose",
+  "board": "-------------------X-------XX-----OOX--------X------------------ O",
+  "caption": "Diagram 16-3",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-4",
+  "ref": "Rose Diagram 16-4",
+  "book": "rose",
+  "board": "-------------------X-------XX-----OOOO-------X------------------ X",
+  "caption": "Diagram 16-4",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-5",
+  "ref": "Rose Diagram 16-5",
+  "book": "rose",
+  "board": "-------------------X-------XX-----OOXO------XX------------------ O",
+  "caption": "Diagram 16-5",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-6",
+  "ref": "Rose Diagram 16-6",
+  "book": "rose",
+  "board": "-------------------XO------OX-----OOXO------XX------------------ X",
+  "caption": "Diagram 16-6",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-7",
+  "ref": "Rose Diagram 16-7",
+  "book": "rose",
+  "board": "------------------XXO------XX-----OOXO------XX------------------ O",
+  "caption": "Diagram 16-7 · At move 7, Black wants",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-8",
+  "ref": "Rose Diagram 16-8",
+  "book": "rose",
+  "board": "------------------XXOO-----XO-----OOXO------XX------------------ X",
+  "caption": "Diagram 16-8 · to do something to prevent",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-9",
+  "ref": "Rose Diagram 16-9",
+  "book": "rose",
+  "board": "------------------XXOO----XXO-----OXXO------XX------------------ O",
+  "caption": "Diagram 16-9 · White from moving to f4.",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-10",
+  "ref": "Rose Diagram 16-10",
+  "book": "rose",
+  "board": "------------------XXOO---OOOO-----OXXO------XX------------------ X",
+  "caption": "Diagram 16-10",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-11",
+  "ref": "Rose Diagram 16-11",
+  "book": "rose",
+  "board": "------------------XXOO---OXOO----XXXXO------XX------------------ O",
+  "caption": "Diagram 16-11",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-12",
+  "ref": "Rose Diagram 16-12",
+  "book": "rose",
+  "board": "----------O-------XOOO---OXOO----XXXXO------XX------------------ X",
+  "caption": "Diagram 16-12",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-15",
+  "ref": "Rose Diagram 16-15",
+  "book": "rose",
+  "board": "----------OX----XOXXOO---XXXO----XXXXO------XX------------------ O",
+  "caption": "Diagram 16-15 · playing d2. Black playing 13.",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-13",
+  "ref": "Rose Diagram 16-13",
+  "book": "rose",
+  "board": "----------O-----X-XOOO---XXOO----XXXXO------XX------------------ O",
+  "caption": "Diagram 16-13 · At move 13, Black wants",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-14",
+  "ref": "Rose Diagram 16-14",
+  "book": "rose",
+  "board": "----------O-----XOOOOO---XXOO----XXXXO------XX------------------ X",
+  "caption": "Diagram 16-14 · to prevent White from",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-16",
+  "ref": "Rose Diagram 16-16",
+  "book": "rose",
+  "board": "--O-------OO----XOXXOO---XXXO----XXXXO------XX------------------ X",
+  "caption": "Diagram 16-16",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-17",
+  "ref": "Rose Diagram 16-17",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO---XXXO----XXXXO------XX------------------ O",
+  "caption": "Diagram 16-17",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-18",
+  "ref": "Rose Diagram 16-18",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO---XXXO----XXXXO------OX-----O------------ X",
+  "caption": "Diagram 16-18",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-19",
+  "ref": "Rose Diagram 16-19",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO---XXXO----XXXXO------XX-----OX----------- O",
+  "caption": "Diagram 16-19",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-20",
+  "ref": "Rose Diagram 16-20",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--OOOOO----XXXXO------XX-----OX----------- X",
+  "caption": "Diagram 16-20",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-21",
+  "ref": "Rose Diagram 16-21",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XXXXXO------XX-----OX----------- O",
+  "caption": "Diagram 16-21",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-22",
+  "ref": "Rose Diagram 16-22",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XXXOXO-----OXX-----OX----------- X",
+  "caption": "Diagram 16-22",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-23",
+  "ref": "Rose Diagram 16-23",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XXXOXO----XXXX-----OX----------- O",
+  "caption": "Diagram 16-23",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-24",
+  "ref": "Rose Diagram 16-24",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XOXOXO--O-XXXX-----OX----------- X",
+  "caption": "Diagram 16-24",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-26",
+  "ref": "Rose Diagram 16-26",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XOOOXO--XOXXXX--X--OX----------- X",
+  "caption": "Diagram 16-26",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-25",
+  "ref": "Rose Diagram 16-25",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XOXOXO--X-XXXX--X--OX----------- O",
+  "caption": "Diagram 16-25",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-26b",
+  "ref": "Rose Diagram 16-26b",
+  "book": "rose",
+  "board": "--O-X---X-OX----XXXXOO--XXXOO---XOOXXO--XOOXXX--X-OOX----------- X",
+  "caption": "Diagram 16-26b",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-27",
+  "ref": "Rose Diagram 16-27",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XOOOXO--XOXXXX--X--XX------X---- O",
+  "caption": "Diagram 16-27",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-28",
+  "ref": "Rose Diagram 16-28",
+  "book": "rose",
+  "board": "--O-X----OOX----XOOXOO--XXOOO---XOOOXO--XOXXXX--X--XX------X---- X",
+  "caption": "Diagram 16-28",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-28b",
+  "ref": "Rose Diagram 16-28b",
+  "book": "rose",
+  "board": "--O-X-----OX----XOXXOO--XXOOO---XOOOXO--XOXXOX--X--OX-----OX---- X",
+  "caption": "Diagram 16-28b",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-29",
+  "ref": "Rose Diagram 16-29",
+  "book": "rose",
+  "board": "--O-X----OOX----XOOXOO--XXOOO---XOOOXO--XXXXXX--X-XXX------X---- O",
+  "caption": "Diagram 16-29 · One of the problems with",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-30",
+  "ref": "Rose Diagram 16-30",
+  "book": "rose",
+  "board": "--O-X----OOX----XOOXOO--XXOOO---XOOOXO--XXXOXX--X-XXO------X-O-- X",
+  "caption": "Diagram 16-30 · 28. b2 is that it allowed",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-31",
+  "ref": "Rose Diagram 16-31",
+  "book": "rose",
+  "board": "--O-X----OOX-X--XOOXXO--XXOXO---XOXOXO--XXXOXX--X-XXO------X-O-- O",
+  "caption": "Diagram 16-31 · Seeley to make a quiet move",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-32",
+  "ref": "Rose Diagram 16-32",
+  "book": "rose",
+  "board": "--O-X----OOX-X--XOOXXO--XXOXO---XOXOXOO-XXXOXO--X-XXO------X-O-- X",
+  "caption": "Diagram 16-32",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-33",
+  "ref": "Rose Diagram 16-33",
+  "book": "rose",
+  "board": "--O-X----OOX-X--XOOXXO--XXOXO---XOXOXOO-XXXOXO--X-XXX------XXO-- O",
+  "caption": "Diagram 16-33",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-34",
+  "ref": "Rose Diagram 16-34",
+  "book": "rose",
+  "board": "--O-X----OOX-X--XOOXXO--XXOXO---XOXOXOO-XXXOOO--X-XXXO-----XXO-- X",
+  "caption": "Diagram 16-34",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-36",
+  "ref": "Rose Diagram 16-36",
+  "book": "rose",
+  "board": "--OOX----OOO-X--XOOOXXX-XXOOO---XOXOXOO-XXXOOO--X-XXXO-----XXO-- X",
+  "caption": "Diagram 16-36",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-35",
+  "ref": "Rose Diagram 16-35",
+  "book": "rose",
+  "board": "--O-X----OOX-X--XOOXXXX-XXOXO---XOXOXOO-XXXOOO--X-XXXO-----XXO-- O",
+  "caption": "Diagram 16-35",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-37",
+  "ref": "Rose Diagram 16-37",
+  "book": "rose",
+  "board": "--OOX----OOO-X--XOOOXXX-XXXXXX--XOXOXOO-XXXOOO--X-XXXO-----XXO-- O",
+  "caption": "Diagram 16-37",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-38",
+  "ref": "Rose Diagram 16-38",
+  "book": "rose",
+  "board": "--OOX----OOOOX--XOOOOXX-XXXXOX--XOXOOOO-XXXOOO--X-XXXO-----XXO-- X",
+  "caption": "Diagram 16-38",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-39",
+  "ref": "Rose Diagram 16-39",
+  "book": "rose",
+  "board": "--OOXX---OOOXX--XOOXOXX-XXXXOX--XOXOOOO-XXXOOO--X-XXXO-----XXO-- O",
+  "caption": "Diagram 16-39",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-40",
+  "ref": "Rose Diagram 16-40",
+  "book": "rose",
+  "board": "--OOXX---OOOXX--XOOXOOOOXXXXOX--XOXOOOO-XXXOOO--X-XXXO-----XXO-- X",
+  "caption": "Diagram 16-40",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-41",
+  "ref": "Rose Diagram 16-41",
+  "book": "rose",
+  "board": "--OOXX---OOOXXX-XOOXOXOOXXXXXX--XOXXOOO-XXXOOO--X-XXXO-----XXO-- O",
+  "caption": "Diagram 16-41 · Computer analysis shows",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-41b",
+  "ref": "Rose Diagram 16-41b",
+  "book": "rose",
+  "board": "--OOXX---OOOOXXXXOOXOOXOXXXXXXO-XOXXOOO-XXXOOO--X-XXXO-----XXO-- O",
+  "caption": "Diagram 16-41b · that 41. h5 was the best move,",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-42",
+  "ref": "Rose Diagram 16-42",
+  "book": "rose",
+  "board": "--OOXX---OOOXXX-XOOXOXOOXXOXXX--XOOXOOO-XXOOOO--X-OOXO----OOOO-- X",
+  "caption": "Diagram 16-42 · winning by 8, but Seeley",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-43",
+  "ref": "Rose Diagram 16-43",
+  "book": "rose",
+  "board": "--OOXX---OOOXXX-XOOXOXOOXXOXXX--XOOXOXO-XXXXXXX-X-OOXO----OOOO-- O",
+  "caption": "Diagram 16-43",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-44",
+  "ref": "Rose Diagram 16-44",
+  "book": "rose",
+  "board": "--OOXX---OOOXXX-XOOXOXOOXXOXXX--XOOXOXOOXXXXXXO-X-OOXO----OOOO-- X",
+  "caption": "Diagram 16-44",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-45",
+  "ref": "Rose Diagram 16-45",
+  "book": "rose",
+  "board": "--OOXX---OOOXXX-XOOXOXXOXXOXXX-XXOOXOXXOXXXXXXO-X-OOXO----OOOO-- O",
+  "caption": "Diagram 16-45",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-47",
+  "ref": "Rose Diagram 16-47",
+  "book": "rose",
+  "board": "--OOXX---OOOOXXXXOOXOOXXXXOOOOOXXOOXOOOOXXXXOXO-X-OOXO----OOOO-- O",
+  "caption": "Diagram 16-47",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-46",
+  "ref": "Rose Diagram 16-46",
+  "book": "rose",
+  "board": "--OOXX---OOOOXX-XOOXOOXOXXOOOOOXXOOXOOOOXXXXOXO-X-OOXO----OOOO-- X",
+  "caption": "Diagram 16-46",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-48",
+  "ref": "Rose Diagram 16-48",
+  "book": "rose",
+  "board": "--OOXX---OOOOXXXXOOXOOXXXXOOOOOXXOOOOOOOXOOXOXO-XOOOXO----OOOO-- X",
+  "caption": "Diagram 16-48",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-49",
+  "ref": "Rose Diagram 16-49",
+  "book": "rose",
+  "board": "--OOXX---OOOOXXXXOOXOXXXXXOOXOOXXOOXOOOOXOXXOXO-XXOOXO--X-OOOO-- O",
+  "caption": "Diagram 16-49",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-50",
+  "ref": "Rose Diagram 16-50",
+  "book": "rose",
+  "board": "--OOXX-O-OOOOXXOXOOXOXXOXXOOXOOOXOOXOOOOXOXXOXO-XXOOXO--X-OOOO-- X",
+  "caption": "Diagram 16-50",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-51",
+  "ref": "Rose Diagram 16-51",
+  "book": "rose",
+  "board": "--OOXX-O-OOOOXXOXOOXOXXOXXOOXOOOXOOXOOOOXOXXOXO-XXXOXO--XXOOOO-- O",
+  "caption": "Diagram 16-51",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-52",
+  "ref": "Rose Diagram 16-52",
+  "book": "rose",
+  "board": "--OOXX-O-OOOOXXOXOOXOXXOXXOOXOOOXOOXOOOOXOXXOOO-XXXOXOO-XXOOOO-- X",
+  "caption": "Diagram 16-52",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-53",
+  "ref": "Rose Diagram 16-53",
+  "book": "rose",
+  "board": "-XXXXX-O-XXOOXXOXXOXOXXOXXOOXOOOXOOXOOOOXOXXOOO-XXXOXOO-XXOOOO-- O",
+  "caption": "Diagram 16-53",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-54",
+  "ref": "Rose Diagram 16-54",
+  "book": "rose",
+  "board": "OXXXXX-O-OXOOXXOXXOXOXXOXXOOXOOOXOOXOOOOXOXXOOO-XXXOXOO-XXOOOO-- X",
+  "caption": "Diagram 16-54",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-55",
+  "ref": "Rose Diagram 16-55",
+  "book": "rose",
+  "board": "OXXXXX-OXXXOOXXOXXOXOXXOXXOOXOOOXOOXOOOOXOXXOOO-XXXOXOO-XXOOOO-- O",
+  "caption": "Diagram 16-55",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-56",
+  "ref": "Rose Diagram 16-56",
+  "book": "rose",
+  "board": "OOOOOOOOXXXOOOOOXXOXOXOOXXOOXOOOXOOXOOOOXOXXOOO-XXXOXOO-XXOOOO-- X",
+  "caption": "Diagram 16-56",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-57",
+  "ref": "Rose Diagram 16-57",
+  "book": "rose",
+  "board": "OOOOOOOOXXXOOOOOXXOXOXOOXXOOXOOOXOOXOOOOXOXXXOO-XXXOXXO-XXXXXXX- X",
+  "caption": "Diagram 16-57 · White passes",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-60",
+  "ref": "Rose Diagram 16-60",
+  "book": "rose",
+  "board": "OOOOOOOOXXXOOOOOXXXXOXOOXXOXXOOOXOOXXOOOXOXXXXXXXXXOOOXXXXXXXXXX O",
+  "caption": "Diagram 16-60 · of the game, enough for a",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-58",
+  "ref": "Rose Diagram 16-58",
+  "book": "rose",
+  "board": "OOOOOOOOXXXOOOOOXXXXOXOOXXOXXOOOXOOXXOOOXOXXXXO-XXXOXXX-XXXXXXXX O",
+  "caption": "Diagram 16-58 · Seeley picked up another",
+  "concepts": []
+ },
+ {
+  "id": "rose:16-59",
+  "ref": "Rose Diagram 16-59",
+  "book": "rose",
+  "board": "OOOOOOOOXXXOOOOOXXXXOXOOXXOXXOOOXOOXXOOOXOXXXXO-XXXOOOOOXXXXXXXX X",
+  "caption": "Diagram 16-59 · 7 discs on the last 3 moves",
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:2-4",
+  "ref": "Rose rose:answer:2-4",
+  "book": "rose",
+  "board": "--------OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXO- X",
+  "caption": "should fill in the hole at e1. · able to take the a1 corner.",
+  "sequence": [
+   "a1",
+   "b1",
+   "c1",
+   "d1",
+   "e1",
+   "f1",
+   "h8",
+   "g1",
+   "h1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:3-7",
+  "ref": "Rose rose:answer:3-7",
+  "book": "rose",
+  "board": "----------------OOOOOOO-OOXXXOO-OOOXOXO-OOOOXXO---OXXX---O-XXXX- O",
+  "caption": "The diagram below",
+  "sequence": [
+   "g7",
+   "h8",
+   "h7",
+   "h6",
+   "h5",
+   "h4",
+   "h3",
+   "h2",
+   "g2",
+   "c8",
+   "b7",
+   "a8",
+   "a7",
+   "a2",
+   "b2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:3-7",
+  "ref": "Rose rose:answer:3-7",
+  "book": "rose",
+  "board": "XO------XO-O----XOOOOOOOXOXXXXO-XXXXOOOXOOOOOOO-----O----------- X",
+  "caption": "one sequence, with Black",
+  "sequence": [
+   "h6",
+   "h4",
+   "h2",
+   "g2",
+   "h7",
+   "g7",
+   "a7",
+   "b7"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:3-8",
+  "ref": "Rose rose:answer:3-8",
+  "book": "rose",
+  "board": "----------O-O---OOOOOOOO-OOOOO---OOXOOOOO-OOOOO----O------------ X",
+  "caption": "",
+  "sequence": [
+   "a5",
+   "a4",
+   "c1",
+   "d2",
+   "f1",
+   "f2",
+   "g1",
+   "e1",
+   "d1",
+   "b6",
+   "h4",
+   "b1",
+   "a1",
+   "g2",
+   "g4",
+   "h2",
+   "d8",
+   "e7",
+   "h1",
+   "c7",
+   "b2",
+   "a2",
+   "b7",
+   "a7",
+   "b8",
+   "c8",
+   "a8",
+   "e8",
+   "f8",
+   "f7",
+   "h6",
+   "h7",
+   "h8",
+   "g7"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:4-6",
+  "ref": "Rose rose:answer:4-6",
+  "book": "rose",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "",
+  "sequence": [
+   "f5",
+   "d6",
+   "c5",
+   "f4",
+   "e3",
+   "f6",
+   "g5",
+   "e6",
+   "e7"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:6-1",
+  "ref": "Rose rose:answer:6-1",
+  "book": "rose",
+  "board": "--------XO------XOOOOOOOXOOOOOOOXOOOXOOOXOOXOOOOXXXOOOOOXOOOOOOO X",
+  "caption": "White’s best move is b2, · flip b2 on his next turn,",
+  "sequence": [
+   "b1",
+   "a1",
+   "c1",
+   "d1",
+   "c2",
+   "d2",
+   "e2",
+   "e1",
+   "f2",
+   "f1",
+   "g2",
+   "g1",
+   "h1",
+   "h2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:6-3",
+  "ref": "Rose rose:answer:6-3",
+  "book": "rose",
+  "board": "--XXXXX-O-XXOO--OOXXXOXXOXOOXOX-OOOXXXX-OOOXXXXXO-XXXX---XXXXXX- O",
+  "caption": "",
+  "sequence": [
+   "h4",
+   "h5",
+   "g2",
+   "b2",
+   "a1",
+   "b1",
+   "h1",
+   "h2",
+   "h7",
+   "g7",
+   "h8",
+   "b7",
+   "a8"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:6-4",
+  "ref": "Rose rose:answer:6-4",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX--XXXXOXXXXOOXXXOXXXXXXXOXXXXXOXXX--XOOXXX-XXXXX-- O",
+  "caption": "as White does not have · creating many stable discs.",
+  "sequence": [
+   "a7",
+   "a8",
+   "b7",
+   "h8",
+   "g8",
+   "h2",
+   "g2",
+   "h1",
+   "a1",
+   "b2",
+   "a2"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:8-5",
+  "ref": "Rose rose:answer:8-5",
+  "book": "rose",
+  "board": "XOOOOX--XXOOOOO-XOXOOOOOXXOXOOOOXOXOXXOXXXOOOXOXX-XXXOOX--XXXXOX X",
+  "caption": "",
+  "sequence": [
+   "h2",
+   "b7",
+   "b8",
+   "a8",
+   "h1",
+   "g1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "rose:answer:8-6",
+  "ref": "Rose rose:answer:8-6",
+  "book": "rose",
+  "board": "-XXXXXX---XXOOO---XXXOOOXXXXOOOOXXOXXXOOXXXXOOXOX-OOOOOX--OOOO-O O",
+  "caption": "which offers Black free",
+  "sequence": [
+   "a3",
+   "h1",
+   "h2",
+   "a2",
+   "b3",
+   "g8",
+   "b7",
+   "a8",
+   "b8",
+   "b2",
+   "a1"
+  ],
+  "concepts": []
+ },
+ {
+  "id": "fang:p005-i1",
+  "ref": "Fang p5",
+  "book": "fang",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p007-i1",
+  "ref": "Fang p7",
+  "book": "fang",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "caption": "STANDARD START POSITION",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p007-i2",
+  "ref": "Fang p7",
+  "book": "fang",
+  "board": "---------------------------OX------XX-------X------------------- O",
+  "caption": "AFTER BLACK PLAYS E6",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p007-i3",
+  "ref": "Fang p7",
+  "book": "fang",
+  "board": "---------------------------OX------XX-------X------------------- X",
+  "caption": "BEFORE WHITE PLAYS F4",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p007-i4",
+  "ref": "Fang p7",
+  "book": "fang",
+  "board": "---------------------------OOO-----XX-------X------------------- X",
+  "caption": "AFTER WHITE PLAYS F4",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p008-i1",
+  "ref": "Fang p8",
+  "book": "fang",
+  "board": "---------------------------OOO-----XX-------X------------------- X",
+  "caption": "BEFORE BLACK PLAYS C3",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p008-i2",
+  "ref": "Fang p8",
+  "book": "fang",
+  "board": "------------------X--------XOO-----XX-------X------------------- O",
+  "caption": "AFTER BLACK PLAYS C3",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p008-i3",
+  "ref": "Fang p8",
+  "book": "fang",
+  "board": "----------O------XXXX-----XXXO-----XX------OX------------------- X",
+  "caption": "BEFORE WHITE PLAYS C5",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p008-i4",
+  "ref": "Fang p8",
+  "book": "fang",
+  "board": "----------O------XOXX-----OXXO----OXX------OX------------------- X",
+  "caption": "AFTER WHITE PLAYS C5",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p009-i1",
+  "ref": "Fang p9",
+  "book": "fang",
+  "board": "----------O------XXXX-----XXXO-----XX------OX------------------- X",
+  "caption": "BEFORE BLACK PLAYS D2",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p009-i2",
+  "ref": "Fang p9",
+  "book": "fang",
+  "board": "----------OO-----XXOO-----XOXO-----OX------OX------------------- X",
+  "caption": "AFTER BLACK PLAYS D2",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p010-i2",
+  "ref": "Fang p10",
+  "book": "fang",
+  "board": "----------O------XOXX-----OXXO----OXX------OX------------------- X",
+  "caption": "FINAL POSITION",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p011-i1",
+  "ref": "Fang p11",
+  "book": "fang",
+  "board": "------------------XXXX----XXOO----OOOO----OOXO-----OX----------- X",
+  "caption": "EXAMPLE POSITION",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p011-i3",
+  "ref": "Fang p11",
+  "book": "fang",
+  "board": "------------------XXXX---XXXOO---OOOOO----OXOO-----XXO----X----- X",
+  "caption": "Final Position",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p012-i2",
+  "ref": "Fang p12",
+  "book": "fang",
+  "board": "OOOOOOOOOOOOOXXOOXOOXXOOOOXXXOXXOXXXOOXXOXXOXOXXOXXXXXXXOOOOOOOX X",
+  "caption": "THELLO CHAMPIONSHIP –FINALS –GAME 1",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p012-i4",
+  "ref": "Fang p12",
+  "book": "fang",
+  "board": "XOOOOOOXXOOOOOOXXOXXXXOXXOOXOOOXXOXOXOOXXOOOOXOXXOOXXOOXOOOOOOOX X",
+  "caption": "THELLO CHAMPIONSHIPS –FINALS –GAME 3",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ]
+ },
+ {
+  "id": "fang:p015-i1",
+  "ref": "Fang p15",
+  "book": "fang",
+  "board": "-XXXXXX-XXXXXXXXXXXXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX- O",
+  "caption": "White To Play",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p015-i2",
+  "ref": "Fang p15",
+  "book": "fang",
+  "board": "OXXXXXX-XOXXXXXXXXOXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX- O",
+  "caption": "WHITE PLAYS A1",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p015-i3",
+  "ref": "Fang p15",
+  "book": "fang",
+  "board": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXXXXXOXXXXXXXOXXXXXXXOXXXXXX- O",
+  "caption": "WHITE PLAYS A8",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p016-i1",
+  "ref": "Fang p16",
+  "book": "fang",
+  "board": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXOXXXOXXXXOXXOXXXXXOXOOOOOOOO O",
+  "caption": "WHITE PLAYS H8 · White wins 40-24!",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p016-i2",
+  "ref": "Fang p16",
+  "book": "fang",
+  "board": "OOOOOOOOOOXXXXOOOXOXXOXOOXXOOXXOOXXOOXXOOXOXXOXOOOXXXXOOOOOOOOOO X",
+  "caption": "WHITE PLAYS H1",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p016-i3",
+  "ref": "Fang p16",
+  "book": "fang",
+  "board": "OXXX----XXXXX---XXXXX---XXXXX----XXXX--------------------------- O",
+  "caption": "WHITE TO PLAY",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p017-i1",
+  "ref": "Fang p17",
+  "book": "fang",
+  "board": "OOOOO---XXXXX---XXXXX---XXXXX----XXXX--------------------------- O",
+  "caption": "WHITE PLAYS E1",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p017-i2",
+  "ref": "Fang p17",
+  "book": "fang",
+  "board": "OOOOO---OXXOX---OXOXX---OOXXX---OXXXX--------------------------- O",
+  "caption": "WHITE PLAYS A5",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p017-i3",
+  "ref": "Fang p17",
+  "book": "fang",
+  "board": "XXXXXOO-XXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p018-i1",
+  "ref": "Fang p18",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "caption": "BLACK PLAYS H1–WHITE PASSES",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p018-i2",
+  "ref": "Fang p18",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXX-OXXOOX--OOOOXO--OOOXOO--OOOOOO----OO--------O--- O",
+  "caption": "BLACK PLAYS G2",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p018-i3",
+  "ref": "Fang p18",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXX-OXXOOOO-OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "caption": "WHITE PLAYS G3",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p018-i4",
+  "ref": "Fang p18",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXX-OXXXXXXXOOOOXO--OOOXOO--OOOOOO----OO--------O--- O",
+  "caption": "BLACK PLAYS H3",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p019-i1",
+  "ref": "Fang p19",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXOXOOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "caption": "WHITE PLAYS H2",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p019-i2",
+  "ref": "Fang p19",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXXXOOOOXO-XOOOXOO--OOOOOO----OO--------O--- O",
+  "caption": "BLACK PLAYS H4",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p019-i3",
+  "ref": "Fang p19",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXXOOOOOXO-OOOOXOO-OOOOOOO----OO--------O--- X",
+  "caption": "WHITE PLAYS H5",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p019-i4",
+  "ref": "Fang p19",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXO-XOOOXOO-XOOOOOO-X--OO--------O--- X",
+  "caption": "BLACK PLAYS H6",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p020-i1",
+  "ref": "Fang p20",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXOO-XOOOOOO-X--OO--------O--- X",
+  "caption": "BLACK PLAYS G4",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p020-i2",
+  "ref": "Fang p20",
+  "book": "fang",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXXXXXOOOOOO-X--OO--------O--- X",
+  "caption": "BLACK PLAYS G5",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:answer:21-1",
+  "ref": "Fang p22",
+  "book": "fang",
+  "board": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX------------------------- O",
+  "caption": "3.",
+  "sequence": [
+   "h1",
+   "h2",
+   "h3",
+   "h4",
+   "h5"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:21-2",
+  "ref": "Fang p22",
+  "book": "fang",
+  "board": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX-------- O",
+  "caption": "4.",
+  "sequence": [
+   "a7",
+   "a8",
+   "b8",
+   "c8",
+   "d8",
+   "e8",
+   "h8"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:21-3",
+  "ref": "Fang p22",
+  "book": "fang",
+  "board": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX-------- O",
+  "caption": "",
+  "sequence": [
+   "a7",
+   "a8",
+   "b8",
+   "h8",
+   "g8",
+   "c8",
+   "d8",
+   "e8",
+   "f8"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:21-4",
+  "ref": "Fang p22",
+  "book": "fang",
+  "board": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX--------------------------- O",
+  "caption": "",
+  "sequence": [
+   "g1",
+   "a6",
+   "b6",
+   "g4",
+   "g2",
+   "f4",
+   "g3",
+   "g5",
+   "g6",
+   "h1",
+   "h2",
+   "h5",
+   "f5",
+   "f7"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p023-i2",
+  "ref": "Fang p23",
+  "book": "fang",
+  "board": "-OX-------OO-----XXOO----XXOXO----OOX------OX------------------- X",
+  "caption": "AFTER B1",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p023-i3",
+  "ref": "Fang p23",
+  "book": "fang",
+  "board": "--X------OOO-----XOOO----XXOXO----OOX------OX------------------- X",
+  "caption": "OR AFTER B2",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p024-i1",
+  "ref": "Fang p24",
+  "book": "fang",
+  "board": "-O----O-O------O-----------XX------XX-----------O------O-O----O- X",
+  "caption": "",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p024-i2",
+  "ref": "Fang p24",
+  "book": "fang",
+  "board": "---------O----O------------XX------XX------------O----O--------- X",
+  "caption": "",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p025-i1",
+  "ref": "Fang p25",
+  "book": "fang",
+  "board": "------------------XX-----XXXXO----OXOO----OOOO-----OOX------O--- X",
+  "caption": "BEFORE WHITE PLAYS G8",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p025-i2",
+  "ref": "Fang p25",
+  "book": "fang",
+  "board": "------------------XX-----XXXXO----OXOO----OOOO-----OOO------O-O- X",
+  "caption": "AFTER WHITE PLAYS G8",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p025-i3",
+  "ref": "Fang p25",
+  "book": "fang",
+  "board": "------------------XX-----XXXXO----XXOO----OXOO-----OXO------OXO- O",
+  "caption": "BLACK PLAYS F8 AND WINS THE H8CORNER",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p026-i1",
+  "ref": "Fang p26",
+  "book": "fang",
+  "board": "------------------XX------OXXXXX--OOOOX----OOXO----OX--O-------- X",
+  "caption": "WHITE PLAYS H7",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p026-i2",
+  "ref": "Fang p26",
+  "book": "fang",
+  "board": "------------------XX------OXXXXX--OOOOX----OOXXX---OX--O-------- O",
+  "caption": "BLACK PLAYS H6",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p026-i3",
+  "ref": "Fang p26",
+  "book": "fang",
+  "board": "------------------XX------OXXXXX--OOOOOO---OOXXO---OX--O-------- X",
+  "caption": "WHITE PLAYS H5",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p026-i4",
+  "ref": "Fang p26",
+  "book": "fang",
+  "board": "------------------XX------OXXXXX--OOOOOX---OOXXX---OX--X-------X O",
+  "caption": "BLACK PLAYS H8",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ]
+ },
+ {
+  "id": "fang:p027-i1",
+  "ref": "Fang p27",
+  "book": "fang",
+  "board": "-XXXXXX---XOOX---OOOXOOO--OXXOO--OOOOO----XXOO-----X------------ X",
+  "caption": "By not giving up corners (and avoiding playing into C-squares and X-squares which may result in",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p028-i1",
+  "ref": "Fang p28",
+  "book": "fang",
+  "board": "--XX----O-XOOO--OOXXOO--OOOOOO----OOOO-----OOO------------------ X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p029-i1",
+  "ref": "Fang p29",
+  "book": "fang",
+  "board": "--XX----O-XOOO--OOXXOO--OOXOOO---XOOOO-----OOO------------------ O",
+  "caption": "BLACK PLAYS B5",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p029-i2",
+  "ref": "Fang p29",
+  "book": "fang",
+  "board": "--XX----O-XOOO--OOXXOO--OOXOOO--OOOOOO-----OOO------------------ X",
+  "caption": "WHITE PLAYS A5",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p029-i3",
+  "ref": "Fang p29",
+  "book": "fang",
+  "board": "--XX----O-XOOO--OOXXOO--OXOOOO--X-OOOO-----OOO------------------ O",
+  "caption": "BLACK PLAYS A5",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p029-i4",
+  "ref": "Fang p29",
+  "book": "fang",
+  "board": "--XX----O-XOOO--OOXXOO--OXOOOO--O-OOOO--O--OOO------------------ X",
+  "caption": "WHITE PLAYS A6",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p030-i1",
+  "ref": "Fang p30",
+  "book": "fang",
+  "board": "--XXX---O-XXOO--OOXXOO--OOOOOO----OOOO-----OOO------------------ O",
+  "caption": "BLACK PLAYS E1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p031-i1",
+  "ref": "Fang p31",
+  "book": "fang",
+  "board": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOOO---OOOO----------------- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p031-i2",
+  "ref": "Fang p31",
+  "book": "fang",
+  "board": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOXX---OOOOX---------------- O",
+  "caption": "BLACK PLAYS H6",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p032-i1",
+  "ref": "Fang p32",
+  "book": "fang",
+  "board": "-----XO---OOOO--OOOOOOX---OOOXXX--OOXOXX---OOOOX---------------- X",
+  "caption": "IF WHITE PLAYED G1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p032-i2",
+  "ref": "Fang p32",
+  "book": "fang",
+  "board": "-----X----OOOX--OOOOOOOO--OOOXOX--OOXOXX---OOOOX---------------- X",
+  "caption": "IF WHITE PLAYS H3",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p032-i3",
+  "ref": "Fang p32",
+  "book": "fang",
+  "board": "-----X----OOOX-XOOOOOOXX--OOOXOX--OOXOXX---OOOOX---------------- O",
+  "caption": "BLACK PLAYS H2",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p033-i1",
+  "ref": "Fang p33",
+  "book": "fang",
+  "board": "-----X----OOOX-OOOOOOOO---OOOOXX--OOOOXX---OOOOX---------------- X",
+  "caption": "IF WHITE PLAYS H2",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p033-i2",
+  "ref": "Fang p33",
+  "book": "fang",
+  "board": "--X--X----OXOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "caption": "BLACK PLAYS E1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p033-i3",
+  "ref": "Fang p33",
+  "book": "fang",
+  "board": "--XO-X----OOOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- X",
+  "caption": "IF WHITE PLAYS D1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p033-i4",
+  "ref": "Fang p33",
+  "book": "fang",
+  "board": "--XXXX----OOXX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "caption": "BLACK PLAYS E1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p034-i1",
+  "ref": "Fang p34",
+  "book": "fang",
+  "board": "--X-OX----OOOO-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- X",
+  "caption": "IF WHITE PLAYS E1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p034-i2",
+  "ref": "Fang p34",
+  "book": "fang",
+  "board": "--XXXX----OOXO-OOOOOXXO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "caption": "BLACK PLAYS D1",
+  "concepts": [
+   "mobility",
+   "quiet-move",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:answer:35-1",
+  "ref": "Fang p36",
+  "book": "fang",
+  "board": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO-- X",
+  "caption": "3.",
+  "sequence": [
+   "f1"
+  ],
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "fang:answer:35-2",
+  "ref": "Fang p36",
+  "book": "fang",
+  "board": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX-- X",
+  "caption": "4.",
+  "sequence": [
+   "a7"
+  ],
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "fang:answer:35-3",
+  "ref": "Fang p36",
+  "book": "fang",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX-- X",
+  "caption": "",
+  "sequence": [
+   "g8"
+  ],
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "fang:answer:35-4",
+  "ref": "Fang p36",
+  "book": "fang",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX- X",
+  "caption": "",
+  "sequence": [
+   "h4",
+   "h5",
+   "h7"
+  ],
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "fang:p039-i1",
+  "ref": "Fang p39",
+  "book": "fang",
+  "board": "------------------OOOO----OOXOO--OOOXOO---OOOOO----O-O-------O-- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p039-i2",
+  "ref": "Fang p39",
+  "book": "fang",
+  "board": "------------------OOOO----OOXOO--OOOXXXX--OOOOO----O-O-------O-- O",
+  "caption": "BLACK PLAYS H5",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p039-i3",
+  "ref": "Fang p39",
+  "book": "fang",
+  "board": "------------------OOOO----OOXOOO-OOOXXOX--OOOOO----O-O-------O-- X",
+  "caption": "WHITE PLAYS H4",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p039-i4",
+  "ref": "Fang p39",
+  "book": "fang",
+  "board": "------------------OOOO-X--OOXOXX-OOOXXOX--OOOOO----O-O-------O-- O",
+  "caption": "BLACK PLAYS H3",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p040-i1",
+  "ref": "Fang p40",
+  "book": "fang",
+  "board": "--OOOO----OOOO----OOOOOO--OOXOOO-OOOXOOO--OOXOOO---OXO-------O-- X",
+  "caption": "Black To Move",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p040-i2",
+  "ref": "Fang p40",
+  "book": "fang",
+  "board": "--OOOO----OOOO----OOOOOO-XXXXOOO-OXOXOOO--OXXOOO---OXO-------O-- O",
+  "caption": "Black Plays B4",
+  "concepts": [
+   "anchor",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p041-i1",
+  "ref": "Fang p41",
+  "book": "fang",
+  "board": "--OOOO----OOOO----OOOOXO--OOOOOO-OOOOOOO--OOOOO----OOO-------O-- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "edges",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p041-i2",
+  "ref": "Fang p41",
+  "book": "fang",
+  "board": "--OOOO----OOOO----OOOOXO--OOOXOO-OOOXOOO--OXOOO---XOOO-------O-- O",
+  "caption": "BLACK PLAYS C7",
+  "concepts": [
+   "edges",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p041-i3",
+  "ref": "Fang p41",
+  "book": "fang",
+  "board": "----O-----OOOO---XOXOO----OOOO----OOOO-----OO------------------- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "edges",
+   "frontier"
+  ]
+ },
+ {
+  "id": "fang:p042-i1",
+  "ref": "Fang p42",
+  "book": "fang",
+  "board": "--X-O-----OOOO----OXOO----OOOO----OOOO-----OO------------------- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p044-i1",
+  "ref": "Fang p44",
+  "book": "fang",
+  "board": "------------------XXXX----XXXX----XXXX----XXXX------------------ X",
+  "caption": "THE SWEET SIXTEEN",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p044-i2",
+  "ref": "Fang p44",
+  "book": "fang",
+  "board": "-----------------XXXXX---OOOOX---OOOOX---XXXXX------------------ X",
+  "caption": "Another good idea is to stay compact. Being compact means that you don’t want your disks spread",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p045-i1",
+  "ref": "Fang p45",
+  "book": "fang",
+  "board": "------------------OXXX-----OX-----XXOOO----OOO------------------ X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p045-i2",
+  "ref": "Fang p45",
+  "book": "fang",
+  "board": "------------------OXXX----XXX-----XXOOO----OOO------------------ O",
+  "caption": "BLACK PLAYS C4",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p045-i3",
+  "ref": "Fang p45",
+  "book": "fang",
+  "board": "--------------------X------OXO-----XX-------X------------------- O",
+  "caption": "WHITE TO PLAY",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p046-i1",
+  "ref": "Fang p46",
+  "book": "fang",
+  "board": "-----------O--------O------OXO-----XX-------X------------------- X",
+  "caption": "AFTER D2",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p046-i2",
+  "ref": "Fang p46",
+  "book": "fang",
+  "board": "-------------O------O------OXO-----XX-------X------------------- X",
+  "caption": "AFTER F2",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p046-i3",
+  "ref": "Fang p46",
+  "book": "fang",
+  "board": "--------------------X------OXO-----XO-------XO------------------ X",
+  "caption": "AFTER F6",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p046-i4",
+  "ref": "Fang p46",
+  "book": "fang",
+  "board": "--------------------X------OXO-----XXX------XO------------------ O",
+  "caption": "BLACK PLAYS F5",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "fang:p047-i1",
+  "ref": "Fang p47",
+  "book": "fang",
+  "board": "--------------------X------OXO-----OO------OX------------------- X",
+  "caption": "AFTER D6",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p048-i1",
+  "ref": "Fang p48",
+  "book": "fang",
+  "board": "--OXXX----XXXX----XOXOXX--XXXOX---XXXOO---XXXX------------------ X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p049-i1",
+  "ref": "Fang p49",
+  "book": "fang",
+  "board": "--OOOOO---XXXX----XOXOXX--XXXXX---XXXOX---XXXX-X---------------- X",
+  "caption": "BLACK PLAYS H6–WHITE PLAYS G1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p049-i2",
+  "ref": "Fang p49",
+  "book": "fang",
+  "board": "-OOOOOO---OXXX----XOXOXX--XXXXX---XXXXX---XXXXXX---------------- X",
+  "caption": "BLACK PLAYS G6–WHITE PLAYS B1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p050-i1",
+  "ref": "Fang p50",
+  "book": "fang",
+  "board": "---OX-----OOOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p050-i2",
+  "ref": "Fang p50",
+  "book": "fang",
+  "board": "--XXX-----OXOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "caption": "BLACK PLAYS C1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p051-i1",
+  "ref": "Fang p51",
+  "book": "fang",
+  "board": "--XXXX----OXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "caption": "BLACK PLAYS F1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p051-i2",
+  "ref": "Fang p51",
+  "book": "fang",
+  "board": "-XXXXX----XXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "caption": "BLACK PLAYS B1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p051-i3",
+  "ref": "Fang p51",
+  "book": "fang",
+  "board": "-XXXXXX---XXXX--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "caption": "BLACK PLAYS G1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p052-i1",
+  "ref": "Fang p52",
+  "book": "fang",
+  "board": "--------O-------OOOOOX--OOOOXO--XXXXOO---XXXXO------------------ O",
+  "caption": "WHITE TO PLAY",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p052-i2",
+  "ref": "Fang p52",
+  "book": "fang",
+  "board": "--------O-------OOOOOX--OOOOXO--OOXXOO--OOOOOO------------------ X",
+  "caption": "WHITE PLAYS A6",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p052-i3",
+  "ref": "Fang p52",
+  "book": "fang",
+  "board": "--X-OOO---OOO---OOOOOOXXOOOOOOXXOOOXOOXX--OOOOOX----O----------- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p053-i1",
+  "ref": "Fang p53",
+  "book": "fang",
+  "board": "--XXOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- O",
+  "caption": "BLACK PLAYS D1",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p053-i2",
+  "ref": "Fang p53",
+  "book": "fang",
+  "board": "-OOOOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- X",
+  "caption": "WHITE PLAYS B1(FORCED)",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:p053-i3",
+  "ref": "Fang p53",
+  "book": "fang",
+  "board": "-OOOOOO---OXXX--OOOXXXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- O",
+  "caption": "BLACK PLAYS F2 AND WINS",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "fang:answer:54-3",
+  "ref": "Fang p55",
+  "book": "fang",
+  "board": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX-- O",
+  "caption": "4.",
+  "sequence": [
+   "h7",
+   "h6",
+   "h2"
+  ],
+  "concepts": [
+   "tempo",
+   "mobility"
+  ]
+ },
+ {
+  "id": "fang:answer:54-4",
+  "ref": "Fang p55",
+  "book": "fang",
+  "board": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX-- O",
+  "caption": "",
+  "sequence": [
+   "c4",
+   "b3",
+   "c1",
+   "d1",
+   "g1"
+  ],
+  "concepts": [
+   "tempo",
+   "mobility"
+  ]
+ },
+ {
+  "id": "fang:p056-i1",
+  "ref": "Fang p56",
+  "book": "fang",
+  "board": "---------------------------OOOOX---OOOOX---OOXOX---OXXXX-XXXXXXX X",
+  "caption": "STARTING POSITION",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p056-i2",
+  "ref": "Fang p56",
+  "book": "fang",
+  "board": "----------------------X----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX O",
+  "caption": "BLACK PLAYS G3",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p057-i1",
+  "ref": "Fang p57",
+  "book": "fang",
+  "board": "----------------------XO---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX X",
+  "caption": "WHITE PLAYS H3",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p057-i2",
+  "ref": "Fang p57",
+  "book": "fang",
+  "board": "---------------X------XX---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX O",
+  "caption": "BLACK PLAYS H2",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p057-i3",
+  "ref": "Fang p57",
+  "book": "fang",
+  "board": "---------------O------O----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX X",
+  "caption": "WHITE PLAYS H2",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:p057-i4",
+  "ref": "Fang p57",
+  "book": "fang",
+  "board": "---------------O------O----OOOXX---OOOXX---OOXXX--XXXXXX-XXXXXXX O",
+  "caption": "BLACK PLAYS C7",
+  "concepts": [
+   "endgame-technique",
+   "wipeout"
+  ]
+ },
+ {
+  "id": "fang:answer:58-1",
+  "ref": "Fang p59",
+  "book": "fang",
+  "board": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO- X",
+  "caption": "3.",
+  "sequence": [
+   "a8",
+   "h2",
+   "h8",
+   "h6",
+   "g7",
+   "h7",
+   "g2"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:58-2",
+  "ref": "Fang p59",
+  "book": "fang",
+  "board": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX- X",
+  "caption": "4.",
+  "sequence": [
+   "a2",
+   "a4",
+   "h8",
+   "b1",
+   "h1",
+   "g2",
+   "g1",
+   "a1",
+   "b2",
+   "a3"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:58-3",
+  "ref": "Fang p59",
+  "book": "fang",
+  "board": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "caption": "",
+  "sequence": [
+   "h3",
+   "h2",
+   "g2",
+   "b4",
+   "b3",
+   "d2",
+   "c1",
+   "e2",
+   "d1",
+   "h1"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:58-4",
+  "ref": "Fang p59",
+  "book": "fang",
+  "board": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX-- O",
+  "caption": "",
+  "sequence": [
+   "g1",
+   "g2",
+   "h3",
+   "h2",
+   "h1",
+   "h4",
+   "h5",
+   "h6",
+   "g7",
+   "g8",
+   "a5"
+  ],
+  "concepts": [
+   "wipeout",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p060-i1",
+  "ref": "Fang p60",
+  "book": "fang",
+  "board": "-XXXXXXX-OOOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "counting",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p061-i1",
+  "ref": "Fang p61",
+  "book": "fang",
+  "board": "--XXXXXX--OOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "counting",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p062-i1",
+  "ref": "Fang p62",
+  "book": "fang",
+  "board": "-OXXXXXX-OOOOOOXOOXXXXXOXOXXXXOOXOOXXXOOOOXXXXOOOOOXXXXOOOOOOXXO X",
+  "caption": "Before we get too greedy and always start playing the move that flips the most disks on the board",
+  "concepts": [
+   "counting",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p063-i1",
+  "ref": "Fang p63",
+  "book": "fang",
+  "board": "-XXXXXXOO-XXOXOOXXXOOOXOXXOXOOOXXXXOXXOXOOOOOXOXOOOXOOXXXXXXXXXX O",
+  "caption": "WHITE TO PLAY",
+  "concepts": [
+   "counting",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:p063-i2",
+  "ref": "Fang p63",
+  "book": "fang",
+  "board": "--OOOOOOOOOOOXOOOOOOOOXOXXOOOXOOXXXOOXOOXXOXXOOOXXXXOOOOXXXXXXO- X",
+  "caption": "BLACK TO PLAY",
+  "concepts": [
+   "counting",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "fang:answer:64-1",
+  "ref": "Fang p65",
+  "book": "fang",
+  "board": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO- X",
+  "caption": "BLACK WINS 33-31 · 3.",
+  "sequence": [
+   "a1",
+   "a2",
+   "a3",
+   "h8"
+  ],
+  "concepts": [
+   "counting"
+  ]
+ },
+ {
+  "id": "fang:answer:64-2",
+  "ref": "Fang p65",
+  "book": "fang",
+  "board": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO O",
+  "caption": "WHITE WINS 33-31 · 4.",
+  "sequence": [
+   "b8",
+   "a8"
+  ],
+  "concepts": [
+   "counting"
+  ]
+ },
+ {
+  "id": "fang:answer:64-3",
+  "ref": "Fang p65",
+  "book": "fang",
+  "board": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX--- O",
+  "caption": "WHITE WINS 33-31",
+  "sequence": [
+   "h8",
+   "h1",
+   "f8",
+   "g8"
+  ],
+  "concepts": [
+   "counting"
+  ]
+ },
+ {
+  "id": "fang:answer:64-4",
+  "ref": "Fang p65",
+  "book": "fang",
+  "board": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX- O",
+  "caption": "WHITE WINS 40-24",
+  "sequence": [
+   "g7",
+   "a2",
+   "a1",
+   "h1",
+   "h2",
+   "h8"
+  ],
+  "concepts": [
+   "counting"
+  ]
+ },
+ {
+  "id": "landau:2",
+  "ref": "Landau D2",
+  "book": "landau",
+  "board": "-OOOOOO-OOOOOOOOOOOOOOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOO-OOOOOO- X",
+  "caption": "Diagram 2: Black to move",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square"
+  ]
+ },
+ {
+  "id": "landau:3",
+  "ref": "Landau D3",
+  "book": "landau",
+  "board": "---OOO----XOOX-X-XOOOOXXOOOOXOXXOOOXXOXXOOOOOOXX--XXXXOX-XXXXXX- X",
+  "caption": "Diagram 3: Black to move",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square"
+  ]
+ },
+ {
+  "id": "landau:4",
+  "ref": "Landau D4",
+  "book": "landau",
+  "board": "------------------OOO-----OXOO----XXXOO---OXXOO-----OOO--------- O",
+  "caption": "Diagram 4; White to move",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square"
+  ]
+ },
+ {
+  "id": "landau:5",
+  "ref": "Landau D5",
+  "book": "landau",
+  "board": "--O-------OOOO--OOXXXO--OOXOXOO-OOOXXOO-OOOOXO----OXOO----OO-O-- X",
+  "caption": "Diagram 3: Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:6",
+  "ref": "Landau D6",
+  "book": "landau",
+  "board": "--O--O----OOOO--OOXXXO--OXXXOO--OOOXO---OOOXO-----XXXO---XXXXXX- X",
+  "caption": "Diagram 6; Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:7",
+  "ref": "Landau D7",
+  "book": "landau",
+  "board": "-OOOOOO---XXOX--OXXOOO--OXXXXO--OOOOOO--OXOXXO--O-XOOO---XXXX--- X",
+  "caption": "Diagram 7: Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:8",
+  "ref": "Landau D8",
+  "book": "landau",
+  "board": "-OOOOOO---XXOO--OXXOOO--OXXXXO--OOOOOX--OXOXXO--O-XOOO---XXXX--- X",
+  "caption": "Diagram 6; Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:9",
+  "ref": "Landau D9",
+  "book": "landau",
+  "board": "-OOOOOO---XOOO--OXXOOO--OXXXXO--OOOOOO--OXOXXO--O-XOOO---XXXX--- X",
+  "caption": "Diagram 9; Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:10",
+  "ref": "Landau D10",
+  "book": "landau",
+  "board": "---O------OOXX---OOOOO----OOOO---XXXOO---XXOOO----OO------OOOO-- X",
+  "caption": "Diagram 10; Black to move",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move"
+  ]
+ },
+ {
+  "id": "landau:11-a",
+  "ref": "Landau D11-A",
+  "book": "landau",
+  "board": "-----------------OO-X---XOXOOOO-OXXXXX--OOOOOO----XOO-----X----- X",
+  "caption": "Diagram “a 23-26",
+  "sequence": [
+   "a7",
+   "e2",
+   "a3",
+   "g6",
+   "a2"
+  ],
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "landau:11-b",
+  "ref": "Landau D11-B",
+  "book": "landau",
+  "board": "--------X---O---XXO-O---XXXOOOO-XXXXXO--XXOOOOO-X-XOO-----X----- X",
+  "caption": "Diagram 11-B: After move 26",
+  "concepts": [
+   "mobility",
+   "tempo"
+  ]
+ },
+ {
+  "id": "landau:12",
+  "ref": "Landau D12",
+  "book": "landau",
+  "board": "---X--O---OXXO----XXXXOO--XOXXX---XOXO-X---OXX------------------ O",
+  "caption": "Diagram 12: White to move",
+  "concepts": [
+   "c-square",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:13",
+  "ref": "Landau D13",
+  "book": "landau",
+  "board": "--X---O---XXOO----XXXOOO--XOXXX---XOXO-X---OXX------------------ O",
+  "caption": "Diagram 13: White to move",
+  "concepts": [
+   "c-square",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:14",
+  "ref": "Landau D14",
+  "book": "landau",
+  "board": "-X-XOOO---OXXO----XXOXOO--XOXXX---XOXO-X---OXX------------------ X",
+  "caption": "Diagram 14: Black to move",
+  "concepts": [
+   "c-square",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:15",
+  "ref": "Landau D15",
+  "book": "landau",
+  "board": "--OOOOO-O-OXXO-OOXXXOOOOOOOOXXXOOXXOXOXOOOXXXOOOO---XO-O-----O-- X",
+  "caption": "Diagram 15: Black to move",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:16",
+  "ref": "Landau D16",
+  "book": "landau",
+  "board": "OXOOOOO-OXXXXO-OOXOXOOOOOOOOXXXOOXXOXOXOOOXXXOOOO---XO-O-----O-- X",
+  "caption": "Diag ran a “ iv e . ‘ moe",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:17",
+  "ref": "Landau D17",
+  "book": "landau",
+  "board": "--OOOOO-O-OXXO-OOXXXOOOOOXOOXXXOOXXOXOXOOXXXXOOOO---OO-------O-- X",
+  "caption": "Diagram 17: Black to move",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:18",
+  "ref": "Landau D18",
+  "book": "landau",
+  "board": "--OOOOO---OOOO-OOXXXOOOOXOOOXXXOOXXOXOXOOOXXXOOO----XO-O-----O-- X",
+  "caption": "Diagram 16: Black to move",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack"
+  ]
+ },
+ {
+  "id": "landau:19",
+  "ref": "Landau D19",
+  "book": "landau",
+  "board": "---XXXX---XOOX----XXO-X---XXOX--XXXXXO--XOXXXO----OXXX----O-XXX- O",
+  "caption": "Diagram 19; White to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:20",
+  "ref": "Landau D20",
+  "book": "landau",
+  "board": "---XXXX---XOXX----XXXXX---XXOX--XXXOXO--XOOOXO---OOOOX----OOXXX- X",
+  "caption": "Diagram 20; Black to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:21",
+  "ref": "Landau D21",
+  "book": "landau",
+  "board": "------------O-------OOXX--OOOXXOXXOOXXOOXOXXXOOX--XXXX-----XXXX- O",
+  "caption": "Diagram 21; White to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:22",
+  "ref": "Landau D22",
+  "book": "landau",
+  "board": "-XXXXXX-O-OXOX-OOOXOOXOOOXXXOXOOOOOOXOXOOOXOOOXOO-XOXX-O-XXXXXX- O",
+  "caption": "Diagram 22; White to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:23",
+  "ref": "Landau D23",
+  "book": "landau",
+  "board": "--OOOO--O-OOXX-XOXOOXXXXOXOXXOOXOXOOOOXXOXOXOOXXO-XXXX-X--X--X-- X",
+  "caption": "Diagram 23: Black to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:24",
+  "ref": "Landau D24",
+  "book": "landau",
+  "board": "--OOOO--O-OOXO-XOXOOXXXXOXOXXOOXOXOOOXXXOXOXOXOXO-XXXX-X-OOOOOO- O",
+  "caption": "Diagram 24; White to move",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ]
+ },
+ {
+  "id": "landau:26",
+  "ref": "Landau D26",
+  "book": "landau",
+  "board": "--------O-------OXXXXXOOOXXOXOOOOOXOXO-OOXXOXXX-O-OXXO---OOOOOO- O",
+  "caption": "Diagram 26; White to move",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "landau:27",
+  "ref": "Landau D27",
+  "book": "landau",
+  "board": "--------O-------OXXXXXOOOXXOXXOOOOXOXXXOOXXOOXOOO-OXXO---OOOOOO- O",
+  "caption": "Diagram 27: White to move",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "landau:28",
+  "ref": "Landau D28",
+  "book": "landau",
+  "board": "--------O-------OXXXXXOOOXXOXXOOOOXOXOXOOXXOXOXXO-OXOO---OOOOOO- O",
+  "caption": "Diagram 26; White to move",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "landau:29",
+  "ref": "Landau D29",
+  "book": "landau",
+  "board": "---------------OX--XXXXOXXXXOXOOXXOOOOOOXXXXXXXOX-OXXX-----XXX-- O",
+  "caption": "Diagram 29; White to move",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "landau:30",
+  "ref": "Landau D30",
+  "book": "landau",
+  "board": "OOOOOOOO-OOOOXO-OOOOOOO-OOOOOOO-OOOOOOO-OOOOXOOO-OXXXO--OXXXXO-- X",
+  "caption": "Diagram 30; Black to move",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ]
+ },
+ {
+  "id": "landau:31",
+  "ref": "Landau D31",
+  "book": "landau",
+  "board": "XOOOOOO-XXXOOXO-OXOOOOXOOOXOXOOOOOOXXOOOOXXOOOXOOOOOOOXOOXXXXXXX X",
+  "caption": "Diagram 31: Black to move",
+  "concepts": [
+   "parity"
+  ]
+ },
+ {
+  "id": "landau:32",
+  "ref": "Landau D32",
+  "book": "landau",
+  "board": "----------------XXXXXXOOXXOOOOOOXOOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "caption": "Diagram 32: White to move",
+  "concepts": [
+   "parity"
+  ]
+ },
+ {
+  "id": "landau:33",
+  "ref": "Landau D33",
+  "book": "landau",
+  "board": "----------------XXXXXXOOXXOOOOOOXXOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "caption": "Diagram 33: White to move",
+  "concepts": [
+   "parity"
+  ]
+ },
+ {
+  "id": "landau:34",
+  "ref": "Landau D34",
+  "book": "landau",
+  "board": "-XXXXXX---XXOX-OXOXOOXOOOXXXOXOOXOOOXOXOXOXOOXXO--XXXXXO-XXXXXX- O",
+  "caption": "Diagram 34: White to move",
+  "concepts": [
+   "parity"
+  ]
+ },
+ {
+  "id": "landau:35",
+  "ref": "Landau D35",
+  "book": "landau",
+  "board": "-----------------XXOXXOOXXOOOXOOXXOOOXOOXXXOXXOO--XXXX----XXXX-- O",
+  "caption": "Diagram 35: White to move",
+  "concepts": [
+   "parity"
+  ]
+ },
+ {
+  "id": "landau:36",
+  "ref": "Landau D36",
+  "book": "landau",
+  "board": "-OOOOOO-X-OOXX-XXXOOOOOXXXOXXOXXXXOOOOXXXXOXOXOXXXOXXO-XX-XXXXX- O",
+  "caption": "Diagram 36; White to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:37",
+  "ref": "Landau D37",
+  "book": "landau",
+  "board": "-----O-----XO--X-OXOXXXX-OOXOXXX--OOOOOX---OXOXX--OXXO---OOOOOO- X",
+  "caption": "Diagram 37: Black to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:38",
+  "ref": "Landau D38",
+  "book": "landau",
+  "board": "----X---O-OOO---OOOXXO--OXXOXO--OOXOXO--OXOXOO--O-XOOO----O--O-- X",
+  "caption": "Diagram 36: Black to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:39",
+  "ref": "Landau D39",
+  "book": "landau",
+  "board": "-OOOOOO---OXXX-XOOOXOOOXOXOOXOXXOXXXXOXXOOOOXOXXO-OOXO-X-XXXXX-- X",
+  "caption": "Diagram 39: Black to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:40",
+  "ref": "Landau D40",
+  "book": "landau",
+  "board": "------------XX-----XXXOO--XXOXOO--XXOXOO-XXOOXOO--OOXX----OO-X-- O",
+  "caption": "Diagram 40; White to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:41",
+  "ref": "Landau D41",
+  "book": "landau",
+  "board": "-XXXXXX-O-XOX---OOOXXO--OXOXXO--OXOXOO--OXXXOO----XOOO----XXX--- O",
+  "caption": "Diagram 41; White to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:42",
+  "ref": "Landau D42",
+  "book": "landau",
+  "board": "---OOX----OOO---OXXXOOO-OOOOOO--OXXOXOO--XXXXXO----XXX---------- X",
+  "caption": "Diagram 42: Black to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:43",
+  "ref": "Landau D43",
+  "book": "landau",
+  "board": "------------------OOO-----OOOX---XXOXX----XX-O----XO------------ O",
+  "caption": "Diagram 43; White to move",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:44",
+  "ref": "Landau D44",
+  "book": "landau",
+  "board": "-XXX-O--X-OXOO--XXOOXX--XOOXOX--XXOXOX--XXOXOX--X-OOX----OOOOOO- O",
+  "caption": "Diagram 44; White to move",
+  "concepts": [
+   "semi-forcing",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:45",
+  "ref": "Landau D45",
+  "book": "landau",
+  "board": "--OOOOO-O-XXXO-O-OOXOOXO-OOXXXOOOOOXXOX-OOXXXXX----------------- X",
+  "caption": "Diagram 43: Black to move",
+  "concepts": [
+   "semi-forcing",
+   "defense"
+  ]
+ },
+ {
+  "id": "landau:46",
+  "ref": "Landau D46",
+  "book": "landau",
+  "board": "--XOXX----XXOX---OOOX----OOOXX---XXXOX----OOOX----OOXX----OOXO-- O",
+  "caption": "Diagram 46: White to move",
+  "concepts": [
+   "mobility",
+   "wipeout",
+   "anchor"
+  ]
+ },
+ {
+  "id": "landau:47-a",
+  "ref": "Landau D47-A",
+  "book": "landau",
+  "board": "------------------OOO-----OOX-----OXX-----X--X------------------ O",
+  "caption": "{1",
+  "sequence": [
+   "f5",
+   "f4",
+   "g5"
+  ],
+  "concepts": [
+   "mobility",
+   "wipeout",
+   "anchor"
+  ]
+ },
+ {
+  "id": "landau:47-b",
+  "ref": "Landau D47-B",
+  "book": "landau",
+  "board": "------------------OOO-----OOOO----OOOOO---X--X------------------ X",
+  "caption": "Before and efter maves 8-10",
+  "concepts": [
+   "mobility",
+   "wipeout",
+   "anchor"
+  ]
+ },
+ {
+  "id": "landau:48",
+  "ref": "Landau D48",
+  "book": "landau",
+  "board": "-OOOOOO----XOX----OOOX----OOOX----OOOX------OX------------------ O",
+  "caption": "Diagram 46; White to move",
+  "concepts": [
+   "mobility",
+   "wipeout",
+   "anchor"
+  ]
+ },
+ {
+  "id": "landau:50",
+  "ref": "Landau D50",
+  "book": "landau",
+  "board": "------------------OX------OXX-----OOO--------------------------- X",
+  "caption": "Diagram 30; Black to move",
+  "concepts": [
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:51",
+  "ref": "Landau D51",
+  "book": "landau",
+  "board": "------------------OX------OOXO----OXXX-----X-------------------- O",
+  "caption": "Diagram 51: White to move",
+  "concepts": [
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:52",
+  "ref": "Landau D52",
+  "book": "landau",
+  "board": "------------------OOO-----OOO-----OXO------X-------------------- X",
+  "caption": "",
+  "concepts": [
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:53",
+  "ref": "Landau D53",
+  "book": "landau",
+  "board": "--------------------OO----XOOX----OOX------X-------------------- X",
+  "caption": "Diagram 33: Black to move",
+  "concepts": [
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:54",
+  "ref": "Landau D54",
+  "book": "landau",
+  "board": "--------------------XXO---OXOX----XOOX----XXO------------------- X",
+  "caption": "Diagram 34: Black to move",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:55",
+  "ref": "Landau D55",
+  "book": "landau",
+  "board": "--------------------OO----XOOX----OOX-----OXX------------------- X",
+  "caption": "Diagram 35: Black to move",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:56",
+  "ref": "Landau D56",
+  "book": "landau",
+  "board": "-----------O-----XOOO----XXOXXX--XOXXX--X-OO------OO------------ O",
+  "caption": "Diagram 36; White to move",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "openings"
+  ]
+ },
+ {
+  "id": "landau:57",
+  "ref": "Landau D57",
+  "book": "landau",
+  "board": "--OOOO----OOXO----XOXX---XXXOXX--XOXXO----OOOO----OOOO---------- X",
+  "caption": "Diagram 37: Black to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:58",
+  "ref": "Landau D58",
+  "book": "landau",
+  "board": "-----------OOX----OOXXX--OOOXXO--XXXOXO--XXOOO-----OO----------- O",
+  "caption": "Diagram 36; White to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:59",
+  "ref": "Landau D59",
+  "book": "landau",
+  "board": "--X--O----XXOO----XXOO----XXXOO---XXOOO---XXXOO---X--O---------- O",
+  "caption": "Ulagram a9; White to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:60",
+  "ref": "Landau D60",
+  "book": "landau",
+  "board": "--X--O----XXOO---XXXOO---OXOOOO---XXOOO---XXXOO---X--O---------- O",
+  "caption": "Diagram 60; White to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:61",
+  "ref": "Landau D61",
+  "book": "landau",
+  "board": "---------------X---OOOOX--OOOOXX--OOXXXX--OOXOOX---XOO-----XXXX- X",
+  "caption": "Diagram 61; Black to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:62",
+  "ref": "Landau D62",
+  "book": "landau",
+  "board": "---------------X---OOOOX--OOOOOX--OOOXXX--XOXOXX--XOXX-X--XXXXX- X",
+  "caption": "Diagram 62: Black to move",
+  "concepts": [
+   "shape"
+  ]
+ },
+ {
+  "id": "landau:63",
+  "ref": "Landau D63",
+  "book": "landau",
+  "board": "XOOOOOO-XOXXXXO-XXOXOOXOXOOOXXOXXOOOXOOXXOXXOOOXXXXOXXOXXOOOXXXX X",
+  "caption": "Diagram 63: Black to move",
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:64",
+  "ref": "Landau D64",
+  "book": "landau",
+  "board": "XOOOOX--XXXXXXX-XXXXXXOXXXXXOOOXXOXXXXOXOOOXXXOXOOXOXOXXOOOOOOOO O",
+  "caption": "Diagram 64; White to move",
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:65",
+  "ref": "Landau D65",
+  "book": "landau",
+  "board": "X-XXXXXO-OXOXXXXXXXXOOXOXOOXXOXOXXXOXXXOXXOXXXOOXXXXXXXOOOOOOOOX X",
+  "caption": "Diagram 65: Black to move",
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:66",
+  "ref": "Landau D66",
+  "book": "landau",
+  "board": "--XXXXOX----OOOX---OOXOX---OOXOX---OOXOX--OOOOOX--OOOOOX-OOOOOOX X",
+  "caption": "Diagram 66; Black to move",
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:67",
+  "ref": "Landau D67",
+  "book": "landau",
+  "board": "----------X-----XXX-O---XXXOOOO-XXOXXXXXXOXOXOOOXOOOOOO-XXXXXXX- X",
+  "caption": "Diagram 67",
+  "sequence": [
+   "f2",
+   "e2",
+   "h7",
+   "h8"
+  ],
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:68",
+  "ref": "Landau D68",
+  "book": "landau",
+  "board": "-OOOOOO-XOOOXO--XOOOXO--XOOXXO--XOXXXO--XOXXXO--XXXOOOO-XXXXXXX- X",
+  "caption": "Diagram 66",
+  "sequence": [
+   "h7",
+   "h8",
+   "a1",
+   "h6"
+  ],
+  "concepts": [
+   "counting",
+   "interior-sweep"
+  ]
+ },
+ {
+  "id": "landau:69",
+  "ref": "Landau D69",
+  "book": "landau",
+  "board": "O-OOOOO-OOOOOX--XXXXXXOOXOXOOXXXOXXXOXXOOOXOOOOO-XOOOOOX-XXXXXOX X",
+  "caption": "Diagram 69; Black to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:70",
+  "ref": "Landau D70",
+  "book": "landau",
+  "board": "XXXXXXXXXOOXXXXXXXOXXXXOXXXOOXOOXXXXOOOOXXXOXXOO--XXXXOO--XXX-OO O",
+  "caption": "Diagram 70: White to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:71",
+  "ref": "Landau D71",
+  "book": "landau",
+  "board": "XXXXXXXOOXXXXXOOOXOOXXOOOXXXOOXOOXXXXOXOOXXOOXXOOXXOOX--OXXXXXX- O",
+  "caption": "Diagram 71: White to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:72",
+  "ref": "Landau D72",
+  "book": "landau",
+  "board": "--XXXX--XOOOXXOXXOXXOOXXXOOXOOXXXXOOXXOXXOOXOXXXX-OOOXX--OOOOOO- X",
+  "caption": "Diagram f2: Black to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:73",
+  "ref": "Landau D73",
+  "book": "landau",
+  "board": "--OXXXXX-OXXXXOXOOOXOOXXOOXOOOXXOXXOOXXXOXOOXOXXOOOOOOOXOXXXXX-- O",
+  "caption": "Diagram 73: White to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:74",
+  "ref": "Landau D74",
+  "book": "landau",
+  "board": "-OOOOOO-O-OXXO-XOXXXXXOXOXXOOXXXOXXOXXXXOXXOXOOXO-OXXO-X--OOOOO- X",
+  "caption": "Diagram 74: Black to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:75",
+  "ref": "Landau D75",
+  "book": "landau",
+  "board": "-X-OOOO-X-XXXXX-XXOXOXOOXXOOXOOOXXOXXOOOXOXXOOOOOXXXXXX---OOX--X X",
+  "caption": "Diagram fa: Black to move",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:76",
+  "ref": "Landau D76",
+  "book": "landau",
+  "board": "OOXXOOOOXOXXXXXXXXOOXXXOOXOOXXOOOXOXXOOOXXXXOOOO-XXXXXO---OOOO-O O",
+  "caption": "Diagram 76; White to play",
+  "concepts": [
+   "parity",
+   "endgame-technique"
+  ]
+ },
+ {
+  "id": "landau:77",
+  "ref": "Landau D77",
+  "book": "landau",
+  "board": "-----------XOO----XXOO---OOOXX----OOXX----OX-------------------- X",
+  "caption": "Diagram 7?",
+  "sequence": [
+   "a4"
+  ],
+  "concepts": [
+   "edges"
+  ]
+ },
+ {
+  "id": "landau:78",
+  "ref": "Landau D78",
+  "book": "landau",
+  "board": "----------XXOO----OXOOX---OOXOO---XOOOX---XXXXX----------------- X",
+  "caption": "Diagram 7d",
+  "concepts": [
+   "edges"
+  ]
+ },
+ {
+  "id": "landau:79",
+  "ref": "Landau D79",
+  "book": "landau",
+  "board": "------------------OOOOO---OOOO---XXXXXX--XXXX------------------- O",
+  "caption": "Diagram 79: White to play",
+  "concepts": [
+   "edges"
+  ]
+ },
+ {
+  "id": "landau:80",
+  "ref": "Landau D80",
+  "book": "landau",
+  "board": "--O-O-----OOO-----OXOXOO--XOOXO---XOXOO---XXOXOO--XXO-----O--O-- O",
+  "caption": "Diagram 60; White to move",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:81",
+  "ref": "Landau D81",
+  "book": "landau",
+  "board": "--OX------OXXX----XOOXO---XXXXX---XOXOXX--OXXOXO---------------- X",
+  "caption": "Diagram 61",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:82",
+  "ref": "Landau D82",
+  "book": "landau",
+  "board": "--O-X-----OXXX----XOOXOO--OXOOX---XOOXXX--OXXOO---OXXX----O-X--- X",
+  "caption": "Diagram 62",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:83",
+  "ref": "Landau D83",
+  "book": "landau",
+  "board": "--O-OX----OXOX--OOXOXXXXOOXOOXO-OXXXOOXXXXOXOXXO---------------- X",
+  "caption": "Diagram 63",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:84-a",
+  "ref": "Landau D84-A",
+  "book": "landau",
+  "board": "--XO-O----XOO-----XOOXX--OXXXOO--XXXOX---OXXXO----OOOX-----XXXX- X",
+  "caption": "AL o4+-H",
+  "sequence": [
+   "f2",
+   "b1"
+  ],
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:84-b",
+  "ref": "Landau D84-B",
+  "book": "landau",
+  "board": "-OOO-O----OXXX----XOXXX--OXXXOO--XXXOX---OXXXO----OOOX-----XXXX- X",
+  "caption": "Diagram 4-6",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:85",
+  "ref": "Landau D85",
+  "book": "landau",
+  "board": "--OOOO--X-OXXO---XOOXXXXOOOOOXOXOOXOXOXXOXXOOOXXO-OXXO-X-XXXXXX- X",
+  "caption": "Diagram 65",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:86",
+  "ref": "Landau D86",
+  "book": "landau",
+  "board": "--OOOOO-O-XXXO-XOXOOXXXXOOOOOXOXOOXOXXXXOXXOOOOXO-OXXO---OOOOOO- X",
+  "caption": "Diagram 66; Black to play",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge"
+  ]
+ },
+ {
+  "id": "landau:87",
+  "ref": "Landau D87",
+  "book": "landau",
+  "board": "--OOOOO-OXXOXO-XOXXOOXXXOOXXOOOXOXOOXXOXOXXOOOXX--XOXO-X-XXXXXX- O",
+  "caption": "Diagram Gf: White to move",
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:88-a",
+  "ref": "Landau D88-A",
+  "book": "landau",
+  "board": "--OOOO--X-OOOO-XXXOOOOXXXXOXOXXX-OOOXOO-OOOXOO-O--OOO-----OO---- X",
+  "caption": "Diagram Oo to move",
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:88-b",
+  "ref": "Landau D88-B",
+  "book": "landau",
+  "board": "O-OOOO--OXOOOO-XOXXOOOXXOXOXOXXXOXXXXOO-OXOXOO-OO-OOO---O-OO---- X",
+  "caption": "",
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:89",
+  "ref": "Landau D89",
+  "book": "landau",
+  "board": "---X-O-----XXO----OOOXO--OOOXXX----OXX----O--X------------------ O",
+  "caption": "Diagram oY",
+  "sequence": [
+   "c1"
+  ],
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:90",
+  "ref": "Landau D90",
+  "book": "landau",
+  "board": "----O-----XOOO--OOXOOO--OOOOXO--OXOXXO----XOXO----XXXX---------- X",
+  "caption": "Diagram 90; Black to move",
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:91",
+  "ref": "Landau D91",
+  "book": "landau",
+  "board": "---------------------X-----OX------XO--------------------------- X",
+  "caption": "Nimura(Bo2D) ert (l43)",
+  "sequence": [
+   "f5",
+   "f6",
+   "d3",
+   "g5",
+   "g7",
+   "f7",
+   "g6",
+   "f4",
+   "f8",
+   "e3",
+   "e2",
+   "d2",
+   "c2",
+   "g3",
+   "g4",
+   "d6",
+   "g2",
+   "d1",
+   "c3",
+   "h2",
+   "c1",
+   "f2",
+   "c5",
+   "b6",
+   "e1",
+   "h8",
+   "h7",
+   "h4",
+   "g1",
+   "h3",
+   "e6",
+   "f1",
+   "c6",
+   "b7",
+   "b4",
+   "c7",
+   "d7",
+   "h1",
+   "b8",
+   "b5",
+   "a4",
+   "c8",
+   "d8",
+   "b1",
+   "b2",
+   "a1",
+   "a2",
+   "a3",
+   "b3",
+   "c4",
+   "h5",
+   "a6",
+   "a8",
+   "h6",
+   "a5",
+   "e8",
+   "g8",
+   "a7",
+   "e7"
+  ],
+  "concepts": [
+   "prioritization"
+  ]
+ },
+ {
+  "id": "landau:92",
+  "ref": "Landau D92",
+  "book": "landau",
+  "board": "---------------------------OX------XO------------------------X-- X",
+  "caption": "nose(B-28) Sharan (ll-36)",
+  "sequence": [
+   "f5",
+   "d6",
+   "c3",
+   "g5",
+   "f6",
+   "f3",
+   "e3",
+   "f4",
+   "f2",
+   "e2",
+   "h6",
+   "g6",
+   "g7",
+   "c4",
+   "c7",
+   "e6",
+   "d2",
+   "c2",
+   "b2",
+   "e1",
+   "d3",
+   "b4",
+   "f1",
+   "h5",
+   "c1",
+   "h8",
+   "b3",
+   "b1",
+   "a1",
+   "d7",
+   "f7",
+   "e8",
+   "h7",
+   "b7",
+   "a3",
+   "a4",
+   "g4",
+   "d1",
+   "g3",
+   "h2",
+   "g2",
+   "g1",
+   "h1",
+   "a2",
+   "h4",
+   "h3",
+   "c5",
+   "b5",
+   "e7",
+   "g8",
+   "a7",
+   "c6",
+   "a6",
+   "a5",
+   "d8",
+   "c8",
+   "b8",
+   "b6",
+   "a8"
+  ],
+  "concepts": [
+   "prioritization"
+  ]
+ }
+]

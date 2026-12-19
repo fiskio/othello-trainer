@@ -1,0 +1,17 @@
+{
+ "fang:ex:13-1": {"legal": ["d7","f1","f2","f8","g3","g4","g5","g7","h5","h7"]},
+ "fang:ex:13-2": {"legal": ["a2","a4","b1","b2","b7","b8","c1","d1","e8","g7","g8"]},
+ "fang:ex:13-3": {"legal": ["f2","g5","g7","g8","h4","h5","h6","h7"]},
+ "fang:ex:13-4": {"legal": ["b1","c1","d1","g1","g2","g3","g8","h4","h5"]},
+ "fang:ex:23-1": {"worst": ["b1","b2"]},
+ "fang:ex:37-1": {"moves": ["f4"]},
+ "fang:ex:37-2": {"moves": ["h5"]},
+ "fang:ex:37-3": {"moves": ["c6"], "note": "a perfectly quiet move for both players"},
+ "fang:ex:37-4": {"moves": ["h4"]},
+ "fang:ex:54-1": {"moves": ["g1"]},
+ "fang:ex:54-2": {"moves": ["b1"], "note": "otherwise Black gains tempo with g1 then b1"},
+ "fang:ex:64-1": {"score": "Black 33-31"},
+ "fang:ex:64-2": {"score": "White 33-31"},
+ "fang:ex:64-3": {"score": "White 33-31"},
+ "fang:ex:64-4": {"score": "White 40-24"}
+}

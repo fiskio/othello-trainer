@@ -1,0 +1,271 @@
+{
+ "rose:ex:2-1": {
+  "moves": [
+   "e1"
+  ],
+  "note": "lost in splitting"
+ },
+ "rose:ex:2-4": {
+  "moves": [],
+  "note": "answer is the sequence in the answer diagram"
+ },
+ "rose:ex:2-5": {
+  "moves": [
+   "e1"
+  ]
+ },
+ "rose:ex:4-2": {
+  "moves": [
+   "f6"
+  ]
+ },
+ "rose:ex:4-5": {
+  "moves": [
+   "f3"
+  ]
+ },
+ "rose:ex:5-2": {
+  "moves": [
+   "a6"
+  ]
+ },
+ "rose:ex:5-3": {
+  "moves": [
+   "h5"
+  ],
+  "note": "book text is self-contradictory (says White plays h5, then that Black should); engine decides"
+ },
+ "rose:ex:5-6": {
+  "moves": [
+   "h7"
+  ]
+ },
+ "rose:ex:6-1": {
+  "moves": [
+   "b1",
+   "c1"
+  ],
+  "note": "c1 scores the same per the book"
+ },
+ "rose:ex:6-2": {
+  "moves": [
+   "b2"
+  ]
+ },
+ "rose:ex:6-4": {
+  "moves": [
+   "a7"
+  ]
+ },
+ "rose:ex:7-1": {
+  "moves": [
+   "d2"
+  ]
+ },
+ "rose:ex:7-3": {
+  "moves": [
+   "b5"
+  ]
+ },
+ "rose:ex:7-5": {
+  "moves": [
+   "h6"
+  ]
+ },
+ "rose:ex:8-4": {
+  "moves": [
+   "a3"
+  ]
+ },
+ "rose:ex:8-6": {
+  "moves": [
+   "a3"
+  ],
+  "score": "White 33-31"
+ },
+ "rose:ex:9-1": {
+  "moves": [
+   "h5"
+  ]
+ },
+ "rose:ex:9-2": {
+  "moves": [
+   "h3"
+  ]
+ },
+ "rose:ex:9-3": {
+  "moves": [
+   "e8"
+  ]
+ },
+ "rose:ex:9-6": {
+  "moves": [
+   "h3"
+  ]
+ },
+ "rose:ex:9-7": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "c3"
+  }
+ },
+ "rose:ex:9-8": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": true
+  }
+ },
+ "rose:ex:9-9": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "e1"
+  }
+ },
+ "rose:ex:9-10": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "g7"
+  }
+ },
+ "rose:ex:9-11": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "c8"
+  }
+ },
+ "rose:ex:9-12": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "h3"
+  }
+ },
+ "rose:ex:9-13": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": true
+  }
+ },
+ "rose:ex:9-14": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "d1"
+  }
+ },
+ "rose:ex:9-15": {
+  "moves": [],
+  "stoner": {
+   "start": "b7",
+   "succeeds": false,
+   "refutation": "a6"
+  }
+ },
+ "rose:ex:10-4": {
+  "moves": [
+   "b5"
+  ]
+ },
+ "rose:ex:10-5": {
+  "moves": [
+   "a3"
+  ]
+ },
+ "rose:ex:10-6": {
+  "moves": [
+   "g2"
+  ]
+ },
+ "rose:ex:12-1": {
+  "moves": [
+   "c2"
+  ]
+ },
+ "rose:ex:12-3": {
+  "moves": [
+   "f1"
+  ]
+ },
+ "rose:ex:12-4": {
+  "moves": [
+   "a2"
+  ]
+ },
+ "rose:ex:12-5": {
+  "moves": [
+   "g7"
+  ]
+ },
+ "rose:ex:12-6": {
+  "moves": [
+   "d1"
+  ]
+ },
+ "rose:ex:13-1": {
+  "moves": [
+   "h7"
+  ],
+  "score": "Black 33"
+ },
+ "rose:ex:13-2": {
+  "moves": [
+   "a8"
+  ],
+  "score": "Black 33"
+ },
+ "rose:ex:13-3": {
+  "moves": [
+   "d8"
+  ],
+  "score": "Black 37"
+ },
+ "rose:ex:13-4": {
+  "moves": [
+   "b2"
+  ],
+  "score": "White 33"
+ },
+ "rose:ex:13-5": {
+  "moves": [
+   "a1"
+  ],
+  "score": "White 34"
+ },
+ "rose:ex:13-6": {
+  "moves": [
+   "b8"
+  ],
+  "score": "White 33"
+ },
+ "rose:puzzle:30": {
+  "toMove": "white",
+  "note": "book caption says Black in 3; the answer is White's (g7)"
+ },
+ "rose:puzzle:29": {
+  "note": "book answer e3 is on an occupied square; solver's unique answer c1"
+ },
+ "rose:puzzle:31": {
+  "note": "book answer g7 is on an occupied square (checked at 300 dpi); no forced corner exists"
+ },
+ "rose:puzzle:51": {
+  "note": "book line c7 c8 b2 refuted by Black g2; no forced corner exists"
+ },
+ "rose:puzzle:59": {
+  "note": "book line b7 a8 b8 refuted by White g2 (a8 flips the whole a8-h1 diagonal); unique answer b8"
+ },
+ "rose:puzzle:77": {
+  "note": "after g7 h8 c2 Black passes and White has no corner; no forced corner exists (board checked at 300 dpi)"
+ }
+}

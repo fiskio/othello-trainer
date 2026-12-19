@@ -144,4 +144,5 @@ session).
 
 ## Licenses
 The engine is [Egaroucid](https://github.com/Nyanyan/Egaroucid) (GPL-3.0-or-later), and so is this app.
-`books/` and anything extracted from them are for personal use only and are gitignored.
+`books/` and anything extracted from them (`data/private/`) are for personal use only. They're committed because this
+repo is private, so it must stay private.

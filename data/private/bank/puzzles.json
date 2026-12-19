@@ -1,0 +1,4937 @@
+[
+ {
+  "id": "rose:ex:2-1",
+  "ref": "Rose Ex 2-1",
+  "book": "rose",
+  "board": "---X--X---XXXXX-XXXXXXXOXXXXXOX-XXXXOXX-XXXXXXX-X--------------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "e1",
+   "h4",
+   "h6"
+  ],
+  "bookAnswer": "e1",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square",
+   "edges"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:2-2",
+  "ref": "Rose Ex 2-2",
+  "book": "rose",
+  "board": "-OOOOOO---OOOOOOXOOOOOOOXXOOOOOOXXOOXOOOXXOOOOOOX-XXOX-O-XXXXXX- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square",
+   "edges"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:2-3",
+  "ref": "Rose Ex 2-3",
+  "book": "rose",
+  "board": "--XXXX----XXXX----XXXX---XXOXX---XOXOX---XXXXX---OOOOO--OOOOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square",
+   "edges"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:2-4",
+  "ref": "Rose Ex 2-4",
+  "book": "rose",
+  "board": "--------OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:2-5",
+  "ref": "Rose Ex 2-5",
+  "book": "rose",
+  "board": "-OOO-O----XOOO----OXX-----OOXXX---OOXXX---OOXX-----OXX---------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "e1",
+   "c8"
+  ],
+  "bookAnswer": "e1",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:2-6",
+  "ref": "Rose Ex 2-6",
+  "book": "rose",
+  "board": "----X------XXO-X--XXXOXX--XXXXX----XXXO----OX--O---------------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "corners",
+   "stability",
+   "x-square",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "rose:ex:3-2",
+  "ref": "Rose Ex 3-2",
+  "book": "rose",
+  "board": "--OOOO----OOOX--XXOOOXX-OOOOOOX--OOOOOXX--OOOOO----OO----------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "c7"
+  ],
+  "bookAnswer": "c7",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:3-3",
+  "ref": "Rose Ex 3-3",
+  "book": "rose",
+  "board": "-----------OXX----XOOOO--XXXXOOO-OOOOOOO---OXX-X---------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g6",
+   "a6"
+  ],
+  "bookAnswer": "g6",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:3-1",
+  "ref": "Rose Ex 3-1",
+  "book": "rose",
+  "board": "-OOOOO--O-OXOO--OOXOOOOOOOXOOO---OXOOO---OOOOO------------------ X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:3-4",
+  "ref": "Rose Ex 3-4",
+  "book": "rose",
+  "board": "-------------X----XXXXOOXXXXXXOOXXXXOXOOXXXXXXOO--OOOOXO--OOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h8"
+  ],
+  "bookAnswer": "h8",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison",
+   "corners"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:3-5",
+  "ref": "Rose Ex 3-5",
+  "book": "rose",
+  "board": "-----------------O-XXOX--OOXOO-O-OOOXXXX--OOXOXX---OOOX------O-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g4"
+  ],
+  "bookAnswer": "g4",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:3-6",
+  "ref": "Rose Ex 3-6",
+  "book": "rose",
+  "board": "------------------XXXO----OXXO----OOXXOO---OOOOO---XXX---------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g4"
+  ],
+  "bookAnswer": "g5",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: book move g5 is not legal here (extraction or book error); best g4 -6",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "poison"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "rose:ex:4-1",
+  "ref": "Rose Ex 4-1",
+  "book": "rose",
+  "board": "-------------------OX------OOO-----XXO------XO------------------ X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "f3"
+  ],
+  "bookAnswer": "f3",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:4-2",
+  "ref": "Rose Ex 4-2",
+  "book": "rose",
+  "board": "--------------------XX-----XXX---OOOXX----OOX-------XO---------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "f6"
+  ],
+  "bookAnswer": "f6",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:4-3",
+  "ref": "Rose Ex 4-3",
+  "book": "rose",
+  "board": "-------------------XX------XXO----XOXO----OOXO------------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "d7",
+   "c3"
+  ],
+  "bookAnswer": "d7",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:4-4",
+  "ref": "Rose Ex 4-4",
+  "book": "rose",
+  "board": "------------------X--X---XOOOO--X-OOOO-----OOO------------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:4-5",
+  "ref": "Rose Ex 4-5",
+  "book": "rose",
+  "board": "--------------------X------OXO-----OOX-----O-------------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "f3"
+  ],
+  "bookAnswer": "f3",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:4-6",
+  "ref": "Rose Ex 4-6",
+  "book": "rose",
+  "board": "--------------------X------XOX----XXXXX----O-O------------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g6",
+   "c6"
+  ],
+  "bookAnswer": "g6/c6",
+  "verdict": "agrees",
+  "concepts": [
+   "openings",
+   "quiet-move",
+   "perfectly-quiet-move"
+  ],
+  "level": "L3"
+ },
+ {
+  "id": "rose:ex:5-1",
+  "ref": "Rose Ex 5-1",
+  "book": "rose",
+  "board": "-XXXXXX---XOOX----XOOOXX--OOXOXO-OOOXOO--X-OXOOO---------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:5-2",
+  "ref": "Rose Ex 5-2",
+  "book": "rose",
+  "board": "-XXXXXX---XOOX----OOOXXX-OOOXXXO-OOOXXO--X-OXXOO-----X---------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:5-3",
+  "ref": "Rose Ex 5-3",
+  "book": "rose",
+  "board": "--OOO------XOO----XXXOXX-XXOOXO--XXXXXXO-OOOXOXX---OOX------XXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: book move h5 is not legal here (extraction or book error); best h4 -2",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:5-4",
+  "ref": "Rose Ex 5-4",
+  "book": "rose",
+  "board": "-OOOOO----OOXO--OOOOXXOOOXXXOXXOO-XXXXXO---XXXOO----XX-O---O-X-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h2"
+  ],
+  "bookAnswer": "h2",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor",
+   "c-square"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:5-5",
+  "ref": "Rose Ex 5-5",
+  "book": "rose",
+  "board": "------------------XXXOOO--XXXOO----XOOO---XXXOX------O---------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h6"
+  ],
+  "bookAnswer": "h6",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:5-6",
+  "ref": "Rose Ex 5-6",
+  "book": "rose",
+  "board": "------------OO----XXOOXO--XOXOX---OOOXXO--XXXXXX---------------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "free-move",
+   "unbalanced-edge",
+   "pairs",
+   "anchor",
+   "c-square",
+   "perfectly-quiet-move"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "rose:ex:6-1",
+  "ref": "Rose Ex 6-1",
+  "book": "rose",
+  "board": "--------XO------XOOOOOOOXOOOOOOOXOOOXOOOXOOXOOOOXXXOOOOOXOOOOOOO X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "c1",
+   "b1"
+  ],
+  "bookAnswer": "b1/c1",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "edges"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:6-2",
+  "ref": "Rose Ex 6-2",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX--X-XXXX--XXXXXXX-XXOOXXXXXXXOOOXXX-XOOX----XOOX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "x-square"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:6-3",
+  "ref": "Rose Ex 6-3",
+  "book": "rose",
+  "board": "--XXXXX-O-XXOO--OOXXXOXXOXOOXOX-OOOXXXX-OOOXXXXXO-XXXX---XXXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "edges"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:6-4",
+  "ref": "Rose Ex 6-4",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX--XXXXOXXXXOOXXXOXXXXXXXOXXXXXOXXX--XOOXXX-XXXXX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "c-square",
+   "edges"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:6-5",
+  "ref": "Rose Ex 6-5",
+  "book": "rose",
+  "board": "--XXXXX-OOOOOO-OXOOOOOOOXXOOXXOOXXXOOXOOXXOOXOXO--OOOXOO--OOOOOO X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "corners",
+   "perfectly-quiet-move"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:6-6",
+  "ref": "Rose Ex 6-6",
+  "book": "rose",
+  "board": "--XXXXX-OOOOOO-OXOOOOOOOXXOXXXOOXXXOXOOOXXOOXXOO--OOOXX---OOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "endgame-technique",
+   "interior-sweep",
+   "diagonal-control",
+   "swindle",
+   "c-square",
+   "edges"
+  ],
+  "level": "L6"
+ },
+ {
+  "id": "rose:ex:7-1",
+  "ref": "Rose Ex 7-1",
+  "book": "rose",
+  "board": "-------------------XO----XXXX----OXXOXO---OXXXX---OOX--------X-- O",
+  "task": "best-move",
+  "prompt": "White to move: find a good defensive move.",
+  "answer": [
+   "d2",
+   "f3",
+   "b6",
+   "g4"
+  ],
+  "bookAnswer": "d2",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:7-2",
+  "ref": "Rose Ex 7-2",
+  "book": "rose",
+  "board": "------------------XXX-----XXXO----OOOOO----OOX-----O------------ X",
+  "task": "best-move",
+  "prompt": "Black to move: find a good defensive move.",
+  "answer": [
+   "f3",
+   "f7",
+   "b6"
+  ],
+  "bookAnswer": "f3",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:7-3",
+  "ref": "Rose Ex 7-3",
+  "book": "rose",
+  "board": "--------------------OOX----OOO----XXXOX---XXOXX---XXXO----OXO--- O",
+  "task": "best-move",
+  "prompt": "White to move: find a good defensive move.",
+  "answer": [
+   "b5"
+  ],
+  "bookAnswer": "b5",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:7-4",
+  "ref": "Rose Ex 7-4",
+  "book": "rose",
+  "board": "OOXOOO--OXXXO---OOOOXX--O-XXOXXX-OXXOXOX-OXXXOOX--XXXXXX--XXXXOX X",
+  "task": "best-move",
+  "prompt": "Black to move: find a good defensive move.",
+  "answer": [
+   "b4"
+  ],
+  "bookAnswer": "b4",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:7-5",
+  "ref": "Rose Ex 7-5",
+  "book": "rose",
+  "board": "--OXXX--X-OOXX--XXXOXX--XXXOXX--XOOOXOXXXX-OXOO----OXX------X--- O",
+  "task": "best-move",
+  "prompt": "White to move: find a good defensive move.",
+  "answer": [
+   "h6"
+  ],
+  "bookAnswer": "h6",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access",
+   "edges"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:7-6",
+  "ref": "Rose Ex 7-6",
+  "book": "rose",
+  "board": "-XXXXX--X-XOXX--XXXXOOXOXXXOXXXOXXXXOOXOXXXXXXXO---OOOOO---OOO-O O",
+  "task": "best-move",
+  "prompt": "White to move: find a good defensive move.",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "defense",
+   "access",
+   "x-square"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "rose:ex:8-1",
+  "ref": "Rose Ex 8-1",
+  "book": "rose",
+  "board": "--XXXXX-O-XOXO-OOOOOOOOOOXOXXXXOOXXOOOXOOXOXOXOOXXXXXO-OOOOOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:8-2",
+  "ref": "Rose Ex 8-2",
+  "book": "rose",
+  "board": "--XXXOOXXXXXXOOXXXXOOXOXXXXOXXOXXXOXXXOXXOXXXXXX--OXOO-X-OOOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:8-3",
+  "ref": "Rose Ex 8-3",
+  "book": "rose",
+  "board": "OOXXXXXXOXXXXOO-XXOOOOOXXOXOOXOXXOOOXXOXXOOOOXOXX-XXOOXX---XXOOX O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a8"
+  ],
+  "bookAnswer": "a8",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:8-4",
+  "ref": "Rose Ex 8-4",
+  "book": "rose",
+  "board": "-XXXXXXO--XXXOXO--XXOXXOXXXXXOXOXXXXXOXOXXXXXOXOXXOOOXOOXXXXXXXO O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:8-5",
+  "ref": "Rose Ex 8-5",
+  "book": "rose",
+  "board": "XOOOOX--XXOOOOO-XOXOOOOOXXOXOOOOXOXOXXOXXXOOOXOXX-XXXOOX--XXXXOX X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h2"
+  ],
+  "bookAnswer": "h2",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:8-6",
+  "ref": "Rose Ex 8-6",
+  "book": "rose",
+  "board": "-XXXXXX---XXOOO---XXXOOOXXXXOOOOXXOXXXOOXXXXOOXOX-OOOOOX--OOOO-O O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:9-2",
+  "ref": "Rose Ex 9-2",
+  "book": "rose",
+  "board": "--OOOOO---OXXO-O--XOOOO---XOOOXX--XOOOXX---OOOXX---------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h3"
+  ],
+  "bookAnswer": "h3",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-3",
+  "ref": "Rose Ex 9-3",
+  "book": "rose",
+  "board": "-XXXXXX-O-OOOX--OXOXOXOXOOXOOXXXOOOXXXOXOOOOXOXXO-XXXX-X-XX--XX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "e8"
+  ],
+  "bookAnswer": "e8",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-1",
+  "ref": "Rose Ex 9-1",
+  "book": "rose",
+  "board": "--OOO-----OOOX----OOXXXO--OOOOO---OXXXO---OOXXOO--OOOO-O-OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-4",
+  "ref": "Rose Ex 9-4",
+  "book": "rose",
+  "board": "-XXXXXX-X-XXXX--XXXOX---XXXXXX--XOOXXO--XXXXOO--XXXXOO---XX-OOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "d8"
+  ],
+  "bookAnswer": "d8",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-5",
+  "ref": "Rose Ex 9-5",
+  "book": "rose",
+  "board": "--OOOO--X-OOOO-XXXXXOXX-XOOOOXOOXOXOXOOOXXXOOOOO--XOOO-O--XXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "c-square",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-6",
+  "ref": "Rose Ex 9-6",
+  "book": "rose",
+  "board": "--------O-------O---XOO-OOOOOOOOOXOOOOOOOOOOOOOOO-OOO--O---OOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h3"
+  ],
+  "bookAnswer": "h3",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-7",
+  "ref": "Rose Ex 9-7",
+  "book": "rose",
+  "board": "------------O-------OOXX--OOOXXOXXOOXXOOXXXXXOOX--XXXX-----XXXX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-8",
+  "ref": "Rose Ex 9-8",
+  "book": "rose",
+  "board": "-----------XO-----XXOOXX--XXXOXX--XXOXXXXXXXXXXX--XXXX-X--OO-XX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "succeeds"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-9",
+  "ref": "Rose Ex 9-9",
+  "book": "rose",
+  "board": "-----X-----OOX-XOOXOOOXXOXXXOOOXOOXXXOOXOOXXXXXX--OXXX-X--OOO-X- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-10",
+  "ref": "Rose Ex 9-10",
+  "book": "rose",
+  "board": "--O-------OO----OOXOOOOOOOXXOOOOOXXXXOOOOOXXXOOO--XOXX----OOO-X- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-11",
+  "ref": "Rose Ex 9-11",
+  "book": "rose",
+  "board": "-XXXXXX---XXXX-X-OXXXOXXOOOXXXXXOXOXXOXXOOXXXXXX--OXXX-X---XXXX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-12",
+  "ref": "Rose Ex 9-12",
+  "book": "rose",
+  "board": "----XX----OXXX---XOOXOO-XXOOOOOO-XOXOOXO-OXXXXOO--OOXX-O--OO-XX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-13",
+  "ref": "Rose Ex 9-13",
+  "book": "rose",
+  "board": "--XXXX----XXXX-X--XXXOXX-OXXOOXXOOOOOOOXXXXOOXXX--XXOX-X--O-XXX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "succeeds"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-14",
+  "ref": "Rose Ex 9-14",
+  "book": "rose",
+  "board": "----XX-----OOX-XOOXOOOXXOXXOOOXXOOXXOOXXOXXOXXXX--OXXX-X--OOO-X- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:9-15",
+  "ref": "Rose Ex 9-15",
+  "book": "rose",
+  "board": "--OOOOO---OOOO-O--XOOOOO-OOOOOOOOOOOXOOO-OXXXXOO--XXXX----O-XXX- O",
+  "task": "stoner-check",
+  "prompt": "White to move: does a Stoner trap starting with b7 work?",
+  "answer": [
+   "fails"
+  ],
+  "bookAnswer": "",
+  "verdict": "agrees",
+  "concepts": [
+   "corner-attack",
+   "stoner-trap",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-1",
+  "ref": "Rose Ex 10-1",
+  "book": "rose",
+  "board": "--XO-X--X-XOO---XXXOOO--XXXOOO--XXOXOOX-XOOXXXXXXOOOXX----XXXX-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "f2"
+  ],
+  "bookAnswer": "f2",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-2",
+  "ref": "Rose Ex 10-2",
+  "book": "rose",
+  "board": "--XXXXX--OOOXX-XXOOOXOXXXOOOXXXX-OXOXOOX-XOOOOXX--OOXO-X-OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji",
+   "edges"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-3",
+  "ref": "Rose Ex 10-3",
+  "book": "rose",
+  "board": "-----X--X--OXX-OXXOOOOOOXXOOXOX-XXOXOXXXXOXXXXXX-OOOXXX------OOO X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-4",
+  "ref": "Rose Ex 10-4",
+  "book": "rose",
+  "board": "-X--OOO---XOOO-O-XXXOOOO--XOXOOO--XXOOOO--XOOOOO--XOOO-O---OOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b5"
+  ],
+  "bookAnswer": "b5",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-5",
+  "ref": "Rose Ex 10-5",
+  "book": "rose",
+  "board": "--XOOO--O-OOOO---OXOXOXXXXOOXOXX-XOOXXXXOOOOOOXX--OOOO---OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:10-6",
+  "ref": "Rose Ex 10-6",
+  "book": "rose",
+  "board": "--X--X-----XXX----XOXXOO--XOXXXO--OOOOXO--OOOOXX---------------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "swindle",
+   "tesuji",
+   "x-square"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "rose:ex:12-1",
+  "ref": "Rose Ex 12-1",
+  "book": "rose",
+  "board": "-----------XXO----OOOO-----OXX---OOOXX---XOOXX----OOXX----OO---- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "c2",
+   "g4"
+  ],
+  "bookAnswer": "c2",
+  "verdict": "agrees",
+  "concepts": [
+   "shape",
+   "edges",
+   "prioritization"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "rose:ex:12-3",
+  "ref": "Rose Ex 12-3",
+  "book": "rose",
+  "board": "-----------XX-----OOXO-----OXX---OOOXX---XOOXX----OOXX----OO---- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "f2",
+   "f1",
+   "g4"
+  ],
+  "bookAnswer": "f1",
+  "verdict": "fine",
+  "note": "The book's move is within 2 discs of the best: book f1 +3, best f2 +4 (level 24); within 1",
+  "concepts": [
+   "shape",
+   "edges",
+   "prioritization"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "rose:ex:12-4",
+  "ref": "Rose Ex 12-4",
+  "book": "rose",
+  "board": "-----------------O-XX-X-OXXXXX---OXXXO----OOOO-----O------------ X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a5",
+   "a2",
+   "g5"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "shape",
+   "edges",
+   "prioritization"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "rose:ex:12-5",
+  "ref": "Rose Ex 12-5",
+  "book": "rose",
+  "board": "----OO-----XXO----XXXOOO--XXXOO---XXXOOX--XOXOO-----OO-----OOO-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "shape",
+   "edges",
+   "prioritization",
+   "x-square"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "rose:ex:12-6",
+  "ref": "Rose Ex 12-6",
+  "book": "rose",
+  "board": "--O-OX--X-OOO----XOXOXOOOOOOXXX-OOOXOXX-OOOXXX--O-OXX------X-O-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "shape",
+   "edges",
+   "prioritization"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "rose:ex:13-1",
+  "ref": "Rose Ex 13-1",
+  "book": "rose",
+  "board": "XOXXXXXXXXXXOOOOXXXXXXOOXXXOXXOXXXXXOXOOXXOOOOO-XOOOXOO-OOOOOOOO X",
+  "task": "best-move-and-score",
+  "prompt": "Black to move: find the best move and the final score.",
+  "answer": [
+   "h7",
+   "h6"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:13-2",
+  "ref": "Rose Ex 13-2",
+  "book": "rose",
+  "board": "OOOOOOOXOXXXXOOXOOXOOOOXOOXOOOOXXOXOOXXXXOOOXXXXXOOXXXXX--OOOOXO X",
+  "task": "best-move-and-score",
+  "prompt": "Black to move: find the best move and the final score.",
+  "answer": [
+   "a8",
+   "b8"
+  ],
+  "bookAnswer": "a8",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:13-3",
+  "ref": "Rose Ex 13-3",
+  "book": "rose",
+  "board": "XOOOOOOOXXOOXOOOXXOOOOOOXXOOOOOOXXOXOOOXXXXOOOOXXXOOOOOXXOO--OOX X",
+  "task": "best-move-and-score",
+  "prompt": "Black to move: find the best move and the final score.",
+  "answer": [
+   "d8"
+  ],
+  "bookAnswer": "d8",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:13-4",
+  "ref": "Rose Ex 13-4",
+  "book": "rose",
+  "board": "-XXXXXXXO-XOOOXOOOXXOXOOOXOXXOOOOXXXXXXOO-XOOOXOOXXOOOOOXXXXXXXO O",
+  "task": "best-move-and-score",
+  "prompt": "White to move: find the best move and the final score.",
+  "answer": [
+   "b2",
+   "b6"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:13-5",
+  "ref": "Rose Ex 13-5",
+  "book": "rose",
+  "board": "--XXXXOXX-XXXXOXXXXOXOOXXXXXOXOXXOXOXOOXXXOXOXOXXXXOOOOOOXXXXXXX O",
+  "task": "best-move-and-score",
+  "prompt": "White to move: find the best move and the final score.",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:ex:13-6",
+  "ref": "Rose Ex 13-6",
+  "book": "rose",
+  "board": "XXXXXXXOOOOXXOXOOOOXXXXOOOXOXXOOOOXXXOXOXOOXOOXO-XXXXXXO--OOOOXO O",
+  "task": "best-move-and-score",
+  "prompt": "White to move: find the best move and the final score.",
+  "answer": [
+   "b8",
+   "a8",
+   "a7"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "parity",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "rose:puzzle:3",
+  "ref": "Rose P3",
+  "book": "rose",
+  "board": "----------------XO-OOO-OXXOOOXOOXXXXXOOOXXOXXO--X-XOOO----XXX--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:1",
+  "ref": "Rose P1",
+  "book": "rose",
+  "board": "-OOOO---O-OOX--OOOXXXOOOOOOXXOO-OOOXXOO--OXXXXOO-OXXXXXOOOXOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:2",
+  "ref": "Rose P2",
+  "book": "rose",
+  "board": "---O-O--O-XOXO--OOOOXO-OOXXXXOOO-XXOOOOOX-XXXXXO--OOXX---OO---X- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "b6"
+  ],
+  "bookAnswer": "b6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:6",
+  "ref": "Rose P6",
+  "book": "rose",
+  "board": "----OO--O-OOOO--OOOXXOO--OXOXXO--OOXXOOO-OOXOOOOO-OOOX-O----XXX- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "a5"
+  ],
+  "bookAnswer": "a5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:4",
+  "ref": "Rose P4",
+  "book": "rose",
+  "board": "-XX-----X-XXXX-O-XXXOOOO-XOOXOXO-XXXXOOO-XOXOOOO--OOOO-O-OOOOOO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "g1"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:5",
+  "ref": "Rose P5",
+  "book": "rose",
+  "board": "-X-------XX------OXXX----O-XXXX---XXXOXX-OOOOXXX--XXOX-X-X--XX-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:7",
+  "ref": "Rose P7",
+  "book": "rose",
+  "board": "-X--XX---OXXXX-XXXOXXXXXXXXOXXOXXXOXOXXX-XOXOOXX--XXXO----OOOOO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:8",
+  "ref": "Rose P8",
+  "book": "rose",
+  "board": "--XXXX----XOOO-OOOXXOOOO-OXXOXOOOOXXOOOOOOXOOOO---OOOO-----X-OO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:9",
+  "ref": "Rose P9",
+  "book": "rose",
+  "board": "-XXXXX----XXXX--XXXXXXXXXXXXXXX-XXXXXX---OOOX-----OX-X----O----- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner (or wins) by force within 2 moves. First move?",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:10",
+  "ref": "Rose P10",
+  "book": "rose",
+  "board": "--XXX-----XOXX---XXOXXOOXXXOOOOO-XOXXOOOXXXOOOOO--XXXO-O--O--OO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "e8"
+  ],
+  "bookAnswer": "e8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:11",
+  "ref": "Rose P11",
+  "book": "rose",
+  "board": "----------O-OO-X-OOOOXXXOOOOOXXXOOOOOXXXOXXXXXXX--XOXX----XXXX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "g1"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:12",
+  "ref": "Rose P12",
+  "book": "rose",
+  "board": "---OOOO---OOOO--O-OOO-OXOOOXOXX-OOXOXXOO-OOXXOOO-OOOXO-O--XXXX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:13",
+  "ref": "Rose P13",
+  "book": "rose",
+  "board": "-XXXXX----XXOO---OOOOXOO-XXOXXXOOXOXOOXOXXXOOOXO-XOOXOOO-OOOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 2 moves. First move?",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L1",
+  "depth": 2
+ },
+ {
+  "id": "rose:puzzle:14",
+  "ref": "Rose P14",
+  "book": "rose",
+  "board": "------------------XXX--O--XOXXO--XXXXXX-XXXOOXXX--OOOO----OOOO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:15",
+  "ref": "Rose P15",
+  "book": "rose",
+  "board": "-XXX-O----XXOO-XXOOXXXX-XXXXXXXOXXXXOXX--XXXOXXX---OX-----XXX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:16",
+  "ref": "Rose P16",
+  "book": "rose",
+  "board": "-OOOOO--O-OXXO-OOOXOXXOOOOOOOXO-OOXXOOXX-OOOOOXX-------X-------- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:17",
+  "ref": "Rose P17",
+  "book": "rose",
+  "board": "-XX--XX---XOXX----XOOOX--XXOXXOXXXOOOXXXXXOXXXX---XXX-----XXX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "e1"
+  ],
+  "bookAnswer": "e1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:18",
+  "ref": "Rose P18",
+  "book": "rose",
+  "board": "----XXX---OOXX-X--OXXOXX--OOXOOX--OOOOXX--OXOXX---XXOO-----XXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:21",
+  "ref": "Rose P21",
+  "book": "rose",
+  "board": "-OOO------OOOX--XOOXOXXXOOOXXXX-OOOXXXX--OOOOX--O-OOOO---OOO---- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g8"
+  ],
+  "bookAnswer": "g8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:19",
+  "ref": "Rose P19",
+  "book": "rose",
+  "board": "----------O-----OOO--XO--OOOOOOX-OXXOOXXOOOXXOXXO-OOXX-X-OO-XX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h2"
+  ],
+  "bookAnswer": "h2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:20",
+  "ref": "Rose P20",
+  "book": "rose",
+  "board": "OOOOOOO-OOOOOO-OOOXXXXOOOOOXXOXOOOOOXOOOOOOXOO--O-OOOO---OO-X--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a8 by force within 3 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:23",
+  "ref": "Rose P23",
+  "book": "rose",
+  "board": "---OOO----OOO----OOOOX--XXXOXXX--XOOOXX--XXXOOX-X-XXXX---XXXXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a3"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:24",
+  "ref": "Rose P24",
+  "book": "rose",
+  "board": "-XXXX---X--XXX-X-XXXXXXXOXXOXOOXOOXXXOOXOOXXXOOXO-XXXXO---XXXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:22",
+  "ref": "Rose P22",
+  "book": "rose",
+  "board": "--XX------OXOO--XXOOOO--OXXOXOOO-OXOOO--OOOOOO----OO--------O--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g3"
+  ],
+  "bookAnswer": "g3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:25",
+  "ref": "Rose P25",
+  "book": "rose",
+  "board": "---XXXX----XXX---XXXXXOOXXXXOOOO-XXXXXXXOXXXXXX---XXX-----OO---- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a5"
+  ],
+  "bookAnswer": "a5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:26",
+  "ref": "Rose P26",
+  "book": "rose",
+  "board": "--X-X-----XXXX----XXXX----XXXXXO-XXOXXX---XXXXXX--XXXO---X--XO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:27",
+  "ref": "Rose P27",
+  "book": "rose",
+  "board": "------O-X---OO--XXOOOOXXXOXXXXXOXXXXXXOOXXXXXOXXXOOOXXXXX--XXXXX X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d2"
+  ],
+  "bookAnswer": "d2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:28",
+  "ref": "Rose P28",
+  "book": "rose",
+  "board": "--XXXX----XXXX-XOXXXXXXXOOXXXOXXOOOXOOOXO-O-X--XO--------------- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "f6"
+  ],
+  "bookAnswer": "f6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:29",
+  "ref": "Rose P29",
+  "book": "rose",
+  "board": "---X------OX------OOOO-XOOOOOOO-OOOOOOOOOOOOOOOOOOOOOO--O-OOOO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "c1"
+  ],
+  "bookAnswer": "e3",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: book move e3 is not legal on the printed board; forced solution: c1",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:30",
+  "ref": "Rose P30",
+  "book": "rose",
+  "board": "--XXXXX----XXX-XOOOOXXXXXXXOOXOX-XOOOOOXXXXXOXO---XXOO----XOOX-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:32",
+  "ref": "Rose P32",
+  "book": "rose",
+  "board": "----------OOOO---OXOOXO--OOOXOO-XOOOOOO-XXOOOO----OOXO-----OOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g6"
+  ],
+  "bookAnswer": "g6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:33",
+  "ref": "Rose P33",
+  "book": "rose",
+  "board": "--O--O----OOOO--OXXOOOO-OXXXOXOOOOOOOXO-OOOOOXOOO-OOOO----X-O--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d8"
+  ],
+  "bookAnswer": "d8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:34",
+  "ref": "Rose P34",
+  "book": "rose",
+  "board": "----X-----XXX---XOOXXXX-XOOXXXXXXXXOOOX-XXXXOOXXX-XXXX-----XX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:35",
+  "ref": "Rose P35",
+  "book": "rose",
+  "board": "-XXXXX----OOOO---OOOXXOOOOXOOOO--OOXOOXOOOXOOOO---OOXX----O-XX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h6"
+  ],
+  "bookAnswer": "h6",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:36",
+  "ref": "Rose P36",
+  "book": "rose",
+  "board": "-OOOOO--O-XXXO--OOOOXOOOOXXOXXX-OXOOXXX-OOXOOOXO--XOOO---XXXXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:39",
+  "ref": "Rose P39",
+  "book": "rose",
+  "board": "--O-OX----OOOX--OOOOXOXOOOOOXXOO-OOOOXXO-OXOOOOOO-XXOXO---OXXO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d1",
+   "b2"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:37",
+  "ref": "Rose P37",
+  "book": "rose",
+  "board": "---------------X--OOOXXXXOOXOOXXXXOOXOXXXXOOOOXX--OOOO-X----OO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:38",
+  "ref": "Rose P38",
+  "book": "rose",
+  "board": "-XX-OO--O-XXXX--OXOOXXOOOXOXOXXO-OXOOOOXXXXOXXOO--XXXX---OO--OO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a5"
+  ],
+  "bookAnswer": "a5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:40",
+  "ref": "Rose P40",
+  "book": "rose",
+  "board": "----XXX--OXXXX-X-OOOOXXX-XXXXOXXXXXXXXXXXOXOXXOXX-OX------XXX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a4"
+  ],
+  "bookAnswer": "a4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:41",
+  "ref": "Rose P41",
+  "book": "rose",
+  "board": "-----------------OOOOOOX-OOOOOXOXXXXXOXOXXXXXOOOX-OOOO----OOOO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a4"
+  ],
+  "bookAnswer": "a4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:42",
+  "ref": "Rose P42",
+  "book": "rose",
+  "board": "----------------XOXXXXXXXXOOOOXXXOXXXXXXXXOXXXXXX-XXXX----XO-O-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:43",
+  "ref": "Rose P43",
+  "book": "rose",
+  "board": "----XX--O-XXX---OOXOOX--OOXOXOX-OOXXOXOO-OXXXOOO-XXXXX-O-XXXXXX- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:44",
+  "ref": "Rose P44",
+  "book": "rose",
+  "board": "-X--X-----XXX---OXXXXX--OOXXXX--OOOOXX--OOOXXXX-OOOOXX--OOOOX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:45",
+  "ref": "Rose P45",
+  "book": "rose",
+  "board": "-XXX--X---XXXX--OXXXXX--OOXOXX--OOOOOX--OOOOXXX-OOOOXX--OOOO---- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "f8"
+  ],
+  "bookAnswer": "f8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:46",
+  "ref": "Rose P46",
+  "book": "rose",
+  "board": "-XXX--X---XXXX--OXXXXX--OOXOXX--OOOOOXX-OOOOXXX-OOOOXX--OOOOX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g4"
+  ],
+  "bookAnswer": "g4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:47",
+  "ref": "Rose P47",
+  "book": "rose",
+  "board": "-------------O----OOOO-O--OOXOOO-OOOXXXO-OXXXOOO--OOXO-O--OOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:48",
+  "ref": "Rose P48",
+  "book": "rose",
+  "board": "--XXXX-----XOO----OXXOOO--OOXXOOOOOOXOXOOOOOOOOOO-OXOO-O--OOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:49",
+  "ref": "Rose P49",
+  "book": "rose",
+  "board": "----------O------OOOOOXXOOOOXOOXOOXOOXXXOXXOXOXXO-OOXO------XXX- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:50",
+  "ref": "Rose P50",
+  "book": "rose",
+  "board": "-OOO-XX---OOXX--OXOOXXX-XXXXOXX-XXXOOXXX-XXXXXXO--XXX-----X-X--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:52",
+  "ref": "Rose P52",
+  "book": "rose",
+  "board": "--XXXX-----XXO--OOOOXOOOOOOXOXO-XOOXXXXOOXXXXOXX--XOOO----O-OO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "a4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:53",
+  "ref": "Rose P53",
+  "book": "rose",
+  "board": "---XXXX-X--XOX-XXXOXXOXX-XOOXOOX-XOOOOXX-XOOOOXX--OOX--X--XXX--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:54",
+  "ref": "Rose P54",
+  "book": "rose",
+  "board": "-XXXXXX--XXXXXX-OOXXXXO-OOXXXOOOOXXXXOOOOOOOXOOOO-O----O-O------ X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:57",
+  "ref": "Rose P57",
+  "book": "rose",
+  "board": "--X-X-O-X-OXXX-XXXXXOOXX-XOXXXXXOOXXOXXXOOOXOXX-O-XXXXX---XXXXXX O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:55",
+  "ref": "Rose P55",
+  "book": "rose",
+  "board": "-OOOOO-OO-XOOXXOOXXOXXXOOXXOXXOOOXXXXXOOOOXXOO-O-XXXO----XXXX--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:56",
+  "ref": "Rose P56",
+  "book": "rose",
+  "board": "-O-XXX----OOOO--OOXXOO--OXXOOOO-OOOXXXX-OOOXXXO---XXXX-O--XXXX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "c1"
+  ],
+  "bookAnswer": "c1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:58",
+  "ref": "Rose P58",
+  "book": "rose",
+  "board": "O-XX-OO-OXOOOO-OOXOXXXOOXOOOXOOOXOOOOO-OOXXOX----XOOO----OOOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g5"
+  ],
+  "bookAnswer": "g5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:59",
+  "ref": "Rose P59",
+  "book": "rose",
+  "board": "-OOOOO----XXOO--OOOXOXOO-OXOOXXO-OOXXOOOOOOXOOOO--OOOO-O--XO-OO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: book move b7 does not force a corner; forced solution: b8",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:60",
+  "ref": "Rose P60",
+  "book": "rose",
+  "board": "-OOOOOO---OOOXXOXXOOOXX-XOOXXXXOXOOXOXOO-OOO-OXXO-OX-----O--X--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:61",
+  "ref": "Rose P61",
+  "book": "rose",
+  "board": "---O------XXXX---XXXOOXX-OXOOOOO-XXXXOOOXXXOOOOX--OXOO---O--OOO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "c1"
+  ],
+  "bookAnswer": "c1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:62",
+  "ref": "Rose P62",
+  "book": "rose",
+  "board": "-X-OOO--XOOXXXO-XOOXXOX--OXOOXO-XOXOOOXXXOOXXOOX--OXOXO----OO-X- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:63",
+  "ref": "Rose P63",
+  "book": "rose",
+  "board": "----X---X-OXXX--XXOXXOXOXXOOOOOOXOOXOOXOXXOXOOXOX-OXXX---O--OO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d8"
+  ],
+  "bookAnswer": "d8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:64",
+  "ref": "Rose P64",
+  "book": "rose",
+  "board": "-XXXX-----OOX-----OOOOXX--XXOOO-XXXXXOXXXXXXOXXXX-XOOX---X-OO-X- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:65",
+  "ref": "Rose P65",
+  "book": "rose",
+  "board": "--OOOOO---OOOO-OXXXOXXOO--XOOOOO--XXOOXO-XXXOXOO--XXOX-O--XXXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:66",
+  "ref": "Rose P66",
+  "book": "rose",
+  "board": "---OOOO---OOOOX-OOOOOXXOOXXXXOXXOOOXXXXXOO-XXOOO-O-XXO-------OO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:67",
+  "ref": "Rose P67",
+  "book": "rose",
+  "board": "-XX-OO----XXXX---XOXOOXX-XXOXOX--XXXOOOO-XXOOOOO--XXXO-O--XXXXX- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:68",
+  "ref": "Rose P68",
+  "book": "rose",
+  "board": "--OOOO----XOOO-O-OOOOOO-OOOXOOXXOXOOOXX-OOXOXOX---OXOO-X--OOO--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:69",
+  "ref": "Rose P69",
+  "book": "rose",
+  "board": "---OOO----OXXX--OOXXOXOXOXOXXXXXOOXXXXOO-OXOXXO---OOXO-----OOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:70",
+  "ref": "Rose P70",
+  "book": "rose",
+  "board": "-OOO-----XOOXXXOOXXXXOXOOXXOOOOOOOOOXXOOOOOXOXO-O-XXXO----OOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "e1"
+  ],
+  "bookAnswer": "e1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:71",
+  "ref": "Rose P71",
+  "book": "rose",
+  "board": "--OOO---O-XOO--OOOXXOOOOOOOXXOX-OOOXXXO--OXXXOOO-OXXOO-OOOXXOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:72",
+  "ref": "Rose P72",
+  "book": "rose",
+  "board": "OO--OOO--OOOXO-O-OOXXXOO-OOOOXOO-OXXXXOOOOXXXXOOO-OOOOOO-OO--OOO X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d1"
+  ],
+  "bookAnswer": "d1",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:75",
+  "ref": "Rose P75",
+  "book": "rose",
+  "board": "--XX------XX-O--XXXXXO--XXXOXO--XOOOOOO--OOOXO--O--------------- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:73",
+  "ref": "Rose P73",
+  "book": "rose",
+  "board": "O-X-OOO-OXXOOO--OXOOXOOOOXOOOO--OXOOOO--XXOOXXO-XOOOOO-O---OOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "c8"
+  ],
+  "bookAnswer": "c8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:74",
+  "ref": "Rose P74",
+  "book": "rose",
+  "board": "-XXXXX----XXXX---OXOXXXX-OOOOXXX--OOXXOX-OOOXXXX---OOX------OO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d8"
+  ],
+  "bookAnswer": "d8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:76",
+  "ref": "Rose P76",
+  "book": "rose",
+  "board": "-XXXXXXX--OOOXXX--XOOXXX-OOOXOOXOOOXOOOX--XOOOXX--OOOOXX-OOOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:78",
+  "ref": "Rose P78",
+  "book": "rose",
+  "board": "--XXXXX-X-XXXX--XXXXXXXOXXOXXOXXXOOXXXXXXXXOOXXO-XXXOX----OOOO-- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:79",
+  "ref": "Rose P79",
+  "book": "rose",
+  "board": "-OOOO-----OX-----XOOO-X-OOXOXXX-OOOOOXOOOOXOOOOOO-OOOO---OOOOOO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:80",
+  "ref": "Rose P80",
+  "book": "rose",
+  "board": "--OXXX----XOXO---XXXXOX--OXXOXOOXXOXOOXO-OXXXXXO--OXXX----XXXX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:81",
+  "ref": "Rose P81",
+  "book": "rose",
+  "board": "----OOO-----OX---OXXXXX--OXXXXX-OOOXXXOOOOXOOOXOO-OOXO-O-OOOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "a2",
+   "h4"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:82",
+  "ref": "Rose P82",
+  "book": "rose",
+  "board": "--OOOO----XXXX----XXXOOO--OXXXXX--OOXXOX--OOXXOO--OXOXX--OOOOOO- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b4"
+  ],
+  "bookAnswer": "b4",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:83",
+  "ref": "Rose P83",
+  "book": "rose",
+  "board": "----XXX-X-OXXX--XOXOXXXOXXOOOOOOXOOXOOX-X-XXOOXX--OOXO-X----X--- O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:84",
+  "ref": "Rose P84",
+  "book": "rose",
+  "board": "--OOOO-----XXX-OOOXOOOXO-OXOOOXOOOXOOOXO-OXOOOXO--OXXX----OOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "c2"
+  ],
+  "bookAnswer": "c2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:85",
+  "ref": "Rose P85",
+  "book": "rose",
+  "board": "-OOOOO--O-OOO----XXXXX---OOXOOOOO--XOO----OXOOO----XO--O--OXO--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g5"
+  ],
+  "bookAnswer": "g5",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:86",
+  "ref": "Rose P86",
+  "book": "rose",
+  "board": "--OOOO----OOOO--OXOOOXOOOXOOOXOOOXXXXXOOOXOOOXOO-XOOOX-O-OOOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:87",
+  "ref": "Rose P87",
+  "book": "rose",
+  "board": "-----------------O-O-O----XXXX----XOOO----XXXO----XOOO----XXXX-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:88",
+  "ref": "Rose P88",
+  "book": "rose",
+  "board": "--OO----O-XOO--OOOXOOOOOOOXOOOOOOOXOOOOO-OXXXXO----OOO-----OO--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:89",
+  "ref": "Rose P89",
+  "book": "rose",
+  "board": "--X-OOO---XOOO----XOOOO--OXOOOO-OOXXXXXOOOOOOOOO--OO-O-O-------- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h3"
+  ],
+  "bookAnswer": "h3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:90",
+  "ref": "Rose P90",
+  "book": "rose",
+  "board": "----OO----OOOO--OOOXXOO-OOXOOXO-OOXOOXOO-OXOOXO---OXXO----O-OO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:93",
+  "ref": "Rose P93",
+  "book": "rose",
+  "board": "----OOO---OOOO--OOXXXXO--OXOOXOOOOXOOXOO-OXXXXOO--XO-X-O-OOOO--- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "e7"
+  ],
+  "bookAnswer": "e7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:91",
+  "ref": "Rose P91",
+  "book": "rose",
+  "board": "----OO--O-OOXO-OOXXXXXOOOOOXXO-OOOXOXO--OXOOX-O-O-OOXO----OOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:92",
+  "ref": "Rose P92",
+  "book": "rose",
+  "board": "----------OOO---OOXOOOOOOXXXXXOOOOXOXO-O-OXOOO----XXXX---OOOOO-- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:94",
+  "ref": "Rose P94",
+  "book": "rose",
+  "board": "OOX---X-OOOOOOXXO-O-O-X-XXXXOXX-X-OOO-X-XXOOXOX-X-X-O-XXOOOOOOXO O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d3"
+  ],
+  "bookAnswer": "d3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:95",
+  "ref": "Rose P95",
+  "book": "rose",
+  "board": "O-X-O-X-OOOOOOXXO-O-O-X-XXXOXOXOX-O-O-O-XXOOXOXXOOX-XXO-OOOXOOXO O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "d7"
+  ],
+  "bookAnswer": "d7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:96",
+  "ref": "Rose P96",
+  "book": "rose",
+  "board": "-O-XO-X-OOOXOOXXO-OOO-X-OOXOXXXO-OX-OXO-XXXOXOXXXXX-OXO--OOXX-XO O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:97",
+  "ref": "Rose P97",
+  "book": "rose",
+  "board": "-XXXXXX-XXX---XXX---X--XX--OXO-XX--OXX-XX--OX--XXX----XX-XXXXXXX O",
+  "task": "take-corner",
+  "prompt": "White takes a corner by force within 3 moves. First move?",
+  "answer": [
+   "f3"
+  ],
+  "bookAnswer": "f3",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack"
+  ],
+  "level": "L2",
+  "depth": 3
+ },
+ {
+  "id": "rose:puzzle:98",
+  "ref": "Rose P98",
+  "book": "rose",
+  "board": "---------------------------OX----O-XXX---OOXXX----OO-O-----O--O- X",
+  "task": "take-corner",
+  "prompt": "Black takes a corner by force within 4 moves. First move?",
+  "answer": [
+   "f8"
+  ],
+  "bookAnswer": "f8",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "edges"
+  ],
+  "level": "L4",
+  "depth": 4
+ },
+ {
+  "id": "rose:puzzle:99",
+  "ref": "Rose P99",
+  "book": "rose",
+  "board": "-OOOOO-X--OOOOOXXOOOXOXXXXXOOOXXXOOOOOXXXOOOOOXXX-OOOO-X-OOOOOO- X",
+  "task": "take-corner",
+  "prompt": "Black takes h8 by force within 4 moves. First move?",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "reading",
+   "corners",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L4",
+  "depth": 4
+ },
+ {
+  "id": "fang:ex:13-1",
+  "ref": "Fang p13 #1",
+  "book": "fang",
+  "board": "------------O-----XXOO----XXOO----XOOO---X-OOOO-----OX---------- X",
+  "task": "legal-moves",
+  "prompt": "Black to move: find every legal move.",
+  "answer": [
+   "f1",
+   "f2",
+   "g3",
+   "g4",
+   "g5",
+   "h5",
+   "d7",
+   "g7",
+   "h7",
+   "f8"
+  ],
+  "bookAnswer": "d7 f1 f2 f8 g3 g4 g5 g7 h5 h7",
+  "verdict": "agrees",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ],
+  "level": "L0"
+ },
+ {
+  "id": "fang:ex:13-2",
+  "ref": "Fang p13 #2",
+  "book": "fang",
+  "board": "----XX----XXX---XXXXOO---XOOOO--OOXXOO--OOXXOOO-O-XOXX----XX-X-- O",
+  "task": "legal-moves",
+  "prompt": "White to move: find every legal move.",
+  "answer": [
+   "b1",
+   "c1",
+   "d1",
+   "a2",
+   "b2",
+   "a4",
+   "b7",
+   "g7",
+   "b8",
+   "e8",
+   "g8"
+  ],
+  "bookAnswer": "a2 a4 b1 b2 b7 b8 c1 d1 e8 g7 g8",
+  "verdict": "agrees",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ],
+  "level": "L0"
+ },
+ {
+  "id": "fang:ex:13-3",
+  "ref": "Fang p13 #3",
+  "book": "fang",
+  "board": "----XX----XXX---XXXXOX-OXXXXXXO-XXXOOO--XOOXOOO-XOOOOO--XOOOOX-- X",
+  "task": "legal-moves",
+  "prompt": "Black to move: find every legal move.",
+  "answer": [
+   "f2",
+   "h4",
+   "g5",
+   "h5",
+   "h6",
+   "g7",
+   "h7",
+   "g8"
+  ],
+  "bookAnswer": "f2 g5 g7 g8 h4 h5 h6 h7",
+  "verdict": "agrees",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ],
+  "level": "L0"
+ },
+ {
+  "id": "fang:ex:13-4",
+  "ref": "Fang p13 #4",
+  "book": "fang",
+  "board": "----XX---OXXXX--XOOXXX-OXOXXXXO-XOXXOXX-XOOXOOO-XOOOOO--XOOOOX-- O",
+  "task": "legal-moves",
+  "prompt": "White to move: find every legal move.",
+  "answer": [
+   "b1",
+   "c1",
+   "d1",
+   "g1",
+   "g2",
+   "g3",
+   "h4",
+   "h5",
+   "g8"
+  ],
+  "bookAnswer": "b1 c1 d1 g1 g2 g3 g8 h4 h5",
+  "verdict": "agrees",
+  "concepts": [
+   "rules",
+   "board-vision"
+  ],
+  "level": "L0"
+ },
+ {
+  "id": "fang:ex:21-1",
+  "ref": "Fang p21 #1",
+  "book": "fang",
+  "board": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX------------------------- O",
+  "task": "wipeout",
+  "prompt": "White to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "h1",
+   "c6",
+   "f6",
+   "d6",
+   "e6",
+   "h4"
+  ],
+  "bookAnswer": "h1",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "corners"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:21-2",
+  "ref": "Fang p21 #2",
+  "book": "fang",
+  "board": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX-------- O",
+  "task": "wipeout",
+  "prompt": "White to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:21-3",
+  "ref": "Fang p21 #3",
+  "book": "fang",
+  "board": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX-------- O",
+  "task": "wipeout",
+  "prompt": "White to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:21-4",
+  "ref": "Fang p21 #4",
+  "book": "fang",
+  "board": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX--------------------------- O",
+  "task": "wipeout",
+  "prompt": "White to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "a6",
+   "g1",
+   "f4",
+   "f5",
+   "f6",
+   "b6",
+   "c6",
+   "e6",
+   "g4",
+   "d6",
+   "g3",
+   "g2"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:23-1",
+  "ref": "Fang p23 #1",
+  "book": "fang",
+  "board": "--X-------XO-----XXOO----XXOXO----OOX------OX------------------- O",
+  "task": "worst-moves",
+  "prompt": "White to move: find the two worst moves.",
+  "answer": [
+   "b2",
+   "b1"
+  ],
+  "bookAnswer": "b1 b2",
+  "verdict": "agrees",
+  "concepts": [
+   "x-square",
+   "c-square"
+  ],
+  "level": "L1"
+ },
+ {
+  "id": "fang:ex:35-1",
+  "ref": "Fang p35 #1",
+  "book": "fang",
+  "board": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO-- X",
+  "task": "forced-corner",
+  "prompt": "Black to move: force your opponent to give up a corner. First move?.",
+  "answer": [
+   "f1",
+   "b7"
+  ],
+  "bookAnswer": "f1",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:35-2",
+  "ref": "Fang p35 #2",
+  "book": "fang",
+  "board": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX-- X",
+  "task": "forced-corner",
+  "prompt": "Black to move: force your opponent to give up a corner. First move?.",
+  "answer": [
+   "a3",
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:35-3",
+  "ref": "Fang p35 #3",
+  "book": "fang",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX-- X",
+  "task": "forced-corner",
+  "prompt": "Black to move: force your opponent to give up a corner. First move?.",
+  "answer": [
+   "g8"
+  ],
+  "bookAnswer": "g8",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:35-4",
+  "ref": "Fang p35 #4",
+  "book": "fang",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX- X",
+  "task": "forced-corner",
+  "prompt": "Black to move: force your opponent to give up a corner. First move?.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4 h5 h7",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "tempo",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:37-1",
+  "ref": "Fang p37 #1",
+  "book": "fang",
+  "board": "---OOO-----OO---XXOOOOO--XXXO-O--XOOOOO-X----------------------- X",
+  "task": "pqm",
+  "prompt": "Black to move: find the perfectly quiet move.",
+  "answer": [
+   "f4"
+  ],
+  "bookAnswer": "f4",
+  "verdict": "agrees",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:37-2",
+  "ref": "Fang p37 #2",
+  "book": "fang",
+  "board": "--OOOO----OOOO--OOOXXXXXOXXXXXXOOOOOOOO-OO---------------------- X",
+  "task": "pqm",
+  "prompt": "Black to move: find the perfectly quiet move.",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "h5",
+  "verdict": "agrees",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:37-3",
+  "ref": "Fang p37 #3",
+  "book": "fang",
+  "board": "--XXXX----XXXX--OOOXXXXXOXOXXXXXOOXOOXXXOO-OXXXX--XXXX----XX---- X",
+  "task": "pqm",
+  "prompt": "Black to move: find the perfectly quiet move.",
+  "answer": [
+   "c6"
+  ],
+  "bookAnswer": "c6",
+  "verdict": "fine",
+  "note": "The book's move is within 2 discs of the best: perfectly quiet: Black none; White c6",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:37-4",
+  "ref": "Fang p37 #4",
+  "book": "fang",
+  "board": "-XXXXXX---XXXX----XOXOXX--XXXOX---XXOOO---XXX------------------- O",
+  "task": "pqm",
+  "prompt": "White to move: find the perfectly quiet move.",
+  "answer": [
+   "h4"
+  ],
+  "bookAnswer": "h4",
+  "verdict": "agrees",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:54-1",
+  "ref": "Fang p54 #1",
+  "book": "fang",
+  "board": "--XXOO----XXOO--OOOOOOOOOOXXXXXOOXOXXXOOOOOOOOOOO-XOOX---XXXXXX- X",
+  "task": "tempo",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g1"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "mobility",
+   "c-square",
+   "edges"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "fang:ex:54-2",
+  "ref": "Fang p54 #2",
+  "book": "fang",
+  "board": "--XXOO----OXOO--XXXOOOOOXOXOXXXOXOOXOXXOXOOOOXXOX-OOOX----OOOO-- O",
+  "task": "tempo",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b1"
+  ],
+  "bookAnswer": "b1",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "mobility",
+   "c-square",
+   "edges"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "fang:ex:54-3",
+  "ref": "Fang p54 #3",
+  "book": "fang",
+  "board": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX-- O",
+  "task": "tempo",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "mobility",
+   "c-square",
+   "edges"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "fang:ex:54-4",
+  "ref": "Fang p54 #4",
+  "book": "fang",
+  "board": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX-- O",
+  "task": "tempo",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "c4"
+  ],
+  "bookAnswer": "c4",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "mobility"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "fang:ex:58-1",
+  "ref": "Fang p58 #1",
+  "book": "fang",
+  "board": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO- X",
+  "task": "wipeout",
+  "prompt": "Black to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "a8",
+   "h6"
+  ],
+  "bookAnswer": "a8",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "corners"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:58-2",
+  "ref": "Fang p58 #2",
+  "book": "fang",
+  "board": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX- X",
+  "task": "wipeout",
+  "prompt": "Black to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "h8",
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "corners"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:58-3",
+  "ref": "Fang p58 #3",
+  "book": "fang",
+  "board": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "task": "wipeout",
+  "prompt": "Black to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "h3"
+  ],
+  "bookAnswer": "h3",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:58-4",
+  "ref": "Fang p58 #4",
+  "book": "fang",
+  "board": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX-- O",
+  "task": "wipeout",
+  "prompt": "White to move: play out a forced wipeout. First move?.",
+  "answer": [
+   "g1"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "wipeout",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "fang:ex:64-1",
+  "ref": "Fang p64 #1",
+  "book": "fang",
+  "board": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO- X",
+  "task": "count",
+  "prompt": "Black to move: find the winning move (count it out).",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "fang:ex:64-2",
+  "ref": "Fang p64 #2",
+  "book": "fang",
+  "board": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO O",
+  "task": "count",
+  "prompt": "White to move: find the winning move (count it out).",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "fang:ex:64-3",
+  "ref": "Fang p64 #3",
+  "book": "fang",
+  "board": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX--- O",
+  "task": "count",
+  "prompt": "White to move: find the winning move (count it out).",
+  "answer": [
+   "h8"
+  ],
+  "bookAnswer": "h8",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "corners"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "fang:ex:64-4",
+  "ref": "Fang p64 #4",
+  "book": "fang",
+  "board": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX- O",
+  "task": "count",
+  "prompt": "White to move: find the winning move (count it out).",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g7",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "x-square",
+   "perfectly-quiet-move"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:5",
+  "ref": "Landau D5",
+  "book": "landau",
+  "board": "--O-------OOOO--OOXXXO--OOXOXOO-OOOXXOO-OOOOXO----OXOO----OO-O-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "e8"
+  ],
+  "bookAnswer": "e8",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:6",
+  "ref": "Landau D6",
+  "book": "landau",
+  "board": "--O--O----OOOO--OOXXXO--OXXXOO--OOOXO---OOOXO-----XXXO---XXXXXX- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g7"
+  ],
+  "bookAnswer": "g6",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed g6 +52, best g7 +58 (level 24); loses 6; an illustration, not a best-move claim",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "x-square",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:9",
+  "ref": "Landau D9",
+  "book": "landau",
+  "board": "-OOOOOO---XOOO--OXXOOO--OXXXXO--OOOOOO--OXOXXO--O-XOOO---XXXX--- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "f8"
+  ],
+  "bookAnswer": "f8",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:10",
+  "ref": "Landau D10",
+  "book": "landau",
+  "board": "---O------OOXX---OOOOO----OOOO---XXXOO---XXOOO----OO------OOOO-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "c1"
+  ],
+  "bookAnswer": "e7",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed e7 +2, best c1 +9 (level 24); loses 7; vs f7 -20; claim holds",
+  "concepts": [
+   "mobility",
+   "frontier",
+   "quiet-move",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:15",
+  "ref": "Landau D15",
+  "book": "landau",
+  "board": "--OOOOO-O-OXXO-OOXXXOOOOOOOOXXXOOXXOXOXOOOXXXOOOO---XO-O-----O-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack",
+   "x-square"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:18",
+  "ref": "Landau D18",
+  "book": "landau",
+  "board": "--OOOOO---OOOO-OOXXXOOOOXOOOXXXOOXXOXOXOOOXXXOOO----XO-O-----O-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a2"
+  ],
+  "bookAnswer": "a2",
+  "verdict": "agrees",
+  "concepts": [
+   "unbalanced-edge",
+   "edges",
+   "corner-attack",
+   "c-square"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:19",
+  "ref": "Landau D19",
+  "book": "landau",
+  "board": "---XXXX---XOOX----XXO-X---XXOX--XXXXXO--XOXXXO----OXXX----O-XXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "f3"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed b7 +18, best f3 +30 (level 24); loses 12; an illustration, not a best-move claim",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "landau:22",
+  "ref": "Landau D22",
+  "book": "landau",
+  "board": "-XXXXXX-O-OXOX-OOOXOOXOOOXXXOXOOOOOOXOXOOOXOOOXOO-XOXX-O-XXXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "stoner-trap",
+   "diagonal-control",
+   "x-square"
+  ],
+  "level": "L8"
+ },
+ {
+  "id": "landau:26",
+  "ref": "Landau D26",
+  "book": "landau",
+  "board": "--------O-------OXXXXXOOOXXOXOOOOOXOXO-OOXXOXXX-O-OXXO---OOOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g5"
+  ],
+  "bookAnswer": "g5",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "free-move"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:29",
+  "ref": "Landau D29",
+  "book": "landau",
+  "board": "---------------OX--XXXXOXXXXOXOOXXOOOOOOXXXXXXXOX-OXXX-----XXX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "c8"
+  ],
+  "bookAnswer": "c8",
+  "verdict": "agrees",
+  "concepts": [
+   "tempo",
+   "free-move",
+   "edges"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:32",
+  "ref": "Landau D32",
+  "book": "landau",
+  "board": "----------------XXXXXXOOXXOOOOOOXOOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b7"
+  ],
+  "bookAnswer": "b7/b8",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:33",
+  "ref": "Landau D33",
+  "book": "landau",
+  "board": "----------------XXXXXXOOXXOOOOOOXXOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b8"
+  ],
+  "bookAnswer": "b8",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:34",
+  "ref": "Landau D34",
+  "book": "landau",
+  "board": "-XXXXXX---XXOX-OXOXOOXOOOXXXOXOOXOOOXOXOXOXOOXXO--XXXXXO-XXXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:35",
+  "ref": "Landau D35",
+  "book": "landau",
+  "board": "-----------------XXOXXOOXXOOOXOOXXOOOXOOXXXOXXOO--XXXX----XXXX-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "b7",
+   "c2"
+  ],
+  "bookAnswer": "b7",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:37",
+  "ref": "Landau D37",
+  "book": "landau",
+  "board": "-----O-----XO--X-OXOXXXX-OOXOXXX--OOOOOX---OXOXX--OXXO---OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b5"
+  ],
+  "bookAnswer": "b5",
+  "verdict": "agrees",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:38",
+  "ref": "Landau D38",
+  "book": "landau",
+  "board": "----X---O-OOO---OOOXXO--OXXOXO--OOXOXO--OXOXOO--O-XOOO----O--O-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "e8"
+  ],
+  "bookAnswer": "e8",
+  "verdict": "agrees",
+  "concepts": [
+   "access",
+   "poison",
+   "defense",
+   "edges"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:39",
+  "ref": "Landau D39",
+  "book": "landau",
+  "board": "-OOOOOO---OXXX-XOOOXOOOXOXOOXOXXOXXXXOXXOOOOXOXXO-OOXO-X-XXXXX-- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g8"
+  ],
+  "bookAnswer": "g8",
+  "verdict": "agrees",
+  "concepts": [
+   "access",
+   "poison",
+   "defense",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:40",
+  "ref": "Landau D40",
+  "book": "landau",
+  "board": "------------XX-----XXXOO--XXOXOO--XXOXOO-XXOOXOO--OOXX----OO-X-- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a6"
+  ],
+  "bookAnswer": "a6",
+  "verdict": "agrees",
+  "concepts": [
+   "access",
+   "poison",
+   "defense",
+   "edges"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:41",
+  "ref": "Landau D41",
+  "book": "landau",
+  "board": "-XXXXXX-O-XOX---OOOXXO--OXOXXO--OXOXOO--OXXXOO----XOOO----XXX--- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "f2",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed f2 -22, best a7 -16 (level 24); loses 6; vs a7 -16; claim doesn't hold",
+  "concepts": [
+   "access",
+   "poison",
+   "defense",
+   "c-square",
+   "edges"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:43",
+  "ref": "Landau D43",
+  "book": "landau",
+  "board": "------------------OOO-----OOOX---XXOXX----XX-O----XO------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "f3",
+   "e6"
+  ],
+  "bookAnswer": "f3",
+  "verdict": "agrees",
+  "concepts": [
+   "access",
+   "poison",
+   "defense"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:44",
+  "ref": "Landau D44",
+  "book": "landau",
+  "board": "-XXX-O--X-OXOO--XXOOXX--XOOXOX--XXOXOX--XXOXOX--X-OOX----OOOOOO- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "e1"
+  ],
+  "bookAnswer": "e1",
+  "verdict": "agrees",
+  "concepts": [
+   "semi-forcing",
+   "defense",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:45",
+  "ref": "Landau D45",
+  "book": "landau",
+  "board": "--OOOOO-O-XXXO-O-OOXOOXO-OOXXXOOOOOXXOX-OOXXXXX----------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h5"
+  ],
+  "bookAnswer": "a3",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed a3 +18, best h5 +26 (level 24); loses 8; an illustration, not a best-move claim",
+  "concepts": [
+   "semi-forcing",
+   "defense",
+   "edges"
+  ],
+  "level": "L5"
+ },
+ {
+  "id": "landau:48",
+  "ref": "Landau D48",
+  "book": "landau",
+  "board": "-OOOOOO----XOX----OOOX----OOOX----OOOX------OX------------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "f7"
+  ],
+  "bookAnswer": "f7",
+  "verdict": "agrees",
+  "concepts": [
+   "mobility",
+   "wipeout",
+   "anchor"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:54",
+  "ref": "Landau D54",
+  "book": "landau",
+  "board": "--------------------XXO---OXOX----XOOX----XXO------------------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "d3"
+  ],
+  "bookAnswer": "d3",
+  "verdict": "agrees",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "openings"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:56",
+  "ref": "Landau D56",
+  "book": "landau",
+  "board": "-----------O-----XOOO----XXOXXX--XOXXX--X-OO------OO------------ O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a4"
+  ],
+  "bookAnswer": "e6",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed e6 -2, best a4 +2 (level 24); loses 4; vs f3 -4; claim holds",
+  "concepts": [
+   "perfectly-quiet-move",
+   "quiet-move",
+   "openings",
+   "edges"
+  ],
+  "level": "L2"
+ },
+ {
+  "id": "landau:57",
+  "ref": "Landau D57",
+  "book": "landau",
+  "board": "--OOOO----OOXO----XOXX---XXXOXX--XOXXO----OOOO----OOOO---------- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b6"
+  ],
+  "bookAnswer": "b6",
+  "verdict": "agrees",
+  "concepts": [
+   "shape"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "landau:61",
+  "ref": "Landau D61",
+  "book": "landau",
+  "board": "---------------X---OOOOX--OOOOXX--OOXXXX--OOXOOX---XOO-----XXXX- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "shape",
+   "c-square",
+   "edges"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "landau:63",
+  "ref": "Landau D63",
+  "book": "landau",
+  "board": "XOOOOOO-XOXXXXO-XXOXOOXOXOOOXXOXXOOOXOOXXOXXOOOXXXXOXXOXXOOOXXXX X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h2"
+  ],
+  "bookAnswer": "h2",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "interior-sweep",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:64",
+  "ref": "Landau D64",
+  "book": "landau",
+  "board": "XOOOOX--XXXXXXX-XXXXXXOXXXXXOOOXXOXXXXOXOOOXXXOXOOXOXOXXOOOOOOOO O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g1",
+   "h2"
+  ],
+  "bookAnswer": "g1",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "interior-sweep",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:65",
+  "ref": "Landau D65",
+  "book": "landau",
+  "board": "X-XXXXXO-OXOXXXXXXXXOOXOXOOXXOXOXXXOXXXOXXOXXXOOXXXXXXXOOOOOOOOX X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b1"
+  ],
+  "bookAnswer": "b1",
+  "verdict": "agrees",
+  "concepts": [
+   "counting",
+   "interior-sweep",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:69",
+  "ref": "Landau D69",
+  "book": "landau",
+  "board": "O-OOOOO-OOOOOX--XXXXXXOOXOXOOXXXOXXXOXXOOOXOOOOO-XOOOOOX-XXXXXOX X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "g2"
+  ],
+  "bookAnswer": "g2",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:70",
+  "ref": "Landau D70",
+  "book": "landau",
+  "board": "XXXXXXXXXOOXXXXXXXOXXXXOXXXOOXOOXXXXOOOOXXXOXXOO--XXXXOO--XXX-OO O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a7"
+  ],
+  "bookAnswer": "a7",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:71",
+  "ref": "Landau D71",
+  "book": "landau",
+  "board": "XXXXXXXOOXXXXXOOOXOOXXOOOXXXOOXOOXXXXOXOOXXOOXXOOXXOOX--OXXXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:72",
+  "ref": "Landau D72",
+  "book": "landau",
+  "board": "--XXXX--XOOOXXOXXOXXOOXXXOOXOOXXXXOOXXOXXOOXOXXXX-OOOXX--OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b1"
+  ],
+  "bookAnswer": "b1",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:74",
+  "ref": "Landau D74",
+  "book": "landau",
+  "board": "-OOOOOO-O-OXXO-XOXXXXXOXOXXOOXXXOXXOXXXXOXXOXOOXO-OXXO-X--OOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "x-square"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:75",
+  "ref": "Landau D75",
+  "book": "landau",
+  "board": "-X-OOOO-X-XXXXX-XXOXOXOOXXOOXOOOXXOXXOOOXOXXOOOOOXXXXXX---OOX--X X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "h7"
+  ],
+  "bookAnswer": "h7",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "c-square",
+   "edges"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:76",
+  "ref": "Landau D76",
+  "book": "landau",
+  "board": "OOXXOOOOXOXXXXXXXXOOXXXOOXOOXXOOOXOXXOOOXXXXOOOO-XXXXXO---OOOO-O O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g8"
+  ],
+  "bookAnswer": "g8",
+  "verdict": "agrees",
+  "concepts": [
+   "parity",
+   "endgame-technique",
+   "c-square",
+   "edges",
+   "perfectly-quiet-move"
+  ],
+  "level": "L7"
+ },
+ {
+  "id": "landau:79",
+  "ref": "Landau D79",
+  "book": "landau",
+  "board": "------------------OOOOO---OOOO---XXXXXX--XXXX------------------- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "g6"
+  ],
+  "bookAnswer": "h6",
+  "verdict": "replaced",
+  "note": "The book's answer doesn't hold up: claimed h6 +8, best g6 +11 (level 24); loses 3; vs a6 +5; claim holds",
+  "concepts": [
+   "edges"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:86",
+  "ref": "Landau D86",
+  "book": "landau",
+  "board": "--OOOOO-O-XXXO-XOXOOXXXXOOOOOXOXOOXOXXXXOXXOOOOXO-OXXO---OOOOOO- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "b2"
+  ],
+  "bookAnswer": "b2",
+  "verdict": "agrees",
+  "concepts": [
+   "edges",
+   "tempo",
+   "unbalanced-edge",
+   "x-square"
+  ],
+  "level": "L4"
+ },
+ {
+  "id": "landau:87",
+  "ref": "Landau D87",
+  "book": "landau",
+  "board": "--OOOOO-OXXOXO-XOXXOOXXXOOXXOOOXOXOOXXOXOXXOOOXX--XOXO-X-XXXXXX- O",
+  "task": "best-move",
+  "prompt": "White to move: find the best move.",
+  "answer": [
+   "a1"
+  ],
+  "bookAnswer": "a1",
+  "verdict": "agrees",
+  "concepts": [
+   "prioritization",
+   "corners"
+  ],
+  "level": "L9"
+ },
+ {
+  "id": "landau:88-a",
+  "ref": "Landau D88-A",
+  "book": "landau",
+  "board": "--OOOO--X-OOOO-XXXOOOOXXXXOXOXXX-OOOXOO-OOOXOO-O--OOO-----OO---- X",
+  "task": "best-move",
+  "prompt": "Black to move: find the best move.",
+  "answer": [
+   "a5"
+  ],
+  "bookAnswer": "a5",
+  "verdict": "agrees",
+  "concepts": [
+   "prioritization",
+   "edges"
+  ],
+  "level": "L9"
+ }
+]

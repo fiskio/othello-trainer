@@ -1,0 +1,3412 @@
+[
+ {
+  "id": "p005-i1",
+  "page": 5,
+  "above": [],
+  "caption": [],
+  "cells": "---------------------------OX------XO---------------------------",
+  "numbered": [],
+  "crop": "fang-5_1.png",
+  "box": {
+   "page": 5,
+   "top": 307,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-5_1.png"
+  }
+ },
+ {
+  "id": "p007-i1",
+  "page": 7,
+  "above": [],
+  "caption": [
+   "STANDARD START POSITION"
+  ],
+  "cells": "---------------------------OX------XO---------------------------",
+  "numbered": [],
+  "crop": "fang-7_1.png",
+  "box": {
+   "page": 7,
+   "top": 194,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-7_1.png"
+  }
+ },
+ {
+  "id": "p007-i2",
+  "page": 7,
+  "above": [],
+  "caption": [
+   "AFTER BLACK PLAYS E6"
+  ],
+  "cells": "---------------------------OX------XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-7_2.png",
+  "box": {
+   "page": 7,
+   "top": 194,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-7_2.png"
+  }
+ },
+ {
+  "id": "p007-i3",
+  "page": 7,
+  "above": [],
+  "caption": [
+   "BEFORE WHITE PLAYS F4"
+  ],
+  "cells": "---------------------------OX------XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-7_3.png",
+  "box": {
+   "page": 7,
+   "top": 657,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-7_3.png"
+  }
+ },
+ {
+  "id": "p007-i4",
+  "page": 7,
+  "above": [],
+  "caption": [
+   "AFTER WHITE PLAYS F4"
+  ],
+  "cells": "---------------------------OOO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-7_4.png",
+  "box": {
+   "page": 7,
+   "top": 657,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-7_4.png"
+  }
+ },
+ {
+  "id": "p008-i1",
+  "page": 8,
+  "above": [],
+  "caption": [
+   "BEFORE BLACK PLAYS C3"
+  ],
+  "cells": "---------------------------OOO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-8_1.png",
+  "box": {
+   "page": 8,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-8_1.png"
+  }
+ },
+ {
+  "id": "p008-i2",
+  "page": 8,
+  "above": [],
+  "caption": [
+   "AFTER BLACK PLAYS C3"
+  ],
+  "cells": "------------------X--------XOO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-8_2.png",
+  "box": {
+   "page": 8,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-8_2.png"
+  }
+ },
+ {
+  "id": "p008-i3",
+  "page": 8,
+  "above": [],
+  "caption": [
+   "BEFORE WHITE PLAYS C5"
+  ],
+  "cells": "----------O------XXXX-----XXXO-----XX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-8_3.jpg",
+  "box": {
+   "page": 8,
+   "top": 694,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-8_3.jpg"
+  }
+ },
+ {
+  "id": "p008-i4",
+  "page": 8,
+  "above": [],
+  "caption": [
+   "AFTER WHITE PLAYS C5"
+  ],
+  "cells": "----------O------XOXX-----OXXO----OXX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-8_4.png",
+  "box": {
+   "page": 8,
+   "top": 694,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-8_4.png"
+  }
+ },
+ {
+  "id": "p009-i1",
+  "page": 9,
+  "above": [],
+  "caption": [
+   "BEFORE BLACK PLAYS D2"
+  ],
+  "cells": "----------O------XXXX-----XXXO-----XX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-9_1.jpg",
+  "box": {
+   "page": 9,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-9_1.jpg"
+  }
+ },
+ {
+  "id": "p009-i2",
+  "page": 9,
+  "above": [],
+  "caption": [
+   "AFTER BLACK PLAYS D2"
+  ],
+  "cells": "----------OO-----XXOO-----XOXO-----OX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-9_2.png",
+  "box": {
+   "page": 9,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-9_2.png"
+  }
+ },
+ {
+  "id": "p010-i1",
+  "page": 10,
+  "above": [],
+  "caption": [
+   "TRANSCRIPT"
+  ],
+  "cells": "----------O------XXXX-----OOXO----OXO------OX-------------------",
+  "numbered": [
+   "c2",
+   "b3",
+   "c3",
+   "d3",
+   "e3",
+   "c4",
+   "f4",
+   "c5",
+   "d6",
+   "e6"
+  ],
+  "crop": "fang-10_1.jpg",
+  "box": {
+   "page": 10,
+   "top": 431,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-10_1.jpg"
+  }
+ },
+ {
+  "id": "p010-i2",
+  "page": 10,
+  "above": [],
+  "caption": [
+   "FINAL POSITION"
+  ],
+  "cells": "----------O------XOXX-----OXXO----OXX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-10_2.png",
+  "box": {
+   "page": 10,
+   "top": 431,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-10_2.png"
+  }
+ },
+ {
+  "id": "p011-i1",
+  "page": 11,
+  "above": [],
+  "caption": [
+   "EXAMPLE POSITION"
+  ],
+  "cells": "------------------XXXX----XXOO----OOOO----OOXO-----OX-----------",
+  "numbered": [],
+  "crop": "fang-11_1.png",
+  "box": {
+   "page": 11,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-11_1.png"
+  }
+ },
+ {
+  "id": "p011-i2",
+  "page": 11,
+  "above": [],
+  "caption": [
+   "EXAMPLE TRANSCRIPT"
+  ],
+  "cells": "------------------XXXX---XXXOO---OOOOO----OOXO-----OXO----X-----",
+  "numbered": [
+   "b4",
+   "b5",
+   "f7",
+   "c8"
+  ],
+  "crop": "fang-11_2.jpg",
+  "box": {
+   "page": 11,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-11_2.jpg"
+  }
+ },
+ {
+  "id": "p011-i3",
+  "page": 11,
+  "above": [],
+  "caption": [
+   "Final Position"
+  ],
+  "cells": "------------------XXXX---XXXOO---OOOOO----OXOO-----XXO----X-----",
+  "numbered": [],
+  "crop": "fang-11_3.png",
+  "box": {
+   "page": 11,
+   "top": 563,
+   "left": 86,
+   "width": 334,
+   "height": 334,
+   "src": "fang-11_3.png"
+  }
+ },
+ {
+  "id": "p012-i1",
+  "page": 12,
+  "above": [],
+  "caption": [
+   "SEELEY VS.SHAMAN –2002WORLD OTHELLO"
+  ],
+  "cells": "OOXOXOXOXXOXXOXOOXXOOXXOOXXOXOXXOOOXOXOOOOOOXXOXXOXXXOOXOOXOOXOX",
+  "numbered": [
+   "a1",
+   "b1",
+   "c1",
+   "d1",
+   "e1",
+   "f1",
+   "g1",
+   "h1",
+   "a2",
+   "b2",
+   "c2",
+   "d2",
+   "e2",
+   "f2",
+   "g2",
+   "h2",
+   "a3",
+   "b3",
+   "c3",
+   "d3",
+   "e3",
+   "f3",
+   "g3",
+   "h3",
+   "a4",
+   "b4",
+   "c4",
+   "f4",
+   "g4",
+   "h4",
+   "a5",
+   "b5",
+   "c5",
+   "f5",
+   "g5",
+   "h5",
+   "a6",
+   "b6",
+   "c6",
+   "d6",
+   "e6",
+   "f6",
+   "g6",
+   "h6",
+   "a7",
+   "b7",
+   "c7",
+   "d7",
+   "e7",
+   "f7",
+   "g7",
+   "h7",
+   "a8",
+   "b8",
+   "c8",
+   "d8",
+   "e8",
+   "f8",
+   "g8",
+   "h8"
+  ],
+  "crop": "fang-12_1.jpg",
+  "box": {
+   "page": 12,
+   "top": 274,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-12_1.jpg"
+  }
+ },
+ {
+  "id": "p012-i2",
+  "page": 12,
+  "above": [],
+  "caption": [
+   "THELLO CHAMPIONSHIP –FINALS –GAME 1"
+  ],
+  "cells": "OOOOOOOOOOOOOXXOOXOOXXOOOOXXXOXXOXXXOOXXOXXOXOXXOXXXXXXXOOOOOOOX",
+  "numbered": [],
+  "crop": "fang-12_2.png",
+  "box": {
+   "page": 12,
+   "top": 274,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-12_2.png"
+  }
+ },
+ {
+  "id": "p012-i3",
+  "page": 12,
+  "above": [],
+  "caption": [
+   "CASPARD VS.MURAKAMI –1998WORLD O"
+  ],
+  "cells": "XOXXOXOXOOXOXOOOXXOXOXXXXOXOXOXOXOOXOXOOOOOOOXOXXOOXXXOOOOXXOXOX",
+  "numbered": [
+   "a1",
+   "b1",
+   "c1",
+   "d1",
+   "e1",
+   "f1",
+   "g1",
+   "h1",
+   "a2",
+   "b2",
+   "c2",
+   "d2",
+   "e2",
+   "f2",
+   "g2",
+   "h2",
+   "a3",
+   "b3",
+   "c3",
+   "d3",
+   "e3",
+   "f3",
+   "g3",
+   "h3",
+   "a4",
+   "b4",
+   "c4",
+   "f4",
+   "g4",
+   "h4",
+   "a5",
+   "b5",
+   "c5",
+   "f5",
+   "g5",
+   "h5",
+   "a6",
+   "b6",
+   "c6",
+   "d6",
+   "e6",
+   "f6",
+   "g6",
+   "h6",
+   "a7",
+   "b7",
+   "c7",
+   "d7",
+   "e7",
+   "f7",
+   "g7",
+   "h7",
+   "a8",
+   "b8",
+   "c8",
+   "d8",
+   "e8",
+   "f8",
+   "g8",
+   "h8"
+  ],
+  "crop": "fang-12_3.jpg",
+  "box": {
+   "page": 12,
+   "top": 672,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-12_3.jpg"
+  }
+ },
+ {
+  "id": "p012-i4",
+  "page": 12,
+  "above": [],
+  "caption": [
+   "THELLO CHAMPIONSHIPS –FINALS –GAME 3"
+  ],
+  "cells": "XOOOOOOXXOOOOOOXXOXXXXOXXOOXOOOXXOXOXOOXXOOOOXOXXOOXXOOXOOOOOOOX",
+  "numbered": [],
+  "crop": "fang-12_4.png",
+  "box": {
+   "page": 12,
+   "top": 672,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-12_4.png"
+  }
+ },
+ {
+  "id": "p013-i1",
+  "page": 13,
+  "above": [],
+  "caption": [
+   "1.BLACK TO PLAY"
+  ],
+  "cells": "------------O-----XXOO----XXOO----XOOO---X-OOOO-----OX----------",
+  "numbered": [],
+  "crop": "fang-13_1.png",
+  "box": {
+   "page": 13,
+   "top": 189,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-13_1.png"
+  }
+ },
+ {
+  "id": "p013-i2",
+  "page": 13,
+  "above": [],
+  "caption": [
+   "2.WHITE TO PLAY"
+  ],
+  "cells": "----XX----XXX---XXXXOO---XOOOO--OOXXOO--OOXXOOO-O-XOXX----XX-X--",
+  "numbered": [],
+  "crop": "fang-13_2.png",
+  "box": {
+   "page": 13,
+   "top": 189,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-13_2.png"
+  }
+ },
+ {
+  "id": "p013-i3",
+  "page": 13,
+  "above": [],
+  "caption": [
+   "3.BLACK TO PLAY"
+  ],
+  "cells": "----XX----XXX---XXXXOX-OXXXXXXO-XXXOOO--XOOXOOO-XOOOOO--XOOOOX--",
+  "numbered": [],
+  "crop": "fang-13_3.png",
+  "box": {
+   "page": 13,
+   "top": 558,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-13_3.png"
+  }
+ },
+ {
+  "id": "p013-i4",
+  "page": 13,
+  "above": [],
+  "caption": [
+   "4.WHITE TO PLAY"
+  ],
+  "cells": "----XX---OXXXX--XOOXXX-OXOXXXXO-XOXXOXX-XOOXOOO-XOOOOO--XOOOOX--",
+  "numbered": [],
+  "crop": "fang-13_4.png",
+  "box": {
+   "page": 13,
+   "top": 558,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-13_4.png"
+  }
+ },
+ {
+  "id": "p015-i1",
+  "page": 15,
+  "above": [],
+  "caption": [
+   "White To Play"
+  ],
+  "cells": "-XXXXXX-XXXXXXXXXXXXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX-",
+  "numbered": [],
+  "crop": "fang-15_1.png",
+  "box": {
+   "page": 15,
+   "top": 278,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-15_1.png"
+  }
+ },
+ {
+  "id": "p015-i2",
+  "page": 15,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A1"
+  ],
+  "cells": "OXXXXXX-XOXXXXXXXXOXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX-",
+  "numbered": [],
+  "crop": "fang-15_2.png",
+  "box": {
+   "page": 15,
+   "top": 818,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-15_2.png"
+  }
+ },
+ {
+  "id": "p015-i3",
+  "page": 15,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A8"
+  ],
+  "cells": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXXXXXOXXXXXXXOXXXXXXXOXXXXXX-",
+  "numbered": [],
+  "crop": "fang-15_3.png",
+  "box": {
+   "page": 15,
+   "top": 818,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-15_3.png"
+  }
+ },
+ {
+  "id": "p016-i1",
+  "page": 16,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H8",
+   "White wins 40-24!"
+  ],
+  "cells": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXOXXXOXXXXOXXOXXXXXOXOOOOOOOO",
+  "numbered": [],
+  "crop": "fang-16_1.png",
+  "box": {
+   "page": 16,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-16_1.png"
+  }
+ },
+ {
+  "id": "p016-i2",
+  "page": 16,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H1"
+  ],
+  "cells": "OOOOOOOOOOXXXXOOOXOXXOXOOXXOOXXOOXXOOXXOOXOXXOXOOOXXXXOOOOOOOOOO",
+  "numbered": [],
+  "crop": "fang-16_2.png",
+  "box": {
+   "page": 16,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-16_2.png"
+  }
+ },
+ {
+  "id": "p016-i3",
+  "page": 16,
+  "above": [],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "OXXX----XXXXX---XXXXX---XXXXX----XXXX---------------------------",
+  "numbered": [],
+  "crop": "fang-16_3.png",
+  "box": {
+   "page": 16,
+   "top": 714,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-16_3.png"
+  }
+ },
+ {
+  "id": "p017-i1",
+  "page": 17,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS E1"
+  ],
+  "cells": "OOOOO---XXXXX---XXXXX---XXXXX----XXXX---------------------------",
+  "numbered": [],
+  "crop": "fang-17_1.png",
+  "box": {
+   "page": 17,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-17_1.png"
+  }
+ },
+ {
+  "id": "p017-i2",
+  "page": 17,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A5"
+  ],
+  "cells": "OOOOO---OXXOX---OXOXX---OOXXX---OXXXX---------------------------",
+  "numbered": [],
+  "crop": "fang-17_2.png",
+  "box": {
+   "page": 17,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-17_2.png"
+  }
+ },
+ {
+  "id": "p017-i3",
+  "page": 17,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "XXXXXOO-XXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-17_3.png",
+  "box": {
+   "page": 17,
+   "top": 705,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-17_3.png"
+  }
+ },
+ {
+  "id": "p018-i1",
+  "page": 18,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H1–WHITE PASSES"
+  ],
+  "cells": "XXXXXXXXXXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-18_1.png",
+  "box": {
+   "page": 18,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-18_1.png"
+  }
+ },
+ {
+  "id": "p018-i2",
+  "page": 18,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G2"
+  ],
+  "cells": "XXXXXXXXXXXXXXX-OXXOOX--OOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-18_2.png",
+  "box": {
+   "page": 18,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-18_2.png"
+  }
+ },
+ {
+  "id": "p018-i3",
+  "page": 18,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS G3"
+  ],
+  "cells": "XXXXXXXXXXXXXXX-OXXOOOO-OOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-18_3.png",
+  "box": {
+   "page": 18,
+   "top": 667,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-18_3.png"
+  }
+ },
+ {
+  "id": "p018-i4",
+  "page": 18,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H3"
+  ],
+  "cells": "XXXXXXXXXXXXXXX-OXXXXXXXOOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-18_4.png",
+  "box": {
+   "page": 18,
+   "top": 667,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-18_4.png"
+  }
+ },
+ {
+  "id": "p019-i1",
+  "page": 19,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H2"
+  ],
+  "cells": "XXXXXXXXXXXXXXXOOXXXXXOXOOOOXO--OOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-19_1.png",
+  "box": {
+   "page": 19,
+   "top": 331,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-19_1.png"
+  }
+ },
+ {
+  "id": "p019-i2",
+  "page": 19,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H4"
+  ],
+  "cells": "XXXXXXXXXXXXXXXOOXXXXXXXOOOOXO-XOOOXOO--OOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-19_2.png",
+  "box": {
+   "page": 19,
+   "top": 331,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-19_2.png"
+  }
+ },
+ {
+  "id": "p019-i3",
+  "page": 19,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H5"
+  ],
+  "cells": "XXXXXXXXXXXXXXXOOXXXXXXOOOOOXO-OOOOXOO-OOOOOOO----OO--------O---",
+  "numbered": [],
+  "crop": "fang-19_3.png",
+  "box": {
+   "page": 19,
+   "top": 700,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-19_3.png"
+  }
+ },
+ {
+  "id": "p019-i4",
+  "page": 19,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "cells": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXO-XOOOXOO-XOOOOOO-X--OO--------O---",
+  "numbered": [],
+  "crop": "fang-19_4.png",
+  "box": {
+   "page": 19,
+   "top": 700,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-19_4.png"
+  }
+ },
+ {
+  "id": "p020-i1",
+  "page": 20,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G4"
+  ],
+  "cells": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXOO-XOOOOOO-X--OO--------O---",
+  "numbered": [],
+  "crop": "fang-20_1.png",
+  "box": {
+   "page": 20,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-20_1.png"
+  }
+ },
+ {
+  "id": "p020-i2",
+  "page": 20,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G5"
+  ],
+  "cells": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXXXXXOOOOOO-X--OO--------O---",
+  "numbered": [],
+  "crop": "fang-20_2.png",
+  "box": {
+   "page": 20,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-20_2.png"
+  }
+ },
+ {
+  "id": "p020-i3",
+  "page": 20,
+  "above": [],
+  "caption": [
+   "TRANSCRIPT OF WIPEOUT"
+  ],
+  "cells": "XXXXXOOXXXXXXOXOOXXOOOOXOOOOXOXXOOOXOOXOOOOOOOOXXXOOXXOX--XXOXOX",
+  "numbered": [
+   "h1",
+   "g2",
+   "h2",
+   "g3",
+   "h3",
+   "g4",
+   "h4",
+   "g5",
+   "h5",
+   "g6",
+   "h6",
+   "a7",
+   "b7",
+   "e7",
+   "f7",
+   "g7",
+   "h7",
+   "c8",
+   "d8",
+   "f8",
+   "g8",
+   "h8"
+  ],
+  "crop": "fang-20_3.jpg",
+  "box": {
+   "page": 20,
+   "top": 762,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-20_3.jpg"
+  }
+ },
+ {
+  "id": "p021-i1",
+  "page": 21,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "White To Play"
+  ],
+  "cells": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-------------------------",
+  "numbered": [],
+  "crop": "fang-21_1.png",
+  "box": {
+   "page": 21,
+   "top": 382,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-21_1.png"
+  }
+ },
+ {
+  "id": "p021-i2",
+  "page": 21,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "White To Play"
+  ],
+  "cells": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX--------",
+  "numbered": [],
+  "crop": "fang-21_2.png",
+  "box": {
+   "page": 21,
+   "top": 382,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-21_2.png"
+  }
+ },
+ {
+  "id": "p021-i3",
+  "page": 21,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "White To Play"
+  ],
+  "cells": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX--------",
+  "numbered": [],
+  "crop": "fang-21_3.png",
+  "box": {
+   "page": 21,
+   "top": 782,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-21_3.png"
+  }
+ },
+ {
+  "id": "p021-i4",
+  "page": 21,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "White To Play"
+  ],
+  "cells": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX---------------------------",
+  "numbered": [],
+  "crop": "fang-21_4.png",
+  "box": {
+   "page": 21,
+   "top": 782,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-21_4.png"
+  }
+ },
+ {
+  "id": "p022-i1",
+  "page": 22,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "3."
+  ],
+  "cells": "OXXXXXXOOXXXXXXOOXXXXXXOOXXXXXXOOXXXXXXO------------------------",
+  "numbered": [
+   "h1",
+   "h2",
+   "h3",
+   "h4",
+   "h5"
+  ],
+  "crop": "fang-22_1.png",
+  "box": {
+   "page": 22,
+   "top": 288,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-22_1.png"
+  }
+ },
+ {
+  "id": "p022-i2",
+  "page": 22,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "4."
+  ],
+  "cells": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXXOXXXXXXXOOOOO--O",
+  "numbered": [
+   "a7",
+   "a8",
+   "b8",
+   "c8",
+   "d8",
+   "e8",
+   "h8"
+  ],
+  "crop": "fang-22_2.jpg",
+  "box": {
+   "page": 22,
+   "top": 288,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-22_2.jpg"
+  }
+ },
+ {
+  "id": "p022-i3",
+  "page": 22,
+  "above": [
+   "3."
+  ],
+  "caption": [],
+  "cells": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXXOXXXXXXXOOOOOOXO",
+  "numbered": [
+   "a7",
+   "a8",
+   "b8",
+   "c8",
+   "d8",
+   "e8",
+   "f8",
+   "g8",
+   "h8"
+  ],
+  "crop": "fang-22_3.png",
+  "box": {
+   "page": 22,
+   "top": 659,
+   "left": 86,
+   "width": 334,
+   "height": 334,
+   "src": "fang-22_3.png"
+  }
+ },
+ {
+  "id": "p022-i4",
+  "page": 22,
+  "above": [
+   "4."
+  ],
+  "caption": [],
+  "cells": "OOOOXXOOOOOOXXXOOOOXXXX-OOXXXOO-XXXXXOOOOO----X------O----------",
+  "numbered": [
+   "g1",
+   "h1",
+   "g2",
+   "h2",
+   "g3",
+   "f4",
+   "g4",
+   "f5",
+   "g5",
+   "h5",
+   "a6",
+   "b6",
+   "g6",
+   "f7"
+  ],
+  "crop": "fang-22_4.jpg",
+  "box": {
+   "page": 22,
+   "top": 659,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-22_4.jpg"
+  }
+ },
+ {
+  "id": "p023-i1",
+  "page": 23,
+  "above": [],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "--X-------XO-----XXOO----XXOXO----OOX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-23_1.png",
+  "box": {
+   "page": 23,
+   "top": 315,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-23_1.png"
+  }
+ },
+ {
+  "id": "p023-i2",
+  "page": 23,
+  "above": [],
+  "caption": [
+   "AFTER B1"
+  ],
+  "cells": "-OX-------OO-----XXOO----XXOXO----OOX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-23_2.jpg",
+  "box": {
+   "page": 23,
+   "top": 807,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-23_2.jpg"
+  }
+ },
+ {
+  "id": "p023-i3",
+  "page": 23,
+  "above": [],
+  "caption": [
+   "OR AFTER B2"
+  ],
+  "cells": "--X------OOO-----XOOO----XXOXO----OOX------OX-------------------",
+  "numbered": [],
+  "crop": "fang-23_3.png",
+  "box": {
+   "page": 23,
+   "top": 807,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-23_3.png"
+  }
+ },
+ {
+  "id": "p024-i1",
+  "page": 24,
+  "above": [],
+  "caption": [],
+  "cells": "-O----O-O------O-----------XX------XX-----------O------O-O----O-",
+  "numbered": [],
+  "crop": "fang-24_1.jpg",
+  "box": {
+   "page": 24,
+   "top": 270,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-24_1.jpg"
+  }
+ },
+ {
+  "id": "p024-i2",
+  "page": 24,
+  "above": [],
+  "caption": [],
+  "cells": "---------O----O------------XX------XX------------O----O---------",
+  "numbered": [],
+  "crop": "fang-24_2.jpg",
+  "box": {
+   "page": 24,
+   "top": 664,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-24_2.jpg"
+  }
+ },
+ {
+  "id": "p025-i1",
+  "page": 25,
+  "above": [],
+  "caption": [
+   "BEFORE WHITE PLAYS G8"
+  ],
+  "cells": "------------------XX-----XXXXO----OXOO----OOOO-----OOX------O---",
+  "numbered": [],
+  "crop": "fang-25_1.png",
+  "box": {
+   "page": 25,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-25_1.png"
+  }
+ },
+ {
+  "id": "p025-i2",
+  "page": 25,
+  "above": [],
+  "caption": [
+   "AFTER WHITE PLAYS G8"
+  ],
+  "cells": "------------------XX-----XXXXO----OXOO----OOOO-----OOO------O-O-",
+  "numbered": [],
+  "crop": "fang-25_2.png",
+  "box": {
+   "page": 25,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-25_2.png"
+  }
+ },
+ {
+  "id": "p025-i3",
+  "page": 25,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS F8 AND WINS THE H8CORNER"
+  ],
+  "cells": "------------------XX-----XXXXO----XXOO----OXOO-----OXO------OXO-",
+  "numbered": [],
+  "crop": "fang-25_3.png",
+  "box": {
+   "page": 25,
+   "top": 648,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-25_3.png"
+  }
+ },
+ {
+  "id": "p026-i1",
+  "page": 26,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H7"
+  ],
+  "cells": "------------------XX------OXXXXX--OOOOX----OOXO----OX--O--------",
+  "numbered": [],
+  "crop": "fang-26_1.png",
+  "box": {
+   "page": 26,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-26_1.png"
+  }
+ },
+ {
+  "id": "p026-i2",
+  "page": 26,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "cells": "------------------XX------OXXXXX--OOOOX----OOXXX---OX--O--------",
+  "numbered": [],
+  "crop": "fang-26_2.png",
+  "box": {
+   "page": 26,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-26_2.png"
+  }
+ },
+ {
+  "id": "p026-i3",
+  "page": 26,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H5"
+  ],
+  "cells": "------------------XX------OXXXXX--OOOOOO---OOXXO---OX--O--------",
+  "numbered": [],
+  "crop": "fang-26_3.png",
+  "box": {
+   "page": 26,
+   "top": 690,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-26_3.png"
+  }
+ },
+ {
+  "id": "p026-i4",
+  "page": 26,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H8"
+  ],
+  "cells": "------------------XX------OXXXXX--OOOOOX---OOXXX---OX--X-------X",
+  "numbered": [],
+  "crop": "fang-26_4.png",
+  "box": {
+   "page": 26,
+   "top": 690,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-26_4.png"
+  }
+ },
+ {
+  "id": "p027-i1",
+  "page": 27,
+  "above": [],
+  "caption": [
+   "By not giving up corners (and avoiding playing into C-squares and X-squares which may result in"
+  ],
+  "cells": "-XXXXXX---XOOX---OOOXOOO--OXXOO--OOOOO----XXOO-----X------------",
+  "numbered": [],
+  "crop": "fang-27_1.jpg",
+  "box": {
+   "page": 27,
+   "top": 251,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-27_1.jpg"
+  }
+ },
+ {
+  "id": "p028-i1",
+  "page": 28,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--XX----O-XOOO--OOXXOO--OOOOOO----OOOO-----OOO------------------",
+  "numbered": [],
+  "crop": "fang-28_1.png",
+  "box": {
+   "page": 28,
+   "top": 510,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-28_1.png"
+  }
+ },
+ {
+  "id": "p029-i1",
+  "page": 29,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS B5"
+  ],
+  "cells": "--XX----O-XOOO--OOXXOO--OOXOOO---XOOOO-----OOO------------------",
+  "numbered": [],
+  "crop": "fang-29_1.png",
+  "box": {
+   "page": 29,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-29_1.png"
+  }
+ },
+ {
+  "id": "p029-i2",
+  "page": 29,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A5"
+  ],
+  "cells": "--XX----O-XOOO--OOXXOO--OOXOOO--OOOOOO-----OOO------------------",
+  "numbered": [],
+  "crop": "fang-29_2.png",
+  "box": {
+   "page": 29,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-29_2.png"
+  }
+ },
+ {
+  "id": "p029-i3",
+  "page": 29,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS A5"
+  ],
+  "cells": "--XX----O-XOOO--OOXXOO--OXOOOO--X-OOOO-----OOO------------------",
+  "numbered": [],
+  "crop": "fang-29_3.png",
+  "box": {
+   "page": 29,
+   "top": 648,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-29_3.png"
+  }
+ },
+ {
+  "id": "p029-i4",
+  "page": 29,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A6"
+  ],
+  "cells": "--XX----O-XOOO--OOXXOO--OXOOOO--O-OOOO--O--OOO------------------",
+  "numbered": [],
+  "crop": "fang-29_4.png",
+  "box": {
+   "page": 29,
+   "top": 648,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-29_4.png"
+  }
+ },
+ {
+  "id": "p030-i1",
+  "page": 30,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "cells": "--XXX---O-XXOO--OOXXOO--OOOOOO----OOOO-----OOO------------------",
+  "numbered": [],
+  "crop": "fang-30_1.png",
+  "box": {
+   "page": 30,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-30_1.png"
+  }
+ },
+ {
+  "id": "p031-i1",
+  "page": 31,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOOO---OOOO-----------------",
+  "numbered": [],
+  "crop": "fang-31_1.png",
+  "box": {
+   "page": 31,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-31_1.png"
+  }
+ },
+ {
+  "id": "p031-i2",
+  "page": 31,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "cells": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-31_2.png",
+  "box": {
+   "page": 31,
+   "top": 629,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-31_2.png"
+  }
+ },
+ {
+  "id": "p032-i1",
+  "page": 32,
+  "above": [],
+  "caption": [
+   "IF WHITE PLAYED G1"
+  ],
+  "cells": "-----XO---OOOO--OOOOOOX---OOOXXX--OOXOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-32_1.png",
+  "box": {
+   "page": 32,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-32_1.png"
+  }
+ },
+ {
+  "id": "p032-i2",
+  "page": 32,
+  "above": [],
+  "caption": [
+   "IF WHITE PLAYS H3"
+  ],
+  "cells": "-----X----OOOX--OOOOOOOO--OOOXOX--OOXOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-32_2.jpg",
+  "box": {
+   "page": 32,
+   "top": 629,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-32_2.jpg"
+  }
+ },
+ {
+  "id": "p032-i3",
+  "page": 32,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H2"
+  ],
+  "cells": "-----X----OOOX-XOOOOOOXX--OOOXOX--OOXOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-32_3.jpg",
+  "box": {
+   "page": 32,
+   "top": 629,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-32_3.jpg"
+  }
+ },
+ {
+  "id": "p033-i1",
+  "page": 33,
+  "above": [],
+  "caption": [
+   "IF WHITE PLAYS H2"
+  ],
+  "cells": "-----X----OOOX-OOOOOOOO---OOOOXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-33_1.png",
+  "box": {
+   "page": 33,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-33_1.png"
+  }
+ },
+ {
+  "id": "p033-i2",
+  "page": 33,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "cells": "--X--X----OXOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-33_2.png",
+  "box": {
+   "page": 33,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-33_2.png"
+  }
+ },
+ {
+  "id": "p033-i3",
+  "page": 33,
+  "above": [],
+  "caption": [
+   "IF WHITE PLAYS D1"
+  ],
+  "cells": "--XO-X----OOOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-33_3.png",
+  "box": {
+   "page": 33,
+   "top": 686,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-33_3.png"
+  }
+ },
+ {
+  "id": "p033-i4",
+  "page": 33,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "cells": "--XXXX----OOXX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-33_4.png",
+  "box": {
+   "page": 33,
+   "top": 686,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-33_4.png"
+  }
+ },
+ {
+  "id": "p034-i1",
+  "page": 34,
+  "above": [],
+  "caption": [
+   "IF WHITE PLAYS E1"
+  ],
+  "cells": "--X-OX----OOOO-OOOOOXOO---OOOXXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-34_1.png",
+  "box": {
+   "page": 34,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-34_1.png"
+  }
+ },
+ {
+  "id": "p034-i2",
+  "page": 34,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS D1"
+  ],
+  "cells": "--XXXX----OOXO-OOOOOXXO---OOOXXX--OOOOXX---OOOOX----------------",
+  "numbered": [],
+  "crop": "fang-34_2.png",
+  "box": {
+   "page": 34,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-34_2.png"
+  }
+ },
+ {
+  "id": "p035-i1",
+  "page": 35,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO--",
+  "numbered": [],
+  "crop": "fang-35_1.jpg",
+  "box": {
+   "page": 35,
+   "top": 317,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-35_1.jpg"
+  }
+ },
+ {
+  "id": "p035-i2",
+  "page": 35,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX--",
+  "numbered": [],
+  "crop": "fang-35_2.png",
+  "box": {
+   "page": 35,
+   "top": 317,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-35_2.png"
+  }
+ },
+ {
+  "id": "p035-i3",
+  "page": 35,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX--",
+  "numbered": [],
+  "crop": "fang-35_3.png",
+  "box": {
+   "page": 35,
+   "top": 715,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-35_3.png"
+  }
+ },
+ {
+  "id": "p035-i4",
+  "page": 35,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX-",
+  "numbered": [],
+  "crop": "fang-35_4.jpg",
+  "box": {
+   "page": 35,
+   "top": 715,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-35_4.jpg"
+  }
+ },
+ {
+  "id": "p036-i1",
+  "page": 36,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "3."
+  ],
+  "cells": "---XXX----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO--",
+  "numbered": [
+   "f1"
+  ],
+  "crop": "fang-36_1.jpg",
+  "box": {
+   "page": 36,
+   "top": 241,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-36_1.jpg"
+  }
+ },
+ {
+  "id": "p036-i2",
+  "page": 36,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "4."
+  ],
+  "cells": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO--X-XXXO----XXXX--",
+  "numbered": [
+   "a7"
+  ],
+  "crop": "fang-36_2.png",
+  "box": {
+   "page": 36,
+   "top": 241,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-36_2.png"
+  }
+ },
+ {
+  "id": "p036-i3",
+  "page": 36,
+  "above": [
+   "3."
+  ],
+  "caption": [],
+  "cells": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXXX-",
+  "numbered": [
+   "g8"
+  ],
+  "crop": "fang-36_3.png",
+  "box": {
+   "page": 36,
+   "top": 612,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-36_3.png"
+  }
+ },
+ {
+  "id": "p036-i4",
+  "page": 36,
+  "above": [
+   "4."
+  ],
+  "caption": [],
+  "cells": "----------------OOOOOO--OOOOOOOXOOXOOOOOOOOOOOOO--XXOX-X--XXXXX-",
+  "numbered": [
+   "h4",
+   "h5",
+   "h7"
+  ],
+  "crop": "fang-36_4.jpg",
+  "box": {
+   "page": 36,
+   "top": 612,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-36_4.jpg"
+  }
+ },
+ {
+  "id": "p037-i1",
+  "page": 37,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "BLACK TO PLAY",
+   "3."
+  ],
+  "cells": "---OOO-----OO---XXOOOOO--XXXO-O--XOOOOO-X-----------------------",
+  "numbered": [],
+  "crop": "fang-37_1.png",
+  "box": {
+   "page": 37,
+   "top": 264,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-37_1.png"
+  }
+ },
+ {
+  "id": "p037-i2",
+  "page": 37,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "BLACK TO PLAY",
+   "4."
+  ],
+  "cells": "--OOOO----OOOO--OOOXXXXXOXXXXXXOOOOOOOO-OO----------------------",
+  "numbered": [],
+  "crop": "fang-37_2.png",
+  "box": {
+   "page": 37,
+   "top": 264,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-37_2.png"
+  }
+ },
+ {
+  "id": "p037-i3",
+  "page": 37,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "BLACK OR WHITE TO PLAY"
+  ],
+  "cells": "--XXXX----XXXX--OOOXXXXXOXOXXXXXOOXOOXXXOO-OXXXX--XXXX----XX----",
+  "numbered": [],
+  "crop": "fang-37_3.png",
+  "box": {
+   "page": 37,
+   "top": 663,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-37_3.png"
+  }
+ },
+ {
+  "id": "p037-i4",
+  "page": 37,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "-XXXXXX---XXXX----XOXOXX--XXXOX---XXOOO---XXX-------------------",
+  "numbered": [],
+  "crop": "fang-37_4.png",
+  "box": {
+   "page": 37,
+   "top": 663,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-37_4.png"
+  }
+ },
+ {
+  "id": "p039-i1",
+  "page": 39,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "------------------OOOO----OOXOO--OOOXOO---OOOOO----O-O-------O--",
+  "numbered": [],
+  "crop": "fang-39_1.png",
+  "box": {
+   "page": 39,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-39_1.png"
+  }
+ },
+ {
+  "id": "p039-i2",
+  "page": 39,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H5"
+  ],
+  "cells": "------------------OOOO----OOXOO--OOOXXXX--OOOOO----O-O-------O--",
+  "numbered": [],
+  "crop": "fang-39_2.png",
+  "box": {
+   "page": 39,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-39_2.png"
+  }
+ },
+ {
+  "id": "p039-i3",
+  "page": 39,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H4"
+  ],
+  "cells": "------------------OOOO----OOXOOO-OOOXXOX--OOOOO----O-O-------O--",
+  "numbered": [],
+  "crop": "fang-39_3.png",
+  "box": {
+   "page": 39,
+   "top": 686,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-39_3.png"
+  }
+ },
+ {
+  "id": "p039-i4",
+  "page": 39,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H3"
+  ],
+  "cells": "------------------OOOO-X--OOXOXX-OOOXXOX--OOOOO----O-O-------O--",
+  "numbered": [],
+  "crop": "fang-39_4.png",
+  "box": {
+   "page": 39,
+   "top": 686,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-39_4.png"
+  }
+ },
+ {
+  "id": "p040-i1",
+  "page": 40,
+  "above": [],
+  "caption": [
+   "Black To Move"
+  ],
+  "cells": "--OOOO----OOOO----OOOOOO--OOXOOO-OOOXOOO--OOXOOO---OXO-------O--",
+  "numbered": [],
+  "crop": "fang-40_1.png",
+  "box": {
+   "page": 40,
+   "top": 306,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-40_1.png"
+  }
+ },
+ {
+  "id": "p040-i2",
+  "page": 40,
+  "above": [],
+  "caption": [
+   "Black Plays B4"
+  ],
+  "cells": "--OOOO----OOOO----OOOOOO-XXXXOOO-OXOXOOO--OXXOOO---OXO-------O--",
+  "numbered": [],
+  "crop": "fang-40_2.png",
+  "box": {
+   "page": 40,
+   "top": 306,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-40_2.png"
+  }
+ },
+ {
+  "id": "p041-i1",
+  "page": 41,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--OOOO----OOOO----OOOOXO--OOOOOO-OOOOOOO--OOOOO----OOO-------O--",
+  "numbered": [],
+  "crop": "fang-41_1.png",
+  "box": {
+   "page": 41,
+   "top": 166,
+   "left": 86,
+   "width": 334,
+   "height": 334,
+   "src": "fang-41_1.png"
+  }
+ },
+ {
+  "id": "p041-i2",
+  "page": 41,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS C7"
+  ],
+  "cells": "--OOOO----OOOO----OOOOXO--OOOXOO-OOOXOOO--OXOOO---XOOO-------O--",
+  "numbered": [],
+  "crop": "fang-41_2.png",
+  "box": {
+   "page": 41,
+   "top": 166,
+   "left": 467,
+   "width": 334,
+   "height": 334,
+   "src": "fang-41_2.png"
+  }
+ },
+ {
+  "id": "p041-i3",
+  "page": 41,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "----O-----OOOO---XOXOO----OOOO----OOOO-----OO-------------------",
+  "numbered": [],
+  "crop": "fang-41_3.png",
+  "box": {
+   "page": 41,
+   "top": 807,
+   "left": 86,
+   "width": 334,
+   "height": 334,
+   "src": "fang-41_3.png"
+  }
+ },
+ {
+  "id": "p042-i1",
+  "page": 42,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--X-O-----OOOO----OXOO----OOOO----OOOO-----OO-------------------",
+  "numbered": [],
+  "crop": "fang-42_1.png",
+  "box": {
+   "page": 42,
+   "top": 308,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-42_1.png"
+  }
+ },
+ {
+  "id": "p044-i1",
+  "page": 44,
+  "above": [],
+  "caption": [
+   "THE SWEET SIXTEEN"
+  ],
+  "cells": "------------------XXXX----XXXX----XXXX----XXXX------------------",
+  "numbered": [],
+  "crop": "fang-44_1.png",
+  "box": {
+   "page": 44,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-44_1.png"
+  }
+ },
+ {
+  "id": "p044-i2",
+  "page": 44,
+  "above": [],
+  "caption": [
+   "Another good idea is to stay compact. Being compact means that you don’t want your disks spread"
+  ],
+  "cells": "-----------------XXXXX---OOOOX---OOOOX---XXXXX------------------",
+  "numbered": [],
+  "crop": "fang-44_2.png",
+  "box": {
+   "page": 44,
+   "top": 709,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-44_2.png"
+  }
+ },
+ {
+  "id": "p045-i1",
+  "page": 45,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "------------------OXXX-----OX-----XXOOO----OOO------------------",
+  "numbered": [],
+  "crop": "fang-45_1.png",
+  "box": {
+   "page": 45,
+   "top": 189,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-45_1.png"
+  }
+ },
+ {
+  "id": "p045-i2",
+  "page": 45,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS C4"
+  ],
+  "cells": "------------------OXXX----XXX-----XXOOO----OOO------------------",
+  "numbered": [],
+  "crop": "fang-45_2.png",
+  "box": {
+   "page": 45,
+   "top": 189,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-45_2.png"
+  }
+ },
+ {
+  "id": "p045-i3",
+  "page": 45,
+  "above": [],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "--------------------X------OXO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-45_3.png",
+  "box": {
+   "page": 45,
+   "top": 756,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-45_3.png"
+  }
+ },
+ {
+  "id": "p046-i1",
+  "page": 46,
+  "above": [],
+  "caption": [
+   "AFTER D2"
+  ],
+  "cells": "-----------O--------O------OXO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-46_1.png",
+  "box": {
+   "page": 46,
+   "top": 213,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-46_1.png"
+  }
+ },
+ {
+  "id": "p046-i2",
+  "page": 46,
+  "above": [],
+  "caption": [
+   "AFTER F2"
+  ],
+  "cells": "-------------O------O------OXO-----XX-------X-------------------",
+  "numbered": [],
+  "crop": "fang-46_2.png",
+  "box": {
+   "page": 46,
+   "top": 213,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-46_2.png"
+  }
+ },
+ {
+  "id": "p046-i3",
+  "page": 46,
+  "above": [],
+  "caption": [
+   "AFTER F6"
+  ],
+  "cells": "--------------------X------OXO-----XO-------XO------------------",
+  "numbered": [],
+  "crop": "fang-46_3.png",
+  "box": {
+   "page": 46,
+   "top": 752,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-46_3.png"
+  }
+ },
+ {
+  "id": "p046-i4",
+  "page": 46,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS F5"
+  ],
+  "cells": "--------------------X------OXO-----XXX------XO------------------",
+  "numbered": [],
+  "crop": "fang-46_4.jpg",
+  "box": {
+   "page": 46,
+   "top": 752,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-46_4.jpg"
+  }
+ },
+ {
+  "id": "p047-i1",
+  "page": 47,
+  "above": [],
+  "caption": [
+   "AFTER D6"
+  ],
+  "cells": "--------------------X------OXO-----OO------OX-------------------",
+  "numbered": [],
+  "crop": "fang-47_1.png",
+  "box": {
+   "page": 47,
+   "top": 232,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-47_1.png"
+  }
+ },
+ {
+  "id": "p048-i1",
+  "page": 48,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--OXXX----XXXX----XOXOXX--XXXOX---XXXOO---XXXX------------------",
+  "numbered": [],
+  "crop": "fang-48_1.jpg",
+  "box": {
+   "page": 48,
+   "top": 502,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-48_1.jpg"
+  }
+ },
+ {
+  "id": "p049-i1",
+  "page": 49,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H6–WHITE PLAYS G1"
+  ],
+  "cells": "--OOOOO---XXXX----XOXOXX--XXXXX---XXXOX---XXXX-X----------------",
+  "numbered": [],
+  "crop": "fang-49_1.jpg",
+  "box": {
+   "page": 49,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-49_1.jpg"
+  }
+ },
+ {
+  "id": "p049-i2",
+  "page": 49,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G6–WHITE PLAYS B1"
+  ],
+  "cells": "-OOOOOO---OXXX----XOXOXX--XXXXX---XXXXX---XXXXXX----------------",
+  "numbered": [],
+  "crop": "fang-49_2.png",
+  "box": {
+   "page": 49,
+   "top": 690,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-49_2.png"
+  }
+ },
+ {
+  "id": "p050-i1",
+  "page": 50,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "---OX-----OOOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X----------------",
+  "numbered": [],
+  "crop": "fang-50_1.jpg",
+  "box": {
+   "page": 50,
+   "top": 369,
+   "left": 117,
+   "width": 334,
+   "height": 334,
+   "src": "fang-50_1.jpg"
+  }
+ },
+ {
+  "id": "p050-i2",
+  "page": 50,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS C1"
+  ],
+  "cells": "--XXX-----OXOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X----------------",
+  "numbered": [],
+  "crop": "fang-50_2.jpg",
+  "box": {
+   "page": 50,
+   "top": 369,
+   "left": 498,
+   "width": 334,
+   "height": 334,
+   "src": "fang-50_2.jpg"
+  }
+ },
+ {
+  "id": "p051-i1",
+  "page": 51,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS F1"
+  ],
+  "cells": "--XXXX----OXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X----------------",
+  "numbered": [],
+  "crop": "fang-51_1.png",
+  "box": {
+   "page": 51,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-51_1.png"
+  }
+ },
+ {
+  "id": "p051-i2",
+  "page": 51,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS B1"
+  ],
+  "cells": "-XXXXX----XXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X----------------",
+  "numbered": [],
+  "crop": "fang-51_2.jpg",
+  "box": {
+   "page": 51,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-51_2.jpg"
+  }
+ },
+ {
+  "id": "p051-i3",
+  "page": 51,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G1"
+  ],
+  "cells": "-XXXXXX---XXXX--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X----------------",
+  "numbered": [],
+  "crop": "fang-51_3.jpg",
+  "box": {
+   "page": 51,
+   "top": 587,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-51_3.jpg"
+  }
+ },
+ {
+  "id": "p052-i1",
+  "page": 52,
+  "above": [],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "--------O-------OOOOOX--OOOOXO--XXXXOO---XXXXO------------------",
+  "numbered": [],
+  "crop": "fang-52_1.png",
+  "box": {
+   "page": 52,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-52_1.png"
+  }
+ },
+ {
+  "id": "p052-i2",
+  "page": 52,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS A6"
+  ],
+  "cells": "--------O-------OOOOOX--OOOOXO--OOXXOO--OOOOOO------------------",
+  "numbered": [],
+  "crop": "fang-52_2.png",
+  "box": {
+   "page": 52,
+   "top": 166,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-52_2.png"
+  }
+ },
+ {
+  "id": "p052-i3",
+  "page": 52,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--X-OOO---OOO---OOOOOOXXOOOOOOXXOOOXOOXX--OOOOOX----O-----------",
+  "numbered": [],
+  "crop": "fang-52_3.jpg",
+  "box": {
+   "page": 52,
+   "top": 822,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-52_3.jpg"
+  }
+ },
+ {
+  "id": "p053-i1",
+  "page": 53,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS D1"
+  ],
+  "cells": "--XXOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O-----------",
+  "numbered": [],
+  "crop": "fang-53_1.jpg",
+  "box": {
+   "page": 53,
+   "top": 331,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-53_1.jpg"
+  }
+ },
+ {
+  "id": "p053-i2",
+  "page": 53,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS B1(FORCED)"
+  ],
+  "cells": "-OOOOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O-----------",
+  "numbered": [],
+  "crop": "fang-53_2.jpg",
+  "box": {
+   "page": 53,
+   "top": 331,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-53_2.jpg"
+  }
+ },
+ {
+  "id": "p053-i3",
+  "page": 53,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS F2 AND WINS"
+  ],
+  "cells": "-OOOOOO---OXXX--OOOXXXXXOOOXOOXXOOOXOOXX--OOOOOX----O-----------",
+  "numbered": [],
+  "crop": "fang-53_3.jpg",
+  "box": {
+   "page": 53,
+   "top": 728,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-53_3.jpg"
+  }
+ },
+ {
+  "id": "p054-i1",
+  "page": 54,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "BLACK TO PLAY AND GAIN TEMPO",
+   "3."
+  ],
+  "cells": "--XXOO----XXOO--OOOOOOOOOOXXXXXOOXOXXXOOOOOOOOOOO-XOOX---XXXXXX-",
+  "numbered": [],
+  "crop": "fang-54_1.jpg",
+  "box": {
+   "page": 54,
+   "top": 264,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-54_1.jpg"
+  }
+ },
+ {
+  "id": "p054-i2",
+  "page": 54,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "WHAT IS WHITE’S FORCED NEXT MOVE?",
+   "4."
+  ],
+  "cells": "--XXOO----OXOO--XXXOOOOOXOXOXXXOXOOXOXXOXOOOOXXOX-OOOX----OOOO--",
+  "numbered": [],
+  "crop": "fang-54_2.png",
+  "box": {
+   "page": 54,
+   "top": 264,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-54_2.png"
+  }
+ },
+ {
+  "id": "p054-i3",
+  "page": 54,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "WHITE TO PLAY AND WIN"
+  ],
+  "cells": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX--",
+  "numbered": [],
+  "crop": "fang-54_3.jpg",
+  "box": {
+   "page": 54,
+   "top": 663,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-54_3.jpg"
+  }
+ },
+ {
+  "id": "p054-i4",
+  "page": 54,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "WHITE TO PLAY AND WIN"
+  ],
+  "cells": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX--",
+  "numbered": [],
+  "crop": "fang-54_4.png",
+  "box": {
+   "page": 54,
+   "top": 663,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-54_4.png"
+  }
+ },
+ {
+  "id": "p055-i1",
+  "page": 55,
+  "above": [
+   "2. White plays B1 (otherwise Black wins tempo with G1 and then B1)."
+  ],
+  "caption": [
+   "4."
+  ],
+  "cells": "-XXXXX----XXOX-OXXXXXXXXXXXOOXOXXOXOOOXXXXXXXXXX--XOXX-O--XXXX--",
+  "numbered": [
+   "h2",
+   "h6",
+   "h7"
+  ],
+  "crop": "fang-55_1.jpg",
+  "box": {
+   "page": 55,
+   "top": 255,
+   "left": 109,
+   "width": 334,
+   "height": 334,
+   "src": "fang-55_1.jpg"
+  }
+ },
+ {
+  "id": "p055-i2",
+  "page": 55,
+  "above": [],
+  "caption": [],
+  "cells": "--OXXXO---XXXX---XXOXXXX-XOXOOOX-XXXOOOX---XXXXX----XX------XX--",
+  "numbered": [
+   "c1",
+   "d1",
+   "g1",
+   "b3",
+   "c4"
+  ],
+  "crop": "fang-55_2.jpg",
+  "box": {
+   "page": 55,
+   "top": 607,
+   "left": 105,
+   "width": 334,
+   "height": 334,
+   "src": "fang-55_2.jpg"
+  }
+ },
+ {
+  "id": "p056-i1",
+  "page": 56,
+  "above": [],
+  "caption": [
+   "STARTING POSITION"
+  ],
+  "cells": "---------------------------OOOOX---OOOOX---OOXOX---OXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-56_1.png",
+  "box": {
+   "page": 56,
+   "top": 445,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-56_1.png"
+  }
+ },
+ {
+  "id": "p056-i2",
+  "page": 56,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS G3"
+  ],
+  "cells": "----------------------X----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-56_2.png",
+  "box": {
+   "page": 56,
+   "top": 445,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-56_2.png"
+  }
+ },
+ {
+  "id": "p057-i1",
+  "page": 57,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H3"
+  ],
+  "cells": "----------------------XO---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-57_1.png",
+  "box": {
+   "page": 57,
+   "top": 166,
+   "left": 117,
+   "width": 334,
+   "height": 334,
+   "src": "fang-57_1.png"
+  }
+ },
+ {
+  "id": "p057-i2",
+  "page": 57,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS H2"
+  ],
+  "cells": "---------------X------XX---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-57_2.png",
+  "box": {
+   "page": 57,
+   "top": 166,
+   "left": 498,
+   "width": 334,
+   "height": 334,
+   "src": "fang-57_2.png"
+  }
+ },
+ {
+  "id": "p057-i3",
+  "page": 57,
+  "above": [],
+  "caption": [
+   "WHITE PLAYS H2"
+  ],
+  "cells": "---------------O------O----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-57_3.png",
+  "box": {
+   "page": 57,
+   "top": 610,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-57_3.png"
+  }
+ },
+ {
+  "id": "p057-i4",
+  "page": 57,
+  "above": [],
+  "caption": [
+   "BLACK PLAYS C7"
+  ],
+  "cells": "---------------O------O----OOOXX---OOOXX---OOXXX--XXXXXX-XXXXXXX",
+  "numbered": [],
+  "crop": "fang-57_4.png",
+  "box": {
+   "page": 57,
+   "top": 610,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-57_4.png"
+  }
+ },
+ {
+  "id": "p058-i1",
+  "page": 58,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO-",
+  "numbered": [],
+  "crop": "fang-58_1.png",
+  "box": {
+   "page": 58,
+   "top": 336,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-58_1.png"
+  }
+ },
+ {
+  "id": "p058-i2",
+  "page": 58,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX-",
+  "numbered": [],
+  "crop": "fang-58_2.jpg",
+  "box": {
+   "page": 58,
+   "top": 336,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-58_2.jpg"
+  }
+ },
+ {
+  "id": "p058-i3",
+  "page": 58,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "numbered": [],
+  "crop": "fang-58_3.png",
+  "box": {
+   "page": 58,
+   "top": 736,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-58_3.png"
+  }
+ },
+ {
+  "id": "p058-i4",
+  "page": 58,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "Black To Play"
+  ],
+  "cells": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX--",
+  "numbered": [],
+  "crop": "fang-58_4.png",
+  "box": {
+   "page": 58,
+   "top": 736,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-58_4.png"
+  }
+ },
+ {
+  "id": "p059-i1",
+  "page": 59,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "3."
+  ],
+  "cells": "XXXXXXXXXXXOOOXOXXXXXOOXXXXXXXOOXXXXXXOOXXOOOOOXXOOOOOOXXOOOOOOX",
+  "numbered": [
+   "g2",
+   "h2",
+   "h6",
+   "g7",
+   "h7",
+   "a8",
+   "h8"
+  ],
+  "crop": "fang-59_1.png",
+  "box": {
+   "page": 59,
+   "top": 264,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-59_1.png"
+  }
+ },
+ {
+  "id": "p059-i2",
+  "page": 59,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "4."
+  ],
+  "cells": "XOXOOOXXXXOOOOXOXOOXXOOOOOOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXXX",
+  "numbered": [
+   "a1",
+   "b1",
+   "g1",
+   "h1",
+   "a2",
+   "b2",
+   "g2",
+   "a3",
+   "a4",
+   "h8"
+  ],
+  "crop": "fang-59_2.png",
+  "box": {
+   "page": 59,
+   "top": 264,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-59_2.png"
+  }
+ },
+ {
+  "id": "p059-i3",
+  "page": 59,
+  "above": [
+   "3."
+  ],
+  "caption": [],
+  "cells": "--XX---X---OO-OXXXOOOOOXXXOOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "numbered": [
+   "c1",
+   "d1",
+   "h1",
+   "d2",
+   "e2",
+   "g2",
+   "h2",
+   "b3",
+   "h3",
+   "b4"
+  ],
+  "crop": "fang-59_3.jpg",
+  "box": {
+   "page": 59,
+   "top": 636,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-59_3.jpg"
+  }
+ },
+ {
+  "id": "p059-i4",
+  "page": 59,
+  "above": [
+   "4."
+  ],
+  "caption": [],
+  "cells": "OOXXXXOOOOOOOXOXOOOOXXXOXXOXXOXOOXOXOXXOOXXOXXXOOOXXXXO-OOXXXXO-",
+  "numbered": [
+   "g1",
+   "h1",
+   "g2",
+   "h2",
+   "h3",
+   "h4",
+   "a5",
+   "h5",
+   "h6",
+   "g7",
+   "g8"
+  ],
+  "crop": "fang-59_4.jpg",
+  "box": {
+   "page": 59,
+   "top": 636,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-59_4.jpg"
+  }
+ },
+ {
+  "id": "p060-i1",
+  "page": 60,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "-XXXXXXX-OOOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO",
+  "numbered": [],
+  "crop": "fang-60_1.png",
+  "box": {
+   "page": 60,
+   "top": 475,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-60_1.png"
+  }
+ },
+ {
+  "id": "p061-i1",
+  "page": 61,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--XXXXXX--OOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO",
+  "numbered": [],
+  "crop": "fang-61_1.png",
+  "box": {
+   "page": 61,
+   "top": 288,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-61_1.png"
+  }
+ },
+ {
+  "id": "p062-i1",
+  "page": 62,
+  "above": [],
+  "caption": [
+   "Before we get too greedy and always start playing the move that flips the most disks on the board"
+  ],
+  "cells": "-OXXXXXX-OOOOOOXOOXXXXXOXOXXXXOOXOOXXXOOOOXXXXOOOOOXXXXOOOOOOXXO",
+  "numbered": [],
+  "crop": "fang-62_1.png",
+  "box": {
+   "page": 62,
+   "top": 232,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-62_1.png"
+  }
+ },
+ {
+  "id": "p063-i1",
+  "page": 63,
+  "above": [],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "-XXXXXXOO-XXOXOOXXXOOOXOXXOXOOOXXXXOXXOXOOOOOXOXOOOXOOXXXXXXXXXX",
+  "numbered": [],
+  "crop": "fang-63_1.png",
+  "box": {
+   "page": 63,
+   "top": 166,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-63_1.png"
+  }
+ },
+ {
+  "id": "p063-i2",
+  "page": 63,
+  "above": [],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "--OOOOOOOOOOOXOOOOOOOOXOXXOOOXOOXXXOOXOOXXOXXOOOXXXXOOOOXXXXXXO-",
+  "numbered": [],
+  "crop": "fang-63_2.png",
+  "box": {
+   "page": 63,
+   "top": 705,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-63_2.png"
+  }
+ },
+ {
+  "id": "p064-i1",
+  "page": 64,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "cells": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO-",
+  "numbered": [],
+  "crop": "fang-64_1.png",
+  "box": {
+   "page": 64,
+   "top": 297,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-64_1.png"
+  }
+ },
+ {
+  "id": "p064-i2",
+  "page": 64,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO",
+  "numbered": [],
+  "crop": "fang-64_2.png",
+  "box": {
+   "page": 64,
+   "top": 297,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-64_2.png"
+  }
+ },
+ {
+  "id": "p064-i3",
+  "page": 64,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX---",
+  "numbered": [],
+  "crop": "fang-64_3.png",
+  "box": {
+   "page": 64,
+   "top": 696,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-64_3.png"
+  }
+ },
+ {
+  "id": "p064-i4",
+  "page": 64,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "cells": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX-",
+  "numbered": [],
+  "crop": "fang-64_4.png",
+  "box": {
+   "page": 64,
+   "top": 696,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-64_4.png"
+  }
+ },
+ {
+  "id": "p065-i1",
+  "page": 65,
+  "above": [
+   "1."
+  ],
+  "caption": [
+   "BLACK WINS 33-31",
+   "3."
+  ],
+  "cells": "XOOOOOXXXOOXXXXXXOOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOX",
+  "numbered": [
+   "a1",
+   "a2",
+   "a3",
+   "h8"
+  ],
+  "crop": "fang-65_1.png",
+  "box": {
+   "page": 65,
+   "top": 241,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-65_1.png"
+  }
+ },
+ {
+  "id": "p065-i2",
+  "page": 65,
+  "above": [
+   "2."
+  ],
+  "caption": [
+   "WHITE WINS 33-31",
+   "4."
+  ],
+  "cells": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXOXOOOOOXO",
+  "numbered": [
+   "a8",
+   "b8"
+  ],
+  "crop": "fang-65_2.png",
+  "box": {
+   "page": 65,
+   "top": 241,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-65_2.png"
+  }
+ },
+ {
+  "id": "p065-i3",
+  "page": 65,
+  "above": [
+   "3."
+  ],
+  "caption": [
+   "WHITE WINS 33-31"
+  ],
+  "cells": "XXXXXXXXXXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXXOXO",
+  "numbered": [
+   "h1",
+   "f8",
+   "g8",
+   "h8"
+  ],
+  "crop": "fang-65_3.png",
+  "box": {
+   "page": 65,
+   "top": 639,
+   "left": 101,
+   "width": 334,
+   "height": 334,
+   "src": "fang-65_3.png"
+  }
+ },
+ {
+  "id": "p065-i4",
+  "page": 65,
+  "above": [
+   "4."
+  ],
+  "caption": [
+   "WHITE WINS 40-24"
+  ],
+  "cells": "OXXXXXXOXOXOOOXOXXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOXOXXXXXXXXO",
+  "numbered": [
+   "a1",
+   "h1",
+   "a2",
+   "h2",
+   "g7",
+   "h8"
+  ],
+  "crop": "fang-65_4.png",
+  "box": {
+   "page": 65,
+   "top": 639,
+   "left": 482,
+   "width": 334,
+   "height": 334,
+   "src": "fang-65_4.png"
+  }
+ }
+]

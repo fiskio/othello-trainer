@@ -1,5 +1,5 @@
 // Plays noisy engine games to collect realistic positions for generated practice.
-// Usage: npx tsx scripts/practice/selfplay.ts [games=600] [temperature]  → data/practice/positions.json (gitignored)
+// Usage: npx tsx scripts/practice/selfplay.ts [games=600] [temperature]  → data/practice/positions.json
 // With a temperature, every move is sampled at it (8 is the coached bot at strength 1, a beginner's game)
 // and the file is data/practice/positions-t<temperature>.json, for the lesson studies.
 import { mkdirSync, writeFileSync } from 'node:fs';

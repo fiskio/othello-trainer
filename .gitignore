@@ -3,51 +3,18 @@ dist/
 *.log
 .DS_Store
 
-# Copyrighted book material and anything extracted from it: personal use only.
-/books/
-data/private/
-
-# Third-party screenshots used as design reference.
-docs/ref/
+# This repo is private and must stay private: it holds the books (copyrighted, personal use only), everything
+# extracted from them (data/private/), third-party screenshots (docs/ref/) and the old local training record.
+# Only build outputs and things the scripts fetch or rebuild are left out below.
 
 # Engine source and build output; rebuild with engine/build.sh.
 engine/egaroucid/
 
-# Self-play positions for generated practice (rebuilt by scripts/practice/selfplay.ts)
-data/practice/positions.json
-data/practice/positions-t*.json
-
-# Public game database (FFO WTHOR) and WOF ratings, downloaded for studies
-data/wthor/
-
-# Guess-the-move positions from WTHOR games (rebuilt by scripts/practice/judgment.ts)
-data/practice/judgment.json
-
-# Two-choice trials from WTHOR games (rebuilt by scripts/practice/trials.ts)
-data/practice/trials.json
-
-# Lens positions from WTHOR games (rebuilt by scripts/practice/lenses.ts)
-data/practice/lenses.json
-
-# Endgame positions from WTHOR games (rebuilt by scripts/practice/endgames.ts)
-data/practice/endgames.json
-
-# Opening positions and the repertoire from WTHOR games (rebuilt by scripts/practice/openings.ts)
-data/practice/openings.json
-
-# Master games from WTHOR games (rebuilt by scripts/practice/masters.ts)
-data/practice/masters.json
-
-# WebAssembly engine builds (engine/wasm/build.sh)
-engine/wasm/out/
+# The WebAssembly build's working copies of the engine source (engine/wasm/build.sh makes them; its outputs are kept)
+engine/wasm/out/src-h*/
 
 # The device build: the app with the engine and the bank, private book bank included (npm run build:device)
 dist-device/
-
-# Stored replies for the bank's positions, and their cache (rebuilt by scripts/practice/replies.ts)
-data/practice/replies.json
-data/practice/replies.jsonl
-data/practice/replies.log
 
 # Cloudflare's local state (wrangler dev)
 .wrangler/

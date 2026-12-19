@@ -1,0 +1,5606 @@
+[
+ {
+  "id": "rose:ex:2-1",
+  "label": "Exercise 2-1",
+  "board": "---X--X---XXXXX-XXXXXXXOXXXXXOX-XXXXOXX-XXXXXXX-X--------------- O",
+  "bookMoves": [
+   "e1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "e1",
+   "h4",
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "book e1 +62, best e1 +62 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "e1",
+     "value": 62
+    },
+    {
+     "move": "h4",
+     "value": 62
+    },
+    {
+     "move": "h6",
+     "value": 60
+    },
+    {
+     "move": "h2",
+     "value": 56
+    },
+    {
+     "move": "f7",
+     "value": 56
+    },
+    {
+     "move": "c1",
+     "value": 54
+    },
+    {
+     "move": "e7",
+     "value": 54
+    },
+    {
+     "move": "h5",
+     "value": 52
+    },
+    {
+     "move": "b2",
+     "value": 52
+    },
+    {
+     "move": "g7",
+     "value": 50
+    },
+    {
+     "move": "d7",
+     "value": 40
+    },
+    {
+     "move": "c7",
+     "value": 36
+    },
+    {
+     "move": "f1",
+     "value": 32
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:2-2",
+  "label": "Exercise 2-2",
+  "board": "-OOOOOO---OOOOOOXOOOOOOOXXOOOOOOXXOOXOOOXXOOOOOOX-XXOX-O-XXXXXX- X",
+  "bookMoves": [
+   "a2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "book a2 +36, best a2 +36 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a2",
+     "value": 36
+    },
+    {
+     "move": "g7",
+     "value": -40
+    },
+    {
+     "move": "b2",
+     "value": -64
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:2-3",
+  "label": "Exercise 2-3",
+  "board": "--XXXX----XXXX----XXXX---XXOXX---XOXOX---XXXXX---OOOOO--OOOOOOO- O",
+  "bookMoves": [
+   "a7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book a7 +64, best a7 +64 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "a7",
+     "value": 64
+    },
+    {
+     "move": "b2",
+     "value": 52
+    },
+    {
+     "move": "a3",
+     "value": 52
+    },
+    {
+     "move": "a4",
+     "value": 52
+    },
+    {
+     "move": "g3",
+     "value": 48
+    },
+    {
+     "move": "g2",
+     "value": 46
+    },
+    {
+     "move": "a5",
+     "value": 46
+    },
+    {
+     "move": "g1",
+     "value": 44
+    },
+    {
+     "move": "b3",
+     "value": 42
+    },
+    {
+     "move": "g7",
+     "value": 40
+    },
+    {
+     "move": "g5",
+     "value": 38
+    },
+    {
+     "move": "g4",
+     "value": 38
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:2-4",
+  "label": "Exercise 2-4",
+  "board": "--------OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXO- X",
+  "bookMoves": [
+   "a1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "book a1 +64, best a1 +64 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a1",
+     "value": 64
+    },
+    {
+     "move": "h1",
+     "value": 34
+    },
+    {
+     "move": "c1",
+     "value": 28
+    },
+    {
+     "move": "d1",
+     "value": 24
+    },
+    {
+     "move": "e1",
+     "value": 24
+    },
+    {
+     "move": "f1",
+     "value": 20
+    },
+    {
+     "move": "h8",
+     "value": 18
+    },
+    {
+     "move": "b1",
+     "value": 12
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:2-5",
+  "label": "Exercise 2-5",
+  "board": "-OOO-O----XOOO----OXX-----OOXXX---OOXXX---OOXX-----OXX---------- X",
+  "bookMoves": [
+   "e1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "e1",
+   "c8"
+  ],
+  "verdict": "agrees",
+  "detail": "book e1 +13, best e1 +13 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "e1",
+     "value": 13
+    },
+    {
+     "move": "c8",
+     "value": 12
+    },
+    {
+     "move": "d8",
+     "value": 9
+    },
+    {
+     "move": "b3",
+     "value": 8
+    },
+    {
+     "move": "b6",
+     "value": 8
+    },
+    {
+     "move": "b5",
+     "value": 6
+    },
+    {
+     "move": "b4",
+     "value": 6
+    },
+    {
+     "move": "b7",
+     "value": -3
+    },
+    {
+     "move": "c7",
+     "value": -6
+    },
+    {
+     "move": "b2",
+     "value": -12
+    },
+    {
+     "move": "g1",
+     "value": -15
+    },
+    {
+     "move": "g2",
+     "value": -34
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:2-6",
+  "label": "Exercise 2-6",
+  "board": "----X------XXO-X--XXXOXX--XXXXX----XXXO----OX--O---------------- O",
+  "bookMoves": [
+   "h4"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "book h4 +38, best h4 +38 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h4",
+     "value": 38
+    },
+    {
+     "move": "c6",
+     "value": 27
+    },
+    {
+     "move": "h5",
+     "value": 24
+    },
+    {
+     "move": "c5",
+     "value": 22
+    },
+    {
+     "move": "f6",
+     "value": 21
+    },
+    {
+     "move": "c1",
+     "value": 15
+    },
+    {
+     "move": "b3",
+     "value": 14
+    },
+    {
+     "move": "c2",
+     "value": 13
+    },
+    {
+     "move": "d1",
+     "value": 8
+    },
+    {
+     "move": "g2",
+     "value": -21
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-2",
+  "label": "Exercise 3-2",
+  "board": "--OOOO----OOOX--XXOOOXX-OOOOOOX--OOOOOXX--OOOOO----OO----------- X",
+  "bookMoves": [
+   "c7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "c7"
+  ],
+  "verdict": "agrees",
+  "detail": "book c7 +2, best c7 +2 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "c7",
+     "value": 2
+    },
+    {
+     "move": "f7",
+     "value": -4
+    },
+    {
+     "move": "d8",
+     "value": -4
+    },
+    {
+     "move": "g7",
+     "value": -14
+    },
+    {
+     "move": "a5",
+     "value": -16
+    },
+    {
+     "move": "b2",
+     "value": -16
+    },
+    {
+     "move": "c8",
+     "value": -16
+    },
+    {
+     "move": "b7",
+     "value": -22
+    },
+    {
+     "move": "b6",
+     "value": -22
+    },
+    {
+     "move": "f8",
+     "value": -26
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-3",
+  "label": "Exercise 3-3",
+  "board": "-----------OXX----XOOOO--XXXXOOO-OOOOOOO---OXX-X---------------- X",
+  "bookMoves": [
+   "g6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g6",
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "book g6 +2, best g6 +2 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g6",
+     "value": 2
+    },
+    {
+     "move": "a6",
+     "value": 0
+    },
+    {
+     "move": "e1",
+     "value": -4
+    },
+    {
+     "move": "e7",
+     "value": -5
+    },
+    {
+     "move": "c6",
+     "value": -6
+    },
+    {
+     "move": "b6",
+     "value": -7
+    },
+    {
+     "move": "h3",
+     "value": -7
+    },
+    {
+     "move": "c1",
+     "value": -8
+    },
+    {
+     "move": "d1",
+     "value": -9
+    },
+    {
+     "move": "c2",
+     "value": -9
+    },
+    {
+     "move": "d7",
+     "value": -12
+    },
+    {
+     "move": "g2",
+     "value": -26
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-1",
+  "label": "Exercise 3-1",
+  "board": "-OOOOO--O-OXOO--OOXOOOOOOOXOOO---OXOOO---OOOOO------------------ X",
+  "bookMoves": [
+   "a6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "book a6 +46, best a6 +46 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "a6",
+     "value": 46
+    },
+    {
+     "move": "d7",
+     "value": 40
+    },
+    {
+     "move": "e7",
+     "value": 40
+    },
+    {
+     "move": "g4",
+     "value": 38
+    },
+    {
+     "move": "f7",
+     "value": 36
+    },
+    {
+     "move": "a5",
+     "value": 30
+    },
+    {
+     "move": "g5",
+     "value": 30
+    },
+    {
+     "move": "g7",
+     "value": 28
+    },
+    {
+     "move": "c7",
+     "value": 24
+    },
+    {
+     "move": "a7",
+     "value": 22
+    },
+    {
+     "move": "g2",
+     "value": 22
+    },
+    {
+     "move": "g1",
+     "value": 14
+    },
+    {
+     "move": "b2",
+     "value": 4
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-4",
+  "label": "Exercise 3-4",
+  "board": "-------------X----XXXXOOXXXXXXOOXXXXOXOOXXXXXXOO--OOOOXO--OOOOO- O",
+  "bookMoves": [
+   "h8"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h8"
+  ],
+  "verdict": "agrees",
+  "detail": "book h8 +64, best h8 +64 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h8",
+     "value": 64
+    },
+    {
+     "move": "f1",
+     "value": 48
+    },
+    {
+     "move": "e1",
+     "value": 46
+    },
+    {
+     "move": "a3",
+     "value": 46
+    },
+    {
+     "move": "d2",
+     "value": 44
+    },
+    {
+     "move": "e2",
+     "value": 42
+    },
+    {
+     "move": "b3",
+     "value": 36
+    },
+    {
+     "move": "c2",
+     "value": 34
+    },
+    {
+     "move": "b2",
+     "value": 34
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-5",
+  "label": "Exercise 3-5",
+  "board": "-----------------O-XXOX--OOXOO-O-OOOXXXX--OOXOXX---OOOX------O-- O",
+  "bookMoves": [
+   "g4"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g4"
+  ],
+  "verdict": "agrees",
+  "detail": "book g4 0, best g4 0 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g4",
+     "value": 0
+    },
+    {
+     "move": "c3",
+     "value": -7
+    },
+    {
+     "move": "d2",
+     "value": -13
+    },
+    {
+     "move": "c2",
+     "value": -14
+    },
+    {
+     "move": "h8",
+     "value": -15
+    },
+    {
+     "move": "f2",
+     "value": -15
+    },
+    {
+     "move": "h3",
+     "value": -15
+    },
+    {
+     "move": "e2",
+     "value": -18
+    },
+    {
+     "move": "h2",
+     "value": -26
+    },
+    {
+     "move": "h7",
+     "value": -42
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:3-6",
+  "label": "Exercise 3-6",
+  "board": "------------------XXXO----OXXO----OOXXOO---OOOOO---XXX---------- X",
+  "bookMoves": [
+   "g5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g4"
+  ],
+  "verdict": "replaced",
+  "detail": "book move g5 is not legal here (extraction or book error); best g4 -6",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g4",
+     "value": -6
+    },
+    {
+     "move": "b6",
+     "value": -9
+    },
+    {
+     "move": "h4",
+     "value": -11
+    },
+    {
+     "move": "b3",
+     "value": -12
+    },
+    {
+     "move": "c7",
+     "value": -13
+    },
+    {
+     "move": "f2",
+     "value": -15
+    },
+    {
+     "move": "g3",
+     "value": -17
+    },
+    {
+     "move": "g7",
+     "value": -20
+    },
+    {
+     "move": "b4",
+     "value": -20
+    },
+    {
+     "move": "c6",
+     "value": -21
+    },
+    {
+     "move": "b5",
+     "value": -24
+    },
+    {
+     "move": "g2",
+     "value": -26
+    },
+    {
+     "move": "h7",
+     "value": -35
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-1",
+  "label": "Exercise 4-1",
+  "board": "-------------------OX------OOO-----XXO------XO------------------ X",
+  "bookMoves": [
+   "f3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "f3"
+  ],
+  "verdict": "agrees",
+  "detail": "book f3 +4, best f3 +4 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "f3",
+     "value": 4
+    },
+    {
+     "move": "g3",
+     "value": -2
+    },
+    {
+     "move": "g5",
+     "value": -4
+    },
+    {
+     "move": "g6",
+     "value": -5
+    },
+    {
+     "move": "c5",
+     "value": -5
+    },
+    {
+     "move": "c3",
+     "value": -7
+    },
+    {
+     "move": "g4",
+     "value": -7
+    },
+    {
+     "move": "d2",
+     "value": -9
+    },
+    {
+     "move": "g7",
+     "value": -24
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-2",
+  "label": "Exercise 4-2",
+  "board": "--------------------XX-----XXX---OOOXX----OOX-------XO---------- O",
+  "bookMoves": [
+   "f6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "f6"
+  ],
+  "verdict": "agrees",
+  "detail": "book f6 +5, best f6 +5 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "f6",
+     "value": 5
+    },
+    {
+     "move": "d3",
+     "value": 1
+    },
+    {
+     "move": "f8",
+     "value": 0
+    },
+    {
+     "move": "d7",
+     "value": 0
+    },
+    {
+     "move": "g5",
+     "value": -3
+    },
+    {
+     "move": "g3",
+     "value": -11
+    },
+    {
+     "move": "f2",
+     "value": -15
+    },
+    {
+     "move": "g2",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-3",
+  "label": "Exercise 4-3",
+  "board": "-------------------XX------XXO----XOXO----OOXO------------------ O",
+  "bookMoves": [
+   "d7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "d7",
+   "c3"
+  ],
+  "verdict": "agrees",
+  "detail": "book d7 +2, best d7 +2 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "d7",
+     "value": 2
+    },
+    {
+     "move": "c3",
+     "value": 0
+    },
+    {
+     "move": "f7",
+     "value": -1
+    },
+    {
+     "move": "b5",
+     "value": -2
+    },
+    {
+     "move": "f3",
+     "value": -3
+    },
+    {
+     "move": "b4",
+     "value": -7
+    },
+    {
+     "move": "c4",
+     "value": -11
+    },
+    {
+     "move": "c2",
+     "value": -11
+    },
+    {
+     "move": "d2",
+     "value": -12
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-4",
+  "label": "Exercise 4-4",
+  "board": "------------------X--X---XOOOO--X-OOOO-----OOO------------------ O",
+  "bookMoves": [
+   "a3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "book a3 +1, best a3 +1 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "a3",
+     "value": 1
+    },
+    {
+     "move": "f2",
+     "value": -5
+    },
+    {
+     "move": "c2",
+     "value": -11
+    },
+    {
+     "move": "a4",
+     "value": -12
+    },
+    {
+     "move": "g2",
+     "value": -18
+    },
+    {
+     "move": "b2",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-5",
+  "label": "Exercise 4-5",
+  "board": "--------------------X------OXO-----OOX-----O-------------------- X",
+  "bookMoves": [
+   "f3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "f3"
+  ],
+  "verdict": "agrees",
+  "detail": "book f3 +6, best f3 +6 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "f3",
+     "value": 6
+    },
+    {
+     "move": "g4",
+     "value": 1
+    },
+    {
+     "move": "g5",
+     "value": -1
+    },
+    {
+     "move": "e6",
+     "value": -1
+    },
+    {
+     "move": "c6",
+     "value": -2
+    },
+    {
+     "move": "c4",
+     "value": -2
+    },
+    {
+     "move": "c5",
+     "value": -5
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:4-6",
+  "label": "Exercise 4-6",
+  "board": "--------------------X------XOX----XXXXX----O-O------------------ O",
+  "bookMoves": [
+   "g6",
+   "c6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g6",
+   "c6"
+  ],
+  "verdict": "agrees",
+  "detail": "book g6/c6 +17, best g6 +17 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g6",
+     "value": 17
+    },
+    {
+     "move": "c6",
+     "value": 15
+    },
+    {
+     "move": "f3",
+     "value": 10
+    },
+    {
+     "move": "e2",
+     "value": 6
+    },
+    {
+     "move": "g4",
+     "value": 5
+    },
+    {
+     "move": "d3",
+     "value": 3
+    },
+    {
+     "move": "c4",
+     "value": 3
+    },
+    {
+     "move": "g3",
+     "value": -1
+    },
+    {
+     "move": "c3",
+     "value": -4
+    },
+    {
+     "move": "h4",
+     "value": -6
+    },
+    {
+     "move": "b4",
+     "value": -7
+    },
+    {
+     "move": "e6",
+     "value": -64
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-1",
+  "label": "Exercise 5-1",
+  "board": "-XXXXXX---XOOX----XOOOXX--OOXOXO-OOOXOO--X-OXOOO---------------- X",
+  "bookMoves": [
+   "h5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "book h5 0, best h5 0 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h5",
+     "value": 0
+    },
+    {
+     "move": "b3",
+     "value": -12
+    },
+    {
+     "move": "c7",
+     "value": -16
+    },
+    {
+     "move": "d7",
+     "value": -16
+    },
+    {
+     "move": "a5",
+     "value": -18
+    },
+    {
+     "move": "a6",
+     "value": -20
+    },
+    {
+     "move": "f7",
+     "value": -20
+    },
+    {
+     "move": "g2",
+     "value": -20
+    },
+    {
+     "move": "c6",
+     "value": -20
+    },
+    {
+     "move": "b4",
+     "value": -22
+    },
+    {
+     "move": "h7",
+     "value": -32
+    },
+    {
+     "move": "g7",
+     "value": -40
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-2",
+  "label": "Exercise 5-2",
+  "board": "-XXXXXX---XOOX----OOOXXX-OOOXXXO-OOOXXO--X-OXXOO-----X---------- X",
+  "bookMoves": [
+   "a6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "book a6 0, best a6 0 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "a6",
+     "value": 0
+    },
+    {
+     "move": "h5",
+     "value": -12
+    },
+    {
+     "move": "c7",
+     "value": -18
+    },
+    {
+     "move": "d7",
+     "value": -18
+    },
+    {
+     "move": "a4",
+     "value": -20
+    },
+    {
+     "move": "b3",
+     "value": -28
+    },
+    {
+     "move": "a5",
+     "value": -28
+    },
+    {
+     "move": "c6",
+     "value": -30
+    },
+    {
+     "move": "b2",
+     "value": -32
+    },
+    {
+     "move": "h7",
+     "value": -32
+    },
+    {
+     "move": "g7",
+     "value": -34
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-3",
+  "label": "Exercise 5-3",
+  "board": "--OOO------XOO----XXXOXX-XXOOXO--XXXXXXO-OOOXOXX---OOX------XXX- O",
+  "bookMoves": [
+   "h5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h4"
+  ],
+  "verdict": "replaced",
+  "detail": "book move h5 is not legal here (extraction or book error); best h4 -2",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h4",
+     "value": -2
+    },
+    {
+     "move": "h7",
+     "value": -16
+    },
+    {
+     "move": "a3",
+     "value": -16
+    },
+    {
+     "move": "a5",
+     "value": -16
+    },
+    {
+     "move": "h2",
+     "value": -24
+    },
+    {
+     "move": "c2",
+     "value": -24
+    },
+    {
+     "move": "g2",
+     "value": -28
+    },
+    {
+     "move": "b3",
+     "value": -28
+    },
+    {
+     "move": "a4",
+     "value": -30
+    },
+    {
+     "move": "a6",
+     "value": -30
+    },
+    {
+     "move": "b2",
+     "value": -30
+    },
+    {
+     "move": "g7",
+     "value": -44
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-4",
+  "label": "Exercise 5-4",
+  "board": "-OOOOO----OOXO--OOOOXXOOOXXXOXXOO-XXXXXO---XXXOO----XX-O---O-X-- X",
+  "bookMoves": [
+   "h2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "book h2 +2, best h2 +2 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h2",
+     "value": 2
+    },
+    {
+     "move": "g7",
+     "value": -10
+    },
+    {
+     "move": "g1",
+     "value": -20
+    },
+    {
+     "move": "b2",
+     "value": -20
+    },
+    {
+     "move": "a2",
+     "value": -20
+    },
+    {
+     "move": "g2",
+     "value": -22
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-5",
+  "label": "Exercise 5-5",
+  "board": "------------------XXXOOO--XXXOO----XOOO---XXXOX------O---------- O",
+  "bookMoves": [
+   "h6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "book h6 +18, best h6 +18 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h6",
+     "value": 18
+    },
+    {
+     "move": "h5",
+     "value": 7
+    },
+    {
+     "move": "c5",
+     "value": 6
+    },
+    {
+     "move": "e7",
+     "value": 4
+    },
+    {
+     "move": "d7",
+     "value": 2
+    },
+    {
+     "move": "e2",
+     "value": 0
+    },
+    {
+     "move": "c7",
+     "value": 0
+    },
+    {
+     "move": "d2",
+     "value": -2
+    },
+    {
+     "move": "c2",
+     "value": -3
+    },
+    {
+     "move": "b4",
+     "value": -4
+    },
+    {
+     "move": "b6",
+     "value": -9
+    },
+    {
+     "move": "b7",
+     "value": -15
+    },
+    {
+     "move": "h7",
+     "value": -16
+    },
+    {
+     "move": "b2",
+     "value": -16
+    },
+    {
+     "move": "b3",
+     "value": -19
+    },
+    {
+     "move": "g7",
+     "value": -22
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:5-6",
+  "label": "Exercise 5-6",
+  "board": "------------OO----XXOOXO--XOXOX---OOOXXO--XXXXXX---------------- O",
+  "bookMoves": [
+   "h7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "book h7 +21, best h7 +21 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h7",
+     "value": 21
+    },
+    {
+     "move": "h4",
+     "value": 4
+    },
+    {
+     "move": "b4",
+     "value": 3
+    },
+    {
+     "move": "h2",
+     "value": 3
+    },
+    {
+     "move": "d2",
+     "value": 0
+    },
+    {
+     "move": "e7",
+     "value": -1
+    },
+    {
+     "move": "d7",
+     "value": -2
+    },
+    {
+     "move": "c7",
+     "value": -3
+    },
+    {
+     "move": "f7",
+     "value": -4
+    },
+    {
+     "move": "b5",
+     "value": -7
+    },
+    {
+     "move": "c2",
+     "value": -9
+    },
+    {
+     "move": "b3",
+     "value": -9
+    },
+    {
+     "move": "b7",
+     "value": -10
+    },
+    {
+     "move": "b2",
+     "value": -11
+    },
+    {
+     "move": "g7",
+     "value": -19
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-1",
+  "label": "Exercise 6-1",
+  "board": "--------XO------XOOOOOOOXOOOOOOOXOOOXOOOXOOXOOOOXXXOOOOOXOOOOOOO X",
+  "bookMoves": [
+   "b1",
+   "c1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "c1",
+   "b1"
+  ],
+  "verdict": "agrees",
+  "detail": "book b1/c1 +6, best c1 +6 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "c1",
+     "value": 6
+    },
+    {
+     "move": "b1",
+     "value": 6
+    },
+    {
+     "move": "a1",
+     "value": 2
+    },
+    {
+     "move": "d2",
+     "value": 0
+    },
+    {
+     "move": "f2",
+     "value": -2
+    },
+    {
+     "move": "g2",
+     "value": -6
+    },
+    {
+     "move": "e2",
+     "value": -6
+    },
+    {
+     "move": "c2",
+     "value": -10
+    },
+    {
+     "move": "h2",
+     "value": -18
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-2",
+  "label": "Exercise 6-2",
+  "board": "-XXXXXX---XXXX--X-XXXX--XXXXXXX-XXOOXXXXXXXOOOXXX-XOOX----XOOX-- O",
+  "bookMoves": [
+   "b2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "book b2 +56, best b2 +56 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b2",
+     "value": 56
+    },
+    {
+     "move": "g3",
+     "value": 48
+    },
+    {
+     "move": "h3",
+     "value": 48
+    },
+    {
+     "move": "g7",
+     "value": 44
+    },
+    {
+     "move": "h4",
+     "value": 42
+    },
+    {
+     "move": "b7",
+     "value": 32
+    },
+    {
+     "move": "g2",
+     "value": 32
+    },
+    {
+     "move": "b3",
+     "value": 26
+    },
+    {
+     "move": "g8",
+     "value": 20
+    },
+    {
+     "move": "b8",
+     "value": 18
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-3",
+  "label": "Exercise 6-3",
+  "board": "--XXXXX-O-XXOO--OOXXXOXXOXOOXOX-OOOXXXX-OOOXXXXXO-XXXX---XXXXXX- O",
+  "bookMoves": [
+   "h4"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "book h4 +20, best h4 +20 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h4",
+     "value": 20
+    },
+    {
+     "move": "g7",
+     "value": 8
+    },
+    {
+     "move": "h5",
+     "value": 0
+    },
+    {
+     "move": "b2",
+     "value": -14
+    },
+    {
+     "move": "h2",
+     "value": -20
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-4",
+  "label": "Exercise 6-4",
+  "board": "-XXXXXX---XXXX--XXXXOXXXXOOXXXOXXXXXXXOXXXXXOXXX--XOOXXX-XXXXX-- O",
+  "bookMoves": [
+   "a7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book a7 +10, best a7 +10 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a7",
+     "value": 10
+    },
+    {
+     "move": "g8",
+     "value": -10
+    },
+    {
+     "move": "a2",
+     "value": -20
+    },
+    {
+     "move": "b2",
+     "value": -20
+    },
+    {
+     "move": "g2",
+     "value": -26
+    },
+    {
+     "move": "b7",
+     "value": -48
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-5",
+  "label": "Exercise 6-5",
+  "board": "--XXXXX-OOOOOO-OXOOOOOOOXXOOXXOOXXXOOXOOXXOOXOXO--OOOXOO--OOOOOO X",
+  "bookMoves": [
+   "a1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "book a1 +18, best a1 +18 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a1",
+     "value": 18
+    },
+    {
+     "move": "b7",
+     "value": -4
+    },
+    {
+     "move": "b8",
+     "value": -12
+    },
+    {
+     "move": "g2",
+     "value": -20
+    },
+    {
+     "move": "b1",
+     "value": -24
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:6-6",
+  "label": "Exercise 6-6",
+  "board": "--XXXXX-OOOOOO-OXOOOOOOOXXOXXXOOXXXOXOOOXXOOXXOO--OOOXX---OOOOO- X",
+  "bookMoves": [
+   "h7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "book h7 +18, best h7 +18 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h7",
+     "value": 18
+    },
+    {
+     "move": "b7",
+     "value": 4
+    },
+    {
+     "move": "b8",
+     "value": 0
+    },
+    {
+     "move": "a1",
+     "value": -8
+    },
+    {
+     "move": "b1",
+     "value": -24
+    },
+    {
+     "move": "g2",
+     "value": -24
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-1",
+  "label": "Exercise 7-1",
+  "board": "-------------------XO----XXXX----OXXOXO---OXXXX---OOX--------X-- O",
+  "bookMoves": [
+   "d2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "d2",
+   "f3",
+   "b6",
+   "g4"
+  ],
+  "verdict": "agrees",
+  "detail": "book d2 0, best d2 0 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "d2",
+     "value": 0
+    },
+    {
+     "move": "f3",
+     "value": -1
+    },
+    {
+     "move": "b6",
+     "value": -2
+    },
+    {
+     "move": "g4",
+     "value": -2
+    },
+    {
+     "move": "h6",
+     "value": -3
+    },
+    {
+     "move": "e8",
+     "value": -4
+    },
+    {
+     "move": "e2",
+     "value": -5
+    },
+    {
+     "move": "f7",
+     "value": -7
+    },
+    {
+     "move": "d8",
+     "value": -8
+    },
+    {
+     "move": "b3",
+     "value": -10
+    },
+    {
+     "move": "c3",
+     "value": -12
+    },
+    {
+     "move": "g7",
+     "value": -22
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-2",
+  "label": "Exercise 7-2",
+  "board": "------------------XXX-----XXXO----OOOOO----OOX-----O------------ X",
+  "bookMoves": [
+   "f3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "f3",
+   "f7",
+   "b6"
+  ],
+  "verdict": "agrees",
+  "detail": "book f3 0, best f3 0 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "f3",
+     "value": 0
+    },
+    {
+     "move": "f7",
+     "value": -2
+    },
+    {
+     "move": "b6",
+     "value": -2
+    },
+    {
+     "move": "e7",
+     "value": -3
+    },
+    {
+     "move": "g4",
+     "value": -4
+    },
+    {
+     "move": "c6",
+     "value": -4
+    },
+    {
+     "move": "h4",
+     "value": -5
+    },
+    {
+     "move": "g6",
+     "value": -7
+    },
+    {
+     "move": "h6",
+     "value": -10
+    },
+    {
+     "move": "d8",
+     "value": -11
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-3",
+  "label": "Exercise 7-3",
+  "board": "--------------------OOX----OOO----XXXOX---XXOXX---XXXO----OXO--- O",
+  "bookMoves": [
+   "b5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "b5"
+  ],
+  "verdict": "agrees",
+  "detail": "book b5 +5, best b5 +5 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "b5",
+     "value": 5
+    },
+    {
+     "move": "h3",
+     "value": 0
+    },
+    {
+     "move": "b6",
+     "value": -2
+    },
+    {
+     "move": "h6",
+     "value": -9
+    },
+    {
+     "move": "h5",
+     "value": -10
+    },
+    {
+     "move": "h7",
+     "value": -12
+    },
+    {
+     "move": "c4",
+     "value": -13
+    },
+    {
+     "move": "g7",
+     "value": -15
+    },
+    {
+     "move": "h2",
+     "value": -16
+    },
+    {
+     "move": "b8",
+     "value": -22
+    },
+    {
+     "move": "b7",
+     "value": -23
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-4",
+  "label": "Exercise 7-4",
+  "board": "OOXOOO--OXXXO---OOOOXX--O-XXOXXX-OXXOXOX-OXXXOOX--XXXXXX--XXXXOX X",
+  "bookMoves": [
+   "b4"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "b4"
+  ],
+  "verdict": "agrees",
+  "detail": "book b4 -2, best b4 -2 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b4",
+     "value": -2
+    },
+    {
+     "move": "a7",
+     "value": -12
+    },
+    {
+     "move": "f2",
+     "value": -16
+    },
+    {
+     "move": "g1",
+     "value": -16
+    },
+    {
+     "move": "a5",
+     "value": -24
+    },
+    {
+     "move": "a6",
+     "value": -30
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-5",
+  "label": "Exercise 7-5",
+  "board": "--OXXX--X-OOXX--XXXOXX--XXXOXX--XOOOXOXXXX-OXOO----OXX------X--- O",
+  "bookMoves": [
+   "h6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "book h6 +12, best h6 +12 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h6",
+     "value": 12
+    },
+    {
+     "move": "g3",
+     "value": 4
+    },
+    {
+     "move": "h4",
+     "value": 2
+    },
+    {
+     "move": "b2",
+     "value": 2
+    },
+    {
+     "move": "d8",
+     "value": 2
+    },
+    {
+     "move": "g1",
+     "value": 2
+    },
+    {
+     "move": "g4",
+     "value": 0
+    },
+    {
+     "move": "f8",
+     "value": -2
+    },
+    {
+     "move": "g2",
+     "value": -2
+    },
+    {
+     "move": "g8",
+     "value": -4
+    },
+    {
+     "move": "b7",
+     "value": -12
+    },
+    {
+     "move": "g7",
+     "value": -16
+    },
+    {
+     "move": "a7",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:7-6",
+  "label": "Exercise 7-6",
+  "board": "-XXXXX--X-XOXX--XXXXOOXOXXXOXXXOXXXXOOXOXXXXXXXO---OOOOO---OOO-O O",
+  "bookMoves": [
+   "b7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "good"
+  },
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "book b7 +16, best b7 +16 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b7",
+     "value": 16
+    },
+    {
+     "move": "g1",
+     "value": -6
+    },
+    {
+     "move": "c7",
+     "value": -18
+    },
+    {
+     "move": "g2",
+     "value": -24
+    },
+    {
+     "move": "h2",
+     "value": -28
+    },
+    {
+     "move": "a7",
+     "value": -28
+    },
+    {
+     "move": "b2",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-1",
+  "label": "Exercise 8-1",
+  "board": "--XXXXX-O-XOXO-OOOOOOOOOOXOXXXXOOXXOOOXOOXOXOXOOXXXXXO-OOOOOOOO- O",
+  "bookMoves": [
+   "b2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "book b2 +12, best b2 +12 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b2",
+     "value": 12
+    },
+    {
+     "move": "g7",
+     "value": -22
+    },
+    {
+     "move": "b1",
+     "value": -32
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-2",
+  "label": "Exercise 8-2",
+  "board": "--XXXOOXXXXXXOOXXXXOOXOXXXXOXXOXXXOXXXOXXOXXXXXX--OXOO-X-OOOOOO- O",
+  "bookMoves": [
+   "a1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "book a1 +6, best a1 +6 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a1",
+     "value": 6
+    },
+    {
+     "move": "b7",
+     "value": -2
+    },
+    {
+     "move": "g7",
+     "value": -2
+    },
+    {
+     "move": "b1",
+     "value": -20
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-3",
+  "label": "Exercise 8-3",
+  "board": "OOXXXXXXOXXXXOO-XXOOOOOXXOXOOXOXXOOOXXOXXOOOOXOXX-XXOOXX---XXOOX O",
+  "bookMoves": [
+   "a8"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a8"
+  ],
+  "verdict": "agrees",
+  "detail": "book a8 +2, best a8 +2 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a8",
+     "value": 2
+    },
+    {
+     "move": "b8",
+     "value": -12
+    },
+    {
+     "move": "b7",
+     "value": -14
+    },
+    {
+     "move": "c8",
+     "value": -14
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-4",
+  "label": "Exercise 8-4",
+  "board": "-XXXXXXO--XXXOXO--XXOXXOXXXXXOXOXXXXXOXOXXXXXOXOXXOOOXOOXXXXXXXO O",
+  "bookMoves": [
+   "a3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "book a3 +2, best a3 +2 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a3",
+     "value": 2
+    },
+    {
+     "move": "a1",
+     "value": -4
+    },
+    {
+     "move": "b3",
+     "value": -12
+    },
+    {
+     "move": "b2",
+     "value": -14
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-5",
+  "label": "Exercise 8-5",
+  "board": "XOOOOX--XXOOOOO-XOXOOOOOXXOXOOOOXOXOXXOXXXOOOXOXX-XXXOOX--XXXXOX X",
+  "bookMoves": [
+   "h2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "book h2 +6, best h2 +6 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h2",
+     "value": 6
+    },
+    {
+     "move": "g1",
+     "value": -4
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:8-6",
+  "label": "Exercise 8-6",
+  "board": "-XXXXXX---XXOOO---XXXOOOXXXXOOOOXXOXXXOOXXXXOOXOX-OOOOOX--OOOO-O O",
+  "bookMoves": [
+   "a3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "book a3 +2, best a3 +2 (exact); book score White 33-31, engine White 33 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a3",
+     "value": 2
+    },
+    {
+     "move": "b3",
+     "value": -2
+    },
+    {
+     "move": "b2",
+     "value": -2
+    },
+    {
+     "move": "b7",
+     "value": -10
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-2",
+  "label": "Exercise 9-2",
+  "board": "--OOOOO---OXXO-O--XOOOO---XOOOXX--XOOOXX---OOOXX---------------- X",
+  "bookMoves": [
+   "h3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h3"
+  ],
+  "verdict": "agrees",
+  "detail": "book h3 +18, best h3 +18 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h3",
+     "value": 18
+    },
+    {
+     "move": "c6",
+     "value": 8
+    },
+    {
+     "move": "f7",
+     "value": 6
+    },
+    {
+     "move": "e7",
+     "value": 6
+    },
+    {
+     "move": "d7",
+     "value": 2
+    },
+    {
+     "move": "g7",
+     "value": -6
+    },
+    {
+     "move": "b1",
+     "value": -14
+    },
+    {
+     "move": "b2",
+     "value": -14
+    },
+    {
+     "move": "g2",
+     "value": -48
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-3",
+  "label": "Exercise 9-3",
+  "board": "-XXXXXX-O-OOOX--OXOXOXOXOOXOOXXXOOOXXXOXOOOOXOXXO-XXXX-X-XX--XX- O",
+  "bookMoves": [
+   "e8"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "e8"
+  ],
+  "verdict": "agrees",
+  "detail": "book e8 +20, best e8 +20 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "e8",
+     "value": 20
+    },
+    {
+     "move": "g2",
+     "value": -16
+    },
+    {
+     "move": "b2",
+     "value": -22
+    },
+    {
+     "move": "g7",
+     "value": -26
+    },
+    {
+     "move": "d8",
+     "value": -46
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-1",
+  "label": "Exercise 9-1",
+  "board": "--OOO-----OOOX----OOXXXO--OOOOO---OXXXO---OOXXOO--OOOO-O-OOOOOO- X",
+  "bookMoves": [
+   "h5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "book h5 +50, best h5 +50 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h5",
+     "value": 50
+    },
+    {
+     "move": "b3",
+     "value": 28
+    },
+    {
+     "move": "b5",
+     "value": 20
+    },
+    {
+     "move": "b1",
+     "value": 10
+    },
+    {
+     "move": "b7",
+     "value": -8
+    },
+    {
+     "move": "b6",
+     "value": -10
+    },
+    {
+     "move": "b2",
+     "value": -16
+    },
+    {
+     "move": "h4",
+     "value": -22
+    },
+    {
+     "move": "g7",
+     "value": -30
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-4",
+  "label": "Exercise 9-4",
+  "board": "-XXXXXX-X-XXXX--XXXOX---XXXXXX--XOOXXO--XXXXOO--XXXXOO---XX-OOO- O",
+  "bookMoves": [
+   "d8"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "d8"
+  ],
+  "verdict": "agrees",
+  "detail": "book d8 +36, best d8 +36 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "d8",
+     "value": 36
+    },
+    {
+     "move": "f3",
+     "value": 8
+    },
+    {
+     "move": "b2",
+     "value": 6
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-5",
+  "label": "Exercise 9-5",
+  "board": "--OOOO--X-OOOO-XXXXXOXX-XOOOOXOOXOXOXOOOXXXOOOOO--XOOO-O--XXXXX- O",
+  "bookMoves": [
+   "a7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book a7 +12, best a7 +12 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a7",
+     "value": 12
+    },
+    {
+     "move": "b7",
+     "value": -6
+    },
+    {
+     "move": "b8",
+     "value": -8
+    },
+    {
+     "move": "b2",
+     "value": -14
+    },
+    {
+     "move": "h3",
+     "value": -32
+    },
+    {
+     "move": "g2",
+     "value": -34
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-6",
+  "label": "Exercise 9-6",
+  "board": "--------O-------O---XOO-OOOOOOOOOXOOOOOOOOOOOOOOO-OOO--O---OOOO- X",
+  "bookMoves": [
+   "h3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h3"
+  ],
+  "verdict": "agrees",
+  "detail": "book h3 +44, best h3 +44 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "h3",
+     "value": 44
+    },
+    {
+     "move": "b3",
+     "value": 28
+    },
+    {
+     "move": "b7",
+     "value": -38
+    },
+    {
+     "move": "d3",
+     "value": -64
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:9-7",
+  "label": "Exercise 9-7",
+  "board": "------------O-------OOXX--OOOXXOXXOOXXOOXXXXXOOX--XXXX-----XXXX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (c3); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-8",
+  "label": "Exercise 9-8",
+  "board": "-----------XO-----XXOOXX--XXXOXX--XXOXXXXXXXXXXX--XXXX-X--OO-XX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "succeeds"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap succeeds; search: White forces a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-9",
+  "label": "Exercise 9-9",
+  "board": "-----X-----OOX-XOOXOOOXXOXXXOOOXOOXXXOOXOOXXXXXX--OXXX-X--OOO-X- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (e1); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-10",
+  "label": "Exercise 9-10",
+  "board": "--O-------OO----OOXOOOOOOOXXOOOOOXXXXOOOOOXXXOOO--XOXX----OOO-X- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (g7); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-11",
+  "label": "Exercise 9-11",
+  "board": "-XXXXXX---XXXX-X-OXXXOXXOOOXXXXXOXOXXOXXOOXXXXXX--OXXX-X---XXXX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (c8); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-12",
+  "label": "Exercise 9-12",
+  "board": "----XX----OXXX---XOOXOO-XXOOOOOO-XOXOOXO-OXXXXOO--OOXX-O--OO-XX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (h3); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-13",
+  "label": "Exercise 9-13",
+  "board": "--XXXX----XXXX-X--XXXOXX-OXXOOXXOOOOOOOXXXXOOXXX--XXOX-X--O-XXX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "succeeds"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap succeeds; search: White forces a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-14",
+  "label": "Exercise 9-14",
+  "board": "----XX-----OOX-XOOXOOOXXOXXOOOXXOOXXOOXXOXXOXXXX--OXXX-X--OOO-X- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (d1); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:9-15",
+  "label": "Exercise 9-15",
+  "board": "--OOOOO---OOOO-O--XOOOOO-OOOOOOOOOOOXOOO-OXXXXOO--XXXX----O-XXX- O",
+  "bookMoves": [],
+  "task": {
+   "type": "stoner-check"
+  },
+  "answer": [
+   "fails"
+  ],
+  "verdict": "agrees",
+  "detail": "book: trap fails (a6); search: White does not force a corner in 3 starting with b7"
+ },
+ {
+  "id": "rose:ex:10-1",
+  "label": "Exercise 10-1",
+  "board": "--XO-X--X-XOO---XXXOOO--XXXOOO--XXOXOOX-XOOXXXXXXOOOXX----XXXX-- X",
+  "bookMoves": [
+   "f2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "f2"
+  ],
+  "verdict": "agrees",
+  "detail": "book f2 +22, best f2 +22 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "f2",
+     "value": 22
+    },
+    {
+     "move": "e1",
+     "value": 4
+    },
+    {
+     "move": "g2",
+     "value": 2
+    },
+    {
+     "move": "g3",
+     "value": -2
+    },
+    {
+     "move": "g4",
+     "value": -8
+    },
+    {
+     "move": "a8",
+     "value": -10
+    },
+    {
+     "move": "b8",
+     "value": -46
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:10-2",
+  "label": "Exercise 10-2",
+  "board": "--XXXXX--OOOXX-XXOOOXOXXXOOOXXXX-OXOXOOX-XOOOOXX--OOXO-X-OOOOOO- X",
+  "bookMoves": [
+   "a6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "book a6 +32, best a6 +32 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a6",
+     "value": 32
+    },
+    {
+     "move": "a1",
+     "value": 8
+    },
+    {
+     "move": "a5",
+     "value": 6
+    },
+    {
+     "move": "g2",
+     "value": -2
+    },
+    {
+     "move": "b7",
+     "value": -16
+    },
+    {
+     "move": "a2",
+     "value": -22
+    },
+    {
+     "move": "b1",
+     "value": -22
+    },
+    {
+     "move": "g7",
+     "value": -24
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:10-3",
+  "label": "Exercise 10-3",
+  "board": "-----X--X--OXX-OXXOOOOOOXXOOXOX-XXOXOXXXXOXXXXXX-OOOXXX------OOO X",
+  "bookMoves": [
+   "h4"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "book h4 +4, best h4 +4 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h4",
+     "value": 4
+    },
+    {
+     "move": "e1",
+     "value": -4
+    },
+    {
+     "move": "c1",
+     "value": -8
+    },
+    {
+     "move": "d1",
+     "value": -16
+    },
+    {
+     "move": "b2",
+     "value": -18
+    },
+    {
+     "move": "e8",
+     "value": -20
+    },
+    {
+     "move": "a8",
+     "value": -20
+    },
+    {
+     "move": "c2",
+     "value": -22
+    },
+    {
+     "move": "d8",
+     "value": -32
+    },
+    {
+     "move": "c8",
+     "value": -32
+    },
+    {
+     "move": "b8",
+     "value": -34
+    },
+    {
+     "move": "g2",
+     "value": -34
+    },
+    {
+     "move": "a7",
+     "value": -36
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:10-4",
+  "label": "Exercise 10-4",
+  "board": "-X--OOO---XOOO-O-XXXOOOO--XOXOOO--XXOOOO--XOOOOO--XOOO-O---OOOO- O",
+  "bookMoves": [
+   "b5"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "b5"
+  ],
+  "verdict": "agrees",
+  "detail": "book b5 +20, best b5 +20 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b5",
+     "value": 20
+    },
+    {
+     "move": "a2",
+     "value": -40
+    },
+    {
+     "move": "b4",
+     "value": -42
+    },
+    {
+     "move": "b2",
+     "value": -42
+    },
+    {
+     "move": "b8",
+     "value": -46
+    },
+    {
+     "move": "a3",
+     "value": -48
+    },
+    {
+     "move": "b7",
+     "value": -48
+    },
+    {
+     "move": "b6",
+     "value": -48
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:10-5",
+  "label": "Exercise 10-5",
+  "board": "--XOOO--O-OOOO---OXOXOXXXXOOXOXX-XOOXXXXOOOOOOXX--OOOO---OOOOOO- X",
+  "bookMoves": [
+   "a3"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "book a3 +24, best a3 +24 (exact)",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a3",
+     "value": 24
+    },
+    {
+     "move": "b1",
+     "value": 6
+    },
+    {
+     "move": "a7",
+     "value": -2
+    },
+    {
+     "move": "g1",
+     "value": -10
+    },
+    {
+     "move": "g2",
+     "value": -12
+    },
+    {
+     "move": "b2",
+     "value": -28
+    },
+    {
+     "move": "g7",
+     "value": -36
+    },
+    {
+     "move": "b7",
+     "value": -38
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:10-6",
+  "label": "Exercise 10-6",
+  "board": "--X--X-----XXX----XOXXOO--XOXXXO--OOOOXO--OOOOXX---------------- O",
+  "bookMoves": [
+   "g2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "book g2 +4, best g2 +4 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g2",
+     "value": 4
+    },
+    {
+     "move": "h7",
+     "value": -1
+    },
+    {
+     "move": "e1",
+     "value": -12
+    },
+    {
+     "move": "d1",
+     "value": -13
+    },
+    {
+     "move": "b4",
+     "value": -15
+    },
+    {
+     "move": "f7",
+     "value": -18
+    },
+    {
+     "move": "g7",
+     "value": -19
+    },
+    {
+     "move": "b5",
+     "value": -23
+    },
+    {
+     "move": "b2",
+     "value": -32
+    },
+    {
+     "move": "g1",
+     "value": -34
+    },
+    {
+     "move": "c2",
+     "value": -39
+    },
+    {
+     "move": "b3",
+     "value": -46
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-1",
+  "label": "Exercise 12-1",
+  "board": "-----------XXO----OOOO-----OXX---OOOXX---XOOXX----OOXX----OO---- X",
+  "bookMoves": [
+   "c2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "c2",
+   "g4"
+  ],
+  "verdict": "agrees",
+  "detail": "book c2 -3, best c2 -3 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "c2",
+     "value": -3
+    },
+    {
+     "move": "g4",
+     "value": -5
+    },
+    {
+     "move": "c4",
+     "value": -9
+    },
+    {
+     "move": "a5",
+     "value": -10
+    },
+    {
+     "move": "f1",
+     "value": -12
+    },
+    {
+     "move": "b2",
+     "value": -18
+    },
+    {
+     "move": "b4",
+     "value": -20
+    },
+    {
+     "move": "g1",
+     "value": -21
+    },
+    {
+     "move": "b7",
+     "value": -26
+    },
+    {
+     "move": "b8",
+     "value": -27
+    },
+    {
+     "move": "g2",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-2",
+  "label": "Exercise 12-2",
+  "board": "----------------OO-XX-X-OOXXXX---XXXXO--XXOOOO-----O------------ O",
+  "bookMoves": [
+   "c6"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "book move c6 is not legal here (extraction or book error); best c3 +7",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "c3",
+     "value": 7
+    },
+    {
+     "move": "e2",
+     "value": 5
+    },
+    {
+     "move": "f3",
+     "value": 4
+    },
+    {
+     "move": "a5",
+     "value": 3
+    },
+    {
+     "move": "c2",
+     "value": -1
+    },
+    {
+     "move": "d2",
+     "value": -2
+    },
+    {
+     "move": "h2",
+     "value": -7
+    },
+    {
+     "move": "g4",
+     "value": -8
+    },
+    {
+     "move": "b7",
+     "value": -33
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-3",
+  "label": "Exercise 12-3",
+  "board": "-----------XX-----OOXO-----OXX---OOOXX---XOOXX----OOXX----OO---- O",
+  "bookMoves": [
+   "f1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "f2",
+   "f1",
+   "g4"
+  ],
+  "verdict": "fine",
+  "detail": "book f1 +3, best f2 +4 (level 24); within 1",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "f2",
+     "value": 4
+    },
+    {
+     "move": "f1",
+     "value": 3
+    },
+    {
+     "move": "g4",
+     "value": 2
+    },
+    {
+     "move": "g3",
+     "value": 1
+    },
+    {
+     "move": "e1",
+     "value": 1
+    },
+    {
+     "move": "a6",
+     "value": -1
+    },
+    {
+     "move": "g6",
+     "value": -3
+    },
+    {
+     "move": "a5",
+     "value": -4
+    },
+    {
+     "move": "g8",
+     "value": -6
+    },
+    {
+     "move": "d1",
+     "value": -7
+    },
+    {
+     "move": "g5",
+     "value": -10
+    },
+    {
+     "move": "a7",
+     "value": -12
+    },
+    {
+     "move": "b7",
+     "value": -19
+    },
+    {
+     "move": "f8",
+     "value": -22
+    },
+    {
+     "move": "g7",
+     "value": -29
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-4",
+  "label": "Exercise 12-4",
+  "board": "-----------------O-XX-X-OXXXXX---OXXXO----OOOO-----O------------ X",
+  "bookMoves": [
+   "a2"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "a5",
+   "a2",
+   "g5"
+  ],
+  "verdict": "agrees",
+  "detail": "book a2 -4, best a5 -4 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "a5",
+     "value": -4
+    },
+    {
+     "move": "a2",
+     "value": -4
+    },
+    {
+     "move": "g5",
+     "value": -6
+    },
+    {
+     "move": "a6",
+     "value": -7
+    },
+    {
+     "move": "g6",
+     "value": -9
+    },
+    {
+     "move": "e7",
+     "value": -10
+    },
+    {
+     "move": "c7",
+     "value": -10
+    },
+    {
+     "move": "d8",
+     "value": -12
+    },
+    {
+     "move": "f7",
+     "value": -16
+    },
+    {
+     "move": "b7",
+     "value": -17
+    },
+    {
+     "move": "g7",
+     "value": -18
+    },
+    {
+     "move": "b6",
+     "value": -21
+    },
+    {
+     "move": "b2",
+     "value": -22
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-5",
+  "label": "Exercise 12-5",
+  "board": "----OO-----XXO----XXXOOO--XXXOO---XXXOOX--XOXOO-----OO-----OOO-- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "book g7 +8, best g7 +8 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "g7",
+     "value": 8
+    },
+    {
+     "move": "d7",
+     "value": 2
+    },
+    {
+     "move": "c7",
+     "value": -4
+    },
+    {
+     "move": "h6",
+     "value": -4
+    },
+    {
+     "move": "h4",
+     "value": -8
+    },
+    {
+     "move": "h7",
+     "value": -10
+    },
+    {
+     "move": "g8",
+     "value": -12
+    },
+    {
+     "move": "h2",
+     "value": -14
+    },
+    {
+     "move": "g1",
+     "value": -16
+    },
+    {
+     "move": "g2",
+     "value": -20
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:12-6",
+  "label": "Exercise 12-6",
+  "board": "--O-OX--X-OOO----XOXOXOOOOOOXXX-OOOXOXX-OOOXXX--O-OXX------X-O-- X",
+  "bookMoves": [
+   "d1"
+  ],
+  "task": {
+   "type": "best-move",
+   "accept": "best"
+  },
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "book d1 +2, best d1 +2 (level 24)",
+  "engine": {
+   "level": 24,
+   "exact": false,
+   "moves": [
+    {
+     "move": "d1",
+     "value": 2
+    },
+    {
+     "move": "b2",
+     "value": -2
+    },
+    {
+     "move": "a3",
+     "value": -8
+    },
+    {
+     "move": "g2",
+     "value": -10
+    },
+    {
+     "move": "b1",
+     "value": -10
+    },
+    {
+     "move": "h2",
+     "value": -22
+    },
+    {
+     "move": "b8",
+     "value": -24
+    },
+    {
+     "move": "b7",
+     "value": -28
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-1",
+  "label": "Exercise 13-1",
+  "board": "XOXXXXXXXXXXOOOOXXXXXXOOXXXOXXOXXXXXOXOOXXOOOOO-XOOOXOO-OOOOOOOO X",
+  "bookMoves": [
+   "h7"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "h7",
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "book h7 +2, best h7 +2 (exact); book score Black 33, engine Black 33 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "h7",
+     "value": 2
+    },
+    {
+     "move": "h6",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-2",
+  "label": "Exercise 13-2",
+  "board": "OOOOOOOXOXXXXOOXOOXOOOOXOOXOOOOXXOXOOXXXXOOOXXXXXOOXXXXX--OOOOXO X",
+  "bookMoves": [
+   "a8"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "a8",
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "book a8 +2, best a8 +2 (exact); book score Black 33, engine Black 33 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a8",
+     "value": 2
+    },
+    {
+     "move": "b8",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-3",
+  "label": "Exercise 13-3",
+  "board": "XOOOOOOOXXOOXOOOXXOOOOOOXXOOOOOOXXOXOOOXXXXOOOOXXXOOOOOXXOO--OOX X",
+  "bookMoves": [
+   "d8"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "d8"
+  ],
+  "verdict": "agrees",
+  "detail": "book d8 +10, best d8 +10 (exact); book score Black 37, engine Black 37 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "d8",
+     "value": 10
+    },
+    {
+     "move": "e8",
+     "value": -4
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-4",
+  "label": "Exercise 13-4",
+  "board": "-XXXXXXXO-XOOOXOOOXXOXOOOXOXXOOOOXXXXXXOO-XOOOXOOXXOOOOOXXXXXXXO O",
+  "bookMoves": [
+   "b2"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "b2",
+   "b6"
+  ],
+  "verdict": "agrees",
+  "detail": "book b2 +2, best b2 +2 (exact); book score White 33, engine White 33 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b2",
+     "value": 2
+    },
+    {
+     "move": "b6",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-5",
+  "label": "Exercise 13-5",
+  "board": "--XXXXOXX-XXXXOXXXXOXOOXXXXXOXOXXOXOXOOXXXOXOXOXXXXOOOOOOXXXXXXX O",
+  "bookMoves": [
+   "a1"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "book a1 +4, best a1 +4 (exact); book score White 34, engine White 34 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "a1",
+     "value": 4
+    },
+    {
+     "move": "b2",
+     "value": -2
+    },
+    {
+     "move": "b1",
+     "value": -10
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:ex:13-6",
+  "label": "Exercise 13-6",
+  "board": "XXXXXXXOOOOXXOXOOOOXXXXOOOXOXXOOOOXXXOXOXOOXOOXO-XXXXXXO--OOOOXO O",
+  "bookMoves": [
+   "b8"
+  ],
+  "task": {
+   "type": "best-move-and-score"
+  },
+  "answer": [
+   "b8",
+   "a8",
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book b8 +2, best b8 +2 (exact); book score White 33, engine White 33 ✓",
+  "engine": {
+   "level": 60,
+   "exact": true,
+   "moves": [
+    {
+     "move": "b8",
+     "value": 2
+    },
+    {
+     "move": "a8",
+     "value": 0
+    },
+    {
+     "move": "a7",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "rose:puzzle:3",
+  "label": "Puzzle 3",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "----------------XO-OOO-OXXOOOXOOXXXXXOOOXXOXXO--X-XOOO----XXX--- X",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:1",
+  "label": "Puzzle 1",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "-OOOO---O-OOX--OOOXXXOOOOOOXXOO-OOOXXOO--OXXXXOO-OXXXXXOOOXOOO-- X",
+  "bookMoves": [
+   "a6"
+  ],
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:2",
+  "label": "Puzzle 2",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "---O-O--O-XOXO--OOOOXO-OOXXXXOOO-XXOOOOOX-XXXXXO--OOXX---OO---X- O",
+  "bookMoves": [
+   "b6"
+  ],
+  "answer": [
+   "b6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:6",
+  "label": "Puzzle 6",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "----OO--O-OOOO--OOOXXOO--OXOXXO--OOXXOOO-OOXOOOOO-OOOX-O----XXX- X",
+  "bookMoves": [
+   "a5"
+  ],
+  "answer": [
+   "a5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:4",
+  "label": "Puzzle 4",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "-XX-----X-XXXX-O-XXXOOOO-XOOXOXO-XXXXOOO-XOXOOOO--OOOO-O-OOOOOO- O",
+  "bookMoves": [
+   "g1"
+  ],
+  "answer": [
+   "g1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:5",
+  "label": "Puzzle 5",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "-X-------XX------OXXX----O-XXXX---XXXOXX-OOOOXXX--XXOX-X-X--XX-- O",
+  "bookMoves": [
+   "h4"
+  ],
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:7",
+  "label": "Puzzle 7",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "-X--XX---OXXXX-XXXOXXXXXXXXOXXOXXXOXOXXX-XOXOOXX--XXXO----OOOOO- O",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:8",
+  "label": "Puzzle 8",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "--XXXX----XOOO-OOOXXOOOO-OXXOXOOOOXXOOOOOOXOOOO---OOOO-----X-OO- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:9",
+  "label": "Puzzle 9",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": true
+  },
+  "board": "-XXXXX----XXXX--XXXXXXXXXXXXXXX-XXXXXX---OOOX-----OX-X----O----- X",
+  "bookMoves": [
+   "a6"
+  ],
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:10",
+  "label": "Puzzle 10",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "--XXX-----XOXX---XXOXXOOXXXOOOOO-XOXXOOOXXXOOOOO--XXXO-O--O--OO- O",
+  "bookMoves": [
+   "e8"
+  ],
+  "answer": [
+   "e8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:11",
+  "label": "Puzzle 11",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "----------O-OO-X-OOOOXXXOOOOOXXXOOOOOXXXOXXXXXXX--XOXX----XXXX-- X",
+  "bookMoves": [
+   "g1"
+  ],
+  "answer": [
+   "g1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:12",
+  "label": "Puzzle 12",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "---OOOO---OOOO--O-OOO-OXOOOXOXX-OOXOXXOO-OOXXOOO-OOOXO-O--XXXX-- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:13",
+  "label": "Puzzle 13",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 2,
+   "orWin": false
+  },
+  "board": "-XXXXX----XXOO---OOOOXOO-XXOXXXOOXOXOOXOXXXOOOXO-XOOXOOO-OOOOOO- X",
+  "bookMoves": [
+   "a3"
+  ],
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:14",
+  "label": "Puzzle 14",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "------------------XXX--O--XOXXO--XXXXXX-XXXOOXXX--OOOO----OOOO-- O",
+  "bookMoves": [
+   "h5"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:15",
+  "label": "Puzzle 15",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXX-O----XXOO-XXOOXXXX-XXXXXXXOXXXXOXX--XXXOXXX---OX-----XXX--- O",
+  "bookMoves": [
+   "h5"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:16",
+  "label": "Puzzle 16",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOO--O-OXXO-OOOXOXXOOOOOOOXO-OOXXOOXX-OOOOOXX-------X-------- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:17",
+  "label": "Puzzle 17",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XX--XX---XOXX----XOOOX--XXOXXOXXXOOOXXXXXOXXXX---XXX-----XXX--- O",
+  "bookMoves": [
+   "e1"
+  ],
+  "answer": [
+   "e1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:18",
+  "label": "Puzzle 18",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----XXX---OOXX-X--OXXOXX--OOXOOX--OOOOXX--OXOXX---XXOO-----XXXX- O",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:21",
+  "label": "Puzzle 21",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOO------OOOX--XOOXOXXXOOOXXXX-OOOXXXX--OOOOX--O-OOOO---OOO---- X",
+  "bookMoves": [
+   "g8"
+  ],
+  "answer": [
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:19",
+  "label": "Puzzle 19",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----------O-----OOO--XO--OOOOOOX-OXXOOXXOOOXXOXXO-OOXX-X-OO-XX-- X",
+  "bookMoves": [
+   "h2"
+  ],
+  "answer": [
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:20",
+  "label": "Puzzle 20",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "corner": "a8",
+   "orWin": false
+  },
+  "board": "OOOOOOO-OOOOOO-OOOXXXXOOOOOXXOXOOOOOXOOOOOOXOO--O-OOOO---OO-X--- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:23",
+  "label": "Puzzle 23",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---OOO----OOO----OOOOX--XXXOXXX--XOOOXX--XXXOOX-X-XXXX---XXXXXX- O",
+  "bookMoves": [
+   "a3"
+  ],
+  "answer": [
+   "a3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:24",
+  "label": "Puzzle 24",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXX---X--XXX-X-XXXXXXXOXXOXOOXOOXXXOOXOOXXXOOXO-XXXXO---XXXXX- O",
+  "bookMoves": [
+   "b8"
+  ],
+  "answer": [
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:22",
+  "label": "Puzzle 22",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XX------OXOO--XXOOOO--OXXOXOOO-OXOOO--OOOOOO----OO--------O--- X",
+  "bookMoves": [
+   "g3"
+  ],
+  "answer": [
+   "g3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:25",
+  "label": "Puzzle 25",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---XXXX----XXX---XXXXXOOXXXXOOOO-XXXXXXXOXXXXXX---XXX-----OO---- O",
+  "bookMoves": [
+   "a5"
+  ],
+  "answer": [
+   "a5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:26",
+  "label": "Puzzle 26",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--X-X-----XXXX----XXXX----XXXXXO-XXOXXX---XXXXXX--XXXO---X--XO-- O",
+  "bookMoves": [
+   "h5"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:27",
+  "label": "Puzzle 27",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "------O-X---OO--XXOOOOXXXOXXXXXOXXXXXXOOXXXXXOXXXOOOXXXXX--XXXXX X",
+  "bookMoves": [
+   "d2"
+  ],
+  "answer": [
+   "d2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:28",
+  "label": "Puzzle 28",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXX----XXXX-XOXXXXXXXOOXXXOXXOOOXOOOXO-O-X--XO--------------- X",
+  "bookMoves": [
+   "f6"
+  ],
+  "answer": [
+   "f6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:29",
+  "label": "Puzzle 29",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---X------OX------OOOO-XOOOOOOO-OOOOOOOOOOOOOOOOOOOOOO--O-OOOO-- O",
+  "bookMoves": [
+   "e3"
+  ],
+  "answer": [
+   "c1"
+  ],
+  "verdict": "replaced",
+  "detail": "book move e3 is not legal on the printed board; forced solution: c1"
+ },
+ {
+  "id": "rose:puzzle:30",
+  "label": "Puzzle 30",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXXX----XXX-XOOOOXXXXXXXOOXOX-XOOOOOXXXXXOXO---XXOO----XOOX-- O",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "caption names the wrong side; white to move; unique solution"
+ },
+ {
+  "id": "rose:puzzle:31",
+  "label": "Puzzle 31",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--X-O---X-X-O---XXXOOOOOXXXXXXOOXXXOXXXOXXXOOX-OX-OXXXXO-OOOO--- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "no forced corner in 3 exists on the printed board"
+ },
+ {
+  "id": "rose:puzzle:32",
+  "label": "Puzzle 32",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----------OOOO---OXOOXO--OOOXOO-XOOOOOO-XXOOOO----OOXO-----OOO-- X",
+  "bookMoves": [
+   "g6"
+  ],
+  "answer": [
+   "g6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:33",
+  "label": "Puzzle 33",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--O--O----OOOO--OXXOOOO-OXXXOXOOOOOOOXO-OOOOOXOOO-OOOO----X-O--- X",
+  "bookMoves": [
+   "d8"
+  ],
+  "answer": [
+   "d8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:34",
+  "label": "Puzzle 34",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----X-----XXX---XOOXXXX-XOOXXXXXXXXOOOX-XXXXOOXXX-XXXX-----XX--- O",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:35",
+  "label": "Puzzle 35",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXXX----OOOO---OOOXXOOOOXOOOO--OOXOOXOOOXOOOO---OOXX----O-XX-- X",
+  "bookMoves": [
+   "h6"
+  ],
+  "answer": [
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:36",
+  "label": "Puzzle 36",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOO--O-XXXO--OOOOXOOOOXXOXXX-OXOOXXX-OOXOOOXO--XOOO---XXXXXX- O",
+  "bookMoves": [
+   "h5"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:39",
+  "label": "Puzzle 39",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--O-OX----OOOX--OOOOXOXOOOOOXXOO-OOOOXXO-OXOOOOOO-XXOXO---OXXO-- X",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1",
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "also solves: b2"
+ },
+ {
+  "id": "rose:puzzle:37",
+  "label": "Puzzle 37",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---------------X--OOOXXXXOOXOOXXXXOOXOXXXXOOOOXX--OOOO-X----OO-- X",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:38",
+  "label": "Puzzle 38",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XX-OO--O-XXXX--OXOOXXOOOXOXOXXO-OXOOOOXXXXOXXOO--XXXX---OO--OO- O",
+  "bookMoves": [
+   "a5"
+  ],
+  "answer": [
+   "a5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:40",
+  "label": "Puzzle 40",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----XXX--OXXXX-X-OOOOXXX-XXXXOXXXXXXXXXXXOXOXXOXX-OX------XXX--- O",
+  "bookMoves": [
+   "a4"
+  ],
+  "answer": [
+   "a4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:41",
+  "label": "Puzzle 41",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-----------------OOOOOOX-OOOOOXOXXXXXOXOXXXXXOOOX-OOOO----OOOO-- O",
+  "bookMoves": [
+   "a4"
+  ],
+  "answer": [
+   "a4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:42",
+  "label": "Puzzle 42",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----------------XOXXXXXXXXOOOOXXXOXXXXXXXXOXXXXXX-XXXX----XO-O-- O",
+  "bookMoves": [
+   "b8"
+  ],
+  "answer": [
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:43",
+  "label": "Puzzle 43",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----XX--O-XXX---OOXOOX--OOXOXOX-OOXXOXOO-OXXXOOO-XXXXX-O-XXXXXX- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:44",
+  "label": "Puzzle 44",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-X--X-----XXX---OXXXXX--OOXXXX--OOOOXX--OOOXXXX-OOOOXX--OOOOX--- O",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:45",
+  "label": "Puzzle 45",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXX--X---XXXX--OXXXXX--OOXOXX--OOOOOX--OOOOXXX-OOOOXX--OOOO---- O",
+  "bookMoves": [
+   "f8"
+  ],
+  "answer": [
+   "f8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:46",
+  "label": "Puzzle 46",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXX--X---XXXX--OXXXXX--OOXOXX--OOOOOXX-OOOOXXX-OOOOXX--OOOOX--- O",
+  "bookMoves": [
+   "g4"
+  ],
+  "answer": [
+   "g4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:47",
+  "label": "Puzzle 47",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-------------O----OOOO-O--OOXOOO-OOOXXXO-OXXXOOO--OOXO-O--OOOOO- X",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:48",
+  "label": "Puzzle 48",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXX-----XOO----OXXOOO--OOXXOOOOOOXOXOOOOOOOOOO-OXOO-O--OOOOO- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:49",
+  "label": "Puzzle 49",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----------O------OOOOOXXOOOOXOOXOOXOOXXXOXXOXOXXO-OOXO------XXX- X",
+  "bookMoves": [
+   "b8"
+  ],
+  "answer": [
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:50",
+  "label": "Puzzle 50",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOO-XX---OOXX--OXOOXXX-XXXXOXX-XXXOOXXX-XXXXXXO--XXX-----X-X--- O",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:51",
+  "label": "Puzzle 51",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXX----XXOX-XXXOXOOXXXXOXXOXXXXXXXOXX--XXOOXX---XXX-X---XXXX- O",
+  "bookMoves": [
+   "c7"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "no forced corner in 3 exists on the printed board"
+ },
+ {
+  "id": "rose:puzzle:52",
+  "label": "Puzzle 52",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXX-----XXO--OOOOXOOOOOOXOXO-XOOXXXXOOXXXXOXX--XOOO----O-OO-- X",
+  "bookMoves": [
+   "a4"
+  ],
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "answer printed mirrored a↔h (a4 → h4)"
+ },
+ {
+  "id": "rose:puzzle:53",
+  "label": "Puzzle 53",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---XXXX-X--XOX-XXXOXXOXX-XOOXOOX-XOOOOXX-XOOOOXX--OOX--X--XXX--- O",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:54",
+  "label": "Puzzle 54",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXXXX--XXXXXX-OOXXXXO-OOXXXOOOOXXXXOOOOOOOXOOOO-O----O-O------ X",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:57",
+  "label": "Puzzle 57",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--X-X-O-X-OXXX-XXXXXOOXX-XOXXXXXOOXXOXXXOOOXOXX-O-XXXXX---XXXXXX O",
+  "bookMoves": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:55",
+  "label": "Puzzle 55",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOO-OO-XOOXXOOXXOXXXOOXXOXXOOOXXXXXOOOOXXOO-O-XXXO----XXXX--- X",
+  "bookMoves": [
+   "a7"
+  ],
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:56",
+  "label": "Puzzle 56",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-O-XXX----OOOO--OOXXOO--OXXOOOO-OOOXXXX-OOOXXXO---XXXX-O--XXXX-- X",
+  "bookMoves": [
+   "c1"
+  ],
+  "answer": [
+   "c1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:58",
+  "label": "Puzzle 58",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "O-XX-OO-OXOOOO-OOXOXXXOOXOOOXOOOXOOOOO-OOXXOX----XOOO----OOOOO-- X",
+  "bookMoves": [
+   "g5"
+  ],
+  "answer": [
+   "g5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:59",
+  "label": "Puzzle 59",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOO----XXOO--OOOXOXOO-OXOOXXO-OOXXOOOOOOXOOOO--OOOO-O--XO-OO- X",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b8"
+  ],
+  "verdict": "replaced",
+  "detail": "book move b7 does not force a corner; forced solution: b8"
+ },
+ {
+  "id": "rose:puzzle:60",
+  "label": "Puzzle 60",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOOO---OOOXXOXXOOOXX-XOOXXXXOXOOXOXOO-OOO-OXXO-OX-----O--X--- X",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:61",
+  "label": "Puzzle 61",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---O------XXXX---XXXOOXX-OXOOOOO-XXXXOOOXXXOOOOX--OXOO---O--OOO- O",
+  "bookMoves": [
+   "c1"
+  ],
+  "answer": [
+   "c1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:62",
+  "label": "Puzzle 62",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-X-OOO--XOOXXXO-XOOXXOX--OXOOXO-XOXOOOXXXOOXXOOX--OXOXO----OO-X- O",
+  "bookMoves": [
+   "h4"
+  ],
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:63",
+  "label": "Puzzle 63",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----X---X-OXXX--XXOXXOXOXXOOOOOOXOOXOOXOXXOXOOXOX-OXXX---O--OO-- O",
+  "bookMoves": [
+   "d8"
+  ],
+  "answer": [
+   "d8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:64",
+  "label": "Puzzle 64",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXX-----OOX-----OOOOXX--XXOOO-XXXXXOXXXXXXOXXXX-XOOX---X-OO-X- O",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "answer printed mirrored a↔h (b7 → g7)"
+ },
+ {
+  "id": "rose:puzzle:65",
+  "label": "Puzzle 65",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOOOO---OOOO-OXXXOXXOO--XOOOOO--XXOOXO-XXXOXOO--XXOX-O--XXXXX- O",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:66",
+  "label": "Puzzle 66",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---OOOO---OOOOX-OOOOOXXOOXXXXOXXOOOXXXXXOO-XXOOO-O-XXO-------OO- X",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "answer printed mirrored a↔h (a2 → h2)"
+ },
+ {
+  "id": "rose:puzzle:67",
+  "label": "Puzzle 67",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XX-OO----XXXX---XOXOOXX-XXOXOX--XXXOOOO-XXOOOOO--XXXO-O--XXXXX- O",
+  "bookMoves": [
+   "h4"
+  ],
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:68",
+  "label": "Puzzle 68",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOOO----XOOO-O-OOOOOO-OOOXOOXXOXOOOXX-OOXOXOX---OXOO-X--OOO--- O",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:69",
+  "label": "Puzzle 69",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "---OOO----OXXX--OOXXOXOXOXOXXXXXOOXXXXOO-OXOXXO---OOXO-----OOO-- X",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:70",
+  "label": "Puzzle 70",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOO-----XOOXXXOOXXXXOXOOXXOOOOOOOOOXXOOOOOXOXO-O-XXXO----OOOO-- X",
+  "bookMoves": [
+   "e1"
+  ],
+  "answer": [
+   "e1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:71",
+  "label": "Puzzle 71",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOO---O-XOO--OOOXXOOOOOOOXXOX-OOOXXXO--OXXXOOO-OXXOO-OOOXXOO-- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:72",
+  "label": "Puzzle 72",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "OO--OOO--OOOXO-O-OOXXXOO-OOOOXOO-OXXXXOOOOXXXXOOO-OOOOOO-OO--OOO X",
+  "bookMoves": [
+   "d1"
+  ],
+  "answer": [
+   "d1"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:75",
+  "label": "Puzzle 75",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XX------XX-O--XXXXXO--XXXOXO--XOOOOOO--OOOXO--O--------------- X",
+  "bookMoves": [
+   "h5"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:73",
+  "label": "Puzzle 73",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "O-X-OOO-OXXOOO--OXOOXOOOOXOOOO--OXOOOO--XXOOXXO-XOOOOO-O---OOOO- X",
+  "bookMoves": [
+   "c8"
+  ],
+  "answer": [
+   "c8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:74",
+  "label": "Puzzle 74",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXXX----XXXX---OXOXXXX-OOOOXXX--OOXXOX-OOOXXXX---OOX------OO-- X",
+  "bookMoves": [
+   "d8"
+  ],
+  "answer": [
+   "d8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:76",
+  "label": "Puzzle 76",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXXXXX--OOOXXX--XOOXXX-OOOXOOXOOOXOOOX--XOOOXX--OOOOXX-OOOOO-- X",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:77",
+  "label": "Puzzle 77",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXXX----XXO-O-XXXOXXOXXXXXOOOXXXXOXXO-XXOXXXO--XXXX----XXXX-- O",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "no forced corner in 3 exists on the printed board"
+ },
+ {
+  "id": "rose:puzzle:78",
+  "label": "Puzzle 78",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--XXXXX-X-XXXX--XXXXXXXOXXOXXOXXXOOXXXXXXXXOOXXO-XXXOX----OOOO-- O",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:79",
+  "label": "Puzzle 79",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOO-----OX-----XOOO-X-OOXOXXX-OOOOOXOOOOXOOOOOO-OOOO---OOOOOO- O",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:80",
+  "label": "Puzzle 80",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OXXX----XOXO---XXXXOX--OXXOXOOXXOXOOXO-OXXXXXO--OXXX----XXXX-- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:81",
+  "label": "Puzzle 81",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----OOO-----OX---OXXXXX--OXXXXX-OOOXXXOOOOXOOOXOO-OOXO-O-OOOOO-- X",
+  "bookMoves": [
+   "a2"
+  ],
+  "answer": [
+   "a2",
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "also solves: h4"
+ },
+ {
+  "id": "rose:puzzle:82",
+  "label": "Puzzle 82",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOOO----XXXX----XXXOOO--OXXXXX--OOXXOX--OOXXOO--OXOXX--OOOOOO- O",
+  "bookMoves": [
+   "b4"
+  ],
+  "answer": [
+   "b4"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:83",
+  "label": "Puzzle 83",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----XXX-X-OXXX--XOXOXXXOXXOOOOOOXOOXOOX-X-XXOOXX--OOXO-X----X--- O",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:84",
+  "label": "Puzzle 84",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOOO-----XXX-OOOXOOOXO-OXOOOXOOOXOOOXO-OXOOOXO--OXXX----OOOOO- X",
+  "bookMoves": [
+   "c2"
+  ],
+  "answer": [
+   "c2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:85",
+  "label": "Puzzle 85",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-OOOOO--O-OOO----XXXXX---OOXOOOOO--XOO----OXOOO----XO--O--OXO--- X",
+  "bookMoves": [
+   "g5"
+  ],
+  "answer": [
+   "g5"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:86",
+  "label": "Puzzle 86",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OOOO----OOOO--OXOOOXOOOXOOOXOOOXXXXXOOOXOOOXOO-XOOOX-O-OOOOOO- X",
+  "bookMoves": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:87",
+  "label": "Puzzle 87",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-----------------O-O-O----XXXX----XOOO----XXXO----XOOO----XXXX-- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:88",
+  "label": "Puzzle 88",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--OO----O-XOO--OOOXOOOOOOOXOOOOOOOXOOOOO-OXXXXO----OOO-----OO--- X",
+  "bookMoves": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:89",
+  "label": "Puzzle 89",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "--X-OOO---XOOO----XOOOO--OXOOOO-OOXXXXXOOOOOOOOO--OO-O-O-------- X",
+  "bookMoves": [
+   "h3"
+  ],
+  "answer": [
+   "h3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:90",
+  "label": "Puzzle 90",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----OO----OOOO--OOOXXOO-OOXOOXO-OOXOOXOO-OXOOXO---OXXO----O-OO-- X",
+  "bookMoves": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:93",
+  "label": "Puzzle 93",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----OOO---OOOO--OOXXXXO--OXOOXOOOOXOOXOO-OXXXXOO--XO-X-O-OOOO--- X",
+  "bookMoves": [
+   "e7"
+  ],
+  "answer": [
+   "e7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:91",
+  "label": "Puzzle 91",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----OO--O-OOXO-OOXXXXXOOOOOXXO-OOOXOXO--OXOOX-O-O-OOXO----OOOOO- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:92",
+  "label": "Puzzle 92",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "----------OOO---OOXOOOOOOXXXXXOOOOXOXO-O-OXOOO----XXXX---OOOOO-- X",
+  "bookMoves": [
+   "g7"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:94",
+  "label": "Puzzle 94",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "OOX---X-OOOOOOXXO-O-O-X-XXXXOXX-X-OOO-X-XXOOXOX-X-X-O-XXOOOOOOXO O",
+  "bookMoves": [
+   "d3"
+  ],
+  "answer": [
+   "d3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:95",
+  "label": "Puzzle 95",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "O-X-O-X-OOOOOOXXO-O-O-X-XXXOXOXOX-O-O-O-XXOOXOXXOOX-XXO-OOOXOOXO O",
+  "bookMoves": [
+   "d7"
+  ],
+  "answer": [
+   "d7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:96",
+  "label": "Puzzle 96",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-O-XO-X-OOOXOOXXO-OOO-X-OOXOXXXO-OX-OXO-XXXOXOXXXXX-OXO--OOXX-XO O",
+  "bookMoves": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:97",
+  "label": "Puzzle 97",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 3,
+   "orWin": false
+  },
+  "board": "-XXXXXX-XXX---XXX---X--XX--OXO-XX--OXX-XX--OX--XXX----XX-XXXXXXX O",
+  "bookMoves": [
+   "f3"
+  ],
+  "answer": [
+   "f3"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:98",
+  "label": "Puzzle 98",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 4,
+   "orWin": false
+  },
+  "board": "---------------------------OX----O-XXX---OOXXX----OO-O-----O--O- X",
+  "bookMoves": [
+   "f8"
+  ],
+  "answer": [
+   "f8"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ },
+ {
+  "id": "rose:puzzle:99",
+  "label": "Puzzle 99",
+  "task": {
+   "type": "take-corner",
+   "inMoves": 4,
+   "corner": "h8",
+   "orWin": false
+  },
+  "board": "-OOOOO-X--OOOOOXXOOOXOXXXXXOOOXXXOOOOOXXXOOOOOXXX-OOOO-X-OOOOOO- X",
+  "bookMoves": [
+   "b7"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "unique solution"
+ }
+]

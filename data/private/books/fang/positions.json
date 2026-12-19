@@ -1,0 +1,3522 @@
+[
+ {
+  "id": "fang:p005-i1",
+  "boardId": "p005-i1",
+  "page": 5,
+  "caption": [],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------------------------OX------XO--------------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p007-i1",
+  "boardId": "p007-i1",
+  "page": 7,
+  "caption": [
+   "STANDARD START POSITION"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------------------------OX------XO--------------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p007-i2",
+  "boardId": "p007-i2",
+  "page": 7,
+  "caption": [
+   "AFTER BLACK PLAYS E6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "---------------------------OX------XX-------X------------------- O",
+  "checks": [
+   "black e6 after p007-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p007-i3",
+  "boardId": "p007-i3",
+  "page": 7,
+  "caption": [
+   "BEFORE WHITE PLAYS F4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------------------------OX------XX-------X------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p007-i4",
+  "boardId": "p007-i4",
+  "page": 7,
+  "caption": [
+   "AFTER WHITE PLAYS F4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "---------------------------OOO-----XX-------X------------------- X",
+  "checks": [
+   "white f4 after p007-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p008-i1",
+  "boardId": "p008-i1",
+  "page": 8,
+  "caption": [
+   "BEFORE BLACK PLAYS C3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------------------------OOO-----XX-------X------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p008-i2",
+  "boardId": "p008-i2",
+  "page": 8,
+  "caption": [
+   "AFTER BLACK PLAYS C3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------X--------XOO-----XX-------X------------------- O",
+  "checks": [
+   "black c3 after p008-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p008-i3",
+  "boardId": "p008-i3",
+  "page": 8,
+  "caption": [
+   "BEFORE WHITE PLAYS C5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "----------O------XXXX-----XXXO-----XX------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p008-i4",
+  "boardId": "p008-i4",
+  "page": 8,
+  "caption": [
+   "AFTER WHITE PLAYS C5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "----------O------XOXX-----OXXO----OXX------OX------------------- X",
+  "checks": [
+   "white c5 after p008-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p009-i1",
+  "boardId": "p009-i1",
+  "page": 9,
+  "caption": [
+   "BEFORE BLACK PLAYS D2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "----------O------XXXX-----XXXO-----XX------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p009-i2",
+  "boardId": "p009-i2",
+  "page": 9,
+  "caption": [
+   "AFTER BLACK PLAYS D2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "----------OO-----XXOO-----XOXO-----OX------OX------------------- X",
+  "checks": [
+   "white d2 after p009-i1"
+  ],
+  "notes": [
+   "caption names the wrong player (the move is white d2)"
+  ],
+  "problems": []
+ },
+ {
+  "id": "fang:transcript:p010-i1",
+  "boardId": "p010-i1",
+  "page": 10,
+  "caption": [
+   "TRANSCRIPT"
+  ],
+  "kind": "transcript",
+  "task": {
+   "type": "transcript"
+  },
+  "toMove": "black",
+  "board": "---------------------------OX------XO--------------------------- X",
+  "sequence": [
+   {
+    "sq": "e6",
+    "player": "black"
+   },
+   {
+    "sq": "f4",
+    "player": "white"
+   },
+   {
+    "sq": "c3",
+    "player": "black"
+   },
+   {
+    "sq": "c4",
+    "player": "white"
+   },
+   {
+    "sq": "d3",
+    "player": "black"
+   },
+   {
+    "sq": "d6",
+    "player": "white"
+   },
+   {
+    "sq": "e3",
+    "player": "black"
+   },
+   {
+    "sq": "c2",
+    "player": "white"
+   },
+   {
+    "sq": "b3",
+    "player": "black"
+   },
+   {
+    "sq": "c5",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "8/10",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 8/10)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p010-i2",
+  "boardId": "p010-i2",
+  "page": 10,
+  "caption": [
+   "FINAL POSITION"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "----------O------XOXX-----OXXO----OXX------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p011-i1",
+  "boardId": "p011-i1",
+  "page": 11,
+  "caption": [
+   "EXAMPLE POSITION"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "------------------XXXX----XXOO----OOOO----OOXO-----OX----------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:transcript:p011-i2",
+  "boardId": "p011-i2",
+  "page": 11,
+  "caption": [
+   "EXAMPLE TRANSCRIPT"
+  ],
+  "kind": "transcript",
+  "task": {
+   "type": "transcript"
+  },
+  "toMove": "black",
+  "board": "------------------XXXX----XXOO----OOOO----OOXO-----OX----------- X",
+  "sequence": [
+   {
+    "sq": "c8",
+    "player": "black"
+   },
+   {
+    "sq": "f7",
+    "player": "white"
+   },
+   {
+    "sq": "b4",
+    "player": "black"
+   },
+   {
+    "sq": "b5",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "4/4",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 4/4)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p011-i3",
+  "boardId": "p011-i3",
+  "page": 11,
+  "caption": [
+   "Final Position"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "------------------XXXX---XXXOO---OOOOO----OXOO-----XXO----X----- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:transcript:p012-i1",
+  "boardId": "p012-i1",
+  "page": 12,
+  "caption": [
+   "SEELEY VS.SHAMAN –2002WORLD OTHELLO"
+  ],
+  "kind": "transcript",
+  "task": {
+   "type": "transcript"
+  },
+  "toMove": null,
+  "board": "---------------------------OX------XO--------------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": [
+   "full game drawn in final colours: take this game from the WTHOR database"
+  ]
+ },
+ {
+  "id": "fang:p012-i2",
+  "boardId": "p012-i2",
+  "page": 12,
+  "caption": [
+   "THELLO CHAMPIONSHIP –FINALS –GAME 1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "OOOOOOOOOOOOOXXOOXOOXXOOOOXXXOXXOXXXOOXXOXXOXOXXOXXXXXXXOOOOOOOX X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:transcript:p012-i3",
+  "boardId": "p012-i3",
+  "page": 12,
+  "caption": [
+   "CASPARD VS.MURAKAMI –1998WORLD O"
+  ],
+  "kind": "transcript",
+  "task": {
+   "type": "transcript"
+  },
+  "toMove": null,
+  "board": "---------------------------OX------XO--------------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": [
+   "full game: move numbers unreadable (OCR agrees 12/60); take this game from the WTHOR database"
+  ]
+ },
+ {
+  "id": "fang:p012-i4",
+  "boardId": "p012-i4",
+  "page": 12,
+  "caption": [
+   "THELLO CHAMPIONSHIPS –FINALS –GAME 3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "XOOOOOOXXOOOOOOXXOXXXXOXXOOXOOOXXOXOXOOXXOOOOXOXXOOXXOOXOOOOOOOX X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:13-1",
+  "boardId": "p013-i1",
+  "page": 13,
+  "caption": [
+   "1.BLACK TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "legal-moves"
+  },
+  "toMove": "black",
+  "board": "------------O-----XXOO----XXOO----XOOO---X-OOOO-----OX---------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:13-2",
+  "boardId": "p013-i2",
+  "page": 13,
+  "caption": [
+   "2.WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "legal-moves"
+  },
+  "toMove": "white",
+  "board": "----XX----XXX---XXXXOO---XOOOO--OOXXOO--OOXXOOO-O-XOXX----XX-X-- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:13-3",
+  "boardId": "p013-i3",
+  "page": 13,
+  "caption": [
+   "3.BLACK TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "legal-moves"
+  },
+  "toMove": "black",
+  "board": "----XX----XXX---XXXXOX-OXXXXXXO-XXXOOO--XOOXOOO-XOOOOO--XOOOOX-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:13-4",
+  "boardId": "p013-i4",
+  "page": 13,
+  "caption": [
+   "4.WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "legal-moves"
+  },
+  "toMove": "white",
+  "board": "----XX---OXXXX--XOOXXX-OXOXXXXO-XOXXOXX-XOOXOOO-XOOOOO--XOOOOX-- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p015-i1",
+  "boardId": "p015-i1",
+  "page": 15,
+  "caption": [
+   "White To Play"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-XXXXXX-XXXXXXXXXXXXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p015-i2",
+  "boardId": "p015-i2",
+  "page": 15,
+  "caption": [
+   "WHITE PLAYS A1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OXXXXXX-XOXXXXXXXXOXXXXXXXXOXXXXXXXXXXXXXXXXXXXXXXXXXXXX-XXXXXX- O",
+  "checks": [
+   "white a1 after p015-i1",
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p015-i3",
+  "boardId": "p015-i3",
+  "page": 15,
+  "caption": [
+   "WHITE PLAYS A8"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXXXXXOXXXXXXXOXXXXXXXOXXXXXX- O",
+  "checks": [
+   "white a8 after p015-i2",
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p016-i1",
+  "boardId": "p016-i1",
+  "page": 16,
+  "caption": [
+   "WHITE PLAYS H8",
+   "White wins 40-24!"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OXXXXXX-OOXXXXXXOXOXXXXXOXXOXXXXOXXXOXXXOXXXXOXXOXXXXXOXOOOOOOOO O",
+  "checks": [
+   "white h8 after p015-i3",
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p016-i2",
+  "boardId": "p016-i2",
+  "page": 16,
+  "caption": [
+   "WHITE PLAYS H1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "OOOOOOOOOOXXXXOOOXOXXOXOOXXOOXXOOXXOOXXOOXOXXOXOOOXXXXOOOOOOOOOO X",
+  "checks": [
+   "white h1 after p016-i1",
+   "game over"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p016-i3",
+  "boardId": "p016-i3",
+  "page": 16,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OXXX----XXXXX---XXXXX---XXXXX----XXXX--------------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p017-i1",
+  "boardId": "p017-i1",
+  "page": 17,
+  "caption": [
+   "WHITE PLAYS E1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OOOOO---XXXXX---XXXXX---XXXXX----XXXX--------------------------- O",
+  "checks": [
+   "white e1 after p016-i3",
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p017-i2",
+  "boardId": "p017-i2",
+  "page": 17,
+  "caption": [
+   "WHITE PLAYS A5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "OOOOO---OXXOX---OXOXX---OOXXX---OXXXX--------------------------- O",
+  "checks": [
+   "white a5 after p017-i1",
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p017-i3",
+  "boardId": "p017-i3",
+  "page": 17,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXOO-XXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p018-i1",
+  "boardId": "p018-i1",
+  "page": 18,
+  "caption": [
+   "BLACK PLAYS H1–WHITE PASSES"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "checks": [
+   "black h1 after p017-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p018-i2",
+  "boardId": "p018-i2",
+  "page": 18,
+  "caption": [
+   "BLACK PLAYS G2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "XXXXXXXXXXXXXXX-OXXOOX--OOOOXO--OOOXOO--OOOOOO----OO--------O--- O",
+  "checks": [
+   "black g2 after p018-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p018-i3",
+  "boardId": "p018-i3",
+  "page": 18,
+  "caption": [
+   "WHITE PLAYS G3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXX-OXXOOOO-OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "checks": [
+   "white g3 after p018-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p018-i4",
+  "boardId": "p018-i4",
+  "page": 18,
+  "caption": [
+   "BLACK PLAYS H3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "XXXXXXXXXXXXXXX-OXXXXXXXOOOOXO--OOOXOO--OOOOOO----OO--------O--- O",
+  "checks": [
+   "black h3 after p018-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p019-i1",
+  "boardId": "p019-i1",
+  "page": 19,
+  "caption": [
+   "WHITE PLAYS H2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXOXOOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "checks": [
+   "white h2 after p018-i4"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p019-i2",
+  "boardId": "p019-i2",
+  "page": 19,
+  "caption": [
+   "BLACK PLAYS H4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXXXOOOOXO-XOOOXOO--OOOOOO----OO--------O--- O",
+  "checks": [
+   "black h4 after p019-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p019-i3",
+  "boardId": "p019-i3",
+  "page": 19,
+  "caption": [
+   "WHITE PLAYS H5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXXOOXXXXXXOOOOOXO-OOOOXOO-OOOOOOO----OO--------O--- X",
+  "checks": [
+   "white h5 after p019-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p019-i4",
+  "boardId": "p019-i4",
+  "page": 19,
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXO-XOOOXOO-XOOOOOO-X--OO--------O--- X",
+  "checks": [
+   "black h6 after p019-i3",
+   "white has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p020-i1",
+  "boardId": "p020-i1",
+  "page": 20,
+  "caption": [
+   "BLACK PLAYS G4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXOO-XOOOOOO-X--OO--------O--- X",
+  "checks": [
+   "black g4 after p019-i4",
+   "white has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p020-i2",
+  "boardId": "p020-i2",
+  "page": 20,
+  "caption": [
+   "BLACK PLAYS G5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXXXXXXOXXXXXXXOOOOXXXXOOOXXXXXOOOOOO-X--OO--------O--- X",
+  "checks": [
+   "black g5 after p020-i1",
+   "white has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:transcript:p020-i3",
+  "boardId": "p020-i3",
+  "page": 20,
+  "caption": [
+   "TRANSCRIPT OF WIPEOUT"
+  ],
+  "kind": "transcript",
+  "task": {
+   "type": "transcript"
+  },
+  "toMove": "black",
+  "board": "XXXXXOO-XXXXXO--OXXOOO--OOOOXO--OOOXOO--OOOOOO----OO--------O--- X",
+  "sequence": [
+   {
+    "sq": "h1",
+    "player": "black"
+   },
+   {
+    "sq": "g2",
+    "player": "black"
+   },
+   {
+    "sq": "g3",
+    "player": "white"
+   },
+   {
+    "sq": "h3",
+    "player": "black"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   },
+   {
+    "sq": "h4",
+    "player": "black"
+   },
+   {
+    "sq": "h5",
+    "player": "white"
+   },
+   {
+    "sq": "h6",
+    "player": "black"
+   },
+   {
+    "sq": "g4",
+    "player": "black"
+   },
+   {
+    "sq": "g5",
+    "player": "black"
+   },
+   {
+    "sq": "f7",
+    "player": "black"
+   },
+   {
+    "sq": "g6",
+    "player": "white"
+   },
+   {
+    "sq": "f8",
+    "player": "black"
+   },
+   {
+    "sq": "g8",
+    "player": "white"
+   },
+   {
+    "sq": "h7",
+    "player": "black"
+   },
+   {
+    "sq": "g7",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "black"
+   },
+   {
+    "sq": "e7",
+    "player": "black"
+   },
+   {
+    "sq": "d8",
+    "player": "black"
+   },
+   {
+    "sq": "c8",
+    "player": "black"
+   },
+   {
+    "sq": "b7",
+    "player": "black"
+   },
+   {
+    "sq": "a7",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "21/22",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 21/22)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:21-1",
+  "boardId": "p021-i1",
+  "page": 21,
+  "caption": [
+   "White To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX------------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:21-2",
+  "boardId": "p021-i2",
+  "page": 21,
+  "caption": [
+   "White To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX-------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:21-3",
+  "boardId": "p021-i3",
+  "page": 21,
+  "caption": [
+   "White To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX-------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:21-4",
+  "boardId": "p021-i4",
+  "page": 21,
+  "caption": [
+   "White To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX--------------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:21-1",
+  "boardId": "p022-i1",
+  "page": 22,
+  "caption": [
+   "3."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX------------------------- O",
+  "sequence": [
+   {
+    "sq": "h1",
+    "player": "white"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   },
+   {
+    "sq": "h3",
+    "player": "white"
+   },
+   {
+    "sq": "h4",
+    "player": "white"
+   },
+   {
+    "sq": "h5",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "5/5",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 5/5)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:21-2",
+  "boardId": "p022-i2",
+  "page": 22,
+  "caption": [
+   "4."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX-------- O",
+  "sequence": [
+   {
+    "sq": "a7",
+    "player": "white"
+   },
+   {
+    "sq": "a8",
+    "player": "white"
+   },
+   {
+    "sq": "b8",
+    "player": "white"
+   },
+   {
+    "sq": "c8",
+    "player": "white"
+   },
+   {
+    "sq": "d8",
+    "player": "white"
+   },
+   {
+    "sq": "e8",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "6/7",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 6/7)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:21-3",
+  "boardId": "p022-i3",
+  "page": 22,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX-------- O",
+  "sequence": [
+   {
+    "sq": "a7",
+    "player": "white"
+   },
+   {
+    "sq": "a8",
+    "player": "white"
+   },
+   {
+    "sq": "b8",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "white"
+   },
+   {
+    "sq": "g8",
+    "player": "black"
+   },
+   {
+    "sq": "c8",
+    "player": "white"
+   },
+   {
+    "sq": "d8",
+    "player": "white"
+   },
+   {
+    "sq": "e8",
+    "player": "white"
+   },
+   {
+    "sq": "f8",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "6/9",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 6/9)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:21-4",
+  "boardId": "p022-i4",
+  "page": 22,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX--------------------------- O",
+  "sequence": [
+   {
+    "sq": "g1",
+    "player": "white"
+   },
+   {
+    "sq": "a6",
+    "player": "white"
+   },
+   {
+    "sq": "b6",
+    "player": "white"
+   },
+   {
+    "sq": "g4",
+    "player": "white"
+   },
+   {
+    "sq": "g2",
+    "player": "black"
+   },
+   {
+    "sq": "f4",
+    "player": "white"
+   },
+   {
+    "sq": "g3",
+    "player": "black"
+   },
+   {
+    "sq": "g5",
+    "player": "white"
+   },
+   {
+    "sq": "g6",
+    "player": "black"
+   },
+   {
+    "sq": "h1",
+    "player": "white"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   },
+   {
+    "sq": "h5",
+    "player": "white"
+   },
+   {
+    "sq": "f5",
+    "player": "white"
+   },
+   {
+    "sq": "f7",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "12/14",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 12/14)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:23-1",
+  "boardId": "p023-i1",
+  "page": 23,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "worst-moves"
+  },
+  "toMove": "white",
+  "board": "--X-------XO-----XXOO----XXOXO----OOX------OX------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p023-i2",
+  "boardId": "p023-i2",
+  "page": 23,
+  "caption": [
+   "AFTER B1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-OX-------OO-----XXOO----XXOXO----OOX------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p023-i3",
+  "boardId": "p023-i3",
+  "page": 23,
+  "caption": [
+   "OR AFTER B2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "--X------OOO-----XOOO----XXOXO----OOX------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p024-i1",
+  "boardId": "p024-i1",
+  "page": 24,
+  "caption": [],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-O----O-O------O-----------XX------XX-----------O------O-O----O- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p024-i2",
+  "boardId": "p024-i2",
+  "page": 24,
+  "caption": [],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------O----O------------XX------XX------------O----O--------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p025-i1",
+  "boardId": "p025-i1",
+  "page": 25,
+  "caption": [
+   "BEFORE WHITE PLAYS G8"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "------------------XX-----XXXXO----OXOO----OOOO-----OOX------O--- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p025-i2",
+  "boardId": "p025-i2",
+  "page": 25,
+  "caption": [
+   "AFTER WHITE PLAYS G8"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------XX-----XXXXO----OXOO----OOOO-----OOO------O-O- X",
+  "checks": [
+   "white g8 after p025-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p025-i3",
+  "boardId": "p025-i3",
+  "page": 25,
+  "caption": [
+   "BLACK PLAYS F8 AND WINS THE H8CORNER"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------XX-----XXXXO----XXOO----OXOO-----OXO------OXO- O",
+  "checks": [
+   "black f8 after p025-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p026-i1",
+  "boardId": "p026-i1",
+  "page": 26,
+  "caption": [
+   "WHITE PLAYS H7"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------XX------OXXXXX--OOOOX----OOXO----OX--O-------- X",
+  "checks": [
+   "no earlier diagram shows the position before white h7"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p026-i2",
+  "boardId": "p026-i2",
+  "page": 26,
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------XX------OXXXXX--OOOOX----OOXXX---OX--O-------- O",
+  "checks": [
+   "black h6 after p026-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p026-i3",
+  "boardId": "p026-i3",
+  "page": 26,
+  "caption": [
+   "WHITE PLAYS H5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------XX------OXXXXX--OOOOOO---OOXXO---OX--O-------- X",
+  "checks": [
+   "white h5 after p026-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p026-i4",
+  "boardId": "p026-i4",
+  "page": 26,
+  "caption": [
+   "BLACK PLAYS H8"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------XX------OXXXXX--OOOOOX---OOXXX---OX--X-------X O",
+  "checks": [
+   "black h8 after p026-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p027-i1",
+  "boardId": "p027-i1",
+  "page": 27,
+  "caption": [
+   "By not giving up corners (and avoiding playing into C-squares and X-squares which may result in"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-XXXXXX---XOOX---OOOXOOO--OXXOO--OOOOO----XXOO-----X------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p028-i1",
+  "boardId": "p028-i1",
+  "page": 28,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--XX----O-XOOO--OOXXOO--OOOOOO----OOOO-----OOO------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p029-i1",
+  "boardId": "p029-i1",
+  "page": 29,
+  "caption": [
+   "BLACK PLAYS B5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XX----O-XOOO--OOXXOO--OOXOOO---XOOOO-----OOO------------------ O",
+  "checks": [
+   "black b5 after p028-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p029-i2",
+  "boardId": "p029-i2",
+  "page": 29,
+  "caption": [
+   "WHITE PLAYS A5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--XX----O-XOOO--OOXXOO--OOXOOO--OOOOOO-----OOO------------------ X",
+  "checks": [
+   "white a5 after p029-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p029-i3",
+  "boardId": "p029-i3",
+  "page": 29,
+  "caption": [
+   "BLACK PLAYS A5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XX----O-XOOO--OOXXOO--OXOOOO--X-OOOO-----OOO------------------ O",
+  "checks": [
+   "black a5 after p028-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p029-i4",
+  "boardId": "p029-i4",
+  "page": 29,
+  "caption": [
+   "WHITE PLAYS A6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--XX----O-XOOO--OOXXOO--OXOOOO--O-OOOO--O--OOO------------------ X",
+  "checks": [
+   "white a6 after p029-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p030-i1",
+  "boardId": "p030-i1",
+  "page": 30,
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXX---O-XXOO--OOXXOO--OOOOOO----OOOO-----OOO------------------ O",
+  "checks": [
+   "black e1 after p028-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p031-i1",
+  "boardId": "p031-i1",
+  "page": 31,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOOO---OOOO----------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p031-i2",
+  "boardId": "p031-i2",
+  "page": 31,
+  "caption": [
+   "BLACK PLAYS H6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-----X----OOOX--OOOOOOX---OOOXXX--OOXOXX---OOOOX---------------- O",
+  "checks": [
+   "black h6 after p031-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p032-i1",
+  "boardId": "p032-i1",
+  "page": 32,
+  "caption": [
+   "IF WHITE PLAYED G1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-----XO---OOOO--OOOOOOX---OOOXXX--OOXOXX---OOOOX---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p032-i2",
+  "boardId": "p032-i2",
+  "page": 32,
+  "caption": [
+   "IF WHITE PLAYS H3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-----X----OOOX--OOOOOOOO--OOOXOX--OOXOXX---OOOOX---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p032-i3",
+  "boardId": "p032-i3",
+  "page": 32,
+  "caption": [
+   "BLACK PLAYS H2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-----X----OOOX-XOOOOOOXX--OOOXOX--OOXOXX---OOOOX---------------- O",
+  "checks": [
+   "black h2 after p032-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p033-i1",
+  "boardId": "p033-i1",
+  "page": 33,
+  "caption": [
+   "IF WHITE PLAYS H2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-----X----OOOX-OOOOOOOO---OOOOXX--OOOOXX---OOOOX---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p033-i2",
+  "boardId": "p033-i2",
+  "page": 33,
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--X--X----OXOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "checks": [
+   "no earlier diagram shows the position before black e1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p033-i3",
+  "boardId": "p033-i3",
+  "page": 33,
+  "caption": [
+   "IF WHITE PLAYS D1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "--XO-X----OOOX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p033-i4",
+  "boardId": "p033-i4",
+  "page": 33,
+  "caption": [
+   "BLACK PLAYS E1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXXX----OOXX-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "checks": [
+   "black e1 after p033-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p034-i1",
+  "boardId": "p034-i1",
+  "page": 34,
+  "caption": [
+   "IF WHITE PLAYS E1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "--X-OX----OOOO-OOOOOXOO---OOOXXX--OOOOXX---OOOOX---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p034-i2",
+  "boardId": "p034-i2",
+  "page": 34,
+  "caption": [
+   "BLACK PLAYS D1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXXX----OOXO-OOOOOXXO---OOOXXX--OOOOXX---OOOOX---------------- O",
+  "checks": [
+   "black d1 after p034-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:35-1",
+  "boardId": "p035-i1",
+  "page": 35,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:35-2",
+  "boardId": "p035-i2",
+  "page": 35,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:35-3",
+  "boardId": "p035-i3",
+  "page": 35,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:35-4",
+  "boardId": "p035-i4",
+  "page": 35,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:35-1",
+  "boardId": "p036-i1",
+  "page": 36,
+  "caption": [
+   "3."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO-- X",
+  "sequence": [
+   {
+    "sq": "f1",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "1/1",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 1/1)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:35-2",
+  "boardId": "p036-i2",
+  "page": 36,
+  "caption": [
+   "4."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX-- X",
+  "sequence": [
+   {
+    "sq": "a7",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "1/1",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 1/1)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:35-3",
+  "boardId": "p036-i3",
+  "page": 36,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX-- X",
+  "sequence": [
+   {
+    "sq": "g8",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "1/1",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 1/1)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:35-4",
+  "boardId": "p036-i4",
+  "page": 36,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "forced-corner"
+  },
+  "toMove": "black",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX- X",
+  "sequence": [
+   {
+    "sq": "h4",
+    "player": "black"
+   },
+   {
+    "sq": "h5",
+    "player": "white"
+   },
+   {
+    "sq": "h7",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "3/3",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 3/3)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:37-1",
+  "boardId": "p037-i1",
+  "page": 37,
+  "caption": [
+   "BLACK TO PLAY",
+   "3."
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "pqm"
+  },
+  "toMove": "black",
+  "board": "---OOO-----OO---XXOOOOO--XXXO-O--XOOOOO-X----------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:37-2",
+  "boardId": "p037-i2",
+  "page": 37,
+  "caption": [
+   "BLACK TO PLAY",
+   "4."
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "pqm"
+  },
+  "toMove": "black",
+  "board": "--OOOO----OOOO--OOOXXXXXOXXXXXXOOOOOOOO-OO---------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:37-3",
+  "boardId": "p037-i3",
+  "page": 37,
+  "caption": [
+   "BLACK OR WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "pqm"
+  },
+  "toMove": "black",
+  "board": "--XXXX----XXXX--OOOXXXXXOXOXXXXXOOXOOXXXOO-OXXXX--XXXX----XX---- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:37-4",
+  "boardId": "p037-i4",
+  "page": 37,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "pqm"
+  },
+  "toMove": "white",
+  "board": "-XXXXXX---XXXX----XOXOXX--XXXOX---XXOOO---XXX------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p039-i1",
+  "boardId": "p039-i1",
+  "page": 39,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------OOOO----OOXOO--OOOXOO---OOOOO----O-O-------O-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p039-i2",
+  "boardId": "p039-i2",
+  "page": 39,
+  "caption": [
+   "BLACK PLAYS H5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------OOOO----OOXOO--OOOXXXX--OOOOO----O-O-------O-- O",
+  "checks": [
+   "black h5 after p039-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p039-i3",
+  "boardId": "p039-i3",
+  "page": 39,
+  "caption": [
+   "WHITE PLAYS H4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------OOOO----OOXOOO-OOOXXOX--OOOOO----O-O-------O-- X",
+  "checks": [
+   "white h4 after p039-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p039-i4",
+  "boardId": "p039-i4",
+  "page": 39,
+  "caption": [
+   "BLACK PLAYS H3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------OOOO-X--OOXOXX-OOOXXOX--OOOOO----O-O-------O-- O",
+  "checks": [
+   "black h3 after p039-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p040-i1",
+  "boardId": "p040-i1",
+  "page": 40,
+  "caption": [
+   "Black To Move"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--OOOO----OOOO----OOOOOO--OOXOOO-OOOXOOO--OOXOOO---OXO-------O-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p040-i2",
+  "boardId": "p040-i2",
+  "page": 40,
+  "caption": [
+   "Black Plays B4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--OOOO----OOOO----OOOOOO-XXXXOOO-OXOXOOO--OXXOOO---OXO-------O-- O",
+  "checks": [
+   "black b4 after p040-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p041-i1",
+  "boardId": "p041-i1",
+  "page": 41,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--OOOO----OOOO----OOOOXO--OOOOOO-OOOOOOO--OOOOO----OOO-------O-- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p041-i2",
+  "boardId": "p041-i2",
+  "page": 41,
+  "caption": [
+   "BLACK PLAYS C7"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--OOOO----OOOO----OOOOXO--OOOXOO-OOOXOOO--OXOOO---XOOO-------O-- O",
+  "checks": [
+   "black c7 after p041-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p041-i3",
+  "boardId": "p041-i3",
+  "page": 41,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "----O-----OOOO---XOXOO----OOOO----OOOO-----OO------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p042-i1",
+  "boardId": "p042-i1",
+  "page": 42,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--X-O-----OOOO----OXOO----OOOO----OOOO-----OO------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p044-i1",
+  "boardId": "p044-i1",
+  "page": 44,
+  "caption": [
+   "THE SWEET SIXTEEN"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "------------------XXXX----XXXX----XXXX----XXXX------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p044-i2",
+  "boardId": "p044-i2",
+  "page": 44,
+  "caption": [
+   "Another good idea is to stay compact. Being compact means that you don’t want your disks spread"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-----------------XXXXX---OOOOX---OOOOX---XXXXX------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p045-i1",
+  "boardId": "p045-i1",
+  "page": 45,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "------------------OXXX-----OX-----XXOOO----OOO------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p045-i2",
+  "boardId": "p045-i2",
+  "page": 45,
+  "caption": [
+   "BLACK PLAYS C4"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "------------------OXXX----XXX-----XXOOO----OOO------------------ O",
+  "checks": [
+   "black c4 after p045-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p045-i3",
+  "boardId": "p045-i3",
+  "page": 45,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--------------------X------OXO-----XX-------X------------------- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p046-i1",
+  "boardId": "p046-i1",
+  "page": 46,
+  "caption": [
+   "AFTER D2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-----------O--------O------OXO-----XX-------X------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p046-i2",
+  "boardId": "p046-i2",
+  "page": 46,
+  "caption": [
+   "AFTER F2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-------------O------O------OXO-----XX-------X------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p046-i3",
+  "boardId": "p046-i3",
+  "page": 46,
+  "caption": [
+   "AFTER F6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "--------------------X------OXO-----XO-------XO------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p046-i4",
+  "boardId": "p046-i4",
+  "page": 46,
+  "caption": [
+   "BLACK PLAYS F5"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--------------------X------OXO-----XXX------XO------------------ O",
+  "checks": [
+   "black f5 after p046-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p047-i1",
+  "boardId": "p047-i1",
+  "page": 47,
+  "caption": [
+   "AFTER D6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "--------------------X------OXO-----OO------OX------------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p048-i1",
+  "boardId": "p048-i1",
+  "page": 48,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--OXXX----XXXX----XOXOXX--XXXOX---XXXOO---XXXX------------------ X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p049-i1",
+  "boardId": "p049-i1",
+  "page": 49,
+  "caption": [
+   "BLACK PLAYS H6–WHITE PLAYS G1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--OOOOO---XXXX----XOXOXX--XXXXX---XXXOX---XXXX-X---------------- X",
+  "checks": [
+   "black h6, white g1 after p048-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p049-i2",
+  "boardId": "p049-i2",
+  "page": 49,
+  "caption": [
+   "BLACK PLAYS G6–WHITE PLAYS B1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "-OOOOOO---OXXX----XOXOXX--XXXXX---XXXXX---XXXXXX---------------- X",
+  "checks": [
+   "black g6, white b1 after p049-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p050-i1",
+  "boardId": "p050-i1",
+  "page": 50,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "---OX-----OOOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p050-i2",
+  "boardId": "p050-i2",
+  "page": 50,
+  "caption": [
+   "BLACK PLAYS C1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXX-----OXOO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "checks": [
+   "black c1 after p050-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p051-i1",
+  "boardId": "p051-i1",
+  "page": 51,
+  "caption": [
+   "BLACK PLAYS F1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXXX----OXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "checks": [
+   "black f1 after p050-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p051-i2",
+  "boardId": "p051-i2",
+  "page": 51,
+  "caption": [
+   "BLACK PLAYS B1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-XXXXX----XXXO--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "checks": [
+   "black b1 after p051-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p051-i3",
+  "boardId": "p051-i3",
+  "page": 51,
+  "caption": [
+   "BLACK PLAYS G1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-XXXXXX---XXXX--OOOXXOOOOOOXOOOOOOOXX-X-OO-----X---------------- O",
+  "checks": [
+   "black g1 after p051-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p052-i1",
+  "boardId": "p052-i1",
+  "page": 52,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--------O-------OOOOOX--OOOOXO--XXXXOO---XXXXO------------------ O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p052-i2",
+  "boardId": "p052-i2",
+  "page": 52,
+  "caption": [
+   "WHITE PLAYS A6"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--------O-------OOOOOX--OOOOXO--OOXXOO--OOOOOO------------------ X",
+  "checks": [
+   "white a6 after p052-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p052-i3",
+  "boardId": "p052-i3",
+  "page": 52,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--X-OOO---OOO---OOOOOOXXOOOOOOXXOOOXOOXX--OOOOOX----O----------- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p053-i1",
+  "boardId": "p053-i1",
+  "page": 53,
+  "caption": [
+   "BLACK PLAYS D1"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "--XXOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- O",
+  "checks": [
+   "black d1 after p052-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p053-i2",
+  "boardId": "p053-i2",
+  "page": 53,
+  "caption": [
+   "WHITE PLAYS B1(FORCED)"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "-OOOOOO---OXX---OOOXOXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- X",
+  "checks": [
+   "white b1 after p053-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p053-i3",
+  "boardId": "p053-i3",
+  "page": 53,
+  "caption": [
+   "BLACK PLAYS F2 AND WINS"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-OOOOOO---OXXX--OOOXXXXXOOOXOOXXOOOXOOXX--OOOOOX----O----------- O",
+  "checks": [
+   "black f2 after p053-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:54-1",
+  "boardId": "p054-i1",
+  "page": 54,
+  "caption": [
+   "BLACK TO PLAY AND GAIN TEMPO",
+   "3."
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "black",
+  "board": "--XXOO----XXOO--OOOOOOOOOOXXXXXOOXOXXXOOOOOOOOOOO-XOOX---XXXXXX- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:54-2",
+  "boardId": "p054-i2",
+  "page": 54,
+  "caption": [
+   "WHAT IS WHITE’S FORCED NEXT MOVE?",
+   "4."
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "white",
+  "board": "--XXOO----OXOO--XXXOOOOOXOXOXXXOXOOXOXXOXOOOOXXOX-OOOX----OOOO-- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:54-3",
+  "boardId": "p054-i3",
+  "page": 54,
+  "caption": [
+   "WHITE TO PLAY AND WIN"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "white",
+  "board": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX-- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:54-4",
+  "boardId": "p054-i4",
+  "page": 54,
+  "caption": [
+   "WHITE TO PLAY AND WIN"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "white",
+  "board": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX-- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:54-3",
+  "boardId": "p055-i1",
+  "page": 55,
+  "caption": [
+   "4."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "white",
+  "board": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX-- O",
+  "sequence": [
+   {
+    "sq": "h7",
+    "player": "white"
+   },
+   {
+    "sq": "h6",
+    "player": "black"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "3/3",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 3/3)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:54-4",
+  "boardId": "p055-i2",
+  "page": 55,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "tempo"
+  },
+  "toMove": "white",
+  "board": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX-- O",
+  "sequence": [
+   {
+    "sq": "c4",
+    "player": "white"
+   },
+   {
+    "sq": "b3",
+    "player": "black"
+   },
+   {
+    "sq": "c1",
+    "player": "white"
+   },
+   {
+    "sq": "d1",
+    "player": "black"
+   },
+   {
+    "sq": "g1",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "5/5",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 5/5)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p056-i1",
+  "boardId": "p056-i1",
+  "page": 56,
+  "caption": [
+   "STARTING POSITION"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "---------------------------OOOOX---OOOOX---OOXOX---OXXXX-XXXXXXX X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p056-i2",
+  "boardId": "p056-i2",
+  "page": 56,
+  "caption": [
+   "BLACK PLAYS G3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "----------------------X----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX O",
+  "checks": [
+   "black g3 after p056-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p057-i1",
+  "boardId": "p057-i1",
+  "page": 57,
+  "caption": [
+   "WHITE PLAYS H3"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "----------------------XO---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX X",
+  "checks": [
+   "white h3 after p056-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p057-i2",
+  "boardId": "p057-i2",
+  "page": 57,
+  "caption": [
+   "BLACK PLAYS H2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "---------------X------XX---OOOOX---OOOXX---OOXXX---OXXXX-XXXXXXX O",
+  "checks": [
+   "black h2 after p057-i1"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p057-i3",
+  "boardId": "p057-i3",
+  "page": 57,
+  "caption": [
+   "WHITE PLAYS H2"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "---------------O------O----OOOXX---OOOXX---OOXXX---OXXXX-XXXXXXX X",
+  "checks": [
+   "white h2 after p056-i2"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p057-i4",
+  "boardId": "p057-i4",
+  "page": 57,
+  "caption": [
+   "BLACK PLAYS C7"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "---------------O------O----OOOXX---OOOXX---OOXXX--XXXXXX-XXXXXXX O",
+  "checks": [
+   "black c7 after p057-i3"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:58-1",
+  "boardId": "p058-i1",
+  "page": 58,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:58-2",
+  "boardId": "p058-i2",
+  "page": 58,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:58-3",
+  "boardId": "p058-i3",
+  "page": 58,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:58-4",
+  "boardId": "p058-i4",
+  "page": 58,
+  "caption": [
+   "Black To Play"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX-- O",
+  "checks": [
+   "black has no move and passes"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:58-1",
+  "boardId": "p059-i1",
+  "page": 59,
+  "caption": [
+   "3."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO- X",
+  "sequence": [
+   {
+    "sq": "a8",
+    "player": "black"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "black"
+   },
+   {
+    "sq": "h6",
+    "player": "black"
+   },
+   {
+    "sq": "g7",
+    "player": "white"
+   },
+   {
+    "sq": "h7",
+    "player": "black"
+   },
+   {
+    "sq": "g2",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "6/7",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 6/7)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:58-2",
+  "boardId": "p059-i2",
+  "page": 59,
+  "caption": [
+   "4."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX- X",
+  "sequence": [
+   {
+    "sq": "a2",
+    "player": "black"
+   },
+   {
+    "sq": "a4",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "black"
+   },
+   {
+    "sq": "b1",
+    "player": "white"
+   },
+   {
+    "sq": "h1",
+    "player": "black"
+   },
+   {
+    "sq": "g2",
+    "player": "black"
+   },
+   {
+    "sq": "g1",
+    "player": "black"
+   },
+   {
+    "sq": "a1",
+    "player": "black"
+   },
+   {
+    "sq": "b2",
+    "player": "black"
+   },
+   {
+    "sq": "a3",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "9/10",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 9/10)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:58-3",
+  "boardId": "p059-i3",
+  "page": 59,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "black",
+  "board": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "sequence": [
+   {
+    "sq": "h3",
+    "player": "black"
+   },
+   {
+    "sq": "h2",
+    "player": "black"
+   },
+   {
+    "sq": "g2",
+    "player": "white"
+   },
+   {
+    "sq": "b4",
+    "player": "black"
+   },
+   {
+    "sq": "b3",
+    "player": "black"
+   },
+   {
+    "sq": "d2",
+    "player": "white"
+   },
+   {
+    "sq": "c1",
+    "player": "black"
+   },
+   {
+    "sq": "e2",
+    "player": "white"
+   },
+   {
+    "sq": "d1",
+    "player": "black"
+   },
+   {
+    "sq": "h1",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "8/10",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 8/10)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:58-4",
+  "boardId": "p059-i4",
+  "page": 59,
+  "caption": [],
+  "kind": "answer",
+  "task": {
+   "type": "wipeout"
+  },
+  "toMove": "white",
+  "board": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX-- O",
+  "sequence": [
+   {
+    "sq": "g1",
+    "player": "white"
+   },
+   {
+    "sq": "g2",
+    "player": "white"
+   },
+   {
+    "sq": "h3",
+    "player": "white"
+   },
+   {
+    "sq": "h2",
+    "player": "black"
+   },
+   {
+    "sq": "h1",
+    "player": "white"
+   },
+   {
+    "sq": "h4",
+    "player": "white"
+   },
+   {
+    "sq": "h5",
+    "player": "white"
+   },
+   {
+    "sq": "h6",
+    "player": "white"
+   },
+   {
+    "sq": "g7",
+    "player": "white"
+   },
+   {
+    "sq": "g8",
+    "player": "white"
+   },
+   {
+    "sq": "a5",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "8/11",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 8/11)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p060-i1",
+  "boardId": "p060-i1",
+  "page": 60,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "-XXXXXXX-OOOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p061-i1",
+  "boardId": "p061-i1",
+  "page": 61,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--XXXXXX--OOOOOXOOOXXXOXOOOOXXXXOOOXOOXXOOXOOXXXOOOOOOOOOXXXOOOO X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p062-i1",
+  "boardId": "p062-i1",
+  "page": 62,
+  "caption": [
+   "Before we get too greedy and always start playing the move that flips the most disks on the board"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": null,
+  "board": "-OXXXXXX-OOOOOOXOOXXXXXOXOXXXXOOXOOXXXOOOOXXXXOOOOOXXXXOOOOOOXXO X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p063-i1",
+  "boardId": "p063-i1",
+  "page": 63,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "white",
+  "board": "-XXXXXXOO-XXOXOOXXXOOOXOXXOXOOOXXXXOXXOXOOOOOXOXOOOXOOXXXXXXXXXX O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:p063-i2",
+  "boardId": "p063-i2",
+  "page": 63,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "diagram",
+  "task": {
+   "type": "illustration"
+  },
+  "toMove": "black",
+  "board": "--OOOOOOOOOOOXOOOOOOOOXOXXOOOXOOXXXOOXOOXXOXXOOOXXXXOOOOXXXXXXO- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:64-1",
+  "boardId": "p064-i1",
+  "page": 64,
+  "caption": [
+   "BLACK TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "black",
+  "board": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO- X",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:64-2",
+  "boardId": "p064-i2",
+  "page": 64,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:64-3",
+  "boardId": "p064-i3",
+  "page": 64,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX--- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:ex:64-4",
+  "boardId": "p064-i4",
+  "page": 64,
+  "caption": [
+   "WHITE TO PLAY"
+  ],
+  "kind": "exercise",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX- O",
+  "checks": [],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:64-1",
+  "boardId": "p065-i1",
+  "page": 65,
+  "caption": [
+   "BLACK WINS 33-31",
+   "3."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "black",
+  "board": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO- X",
+  "sequence": [
+   {
+    "sq": "a1",
+    "player": "black"
+   },
+   {
+    "sq": "a2",
+    "player": "black"
+   },
+   {
+    "sq": "a3",
+    "player": "black"
+   },
+   {
+    "sq": "h8",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "4/4",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 4/4)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:64-2",
+  "boardId": "p065-i2",
+  "page": 65,
+  "caption": [
+   "WHITE WINS 33-31",
+   "4."
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO O",
+  "sequence": [
+   {
+    "sq": "b8",
+    "player": "white"
+   },
+   {
+    "sq": "a8",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "2/2",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 2/2)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:64-3",
+  "boardId": "p065-i3",
+  "page": 65,
+  "caption": [
+   "WHITE WINS 33-31"
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX--- O",
+  "sequence": [
+   {
+    "sq": "h8",
+    "player": "white"
+   },
+   {
+    "sq": "h1",
+    "player": "black"
+   },
+   {
+    "sq": "f8",
+    "player": "white"
+   },
+   {
+    "sq": "g8",
+    "player": "black"
+   }
+  ],
+  "ocrAgreement": "4/4",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 4/4)"
+  ],
+  "notes": [],
+  "problems": []
+ },
+ {
+  "id": "fang:answer:64-4",
+  "boardId": "p065-i4",
+  "page": 65,
+  "caption": [
+   "WHITE WINS 40-24"
+  ],
+  "kind": "answer",
+  "task": {
+   "type": "count"
+  },
+  "toMove": "white",
+  "board": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX- O",
+  "sequence": [
+   {
+    "sq": "g7",
+    "player": "white"
+   },
+   {
+    "sq": "a2",
+    "player": "black"
+   },
+   {
+    "sq": "a1",
+    "player": "white"
+   },
+   {
+    "sq": "h1",
+    "player": "white"
+   },
+   {
+    "sq": "h2",
+    "player": "white"
+   },
+   {
+    "sq": "h8",
+    "player": "white"
+   }
+  ],
+  "ocrAgreement": "6/6",
+  "checks": [
+   "numbered moves replay legally in mover colours (OCR agrees on 6/6)"
+  ],
+  "notes": [],
+  "problems": []
+ }
+]

@@ -105,7 +105,7 @@ Metrics behind the gates:
 - **Content factory**: the same native engine does the heavy offline work: analysing WTHOR, generating and rating puzzles, validating book positions, building the opening tree.
 - **Android (later)**: implement the same `Engine` interface with Egaroucid compiled to WebAssembly. Fallback: Edax compiled to WebAssembly, which FlipSight used to ship, so it's known to work.
 - **Our own TypeScript rules core in all cases**: move generation, flips, and the concept detectors. Tested with perft counts checked against the engine.
-- **Licensing**: GPL-3.0 means that if we ever distribute the app, its code must be published under the GPL. That's fine. **Content taken from the books stays private** (a gitignored data folder) and never goes into a public repo.
+- **Licensing**: GPL-3.0 means that if we ever distribute the app, its code must be published under the GPL. That's fine. **Content taken from the books stays private** (`data/private/`, committed only because this repo is private) and never goes into a public repo.
 
 ## 7. Stack
 - TypeScript, Vite, React. SVG board.

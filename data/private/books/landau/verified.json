@@ -1,0 +1,660 @@
+[
+ {
+  "id": "landau:5",
+  "label": "Diagram 5",
+  "claim": [
+   "e8"
+  ],
+  "answer": [
+   "e8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed e8 +54, best e8 +54 (level 24); claim holds",
+  "board": "--O-------OOOO--OOXXXO--OOXOXOO-OOOXXOO-OOOOXO----OXOO----OO-O-- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:6",
+  "label": "Diagram 6",
+  "claim": [
+   "g6"
+  ],
+  "answer": [
+   "g7"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed g6 +52, best g7 +58 (level 24); loses 6; an illustration, not a best-move claim",
+  "board": "--O--O----OOOO--OOXXXO--OXXXOO--OOOXO---OOOXO-----XXXO---XXXXXX- X",
+  "kind": "illustration",
+  "claimHolds": null
+ },
+ {
+  "id": "landau:9",
+  "label": "Diagram 9",
+  "claim": [
+   "f8"
+  ],
+  "answer": [
+   "f8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed f8 +30, best f8 +30 (exact); claim holds",
+  "board": "-OOOOOO---XOOO--OXXOOO--OXXXXO--OOOOOO--OXOXXO--O-XOOO---XXXX--- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:10",
+  "label": "Diagram 10",
+  "claim": [
+   "e7"
+  ],
+  "answer": [
+   "c1"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed e7 +2, best c1 +9 (level 24); loses 7; vs f7 -20; claim holds",
+  "board": "---O------OOXX---OOOOO----OOOO---XXXOO---XXOOO----OO------OOOO-- X",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:15",
+  "label": "Diagram 15",
+  "claim": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b2 +24, best b2 +24 (exact); an illustration, not a best-move claim",
+  "board": "--OOOOO-O-OXXO-OOXXXOOOOOOOOXXXOOXXOXOXOOOXXXOOOO---XO-O-----O-- X",
+  "kind": "illustration",
+  "claimHolds": null
+ },
+ {
+  "id": "landau:18",
+  "label": "Diagram 18",
+  "claim": [
+   "a2"
+  ],
+  "answer": [
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed a2 +22, best a2 +22 (exact); claim holds",
+  "board": "--OOOOO---OOOO-OOXXXOOOOXOOOXXXOOXXOXOXOOOXXXOOO----XO-O-----O-- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:19",
+  "label": "Diagram 19",
+  "claim": [
+   "b7"
+  ],
+  "answer": [
+   "f3"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed b7 +18, best f3 +30 (level 24); loses 12; an illustration, not a best-move claim",
+  "board": "---XXXX---XOOX----XXO-X---XXOX--XXXXXO--XOXXXO----OXXX----O-XXX- O",
+  "kind": "illustration",
+  "claimHolds": null
+ },
+ {
+  "id": "landau:22",
+  "label": "Diagram 22",
+  "claim": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b2 +48, best b2 +48 (exact); claim holds",
+  "board": "-XXXXXX-O-OXOX-OOOXOOXOOOXXXOXOOOOOOXOXOOOXOOOXOO-XOXX-O-XXXXXX- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:26",
+  "label": "Diagram 26",
+  "claim": [
+   "g5"
+  ],
+  "answer": [
+   "g5"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed g5 +32, best g5 +32 (exact); vs h6 -2; claim holds",
+  "board": "--------O-------OXXXXXOOOXXOXOOOOOXOXO-OOXXOXXX-O-OXXO---OOOOOO- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:29",
+  "label": "Diagram 29",
+  "claim": [
+   "c8"
+  ],
+  "answer": [
+   "c8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed c8 +62, best c8 +62 (level 24); vs h7 +14; claim holds",
+  "board": "---------------OX--XXXXOXXXXOXOOXXOOOOOOXXXXXXXOX-OXXX-----XXX-- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:32",
+  "label": "Diagram 32",
+  "claim": [
+   "b7",
+   "b8"
+  ],
+  "answer": [
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b7/b8 +44, best b7 +44 (level 24); claim holds",
+  "board": "----------------XXXXXXOOXXOOOOOOXOOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:33",
+  "label": "Diagram 33",
+  "claim": [
+   "b8"
+  ],
+  "answer": [
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b8 +20, best b8 +20 (level 24); vs b7 -30; claim holds",
+  "board": "----------------XXXXXXOOXXOOOOOOXXOOXOOOXXXOXOOOX-XOXX----XXXX-- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:34",
+  "label": "Diagram 34",
+  "claim": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b2 +14, best b2 +14 (exact); claim holds",
+  "board": "-XXXXXX---XXOX-OXOXOOXOOOXXXOXOOXOOOXOXOXOXOOXXO--XXXXXO-XXXXXX- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:35",
+  "label": "Diagram 35",
+  "claim": [
+   "b7"
+  ],
+  "answer": [
+   "b7",
+   "c2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b7 +22, best b7 +22 (level 24); claim holds",
+  "board": "-----------------XXOXXOOXXOOOXOOXXOOOXOOXXXOXXOO--XXXX----XXXX-- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:37",
+  "label": "Diagram 37",
+  "claim": [
+   "b5"
+  ],
+  "answer": [
+   "b5"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b5 +12, best b5 +12 (level 24); claim holds",
+  "board": "-----O-----XO--X-OXOXXXX-OOXOXXX--OOOOOX---OXOXX--OXXO---OOOOOO- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:38",
+  "label": "Diagram 38",
+  "claim": [
+   "e8"
+  ],
+  "answer": [
+   "e8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed e8 +46, best e8 +46 (level 24); claim holds",
+  "board": "----X---O-OOO---OOOXXO--OXXOXO--OOXOXO--OXOXOO--O-XOOO----O--O-- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:39",
+  "label": "Diagram 39",
+  "claim": [
+   "g8"
+  ],
+  "answer": [
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed g8 +48, best g8 +48 (exact); claim holds",
+  "board": "-OOOOOO---OXXX-XOOOXOOOXOXOOXOXXOXXXXOXXOOOOXOXXO-OOXO-X-XXXXX-- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:40",
+  "label": "Diagram 40",
+  "claim": [
+   "a6"
+  ],
+  "answer": [
+   "a6"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed a6 +44, best a6 +44 (level 24); claim holds",
+  "board": "------------XX-----XXXOO--XXOXOO--XXOXOO-XXOOXOO--OOXX----OO-X-- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:41",
+  "label": "Diagram 41",
+  "claim": [
+   "f2"
+  ],
+  "answer": [
+   "a7"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed f2 -22, best a7 -16 (level 24); loses 6; vs a7 -16; claim doesn't hold",
+  "board": "-XXXXXX-O-XOX---OOOXXO--OXOXXO--OXOXOO--OXXXOO----XOOO----XXX--- O",
+  "kind": "better",
+  "claimHolds": false
+ },
+ {
+  "id": "landau:43",
+  "label": "Diagram 43",
+  "claim": [
+   "f3"
+  ],
+  "answer": [
+   "f3",
+   "e6"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed f3 +2, best f3 +2 (level 24); claim holds",
+  "board": "------------------OOO-----OOOX---XXOXX----XX-O----XO------------ O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:44",
+  "label": "Diagram 44",
+  "claim": [
+   "e1"
+  ],
+  "answer": [
+   "e1"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed e1 +32, best e1 +32 (exact); claim holds",
+  "board": "-XXX-O--X-OXOO--XXOOXX--XOOXOX--XXOXOX--XXOXOX--X-OOX----OOOOOO- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:45",
+  "label": "Diagram 45",
+  "claim": [
+   "a3"
+  ],
+  "answer": [
+   "h5"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed a3 +18, best h5 +26 (level 24); loses 8; an illustration, not a best-move claim",
+  "board": "--OOOOO-O-XXXO-O-OOXOOXO-OOXXXOOOOOXXOX-OOXXXXX----------------- X",
+  "kind": "illustration",
+  "claimHolds": null
+ },
+ {
+  "id": "landau:46",
+  "label": "Diagram 46",
+  "claim": [
+   "a6"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "claimed a6 -4, best a4 +2 (level 24); loses 6; vs g3 -6; claim holds",
+  "board": "--XOXX----XXOX---OOOX----OOOXX---XXXOX----OOOX----OOXX----OOXO-- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:48",
+  "label": "Diagram 48",
+  "claim": [
+   "f7"
+  ],
+  "answer": [
+   "f7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed f7 +6, best f7 +6 (level 24); claim holds",
+  "board": "-OOOOOO----XOX----OOOX----OOOX----OOOX------OX------------------ O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:54",
+  "label": "Diagram 54",
+  "claim": [
+   "d3"
+  ],
+  "answer": [
+   "d3"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed d3 -4, best d3 -4 (level 24); claim holds",
+  "board": "--------------------XXO---OXOX----XOOX----XXO------------------- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:56",
+  "label": "Diagram 56",
+  "claim": [
+   "e6"
+  ],
+  "answer": [
+   "a4"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed e6 -2, best a4 +2 (level 24); loses 4; vs f3 -4; claim holds",
+  "board": "-----------O-----XOOO----XXOXXX--XOXXX--X-OO------OO------------ O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:57",
+  "label": "Diagram 57",
+  "claim": [
+   "b6"
+  ],
+  "answer": [
+   "b6"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b6 +8, best b6 +8 (level 24); claim holds",
+  "board": "--OOOO----OOXO----XOXX---XXXOXX--XOXXO----OOOO----OOOO---------- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:61",
+  "label": "Diagram 61",
+  "claim": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed h7 +55, best h7 +55 (level 24); claim holds",
+  "board": "---------------X---OOOOX--OOOOXX--OOXXXX--OOXOOX---XOO-----XXXX- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:63",
+  "label": "Diagram 63",
+  "claim": [
+   "h2"
+  ],
+  "answer": [
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed h2 +4, best h2 +4 (exact); vs h1 -2; claim holds",
+  "board": "XOOOOOO-XOXXXXO-XXOXOOXOXOOOXXOXXOOOXOOXXOXXOOOXXXXOXXOXXOOOXXXX X",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:64",
+  "label": "Diagram 64",
+  "claim": [
+   "g1"
+  ],
+  "answer": [
+   "g1",
+   "h2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed g1 +2, best g1 +2 (exact); claim holds",
+  "board": "XOOOOX--XXXXXXX-XXXXXXOXXXXXOOOXXOXXXXOXOOOXXXOXOOXOXOXXOOOOOOOO O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:65",
+  "label": "Diagram 65",
+  "claim": [
+   "b1"
+  ],
+  "answer": [
+   "b1"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b1 +2, best b1 +2 (exact); vs a2 -4; claim holds",
+  "board": "X-XXXXXO-OXOXXXXXXXXOOXOXOOXXOXOXXXOXXXOXXOXXXOOXXXXXXXOOOOOOOOX X",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:69",
+  "label": "Diagram 69",
+  "claim": [
+   "g2"
+  ],
+  "answer": [
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed g2 +4, best g2 +4 (exact); claim holds",
+  "board": "O-OOOOO-OOOOOX--XXXXXXOOXOXOOXXXOXXXOXXOOOXOOOOO-XOOOOOX-XXXXXOX X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:70",
+  "label": "Diagram 70",
+  "claim": [
+   "a7"
+  ],
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed a7 +4, best a7 +4 (exact); claim holds",
+  "board": "XXXXXXXXXOOXXXXXXXOXXXXOXXXOOXOOXXXXOOOOXXXOXXOO--XXXXOO--XXX-OO O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:71",
+  "label": "Diagram 71",
+  "claim": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed h7 +8, best h7 +8 (exact); claim holds",
+  "board": "XXXXXXXOOXXXXXOOOXOOXXOOOXXXOOXOOXXXXOXOOXXOOXXOOXXOOX--OXXXXXX- O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:72",
+  "label": "Diagram 72",
+  "claim": [
+   "b1"
+  ],
+  "answer": [
+   "b1"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b1 +44, best b1 +44 (exact); claim holds",
+  "board": "--XXXX--XOOOXXOXXOXXOOXXXOOXOOXXXXOOXXOXXOOXOXXXX-OOOXX--OOOOOO- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:74",
+  "label": "Diagram 74",
+  "claim": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b2 +16, best b2 +16 (exact); claim holds",
+  "board": "-OOOOOO-O-OXXO-XOXXXXXOXOXXOOXXXOXXOXXXXOXXOXOOXO-OXXO-X--OOOOO- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:75",
+  "label": "Diagram 75",
+  "claim": [
+   "h7"
+  ],
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed h7 +10, best h7 +10 (exact); claim holds",
+  "board": "-X-OOOO-X-XXXXX-XXOXOXOOXXOOXOOOXXOXXOOOXOXXOOOOOXXXXXX---OOX--X X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:76",
+  "label": "Diagram 76",
+  "claim": [
+   "g8"
+  ],
+  "answer": [
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed g8 +2, best g8 +2 (exact); claim holds",
+  "board": "OOXXOOOOXOXXXXXXXXOOXXXOOXOOXXOOOXOXXOOOXXXXOOOO-XXXXXO---OOOO-O O",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:77",
+  "label": "Diagram 77",
+  "claim": [
+   "a4"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "claimed a4 -9, best b5 -5 (level 24); loses 4; an illustration, not a best-move claim",
+  "board": "-----------XOO----XXOO---OOOXX----OOXX----OX-------------------- X",
+  "kind": "illustration",
+  "claimHolds": null
+ },
+ {
+  "id": "landau:79",
+  "label": "Diagram 79",
+  "claim": [
+   "h6"
+  ],
+  "answer": [
+   "g6"
+  ],
+  "verdict": "replaced",
+  "detail": "claimed h6 +8, best g6 +11 (level 24); loses 3; vs a6 +5; claim holds",
+  "board": "------------------OOOOO---OOOO---XXXXXX--XXXX------------------- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:86",
+  "label": "Diagram 86",
+  "claim": [
+   "b2"
+  ],
+  "answer": [
+   "b2"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed b2 +22, best b2 +22 (exact); vs h7 -30; claim holds",
+  "board": "--OOOOO-O-XXXO-XOXOOXXXXOOOOOXOXOOXOXXXXOXXOOOOXO-OXXO---OOOOOO- X",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:87",
+  "label": "Diagram 87",
+  "claim": [
+   "a1"
+  ],
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed a1 +16, best a1 +16 (exact); vs a7 -30; claim holds",
+  "board": "--OOOOO-OXXOXO-XOXXOOXXXOOXXOOOXOXOOXXOXOXXOOOXX--XOXO-X-XXXXXX- O",
+  "kind": "better",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:88-a",
+  "label": "Diagram 88-A",
+  "claim": [
+   "a5"
+  ],
+  "answer": [
+   "a5"
+  ],
+  "verdict": "agrees",
+  "detail": "claimed a5 +26, best a5 +26 (exact); claim holds",
+  "board": "--OOOO--X-OOOO-XXXOOOOXXXXOXOXXX-OOOXOO-OOOXOO-O--OOO-----OO---- X",
+  "kind": "best",
+  "claimHolds": true
+ },
+ {
+  "id": "landau:90",
+  "label": "Diagram 90",
+  "claim": [
+   "d1"
+  ],
+  "answer": [],
+  "verdict": "dropped",
+  "detail": "claimed d1 -16, best g3 -12 (level 24); loses 4; claim doesn't hold",
+  "board": "----O-----XOOO--OOXOOO--OOOOXO--OXOXXO----XOXO----XXXX---------- X",
+  "kind": "best",
+  "claimHolds": false
+ }
+]

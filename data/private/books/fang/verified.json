@@ -1,0 +1,376 @@
+[
+ {
+  "id": "fang:ex:13-1",
+  "task": "legal-moves",
+  "board": "------------O-----XXOO----XXOO----XOOO---X-OOOO-----OX---------- X",
+  "book": "d7 f1 f2 f8 g3 g4 g5 g7 h5 h7",
+  "answer": [
+   "f1",
+   "f2",
+   "g3",
+   "g4",
+   "g5",
+   "h5",
+   "d7",
+   "g7",
+   "h7",
+   "f8"
+  ],
+  "verdict": "agrees",
+  "detail": "10 legal moves"
+ },
+ {
+  "id": "fang:ex:13-2",
+  "task": "legal-moves",
+  "board": "----XX----XXX---XXXXOO---XOOOO--OOXXOO--OOXXOOO-O-XOXX----XX-X-- O",
+  "book": "a2 a4 b1 b2 b7 b8 c1 d1 e8 g7 g8",
+  "answer": [
+   "b1",
+   "c1",
+   "d1",
+   "a2",
+   "b2",
+   "a4",
+   "b7",
+   "g7",
+   "b8",
+   "e8",
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "11 legal moves"
+ },
+ {
+  "id": "fang:ex:13-3",
+  "task": "legal-moves",
+  "board": "----XX----XXX---XXXXOX-OXXXXXXO-XXXOOO--XOOXOOO-XOOOOO--XOOOOX-- X",
+  "book": "f2 g5 g7 g8 h4 h5 h6 h7",
+  "answer": [
+   "f2",
+   "h4",
+   "g5",
+   "h5",
+   "h6",
+   "g7",
+   "h7",
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "8 legal moves"
+ },
+ {
+  "id": "fang:ex:13-4",
+  "task": "legal-moves",
+  "board": "----XX---OXXXX--XOOXXX-OXOXXXXO-XOXXOXX-XOOXOOO-XOOOOO--XOOOOX-- O",
+  "book": "b1 c1 d1 g1 g2 g3 g8 h4 h5",
+  "answer": [
+   "b1",
+   "c1",
+   "d1",
+   "g1",
+   "g2",
+   "g3",
+   "h4",
+   "h5",
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "9 legal moves"
+ },
+ {
+  "id": "fang:ex:21-1",
+  "task": "wipeout",
+  "board": "OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX-OXXXXXX------------------------- O",
+  "book": "h1",
+  "answer": [
+   "h1",
+   "c6",
+   "f6",
+   "d6",
+   "e6",
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "book h1 +64, best h1 +64 (level 24); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:21-2",
+  "task": "wipeout",
+  "board": "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOXXXXXXXX-XXXXXXX-------- O",
+  "book": "a7",
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book a7 +64, best a7 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:21-3",
+  "task": "wipeout",
+  "board": "OOOOOOOOOOOOOOXOOOOOOXXXOOOOXXXXOOOXXXOXXXXXXXXX-XXXXXXX-------- O",
+  "book": "a7",
+  "answer": [
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "book a7 +64, best a7 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:21-4",
+  "task": "wipeout",
+  "board": "OOOOXX--OOOOXX--OOOXXX--OOXXX---XXXXX--------------------------- O",
+  "book": "g1",
+  "answer": [
+   "a6",
+   "g1",
+   "f4",
+   "f5",
+   "f6",
+   "b6",
+   "c6",
+   "e6",
+   "g4",
+   "d6",
+   "g3",
+   "g2"
+  ],
+  "verdict": "agrees",
+  "detail": "book g1 +64, best a6 +64 (level 24); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:23-1",
+  "task": "worst-moves",
+  "board": "--X-------XO-----XXOO----XXOXO----OOX------OX------------------- O",
+  "book": "b1 b2",
+  "answer": [
+   "b2",
+   "b1"
+  ],
+  "verdict": "agrees",
+  "detail": "engine's two worst: b2 -18, b1 -23"
+ },
+ {
+  "id": "fang:ex:35-1",
+  "task": "forced-corner",
+  "board": "---XX-----OOXO--OOOXXXOOOOOXXOOOOOOOOOOOOOOOOOOO--OOOO----OOOO-- X",
+  "book": "f1",
+  "answer": [
+   "f1",
+   "b7"
+  ],
+  "verdict": "agrees",
+  "detail": "forces a corner capture within 3 moves: f1 b7"
+ },
+ {
+  "id": "fang:ex:35-2",
+  "task": "forced-corner",
+  "board": "-----------------OOOOO--XOOOOO--XOXOOO--OOXXOO----XXXO----XXXX-- X",
+  "book": "a7",
+  "answer": [
+   "a3",
+   "a7"
+  ],
+  "verdict": "agrees",
+  "detail": "forces a corner capture within 4 moves: a3 a7"
+ },
+ {
+  "id": "fang:ex:35-3",
+  "task": "forced-corner",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOXXO----XXXO----XXXX-- X",
+  "book": "g8",
+  "answer": [
+   "g8"
+  ],
+  "verdict": "agrees",
+  "detail": "forces a corner capture within 2 moves: g8"
+ },
+ {
+  "id": "fang:ex:35-4",
+  "task": "forced-corner",
+  "board": "----------------OOOOOO--OOOOOOO-OOXOOOO-OOOOOOOO--XXOX----XXXXX- X",
+  "book": "h4 h5 h7",
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "forces a corner capture within 4 moves: h4"
+ },
+ {
+  "id": "fang:ex:37-1",
+  "task": "pqm",
+  "board": "---OOO-----OO---XXOOOOO--XXXO-O--XOOOOO-X----------------------- X",
+  "book": "f4",
+  "answer": [
+   "f4"
+  ],
+  "verdict": "agrees",
+  "detail": "perfectly quiet: Black f4"
+ },
+ {
+  "id": "fang:ex:37-2",
+  "task": "pqm",
+  "board": "--OOOO----OOOO--OOOXXXXXOXXXXXXOOOOOOOO-OO---------------------- X",
+  "book": "h5",
+  "answer": [
+   "h5"
+  ],
+  "verdict": "agrees",
+  "detail": "perfectly quiet: Black h5"
+ },
+ {
+  "id": "fang:ex:37-3",
+  "task": "pqm",
+  "board": "--XXXX----XXXX--OOOXXXXXOXOXXXXXOOXOOXXXOO-OXXXX--XXXX----XX---- X",
+  "book": "c6",
+  "answer": [
+   "c6"
+  ],
+  "verdict": "fine",
+  "detail": "perfectly quiet: Black none; White c6"
+ },
+ {
+  "id": "fang:ex:37-4",
+  "task": "pqm",
+  "board": "-XXXXXX---XXXX----XOXOXX--XXXOX---XXOOO---XXX------------------- O",
+  "book": "h4",
+  "answer": [
+   "h4"
+  ],
+  "verdict": "agrees",
+  "detail": "perfectly quiet: White h4"
+ },
+ {
+  "id": "fang:ex:54-1",
+  "task": "tempo",
+  "board": "--XXOO----XXOO--OOOOOOOOOOXXXXXOOXOXXXOOOOOOOOOOO-XOOX---XXXXXX- X",
+  "book": "g1",
+  "answer": [
+   "g1"
+  ],
+  "verdict": "agrees",
+  "detail": "book g1 +18, best g1 +18 (exact)"
+ },
+ {
+  "id": "fang:ex:54-2",
+  "task": "tempo",
+  "board": "--XXOO----OXOO--XXXOOOOOXOXOXXXOXOOXOXXOXOOOOXXOX-OOOX----OOOO-- O",
+  "book": "b1",
+  "answer": [
+   "b1"
+  ],
+  "verdict": "agrees",
+  "detail": "book b1 +12, best b1 +12 (exact)"
+ },
+ {
+  "id": "fang:ex:54-3",
+  "task": "tempo",
+  "board": "-XXXXX----XXOX--XXXXXXXXXXXOOXOXXOXOOOXXXXXXXXX---XOXX----XXXX-- O",
+  "book": "h7",
+  "answer": [
+   "h7"
+  ],
+  "verdict": "agrees",
+  "detail": "book h7 +30, best h7 +30 (exact)"
+ },
+ {
+  "id": "fang:ex:54-4",
+  "task": "tempo",
+  "board": "----XX----XXXX----XOXXXX-X-XOOOX-XXXOOOX---XXXXX----XX------XX-- O",
+  "book": "c4",
+  "answer": [
+   "c4"
+  ],
+  "verdict": "agrees",
+  "detail": "book c4 +54, best c4 +54 (level 24)"
+ },
+ {
+  "id": "fang:ex:58-1",
+  "task": "wipeout",
+  "board": "XXXXXXXXXXXOOO--XXXXXOOXXXXXXXOOXXXXXXOOXXOOOOO-XOOOOO---OOOOOO- X",
+  "book": "a8",
+  "answer": [
+   "a8",
+   "h6"
+  ],
+  "verdict": "agrees",
+  "detail": "book a8 +64, best a8 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:58-2",
+  "task": "wipeout",
+  "board": "--XOOO----OOOO-O-OOXXOOO-OOXXXOOXOXOOXOOXXXXOOOOXXXXXOOOXXXXXXX- X",
+  "book": "a2",
+  "answer": [
+   "h8",
+   "a2"
+  ],
+  "verdict": "agrees",
+  "detail": "book a2 +64, best h8 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:58-3",
+  "task": "wipeout",
+  "board": "----------------X-OOOOO-X-OOOOOXXXXXOOOXXXXXXXXXXXXXXXXXXXXXXXXX X",
+  "book": "h3",
+  "answer": [
+   "h3"
+  ],
+  "verdict": "agrees",
+  "detail": "book h3 +64, best h3 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:58-4",
+  "task": "wipeout",
+  "board": "OOXXXX--OOOOOX--OOOOXXX-XXOXXOX--XOXOXX-OXXOXXX-OOXXXX--OOXXXX-- O",
+  "book": "g1",
+  "answer": [
+   "g1"
+  ],
+  "verdict": "agrees",
+  "detail": "book g1 +64, best g1 +64 (exact); forced wipeout ✓"
+ },
+ {
+  "id": "fang:ex:64-1",
+  "task": "count",
+  "board": "-OOOOOXX-OOXXXXX-OOOOOXXOOOOOOOXOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO- X",
+  "book": "a1",
+  "answer": [
+   "a1"
+  ],
+  "verdict": "agrees",
+  "detail": "book a1 +2, best a1 +2 (exact); book Black 33-31, engine Black 33 ✓"
+ },
+ {
+  "id": "fang:ex:64-2",
+  "task": "count",
+  "board": "OXOOOXXOOOXXXXXOOXOOOOXOOXXXOXXOOXOXXOXOOXXOXOXOOXXXXXXO--OOOOXO O",
+  "book": "b8",
+  "answer": [
+   "b8"
+  ],
+  "verdict": "agrees",
+  "detail": "book b8 +2, best b8 +2 (exact); book White 33-31, engine White 33 ✓"
+ },
+ {
+  "id": "fang:ex:64-3",
+  "task": "count",
+  "board": "XXXXXXX-XXXXXXOOOXXXXOOOOOXXXOOOOOOOOOXOOOOXOXXOOOOXXXXOOOOXX--- O",
+  "book": "h8",
+  "answer": [
+   "h8"
+  ],
+  "verdict": "agrees",
+  "detail": "book h8 +2, best h8 +2 (exact); book White 33-31, engine White 33 ✓"
+ },
+ {
+  "id": "fang:ex:64-4",
+  "task": "count",
+  "board": "-XXXXXX--OXOOOX-XXOXXXXXXOXOXXXXXXOXOOXXOOXOXOXXOXXXOX-XXXXXXXX- O",
+  "book": "g7",
+  "answer": [
+   "g7"
+  ],
+  "verdict": "agrees",
+  "detail": "book g7 +16, best g7 +16 (exact); book White 40-24, engine White 40 ✓"
+ }
+]
